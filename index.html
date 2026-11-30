@@ -886,6 +886,55 @@ body.sheetmax{overflow:hidden}
 /* ---------- Marketing group + Finance ---------- */
 .pill.mkt-on #mktSub{max-width:380px;opacity:1;background:var(--bg3);border-radius:999px}
 .pill:not(.mkt-on) #mktSub{visibility:hidden}
+.pill.ops-on #opsSub{max-width:380px;opacity:1;background:var(--bg3);border-radius:999px}
+.pill:not(.ops-on) #opsSub{visibility:hidden}
+/* ---------- Operasional v2 + LMS ---------- */
+.opsbar{padding:14px 16px;margin-bottom:14px}
+.obrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.obk{flex:1;min-width:240px;font-size:14px!important;font-weight:800!important;padding:9px 34px 9px 14px!important}
+.obst button{padding:7px 14px}
+.obst .s-live[aria-pressed="true"]{background:#DC2626;color:#fff}
+.obst .s-draft[aria-pressed="true"]{background:var(--gold-l);color:#8A5A00}
+.obst .s-arsip[aria-pressed="true"]{background:var(--ink2);color:#fff}
+.obdash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.obdash>div{background:var(--bg2);border-radius:14px;padding:9px 12px;min-width:0}
+.obdash small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.obdash b{display:block;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.obdash span{display:block;font-size:11px;color:var(--ink2)}
+.obp{cursor:pointer;transition:background .15s}.obp:hover{background:var(--blue-l)}
+.obfoot{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:12px;color:var(--ink3)}
+.obfoot span{flex:1}.obfoot label{display:flex;gap:6px;align-items:center}
+.lnk{border:0;background:none;color:var(--blue-d);font-weight:700;font-size:12.5px;padding:0}.lnk:hover{text-decoration:underline}.lnk:disabled{color:var(--ink3);text-decoration:none}
+.tok{color:var(--ok)}.tbad{color:var(--bad)}
+.opslive{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#DC2626;color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 8px 24px -10px rgba(220,38,38,.6)}
+.opslive b{font-size:13.5px;letter-spacing:.04em;animation:opsblink 1.6s infinite}.opslive span{font-size:13px;flex:1;min-width:240px}
+@keyframes opsblink{50%{opacity:.55}}
+.opsdraft{display:flex;gap:10px;align-items:center;background:var(--gold-l);color:#7A4E00;border-radius:16px;padding:10px 16px;margin-bottom:14px;font-size:13px}
+.opsgrid2{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start;margin-bottom:14px}
+.opsside{padding:8px;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
+.ogh{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:9px 8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);border-radius:10px}
+.ogh:hover{background:var(--bg2)}.ogh svg{width:13px;height:13px;transition:transform .2s}.og.on .ogh svg{transform:rotate(90deg)}
+.ogh span{flex:1;text-align:left}.ogh em{font-style:normal;font-size:11px;border-radius:999px;padding:1px 7px;letter-spacing:0}
+.ogh em.y{background:var(--ok-l);color:var(--ok)}.ogh em.n{background:var(--bad-l);color:var(--bad)}
+.ogb{display:none;padding:0 0 6px}.og.on .ogb{display:block}
+.oi{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;padding:8px 10px 8px 14px;border-radius:10px;font-size:13px;font-weight:600;color:var(--ink)}
+.oi:hover{background:var(--bg2)}.oi[aria-current="true"]{background:var(--blue-l);color:var(--blue-d)}
+.oi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oi em{font-style:normal;font-size:10.5px;font-weight:800;background:var(--gold-l);color:#8A5A00;border-radius:999px;padding:1px 6px}
+.oi.more,.oi.add{color:var(--ink3);font-size:12px}.oi.add{color:var(--blue-d);font-weight:700;margin-top:4px}
+.oc{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-size:11px;font-weight:900}
+.oc.ok{background:var(--ok-l);color:var(--ok)}.oc.no{background:var(--bad-l);color:var(--bad)}.oc.sk{background:var(--bg3);color:var(--ink3)}
+.opsed{padding:20px 22px;display:grid;gap:16px}
+.oeh{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.oeh h3{font-size:19px;font-weight:800;margin-top:6px}.oeh .oc{width:30px;height:30px;font-size:15px}
+.oeh .sub{color:var(--ink2);font-size:12.5px;margin-top:2px}.oest{justify-self:start}
+.oelink{display:flex;gap:8px;align-items:center}.oelink input{flex:1;min-width:0}.oelink .btn{flex:none}
+.opsbc{margin-bottom:6px}
+.lmsctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lmsctl .lmsq{flex:1;min-width:160px}
+.lmsq{border:1.5px solid var(--line2);border-radius:999px;padding:7px 14px;font-size:12.5px;background:#fff;min-width:200px}
+.lmswh{margin-top:12px;background:var(--bg2);border-radius:12px;padding:10px 12px;font-size:12.5px}.lmswh code{display:block;margin-top:6px;word-break:break-all;user-select:all;font-size:11.5px}
+.jt tr.clk{cursor:pointer}.jt tr.clk:hover td{background:var(--blue-l)}.jt tr.off td{opacity:.5}
+.jt .okk{color:var(--ok);font-weight:800}
+@media (max-width:900px){.opsgrid2{grid-template-columns:1fr}.opsside{position:static;max-height:none}.obdash{grid-template-columns:1fr 1fr}}
 .g-gold{--c:#FACC15;--c2:#CA8A04;--tag:#0B1A33}
 .g-gold .meta{color:rgba(11,26,51,.78)}.g-gold h3{color:#0B1A33;text-shadow:none}
 #v-finance .grid2>*,#v-finance .grid3>*,#v-finance .cpr-card>*,#v-finance .cpr-grid>*,.fsec>*,.frow>*{min-width:0}
@@ -1044,7 +1093,8 @@ body.sheetmax{overflow:hidden}
       <a href="#core" data-v="core">CORE HCE</a>
       <button type="button" class="pgrp" id="mktBtn" aria-expanded="false" aria-controls="mktSub">Marketing<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
       <span class="psub" id="mktSub"><a href="#cpr" data-v="cpr">CPR</a><a href="#daftar" data-v="daftar">Pendaftar</a><a href="#finance" data-v="finance">Finance</a></span>
-      <a href="#ops" data-v="ops">Operasional</a>
+      <button type="button" class="pgrp" id="opsBtn" aria-expanded="false" aria-controls="opsSub">Operasional<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <span class="psub" id="opsSub"><a href="#ops" data-v="ops">Kelas</a><a href="#lms" data-v="lms">LMS</a></span>
     </nav>
     <div class="right">
       <a class="icon-btn" id="sheetBtn" data-sheet target="_blank" rel="noopener" href="#" title="Buka Google Sheet" aria-label="Buka Google Sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg></a>
@@ -1272,11 +1322,19 @@ body.sheetmax{overflow:hidden}
 <!-- ======================== TOOLS OPERASIONAL ======================== -->
 <section id="v-ops" data-view="ops" class="view view-band" hidden>
   <div class="wrap">
-    <div class="vhead">
-      <div><h1>Tools <em>Operasional</em></h1><p>Satu tempat untuk link aset tiap kelas (presensi, QnA, rekaman, materi, modul, e-book, voucher) dan template broadcast. Link cukup diisi sekali, semua BC kelas itu otomatis memakainya. Yang belum ada diberi tanda ❗.</p></div>
-      <div class="acts"><div class="seg" id="opsMode"><button data-opsm="kelas" aria-pressed="true">Per kelas</button><button data-opsm="jenis" aria-pressed="false">Per jenis aset</button><button data-opsm="umum" aria-pressed="false">Link umum</button></div></div>
-    </div>
+    <div class="vhead"><div><h1>Operasional <em>Kelas</em></h1><p>Pilih kelas, lengkapi link per tahap, salin broadcast. Status Draft/Live mengatur apa yang dilihat peserta di LMS.</p></div></div>
     <div id="opsBody"></div>
+  </div>
+</section>
+
+<!-- ======================== LMS ======================== -->
+<section id="v-lms" data-view="lms" class="view view-band" hidden>
+  <div class="wrap">
+    <div class="vhead">
+      <div><h1>LMS <em>Pakarify</em></h1><p>Database peserta, katalog &amp; ebook, dan pengaturan LMS pakarify.com/course.</p></div>
+      <div class="acts"><div class="seg" id="lmsTab"><button data-lmst="peserta" aria-pressed="true">Peserta</button><button data-lmst="katalog" aria-pressed="false">Katalog &amp; Ebook</button><button data-lmst="atur" aria-pressed="false">Pengaturan</button></div></div>
+    </div>
+    <div id="lmsBody"></div>
   </div>
 </section>
 
@@ -1506,7 +1564,7 @@ const TABS = {
   coreMom: {sheet:'Core MoM', cols:{id:'ID', kode:'Kode', judul:'Judul Rapat', tanggal:'Tanggal', peserta:'Peserta', catatan:'Catatan', dibuat:'Dibuat'}},
   coreTask: {sheet:'Core Tasks', cols:{id:'ID', kode:'Kode', sumber:'Sumber', momId:'MoM ID', judul:'Task', deskripsi:'Deskripsi', pic:'PIC', collab:'Collab', due:'Due Date', status:'Status', closing:'Closing Date', updates:'Updates', dibuat:'Dibuat', oleh:'Dibuat Oleh'}},
   // Tools Operasional: link aset per kelas ('*' = berlaku semua kelas) + template BC
-  opsAset: {sheet:'Ops Aset', cols:{id:'ID', kelas:'Kelas ID', jenis:'Jenis', label:'Label', link:'Link', status:'Status', catatan:'Catatan', dibuat:'Dibuat'}},
+  opsAset: {sheet:'Ops Aset', cols:{id:'ID', kelas:'Kelas ID', jenis:'Jenis', label:'Label', link:'Link', status:'Status', catatan:'Catatan', dibuat:'Dibuat', paket:'Untuk Paket'}},
   opsTpl: {sheet:'Ops Template', cols:{id:'ID', nama:'Nama', fase:'Fase', isi:'Isi', urutan:'Urutan'}},
 };
 const ARR = new Set(['tipe','sumber']);
@@ -3661,33 +3719,40 @@ document.addEventListener('change', e => {
 });
 
 /* =====================================================================
-   TOOLS OPERASIONAL — aset per kelas + template broadcast
+   TOOLS OPERASIONAL — per kelas: bar atas (kelas, dashboard, status LMS),
+   isi kelas (sidebar collapsible) + editor, broadcast di bawah.
+   Menu LMS: peserta, katalog & ebook, pengaturan (+ log & data mentah).
+   Passcode admin LMS hanya disimpan di browser (localStorage), tidak di repo.
    ===================================================================== */
 const ASET_JENIS = [
-  {k:'presensi', l:'Link Presensi & Feedback', g:'Pasca kelas'},
-  {k:'qna', l:'QnA Sepekan', g:'Pasca kelas'},
-  {k:'benefit', l:'Benefit Materi, Notulensi & E-Certificate', g:'Pasca kelas'},
-  {k:'youtube', l:'Recording Kelas (YouTube)', g:'Recording & materi'},
-  {k:'zoom', l:'Rekaman Zoom', g:'Recording & materi'},
-  {k:'materi', l:'Materi Narasumber', g:'Recording & materi'},
-  {k:'modul', l:'Modul', g:'Recording & materi'},
-  {k:'ebook', l:'E-book', g:'Benefit tambahan'},
-  {k:'voucher', l:'Voucher Kelas Berikutnya', g:'Benefit tambahan'},
-  {k:'feedback', l:'Rekap Feedback Peserta', g:'Recap kelas'},
-  {k:'ecourse', l:'Link E-course (untuk yang minat rekaman)', g:'Recap kelas'},
+  {k:'grup', l:'Grup WhatsApp Kelas', g:'Pra Kelas'},
+  {k:'pretest', l:'Pretest', g:'Pra Kelas', opt:1},
+  {k:'zoom', l:'Link Zoom Kelas', g:'Saat Kelas'},
+  {k:'materi', l:'Materi Narasumber', g:'Saat Kelas'},
+  {k:'modul', l:'Modul & Data Latihan', g:'Saat Kelas'},
+  {k:'youtube', l:'Recording Kelas (YouTube)', g:'Pasca Kelas'},
+  {k:'presensi', l:'Link Presensi & Feedback', g:'Pasca Kelas'},
+  {k:'posttest', l:'Posttest', g:'Pasca Kelas', opt:1},
+  {k:'qna', l:'QnA Sepekan', g:'Pasca Kelas'},
+  {k:'benefit', l:'Benefit Materi, Notulensi & E-Certificate', g:'Pasca Kelas'},
+  {k:'ebook', l:'E-book', g:'Benefit Tambahan'},
+  {k:'voucher', l:'Voucher Kelas Berikutnya', g:'Benefit Tambahan'},
+  {k:'ecourse', l:'Link E-course', g:'Benefit Tambahan'},
+  {k:'feedback', l:'Rekap Feedback Peserta', g:'Recap Kelas', nolms:1},
 ];
+const OPS_GRUP = ['Pra Kelas', 'Saat Kelas', 'Pasca Kelas', 'Benefit Tambahan', 'Recap Kelas'];
 const OPS_BUILTIN = {kelas:'Judul kelas', narasumber:'Nama narasumber', tanggal:'Tanggal kelas', nama_peserta:'Nama peserta (diisi manual)'};
 const DEFAULT_TPL = [
   {id:'tpl-presensi', nama:'BC Presensi', fase:'Pasca kelas', urutan:1, isi:`Selamat dan terima kasih atas partisipasi \nBapak, Ibu dan kakak-kakak semua dalam kelas {kelas}✨\n\nBerikut link presensi sekaligus feedback untuk mendapatkan \nnotulensi kelas dan keperluan sertifikat☺️🙏\n\n{presensi}\n\nJangan ragu untuk memberikan kritik dan saran agar \nkami bisa berusaha untuk berkontribusi lebih luas lagi \nbagi dunia kerja di Indonesia✨\n\nTerkait benefit paket professional dan exclusive \nakan kami bagikan secara berkala setelah kelas.\n\nSemoga informasi ini dapat membantu, \nsemoga ilmu yang telah disampaikan dan fasilitas \nyang kami berikan dapat bermanfaat untuk bapak ibu kakak semua.\n\nTerima kasih,\nTim Pakarify`},
   {id:'tpl-profesional', nama:'BC Benefit Pasca · Profesional', fase:'Pasca kelas', urutan:2, isi:`Selamat malam, Bapak/Ibu {nama_peserta}✨\n\nTerima kasih telah berpartisipasi dalam kelas {kelas}\nbersama {narasumber}\nSesuai poster, peserta Profesional akan mendapatkan beberapa benefit tambahan, meliputi:\n\n📚 Benefit Materi, Notulensi dan E-Certificate\n{benefit}\n\n❓QNA SEPEKAN\n{qna}\n\n⚠ TAUTAN TIDAK UNTUK DISEBARLUASKAN ⚠\n\nKami mengharap feedback dari Bapak/Ibu dengan mengisi tautan berikut:\n{presensi}\n\nSekali lagi, terima kasih atas partisipasi aktif Bapak/Ibu. Sampai jumpa di kesempatan berikutnya.\n\nSalam,\nTim Pakarify`},
   {id:'tpl-exclusive', nama:'BC Benefit Pasca · Exclusive', fase:'Pasca kelas', urutan:3, isi:`Selamat malam, Bapak/Ibu {nama_peserta}✨\n\nTerima kasih telah berpartisipasi dalam kelas {kelas}\nbersama {narasumber}\nSesuai poster, peserta Exclusive akan mendapatkan beberapa benefit tambahan, meliputi:\n\n🎥 Playlist Rekaman Kelas\n{youtube}\n\n📚 Benefit Materi, Notulensi dan E-Certificate\n{benefit}\n\n❓QNA SEPEKAN\n{qna}\n\n📂 Free E-Book\n{ebook}\n\n💳 Voucher 10% Pakar kelas (dapat digunakan untuk kelas Pakar berikutnya)\n{voucher}\n\nCara pakai: masukkan kode "KUPON10" di kode discount saat mengisi formulir kelas selanjutnya.\n\n⚠ TAUTAN TIDAK UNTUK DISEBARLUASKAN ⚠\n\nKami mengharap feedback dari Bapak/Ibu dengan mengisi tautan berikut:\n{presensi}\n\nSekali lagi, terima kasih atas partisipasi aktif Bapak/Ibu. Sampai jumpa di kesempatan berikutnya.\n\nSalam,\nTim Pakarify`},
 ];
-const OPS = {mode:'kelas', cid:store.get('pkt-ops-cid', ''), jenis:'youtube', semua:false};
+const OPS = {cid:store.get('pkt-ops-cid', ''), sel:store.get('pkt-ops-sel', 'presensi'), semua:false, hid:false, tutup:store.get('pkt-ops-tutup', {})};
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').slice(0, 30);
 const asetRow = (cid, k) => S.opsAset.find(r => r.kelas === cid && r.jenis === k);
 function jenisFor(cid) {   // jenis bawaan + jenis tambahan milik kelas ini / link umum
   const extra = S.opsAset.filter(r => (r.kelas === cid || r.kelas === '*') && !ASET_JENIS.some(j => j.k === r.jenis));
-  return [...ASET_JENIS, ...[...new Map(extra.map(r => [r.jenis, {k:r.jenis, l:r.label || r.jenis, g:'Tambahan'}])).values()]];
+  return [...ASET_JENIS, ...[...new Map(extra.map(r => [r.jenis, {k:r.jenis, l:r.label || r.jenis, g:'Benefit Tambahan'}])).values()]];
 }
 function asetVal(cid, k) {
   const r = asetRow(cid, k), g = asetRow('*', k);
@@ -3696,7 +3761,7 @@ function asetVal(cid, k) {
   if (g && g.link && !(r && r.status === 'Belum ada')) return {state:'ok', link:g.link, src:'umum', r};
   return {state:'missing', r};
 }
-const opsMissing = c => jenisFor(c.id).filter(j => asetVal(c.id, j.k).state === 'missing');
+const opsMissing = c => jenisFor(c.id).filter(j => !j.opt && asetVal(c.id, j.k).state === 'missing');
 function opsTemplates() {
   const saved = new Map(S.opsTpl.map(t => [t.id, t]));
   return [...DEFAULT_TPL.map(t => ({...t, ...(saved.get(t.id) || {})})), ...S.opsTpl.filter(t => !DEFAULT_TPL.some(d => d.id === t.id))].sort((a, b) => (+a.urutan || 99) - (+b.urutan || 99));
@@ -3717,56 +3782,152 @@ function bcFill(tpl, c) {
   return {text:out.replace(/\n{3,}/g, '\n\n'), miss};
 }
 function opsClasses() { return ordered().filter(c => OPS.semua || !/^(ide kelas|cancelled)$/i.test(c.progress || '')); }
+
+/* ---------- koneksi admin LMS ---------- */
+const LMSX = {pass:store.get('pkt-lms-pass', ''), status:{}, info:{}, busy:{}, tab:'peserta', ktab:'LMS Katalog', atab:'LMS Paket', q:'', pq:'', tbl:{}};
+async function lmsCall(action, payload = {}) {
+  if (!settings.url) throw new Error('URL Apps Script belum diisi di Pengaturan');
+  const res = await fetch(settings.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action, pass:LMSX.pass, ...payload})});
+  const j = await res.json();
+  if (j.code === 'passcode') { LMSX.pass = ''; store.set('pkt-lms-pass', ''); }
+  if (!j.ok) throw new Error(j.error || 'Gagal'); return j;
+}
+function lmsConnect(after) {
+  openModal(`<div class="mh"><div><h3>Hubungkan ke LMS</h3><p>Masukkan passcode admin LMS (Sheet → tab <b>LMS Pengaturan</b> → <code>ADMIN_PASSCODE</code>). Cukup sekali; hanya disimpan di browser ini.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><div class="fld"><label for="lmsP">Passcode admin LMS</label><input id="lmsP" type="password" autocomplete="off"></div><p class="muted" id="lmsPo" style="font-size:12.5px"></p></div>
+    <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="lmsPgo">Hubungkan</button></div>`);
+  setTimeout(() => $('#lmsP') && $('#lmsP').focus(), 60);
+  const go = async () => {
+    LMSX.pass = $('#lmsP').value.trim(); if (!LMSX.pass) return;
+    $('#lmsPo').textContent = 'Memeriksa…';
+    try { await lmsCall('adm_masuk'); store.set('pkt-lms-pass', LMSX.pass); closeModal(); toast('Terhubung ke LMS'); LMSX.info = {}; after && after(); }
+    catch (e) { $('#lmsPo').textContent = e.message; }
+  };
+  $('#lmsPgo').onclick = go; $('#lmsP').onkeydown = e => e.key === 'Enter' && go();
+}
+async function lmsLoadKelas(cid, force) {
+  if (!LMSX.pass || !cid || LMSX.busy[cid]) return;
+  const cur = LMSX.info[cid]; if (!force && cur && Date.now() - cur.at < 60000) return;
+  LMSX.busy[cid] = 1;
+  try { const j = await lmsCall('adm_ops_kelas', {id:cid, peserta:1}); Object.assign(LMSX.status, j.status || {}); LMSX.info[cid] = {...j, at:Date.now()}; }
+  catch (e) { LMSX.info[cid] = {err:e.message, at:Date.now()}; }
+  finally { LMSX.busy[cid] = 0; renderOps(); renderLms(); }
+}
+const lmsSt = cid => LMSX.status[cid] || (LMSX.info[cid] && LMSX.info[cid].kelas && LMSX.info[cid].kelas.lms) || '';
+async function lmsSegarAset() { if (LMSX.pass) try { await lmsCall('adm_aset_segar'); } catch (_) {} }
+
+/* ---------- tampilan Operasional ---------- */
+const OPS_SVG = {
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+};
+function opsIc(v) { return v.state === 'ok' ? '<i class="oc ok">✓</i>' : v.state === 'skip' ? '<i class="oc sk">–</i>' : '<i class="oc no">!</i>'; }
 function renderOps() {
   const host = $('#opsBody'); if (!host || $('#v-ops').hidden) return;
-  $$('#opsMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.opsm === OPS.mode));
-  if (OPS.mode === 'umum') return renderOpsUmum(host);
-  if (OPS.mode === 'jenis') return renderOpsJenis(host);
   const list = opsClasses(), nos = noMap();
   if (!list.find(c => c.id === OPS.cid)) OPS.cid = (list[0] || {}).id || '';
   const c = S.classes.find(x => x.id === OPS.cid);
-  host.innerHTML = `<div class="opsgrid"><div class="card opslist"><label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink3);padding:4px 10px 8px"><input type="checkbox" id="opsSemua" ${OPS.semua ? 'checked' : ''}> Tampilkan Ide Kelas &amp; Cancelled</label>${list.map(k => { const m = opsMissing(k).length; return `<button data-opsc="${k.id}" aria-current="${k.id === OPS.cid}"><span class="no">${nos.get(k.id)}</span><span class="nm" title="${esc(k.judul)}">${esc(k.judul.replace(/^Masterclass\s*/i, ''))}</span><span class="okc ${m ? 'n' : 'y'}">${m ? '❗ ' + m : '✓'}</span></button>`; }).join('') || '<p class="muted" style="padding:10px">Belum ada kelas di Jadwal.</p>'}</div>
-    <div class="opsmain">${c ? opsKelasCard(c) + opsBcCard(c) : '<div class="card empty"><h4>Pilih kelas</h4></div>'}</div></div>`;
+  if (!c) { host.innerHTML = '<div class="card empty"><h4>Belum ada kelas</h4><p>Tambahkan kelas di Jadwal dulu.</p></div>'; return; }
+  lmsLoadKelas(c.id);
+  const js = jenisFor(c.id);
+  if (!js.some(j => j.k === OPS.sel)) OPS.sel = js[0].k;
+  const keep = document.activeElement && document.activeElement.closest && document.activeElement.closest('#opsBody') ? document.activeElement.dataset.keep : null;
+  host.innerHTML = opsBar(c, list, nos) + opsStBanner(c) + `<div class="opsgrid2">${opsSide(c, js)}${opsEditor(c, js.find(j => j.k === OPS.sel))}</div>` + opsBcCard(c);
+  if (keep && $(`[data-keep="${keep}"]`)) $(`[data-keep="${keep}"]`).focus();
 }
-function asetInput(cid, j) {
-  const r = asetRow(cid, j.k), v = asetVal(cid, j.k), g = cid !== '*' && asetRow('*', j.k);
-  const ic = v.state === 'ok' ? '<span class="okk">✓</span>' : v.state === 'skip' ? '<span class="muted" style="text-align:center">–</span>' : '<span class="bang" title="Belum ada, harus dilengkapi">❗</span>';
-  return `<div class="arow">${ic}<div class="lbl">${esc(j.l)}<small>{${esc(j.k)}}</small></div>
-    <input class="al" type="url" data-aset="${cid}|${j.k}" value="${esc(r ? r.link : '')}" placeholder="${g && g.link ? 'Pakai link umum · ' + esc(g.link) : 'Tempel link (YouTube, Drive, s.id…)'}">
-    <select data-asst="${cid}|${j.k}">${(cid === '*' ? ['Ada', 'Belum ada'] : ['Ada', 'Belum ada', 'Tidak dipakai']).map(s => `<option ${s === {ok:'Ada', skip:'Tidak dipakai', missing:'Belum ada'}[v.state] ? 'selected' : ''}>${s}</option>`).join('')}</select>
-    ${v.state === 'ok' ? `<a class="go" href="${esc(v.link)}" target="_blank" rel="noopener" title="Buka">${ICON.ext}</a>` : '<span></span>'}</div>`;
+function opsBar(c, list, nos) {
+  const js = jenisFor(c.id).filter(j => !j.opt), miss = opsMissing(c).length, st = lmsSt(c.id), inf = LMSX.info[c.id], rk = inf && inf.ringkas;
+  const stSeg = !LMSX.pass ? '<button class="btn soft sm" data-lmsconn>Hubungkan LMS</button>'
+    : `<div class="seg obst" role="group" aria-label="Status di LMS">${['Draft', 'Live', 'Arsip'].map(s => `<button data-lmsst="${s}" class="s-${s.toLowerCase()}" aria-pressed="${st === s}">${s === 'Live' ? '● ' : ''}${s}</button>`).join('')}</div>`;
+  const opt = k => { const s = LMSX.status[k.id]; return `<option value="${k.id}" ${k.id === c.id ? 'selected' : ''}>${nos.get(k.id)}. ${esc(k.judul.replace(/^Masterclass\s*/i, ''))}${s ? ' · ' + s : ''}</option>`; };
+  return `<div class="card opsbar">
+    <div class="obrow"><select class="sel obk" id="opsKelas" aria-label="Pilih kelas">${list.map(opt).join('')}</select>${stSeg}</div>
+    <div class="obdash">
+      <div><small>Tanggal</small><b>${esc(torTanggal(c) || '—')}</b></div>
+      <div><small>Narasumber</small><b>${esc(c.pembicara || '—')}</b></div>
+      <div><small>Link kelas</small><b class="${miss ? 'tbad' : 'tok'}">${js.length - miss}/${js.length}${miss ? ' · ' + miss + ' belum' : ' ✓'}</b></div>
+      <div class="obp" ${LMSX.pass ? 'data-golms' : 'data-lmsconn'} title="Buka database peserta"><small>Peserta LMS</small><b>${rk ? rk.peserta : (LMSX.pass ? (inf && inf.err ? '!' : '…') : '—')}</b>${rk ? `<span>${rk.login} login · ${rk.presensi} presensi · ${rk.sertifikat} sertifikat</span>` : ''}</div>
+    </div>
+    <div class="obfoot"><label><input type="checkbox" id="opsSemua" ${OPS.semua ? 'checked' : ''}> Ide &amp; Cancelled</label><span></span><button class="lnk" data-lmstampil ${LMSX.pass ? '' : 'disabled title="Hubungkan LMS dulu"'}>Tampilan di LMS</button><button class="lnk" data-opsumum>Link umum</button></div>
+  </div>`;
 }
-function opsKelasCard(c) {
-  const js = jenisFor(c.id), groups = [...new Set(js.map(j => j.g))], miss = opsMissing(c);
-  return `<div class="card opsc"><div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div><h3>${esc(c.judul)}</h3><p class="sub">${esc(c.pembicara || 'Narasumber belum diisi')} · ${esc(torTanggal(c))} · ${esc(c.progress || '')}</p></div>${miss.length ? `<span class="chip bad">❗ Belum lengkap · ${miss.length} link</span>` : '<span class="chip ok">✓ Lengkap</span>'}</div>
-    ${groups.map(g => `<div class="agrp"><h5>${esc(g)}</h5>${js.filter(j => j.g === g).map(j => asetInput(c.id, j)).join('')}</div>`).join('')}
-    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn soft sm" data-opsadd="${c.id}">+ Jenis aset untuk kelas ini</button><span class="muted" style="font-size:12px;align-self:center">Kosong tapi ada link umum = otomatis memakai link umum. Pilih "Tidak dipakai" kalau kelas ini memang tidak punya aset tsb.</span></div></div>`;
+function opsStBanner(c) {
+  const st = lmsSt(c.id);
+  if (st === 'Live') return `<div class="opslive" role="alert"><b>● KELAS INI LIVE DI LMS</b><span>Peserta sedang bisa membuka kelas ini. Setiap link yang diubah di bawah <u>langsung tampil</u> ke peserta. Cek ulang sebelum menempel link.</span></div>`;
+  if (st === 'Draft') return `<div class="opsdraft"><b>Draft</b><span>Kelas muncul di LMS peserta, tapi isinya masih "Segera dibuka". Klik <b>Live</b> kalau semua link sudah siap.</span></div>`;
+  if (st === 'Arsip') return `<div class="opsdraft"><b>Arsip</b><span>Kelas disembunyikan dari peserta.</span></div>`;
+  return '';
+}
+function opsSide(c, js) {
+  const groups = OPS_GRUP.map(g => {
+    const items = js.filter(j => j.g === g); if (!items.length) return '';
+    const vis = items.filter(j => OPS.hid || asetVal(c.id, j.k).state !== 'skip'), hid = items.length - vis.length;
+    const need = items.filter(j => !j.opt && asetVal(c.id, j.k).state !== 'skip'), ok = need.filter(j => asetVal(c.id, j.k).state === 'ok').length;
+    const open = !OPS.tutup[g];
+    return `<div class="og${open ? ' on' : ''}"><button class="ogh" data-ogrp="${esc(g)}" aria-expanded="${open}">${OPS_SVG.chev}<span>${esc(g)}</span><em class="${ok < need.length ? 'n' : 'y'}">${ok}/${need.length}</em></button>
+      <div class="ogb">${vis.map(j => { const v = asetVal(c.id, j.k), r = asetRow(c.id, j.k); return `<button class="oi" data-oitem="${esc(j.k)}" aria-current="${OPS.sel === j.k}">${opsIc(v)}<span>${esc((r && r.label) || j.l)}</span>${r && r.paket ? `<em>${esc(r.paket)}</em>` : ''}</button>`; }).join('')}${hid ? `<button class="oi more" data-ohid>+ ${hid} tidak dipakai</button>` : ''}</div></div>`;
+  }).join('');
+  return `<div class="card opsside">${groups}<button class="oi add" data-opsadd="${c.id}">+ Tambah item</button>${OPS.hid ? '<button class="oi more" data-ohid>Sembunyikan yang tidak dipakai</button>' : ''}</div>`;
+}
+function opsEditor(c, j) {
+  const r = asetRow(c.id, j.k), v = asetVal(c.id, j.k), g = asetRow('*', j.k), skip = v.state === 'skip';
+  const ket = j.nolms ? 'Hanya untuk tim (tidak tampil di LMS).' : 'Tampil di LMS peserta di bagian ' + j.g + '.';
+  return `<div class="card opsed">
+    <div class="oeh"><div><span class="chip">${esc(j.g)}</span><h3>${esc((r && r.label) || j.l)}</h3><p class="sub">${ket} Isian broadcast: <code>{${esc(j.k)}}</code></p></div>${opsIc(v)}</div>
+    <div class="seg oest" role="group"><button data-asst="Pakai" aria-pressed="${!skip}">Dipakai</button><button data-asst="Tidak dipakai" aria-pressed="${skip}">Tidak dipakai</button></div>
+    ${skip ? '<p class="muted" style="font-size:13px;margin-top:14px">Kelas ini tidak punya item ini. Tidak ditanyakan di broadcast dan tidak tampil di LMS.</p>' : `
+    <div class="fld"><label for="oeL">Link</label><div class="oelink"><input id="oeL" type="url" data-keep="link" data-aset="${c.id}|${esc(j.k)}" value="${esc(r ? r.link : '')}" placeholder="${g && g.link ? 'Kosong = pakai link umum · ' + esc(g.link) : 'Tempel link (YouTube, Drive, s.id, Zoom…)'}">${v.state === 'ok' ? `<a class="btn sec sm" href="${esc(v.link)}" target="_blank" rel="noopener">Buka ${ICON.ext}</a>` : ''}</div>${v.src === 'umum' ? '<small class="tok">Memakai link umum.</small>' : ''}</div>
+    <div class="g2"><div class="fld"><label for="oeN">Nama di LMS</label><input id="oeN" data-keep="nama" data-alabel="${c.id}|${esc(j.k)}" value="${esc((r && r.label) || j.l)}"></div>
+    <div class="fld"><label for="oeP">Khusus paket</label><input id="oeP" data-keep="paket" data-apaket="${c.id}|${esc(j.k)}" value="${esc(r && r.paket || '')}" placeholder="Kosong = semua paket · mis. Exclusive"></div></div>`}
+  </div>`;
 }
 function opsBcCard(c) {
-  return `<div class="card opsc"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Broadcast kelas ini</h3><p class="sub">Isi otomatis dari link di atas. Tanda ❗ = link belum ada.</p></div><button class="btn sec sm" data-tpledit="">+ Template</button></div>
+  return `<div class="card opsc opsbc"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Broadcast</h3><p class="sub">Terisi otomatis dari link kelas ini. Tanda ❗ = link belum ada.</p></div><button class="btn sec sm" data-tpledit="">+ Template</button></div>
     <div class="bcgrid">${opsTemplates().map(t => { const f = bcFill(t, c); return `<div class="bcc"><div class="bh"><b>${esc(t.nama)}</b>${f.miss.length ? `<span class="okc n">❗ ${f.miss.length}</span>` : '<span class="okc y">✓</span>'}<button class="btn ghost xs" data-tpledit="${t.id}">Edit</button><button class="btn pri xs" data-bccopy="${t.id}">Salin</button></div><pre>${esc(f.text).replace(/❗\[BELUM ADA: ([^\]]+)\]/g, '<mark>❗ belum ada: $1</mark>')}</pre></div>`; }).join('')}</div></div>`;
 }
-function renderOpsJenis(host) {
-  const all = [...new Map(S.classes.flatMap(c => jenisFor(c.id)).map(j => [j.k, j])).values()];
-  if (!all.find(j => j.k === OPS.jenis)) OPS.jenis = 'youtube';
-  const j = all.find(x => x.k === OPS.jenis), list = opsClasses(), nos = noMap();
-  host.innerHTML = `<div class="card opsc"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>Segmen aset</h3><select class="sel" id="opsJenis">${all.map(x => `<option value="${x.k}" ${x.k === OPS.jenis ? 'selected' : ''}>${esc(x.l)}</option>`).join('')}</select><span class="muted" style="font-size:12.5px">${list.filter(c => asetVal(c.id, j.k).state === 'ok').length}/${list.length} kelas sudah ada link</span></div>
-    <div style="overflow:auto;margin-top:12px"><table class="jt"><thead><tr><th style="width:40px">No</th><th>Kelas</th><th style="min-width:320px">${esc(j.l)}</th><th>Status</th><th></th></tr></thead><tbody>${list.map(c => { const v = asetVal(c.id, j.k), r = asetRow(c.id, j.k);
-      return `<tr><td class="muted">${nos.get(c.id)}</td><td><b style="font-weight:700">${esc(c.judul.replace(/^Masterclass\s*/i, ''))}</b><div class="muted" style="font-size:11.5px">${esc(c.pembicara || '')}</div></td><td><div class="arow" style="grid-template-columns:24px 1fr;border:0;padding:0">${v.state === 'ok' ? '<span class="okk">✓</span>' : v.state === 'skip' ? '<span class="muted">–</span>' : '<span class="bang">❗</span>'}<input type="url" data-aset="${c.id}|${j.k}" value="${esc(r ? r.link : '')}" placeholder="${v.src === 'umum' ? 'Pakai link umum' : 'Tempel link…'}"></div></td><td><select class="sel" data-asst="${c.id}|${j.k}">${['Ada', 'Belum ada', 'Tidak dipakai'].map(s => `<option ${(v.state === 'ok' && s === 'Ada') || (v.state === 'skip' && s === 'Tidak dipakai') || (v.state === 'missing' && s === 'Belum ada') ? 'selected' : ''}>${s}</option>`).join('')}</select></td><td>${v.state === 'ok' ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">${ICON.ext.replace('<svg', '<svg width="15" height="15"')}</a>` : ''}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+function asetInput(cid, j) {
+  const r = asetRow(cid, j.k), v = asetVal(cid, j.k);
+  return `<div class="arow">${v.state === 'ok' ? '<span class="okk">✓</span>' : '<span class="muted" style="text-align:center">–</span>'}<div class="lbl">${esc(j.l)}<small>{${esc(j.k)}}</small></div>
+    <input class="al" type="url" data-aset="${cid}|${j.k}" value="${esc(r ? r.link : '')}" placeholder="Tempel link umum…" style="grid-column:3/5">
+    ${v.state === 'ok' ? `<a class="go" href="${esc(v.link)}" target="_blank" rel="noopener" title="Buka">${ICON.ext}</a>` : '<span></span>'}</div>`;
 }
-function renderOpsUmum(host) {
-  const js = jenisFor('*'), groups = [...new Set(js.map(j => j.g))];
-  host.innerHTML = `<div class="card opsc"><h3>Link umum (berlaku semua kelas)</h3><p class="sub">Contoh: voucher, e-book umum, grup alumni. Kelas yang kolomnya kosong otomatis memakai link ini; isi di kelas tertentu kalau linknya beda.</p>${groups.map(g => `<div class="agrp"><h5>${esc(g)}</h5>${js.filter(j => j.g === g).map(j => asetInput('*', j)).join('')}</div>`).join('')}<button class="btn soft sm" style="margin-top:14px" data-opsadd="*">+ Jenis aset umum</button></div>`;
+function openOpsUmum() {
+  const js = jenisFor('*');
+  openModal(`<div class="mh"><div><h3>Link umum</h3><p>Berlaku untuk semua kelas (mis. voucher, grup alumni). Kelas yang kolomnya kosong otomatis memakai link ini.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb">${js.map(j => asetInput('*', j)).join('')}<button class="btn soft sm" data-opsadd="*" style="justify-self:start">+ Jenis link umum</button></div><div class="mf"><button class="btn pri" data-mclose>Selesai</button></div>`);
 }
 async function saveAset(cid, k, patch) {
   let r = asetRow(cid, k);
-  if (!r) { const j = jenisFor(cid).find(x => x.k === k) || {l:k}; r = {id:uid('a'), kelas:cid, jenis:k, label:j.l, link:'', status:'Belum ada', catatan:'', dibuat:new Date().toISOString()}; S.opsAset.push(r); }
+  if (!r) { const j = jenisFor(cid).find(x => x.k === k) || {l:k}; r = {id:uid('a'), kelas:cid, jenis:k, label:j.l, link:'', status:'Belum ada', catatan:'', paket:'', dibuat:new Date().toISOString()}; S.opsAset.push(r); }
   Object.assign(r, patch);
-  try { await api.save('opsAset', r); } catch (e) { toast('Gagal menyimpan: ' + e.message, 'err'); }
-  renderOps();
+  setTimeout(renderOps, 250);
+  try { await api.save('opsAset', r); await lmsSegarAset(); if (lmsSt(cid) === 'Live' || cid === '*') toast(cid === '*' ? 'Link umum disimpan' : 'Tersimpan · langsung tampil di LMS', 'ok'); }
+  catch (e) { toast('Gagal menyimpan: ' + e.message, 'err'); }
+}
+function openLmsTampil() {
+  const inf = LMSX.info[OPS.cid], k = inf && inf.kelas; if (!k) return toast('Data LMS belum termuat', 'info');
+  const F = [['Judul Tampil', 'Judul di LMS', k.judul], ['Kode Singkat', 'Kode singkat (di kartu)', k.kode], ['Banner URL', 'Banner URL', k.banner], ['Link LP', 'Link landing page', k.lp], ['Deskripsi', 'Deskripsi singkat', k.deskripsi]];
+  openModal(`<div class="mh"><div><h3>Tampilan di LMS</h3><p>${esc(k.judul)}. Kosongkan untuk memakai data dari Jadwal/Brief.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb">${F.map(([n, l, v]) => `<div class="fld"><label>${l}</label>${n === 'Deskripsi' ? `<textarea data-lk="${n}" style="min-height:90px">${esc(v || '')}</textarea>` : `<input data-lk="${n}" value="${esc(n === 'Judul Tampil' ? '' : v || '')}" placeholder="${esc(n === 'Judul Tampil' ? v : '')}">`}</div>`).join('')}
+    <div class="fld"><label>Syarat sertifikat</label><select data-lk="Syarat Sertifikat">${['presensi', 'presensi+posttest', 'tanpa syarat'].map(o => `<option ${o === k.syarat ? 'selected' : ''}>${o}</option>`).join('')}</select></div></div>
+    <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="lkGo">Simpan</button></div>`);
+  $('#lkGo').onclick = async () => {
+    const row = {'Kelas ID':k.id}; $$('[data-lk]').forEach(x => row[x.dataset.lk] = x.value.trim());
+    if (k._r) { delete row['Kelas ID']; }
+    $('#lkGo').disabled = true;
+    try { await lmsCall('adm_simpan', {tab:'LMS Kelas', row, _r:k._r || undefined, _kunci:k._r ? k.id : undefined}); closeModal(); toast('Tampilan LMS disimpan'); lmsLoadKelas(k.id, true); }
+    catch (e) { $('#lkGo').disabled = false; toast(e.message, 'err'); }
+  };
+}
+async function setLmsStatus(st) {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c || lmsSt(c.id) === st) return;
+  const pesan = {Live:`Buka "${c.judul}" di LMS?\n\nPeserta langsung bisa melihat dan membuka semua link kelas ini.`, Draft:`Jadikan Draft?\n\nKelas tetap muncul di LMS peserta, tapi semua isinya jadi "Segera dibuka".`, Arsip:`Arsipkan?\n\nKelas disembunyikan dari semua peserta.`}[st];
+  if (!confirm(pesan)) return;
+  const lama = LMSX.status[c.id]; LMSX.status[c.id] = st; renderOps();
+  try { await lmsCall('adm_status', {id:c.id, status:st}); toast(st === 'Live' ? 'Kelas sekarang LIVE di LMS' : 'Status LMS: ' + st); lmsLoadKelas(c.id, true); }
+  catch (e) { LMSX.status[c.id] = lama; renderOps(); toast(e.message, 'err'); }
 }
 function openTplForm(id) {
-  const t = id ? opsTemplates().find(x => x.id === id) : null, c = S.classes.find(x => x.id === OPS.cid);
+  const t = id ? opsTemplates().find(x => x.id === id) : null;
   const keys = [...Object.entries(OPS_BUILTIN), ...jenisFor(OPS.cid || '*').map(j => [j.k, j.l])];
   openModal(`<div class="mh"><div><h3>${t ? 'Edit template · ' + esc(t.nama) : 'Template broadcast baru'}</h3><p>Tulis seperti biasa. Klik isian di bawah untuk menyisipkan link otomatis.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="g2"><div class="fld"><label for="tpN">Nama</label><input id="tpN" value="${esc(t ? t.nama : '')}" placeholder="mis. BC Pengingat H-1"></div><div class="fld"><label for="tpF">Fase</label><select id="tpF">${['Sebelum kelas', 'Hari H', 'Pasca kelas'].map(f => `<option ${t && t.fase === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div></div>
@@ -3786,21 +3947,145 @@ function openTplForm(id) {
   if ($('#tpDel')) $('#tpDel').onclick = () => confirm('Hapus template ini?') && drop('Template dihapus');
   if ($('#tpReset')) $('#tpReset').onclick = () => drop('Template kembali ke versi awal');
 }
+const liveGuard = (cid, lamaLink) => !(cid !== '*' && lamaLink && lmsSt(cid) === 'Live') || confirm('Kelas ini LIVE di LMS.\n\nLink lama akan langsung diganti untuk semua peserta. Lanjutkan?');
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-opsm],[data-opsc],[data-opsadd],[data-tpledit],[data-bccopy]'); if (!t) return;
+  const t = e.target.closest('[data-ogrp],[data-oitem],[data-ohid],[data-opsadd],[data-tpledit],[data-bccopy],[data-lmsst],[data-lmsconn],[data-golms],[data-opsumum],[data-lmstampil],#opsBody [data-asst]'); if (!t) return;
   const d = t.dataset;
-  if (d.opsm) { OPS.mode = d.opsm; return renderOps(); }
-  if (d.opsc) { OPS.cid = d.opsc; store.set('pkt-ops-cid', OPS.cid); return renderOps(); }
-  if ('opsadd' in d) { const l = prompt(d.opsadd === '*' ? 'Nama jenis aset umum (mis. Grup Alumni)' : 'Nama jenis aset untuk kelas ini (mis. Dataset Latihan)'); if (!l || !l.trim()) return; const k = slug(l); if (!k) return; if (jenisFor(d.opsadd).some(j => j.k === k)) return toast('Jenis aset itu sudah ada', 'err'); S.opsAset.push({id:uid('a'), kelas:d.opsadd, jenis:k, label:l.trim(), link:'', status:'Belum ada', catatan:'', dibuat:new Date().toISOString()}); await saveAset(d.opsadd, k, {}); return toast(`Ditambahkan · pakai {${k}} di template`); }
+  if (d.ogrp) { OPS.tutup[d.ogrp] = !OPS.tutup[d.ogrp]; store.set('pkt-ops-tutup', OPS.tutup); return renderOps(); }
+  if (d.oitem) { OPS.sel = d.oitem; store.set('pkt-ops-sel', OPS.sel); return renderOps(); }
+  if ('ohid' in d) { OPS.hid = !OPS.hid; return renderOps(); }
+  if ('lmsconn' in d) return lmsConnect(() => { renderOps(); renderLms(); });
+  if ('golms' in d) { LMSX.tab = 'peserta'; location.hash = 'lms'; return; }
+  if ('opsumum' in d) return openOpsUmum();
+  if ('lmstampil' in d) return openLmsTampil();
+  if (d.lmsst) return setLmsStatus(d.lmsst);
+  if (d.asst) { const r = asetRow(OPS.cid, OPS.sel); if (d.asst === 'Tidak dipakai') { if (!liveGuard(OPS.cid, r && r.link)) return; return saveAset(OPS.cid, OPS.sel, {status:'Tidak dipakai', link:''}); } return saveAset(OPS.cid, OPS.sel, {status:r && r.link ? 'Ada' : 'Belum ada'}); }
+  if ('opsadd' in d) { const l = prompt(d.opsadd === '*' ? 'Nama jenis link umum (mis. Grup Alumni)' : 'Nama item untuk kelas ini (mis. Dataset Latihan)'); if (!l || !l.trim()) return; const k = slug(l); if (!k) return; if (jenisFor(d.opsadd).some(j => j.k === k)) return toast('Item itu sudah ada', 'err'); S.opsAset.push({id:uid('a'), kelas:d.opsadd, jenis:k, label:l.trim(), link:'', status:'Belum ada', catatan:'', paket:'', dibuat:new Date().toISOString()}); if (d.opsadd !== '*') { OPS.sel = k; } await saveAset(d.opsadd, k, {}); if (d.opsadd === '*') openOpsUmum(); return toast(`Ditambahkan · pakai {${k}} di template`); }
   if ('tpledit' in d) return openTplForm(d.tpledit);
   if (d.bccopy) { const c = S.classes.find(x => x.id === OPS.cid), tp = opsTemplates().find(x => x.id === d.bccopy); if (!c || !tp) return; const f = bcFill(tp, c); try { await navigator.clipboard.writeText(f.text); toast(f.miss.length ? `Disalin, tapi ${f.miss.length} link masih belum ada: ${f.miss.join(', ')}` : 'Broadcast disalin', f.miss.length ? 'info' : 'ok'); } catch (_) { toast('Gagal menyalin', 'err'); } }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'opsSemua') { OPS.semua = t.checked; return renderOps(); }
-  if (t.id === 'opsJenis') { OPS.jenis = t.value; return renderOps(); }
-  if (t.dataset.aset) { const [cid, k] = t.dataset.aset.split('|'), link = t.value.trim(); return saveAset(cid, k, {link, status:link ? 'Ada' : 'Belum ada'}); }
-  if (t.dataset.asst) { const [cid, k] = t.dataset.asst.split('|'), r = asetRow(cid, k), st = t.value; if (st === 'Ada' && !(r && r.link)) { toast('Tempel link-nya dulu, status otomatis jadi "Ada"', 'info'); return renderOps(); } return saveAset(cid, k, st === 'Ada' ? {status:'Ada'} : {status:st, link:''}); }
+  if (t.id === 'opsKelas') { OPS.cid = t.value; store.set('pkt-ops-cid', OPS.cid); return renderOps(); }
+  if (t.dataset.aset) { const [cid, k] = t.dataset.aset.split('|'), link = t.value.trim(), r = asetRow(cid, k); if ((r && r.link || '') === link) return; if (!liveGuard(cid, r && r.link)) { t.value = r ? r.link : ''; return; } return saveAset(cid, k, {link, status:link ? 'Ada' : 'Belum ada'}); }
+  if (t.dataset.alabel) { const [cid, k] = t.dataset.alabel.split('|'), v = t.value.trim(); if (!v) return renderOps(); return saveAset(cid, k, {label:v}); }
+  if (t.dataset.apaket) { const [cid, k] = t.dataset.apaket.split('|'); return saveAset(cid, k, {paket:t.value.trim()}); }
+});
+
+/* ---------- menu LMS ---------- */
+const LMS_INFO = {
+  'LMS Akses': 'Database peserta × kelas. Webhook Lynk mengisi otomatis. Status "Dicabut" = akses ditutup.',
+  'LMS Peserta': 'Akun peserta. Status "Diblokir" untuk memblokir. Nama Sertifikat bisa diubah di sini.',
+  'LMS Katalog': 'Kartu kelas di Dashboard & Jelajahi Kelas (gaya lynk.id). Isi Kelas ID agar Kategori, Tanggal, dan Narasumber terisi otomatis dari Jadwal. Harga Coret = harga sebelum diskon. Banner kosong = gambar generik otomatis.',
+  'LMS Ebook': 'Akses: Gratis (semua akun) / Kelas (isi Kelas ID) / Paket (isi Paket). Link PDF = Google Drive yang dibagikan "siapa saja yang memiliki link".',
+  'LMS Paket': 'Nama paket Lynk → label di LMS. Kelas ID "*" = semua kelas. Urutan 1 = paket tertinggi.',
+  'LMS Sumber': 'Produk Lynk → Kelas ID. "Kata Kunci Judul Lynk" dicocokkan ke judul produk yang dibeli.',
+  'LMS Pengaturan': 'Nomor WA admin, angka alumni, passcode admin LMS, kunci webhook.',
+  'LMS Progres': 'Progres, skor, presensi, dan nomor sertifikat tiap peserta.',
+  'LMS Sesi': 'Perangkat yang sedang login.', 'LMS Log': 'Catatan aktivitas (400 terakhir).', 'LMS Kelas': 'Tampilan kelas di LMS. Lebih mudah diubah dari Operasional → Tampilan di LMS.'
+};
+const LMS_PIL = {
+  'Status': {'LMS Akses':['Aktif', 'Dicabut'], 'LMS Peserta':['Aktif', 'Diblokir'], 'LMS Sesi':['Aktif', 'Keluar', 'Ditendang', 'Kedaluwarsa']},
+  'Jenis': {'LMS Katalog':['Live Class', 'Rekaman', 'E-course', 'Voucher', 'Promo']}, 'Akses': {'LMS Ebook':['Gratis', 'Kelas', 'Paket']},
+  'Aktif': {'*':['Ya', 'Tidak']}, 'Tampil di Dashboard': {'*':['Ya', 'Tidak']}, 'Tampil di LMS': {'*':['Draft', 'Live', 'Arsip']},
+  'Syarat Sertifikat': {'*':['presensi', 'presensi+posttest', 'tanpa syarat']}, 'Warna': {'*':['ungu', 'kuning', 'hijau', 'abu']}, 'Sumber': {'LMS Akses':['Manual', 'Lynk Webhook', 'Sheet Lynk']}
+};
+const LMS_KOL = {
+  'LMS Akses':['Tanggal Beli', 'Nama', 'Email', 'HP', 'Judul Kelas', 'Paket', 'Sumber', 'Status'], 'LMS Peserta':['Nama', 'Email', 'HP', 'Pekerjaan', 'Instansi', 'Status', 'Punya Password', 'Terakhir Login'],
+  'LMS Progres':['Email', 'Kelas ID', 'Progres %', 'Skor Pretest', 'Skor Posttest', 'Presensi', 'No Sertifikat'], 'LMS Sesi':['Email', 'Perangkat', 'Terakhir Aktif', 'Kedaluwarsa', 'Status'],
+  'LMS Katalog':['Judul', 'Jenis', 'Kategori', 'Tanggal', 'Narasumber', 'Harga', 'Harga Coret', 'Aktif', 'Urutan'], 'LMS Ebook':['Judul', 'Akses', 'Kelas ID', 'Paket', 'Aktif', 'Urutan']
+};
+const LMS_HAPUS = ['LMS Kelas', 'LMS Sumber', 'LMS Paket', 'LMS Ebook', 'LMS Katalog'];
+const LMS_ATUR = [['LMS Paket', 'Paket'], ['LMS Sumber', 'Produk Lynk → kelas'], ['LMS Pengaturan', 'Pengaturan umum'], ['', '— Log & data mentah —'], ['LMS Akses', 'Akses (semua kelas)'], ['LMS Peserta', 'Akun peserta'], ['LMS Progres', 'Progres & sertifikat'], ['LMS Sesi', 'Sesi / perangkat'], ['LMS Log', 'Log aktivitas'], ['LMS Kelas', 'Tampilan kelas (mentah)']];
+function renderLms() {
+  const host = $('#lmsBody'); if (!host || $('#v-lms').hidden) return;
+  $$('#lmsTab button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lmst === LMSX.tab));
+  if (!LMSX.pass) { host.innerHTML = `<div class="card empty"><h4>Hubungkan ke LMS dulu</h4><p>Butuh passcode admin LMS (sekali saja di browser ini).</p><button class="btn pri" data-lmsconn>Hubungkan LMS</button></div>`; return; }
+  if (LMSX.tab === 'peserta') return lmsPeserta(host);
+  if (LMSX.tab === 'katalog') return lmsTabelView(host, LMSX.ktab, `<div class="seg" id="lmsK">${[['LMS Katalog', 'Katalog & promo'], ['LMS Ebook', 'Ebook']].map(([k, l]) => `<button data-lmsk="${k}" aria-pressed="${LMSX.ktab === k}">${l}</button>`).join('')}</div>`);
+  return lmsTabelView(host, LMSX.atab, `<select class="sel" id="lmsA">${LMS_ATUR.map(([k, l]) => k ? `<option value="${k}" ${k === LMSX.atab ? 'selected' : ''}>${l}</option>` : `<option disabled>${l}</option>`).join('')}</select><button class="btn soft sm" data-lmsx="sinkron">Tarik transaksi Lynk</button><button class="btn ghost sm" data-lmsx="cache">Segarkan cache LMS</button>`);
+}
+function lmsPeserta(host) {
+  const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')), nos = noMap();
+  if (!list.find(c => c.id === OPS.cid)) OPS.cid = (list[0] || {}).id || '';
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c) { host.innerHTML = '<div class="card empty"><h4>Belum ada kelas</h4></div>'; return; }
+  lmsLoadKelas(c.id);
+  const inf = LMSX.info[c.id], rk = inf && inf.ringkas, q = LMSX.pq.toLowerCase();
+  const rows = inf && inf.peserta ? inf.peserta.filter(p => !q || [p.nama, p.email, p.hp, p.paket].join(' ').toLowerCase().includes(q)) : null;
+  const yes = b => b ? '<span class="okk">✓</span>' : '<span class="muted">–</span>';
+  host.innerHTML = `<div class="card opsbar"><div class="obrow"><select class="sel obk" id="lmsKelas">${list.map(k => `<option value="${k.id}" ${k.id === c.id ? 'selected' : ''}>${nos.get(k.id)}. ${esc(k.judul.replace(/^Masterclass\s*/i, ''))}${LMSX.status[k.id] ? ' · ' + LMSX.status[k.id] : ''}</option>`).join('')}</select><button class="btn pri sm" data-lmsx="akses">+ Beri akses</button></div>
+    <div class="obdash"><div><small>Peserta aktif</small><b>${rk ? rk.peserta : '…'}</b></div><div><small>Sudah login</small><b>${rk ? rk.login : '…'}</b></div><div><small>Presensi</small><b>${rk ? rk.presensi : '…'}</b></div><div><small>Sertifikat</small><b>${rk ? rk.sertifikat : '…'}</b></div></div></div>
+    <div class="card opsc"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><h3>Database peserta</h3><div style="display:flex;gap:8px"><input class="lmsq" id="lmsPq" type="search" placeholder="Cari nama, email, HP…" value="${esc(LMSX.pq)}"><button class="btn sec sm" data-lmsx="salin">Salin daftar</button></div></div>
+    ${inf && inf.err ? `<p class="tbad" style="margin-top:12px">${esc(inf.err)}</p>` : !rows ? '<p class="muted" style="margin-top:12px">Memuat…</p>' : !rows.length ? '<p class="muted" style="margin-top:12px">Belum ada peserta di kelas ini.</p>' : `<div style="overflow:auto;margin-top:12px"><table class="jt"><thead><tr><th>Peserta</th><th>Paket</th><th>Akses</th><th>Login</th><th>Progres</th><th>Presensi</th><th>Sertifikat</th><th></th></tr></thead><tbody>${rows.map((p, i) => `<tr class="${/dicabut/i.test(p.status) ? 'off' : ''}"><td><b>${esc(p.nama || '—')}</b><div class="muted" style="font-size:11.5px">${esc(p.email)}${p.hp ? ' · ' + esc(p.hp) : ''}</div></td><td>${esc(p.paket || '—')}</td><td><span class="chip ${/dicabut/i.test(p.status) ? 'bad' : 'ok'}">${esc(p.status)}</span><div class="muted" style="font-size:11px">${esc(p.sumber)} ${esc(p.beli)}</div></td><td>${yes(p.login)}</td><td>${p.progres}%</td><td>${yes(p.presensi)}</td><td style="font-family:ui-monospace,Menlo,monospace;font-size:11px">${esc(p.sertifikat || '–')}</td>
+      <td><select class="sel" data-pact="${i}" aria-label="Aksi"><option value="">Aksi…</option><option value="cabut">${/dicabut/i.test(p.status) ? 'Aktifkan lagi' : 'Cabut akses'}</option>${p.akun ? '<option value="sesi">Keluarkan semua perangkat</option><option value="pw">Reset password</option>' : ''}</select></td></tr>`).join('')}</tbody></table></div>`}</div>`;
+  LMSX.rows = rows;
+}
+async function lmsTabelView(host, tab, kontrol) {
+  const draw = () => {
+    const j = LMSX.tbl[tab], q = LMSX.q.toLowerCase();
+    const kol = j ? (LMS_KOL[tab] || j.header.slice(0, 7)) : [];
+    const rows = j ? j.rows.slice().reverse().filter(r => !q || JSON.stringify(r).toLowerCase().includes(q)) : [];
+    const kunci = j && j.rows.find(r => r['Kunci'] === 'WEBHOOK_KEY');
+    host.innerHTML = `<div class="card opsc"><div class="lmsctl">${kontrol}<input class="lmsq" id="lmsQ" type="search" placeholder="Cari…" value="${esc(LMSX.q)}">${tab !== 'LMS Log' ? '<button class="btn pri sm" data-lmsrow="">+ Tambah</button>' : ''}</div>
+      <p class="sub" style="margin-top:10px">${esc(LMS_INFO[tab] || '')}</p>
+      ${kunci ? `<div class="lmswh"><b>URL webhook Lynk</b> <span class="muted">(rahasia, jangan dibagikan)</span><code>${esc(settings.url + '?lynk=' + kunci['Nilai'])}</code></div>` : ''}
+      ${!j ? '<p class="muted" style="margin-top:12px">Memuat…</p>' : `<div style="overflow:auto;margin-top:12px;max-height:68vh"><table class="jt"><thead><tr>${kol.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 400).map(r => `<tr ${tab !== 'LMS Log' ? `data-lmsrow="${r._r}" class="clk"` : ''}>${kol.map(k => `<td>${esc(String(r[k] ?? '').slice(0, 90))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${kol.length}" class="muted">Kosong</td></tr>`}</tbody></table></div>`}</div>`;
+  };
+  draw();
+  if (!LMSX.tbl[tab]) { try { LMSX.tbl[tab] = await lmsCall('adm_tabel', {tab}); } catch (e) { host.innerHTML = `<div class="card opsc"><p class="tbad">${esc(e.message)}</p></div>`; return; } if (!$('#v-lms').hidden) draw(); }
+}
+function lmsCurTab() { return LMSX.tab === 'katalog' ? LMSX.ktab : LMSX.atab; }
+function lmsForm(tab, row) {
+  const j = LMSX.tbl[tab]; if (!j) return;
+  const h = j.header.filter(k => k && !['Punya Password', 'Dibuat', 'Diperbarui', 'Terakhir Login'].includes(k));
+  const inp = (k, v) => { const p = LMS_PIL[k] && (LMS_PIL[k][tab] || LMS_PIL[k]['*']); v = v ?? '';
+    if (p) return `<select data-lf="${esc(k)}"><option value=""></option>${p.map(o => `<option ${String(v) === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+    if (k === 'Kelas ID') return `<input data-lf="${esc(k)}" value="${esc(v)}" list="lmsDlK"><datalist id="lmsDlK"><option value="*">Semua kelas</option>${S.classes.map(c => `<option value="${esc(c.id)}">${esc(c.judul)}</option>`).join('')}</datalist>`;
+    return String(v).length > 80 || k === 'Deskripsi' ? `<textarea data-lf="${esc(k)}">${esc(v)}</textarea>` : `<input data-lf="${esc(k)}" value="${esc(v)}">`; };
+  openModal(`<div class="mh"><div><h3>${row ? 'Ubah data' : 'Tambah data'}</h3><p>${esc(LMS_ATUR.concat([['LMS Katalog', 'Katalog'], ['LMS Ebook', 'Ebook']]).find(x => x[0] === tab)[1])}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb">${h.map(k => `<div class="fld"><label>${esc(k)}</label>${inp(k, row ? row[k] : '')}</div>`).join('')}</div>
+    <div class="mf">${row && LMS_HAPUS.includes(tab) ? '<button class="btn ghost" id="lfDel" style="margin-right:auto;color:var(--bad)">Hapus</button>' : ''}<button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="lfGo">Simpan</button></div>`);
+  const after = () => { closeModal(); delete LMSX.tbl[tab]; LMSX.info = {}; renderLms(); };
+  $('#lfGo').onclick = async () => { const data = {}; $$('[data-lf]').forEach(x => data[x.dataset.lf] = x.value); $('#lfGo').disabled = true;
+    try { await lmsCall('adm_simpan', {tab, row:data, _r:row ? row._r : undefined, _kunci:row ? row[j.header[0]] : undefined}); toast('Tersimpan'); after(); } catch (e) { $('#lfGo').disabled = false; toast(e.message, 'err'); } };
+  if ($('#lfDel')) $('#lfDel').onclick = async () => { if (!confirm('Hapus baris ini?')) return; try { await lmsCall('adm_hapus', {tab, _r:row._r, _kunci:row[j.header[0]]}); toast('Dihapus', 'info'); after(); } catch (e) { toast(e.message, 'err'); } };
+}
+function lmsBeriAkses() {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
+  openModal(`<div class="mh"><div><h3>Beri akses manual</h3><p>${esc(c.judul)}. Peserta masuk LMS pakai email/HP ini.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><div class="fld"><label>Nama</label><input data-ba="Nama"></div><div class="g2"><div class="fld"><label>Email</label><input data-ba="Email" type="email"></div><div class="fld"><label>No. HP</label><input data-ba="HP"></div></div><div class="fld"><label>Paket</label><input data-ba="Paket" placeholder="mis. Professional / Exclusive"></div></div>
+    <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="baGo">Beri akses</button></div>`);
+  $('#baGo').onclick = async () => { const row = {'Kelas ID':c.id, 'Sumber':'Manual', 'Status':'Aktif'}; $$('[data-ba]').forEach(x => row[x.dataset.ba] = x.value.trim());
+    if (!row.Email && !row.HP) return toast('Isi email atau HP', 'err'); $('#baGo').disabled = true;
+    try { await lmsCall('adm_simpan', {tab:'LMS Akses', row}); closeModal(); toast('Akses dibuka'); lmsLoadKelas(c.id, true); } catch (e) { $('#baGo').disabled = false; toast(e.message, 'err'); } };
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-lmst],[data-lmsk],[data-lmsrow],[data-lmsx]'); if (!t) return;
+  const d = t.dataset;
+  if (d.lmst) { LMSX.tab = d.lmst; LMSX.q = ''; return renderLms(); }
+  if (d.lmsk) { LMSX.ktab = d.lmsk; LMSX.q = ''; return renderLms(); }
+  if ('lmsrow' in d) { const tab = lmsCurTab(), j = LMSX.tbl[tab]; return lmsForm(tab, d.lmsrow ? j.rows.find(r => String(r._r) === d.lmsrow) : null); }
+  if (d.lmsx === 'akses') return lmsBeriAkses();
+  if (d.lmsx === 'salin') { const rows = LMSX.rows || []; try { await navigator.clipboard.writeText(['Nama\tEmail\tHP\tPaket\tStatus\tPresensi\tSertifikat', ...rows.map(p => [p.nama, p.email, p.hp, p.paket, p.status, p.presensi ? 'Ya' : 'Belum', p.sertifikat].join('\t'))].join('\n')); toast('Disalin, tempel ke Sheet'); } catch (_) { toast('Gagal menyalin', 'err'); } return; }
+  if (d.lmsx === 'sinkron' || d.lmsx === 'cache') { t.disabled = true; try { await lmsCall(d.lmsx === 'sinkron' ? 'adm_sinkron' : 'adm_bersih_cache'); toast(d.lmsx === 'sinkron' ? 'Transaksi Lynk ditarik' : 'Cache LMS disegarkan'); LMSX.tbl = {}; LMSX.info = {}; renderLms(); } catch (er) { toast(er.message, 'err'); } t.disabled = false; }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'lmsKelas') { OPS.cid = t.value; store.set('pkt-ops-cid', OPS.cid); LMSX.pq = ''; return renderLms(); }
+  if (t.id === 'lmsA') { LMSX.atab = t.value; LMSX.q = ''; return renderLms(); }
+  if (t.dataset.pact !== undefined && t.value) {
+    const p = (LMSX.rows || [])[+t.dataset.pact], act = t.value; t.value = ''; if (!p) return;
+    try {
+      if (act === 'cabut') { const buka = /dicabut/i.test(p.status); if (!confirm(`${buka ? 'Aktifkan lagi' : 'Cabut'} akses ${p.nama || p.email}?`)) return; await lmsCall('adm_simpan', {tab:'LMS Akses', row:{Status:buka ? 'Aktif' : 'Dicabut'}, _r:p._r, _kunci:p._kunci}); }
+      if (act === 'sesi') { if (!confirm(`Keluarkan ${p.email} dari semua perangkat?`)) return; await lmsCall('adm_sesi_hapus', {email:p.email}); }
+      if (act === 'pw') { if (!confirm(`Hapus password ${p.email}? Peserta masuk lewat "Sudah membeli kelas" lalu membuat password baru.`)) return; await lmsCall('adm_reset_password', {email:p.email}); }
+      toast('Selesai'); lmsLoadKelas(OPS.cid, true);
+    } catch (er) { toast(er.message, 'err'); }
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'lmsQ' || e.target.id === 'lmsPq') { const id = e.target.id, v = e.target.value; if (id === 'lmsQ') LMSX.q = v; else LMSX.pq = v; clearTimeout(timers.lmsq); timers.lmsq = setTimeout(() => { renderLms(); const x = $('#' + id); if (x) { x.focus(); x.setSelectionRange(v.length, v.length); } }, 250); }
 });
 
 /* CPR reader — membaca screenshot laporan CPR Meta Ads tanpa AI.
@@ -5181,7 +5466,10 @@ document.addEventListener('drop', e => { const c = cellAt(e); $$('.mc.drop').for
 /* =====================================================================
    ROUTER & BOOT
    ===================================================================== */
-const VIEWS = ['home','narasumber','topik','jadwal','cpr','daftar','finance','tor','brief','core','ops'];
+const VIEWS = ['home','narasumber','topik','jadwal','cpr','daftar','finance','tor','brief','core','ops','lms'];
+const OPS_VIEWS = ['ops','lms'];
+function setOpsNav(on) { $('#pill').classList.toggle('ops-on', on); $('#opsBtn').setAttribute('aria-expanded', on); }
+$('#opsBtn').addEventListener('click', () => { const on = !$('#pill').classList.contains('ops-on'); setOpsNav(on); if (on) { setProd(false); setMkt(false); } });
 const PROD_VIEWS = ['narasumber','topik','tor'];
 function setProd(on) { $('#pill').classList.toggle('prod-on', on); $('#prodBtn').setAttribute('aria-expanded', on); }
 $('#prodBtn').addEventListener('click', () => setProd(!$('#pill').classList.contains('prod-on')));
@@ -5203,9 +5491,11 @@ function route() {
   $$('#pill a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#prodBtn').classList.toggle('cur', PROD_VIEWS.includes(v)); if (PROD_VIEWS.includes(v)) { setProd(true); setMkt(false); }
   $('#mktBtn').classList.toggle('cur', MKT_VIEWS.includes(v)); if (MKT_VIEWS.includes(v)) { setMkt(true); setProd(false); }
+  $('#opsBtn').classList.toggle('cur', OPS_VIEWS.includes(v)); setOpsNav(OPS_VIEWS.includes(v)); if (OPS_VIEWS.includes(v)) { setMkt(false); setProd(false); }
   closePop(); scrollTo({top:0});
   if (v === 'core') renderCore();
   if (v === 'ops') renderOps();
+  if (v === 'lms') renderLms();
   if (v === 'daftar') renderDaftar();
   if (v === 'finance') renderFinance();
   if (v === 'tor') renderTor();
