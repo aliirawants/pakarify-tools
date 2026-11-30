@@ -3803,7 +3803,7 @@ function lmsConnect(after) {
     try { await lmsCall('adm_masuk'); store.set('pkt-lms-pass', LMSX.pass); closeModal(); toast('Terhubung ke LMS'); LMSX.info = {}; after && after(); }
     catch (e) { $('#lmsPo').textContent = e.message; }
   };
-  $('#lmsPgo').onclick = go; $('#lmsP').onkeydown = e => e.key === 'Enter' && go();
+  $('#lmsPgo').onclick = go; $('#lmsP').onkeydown = e => { if (e.key === 'Enter') go(); };
 }
 async function lmsLoadKelas(cid, force) {
   if (!LMSX.pass || !cid || LMSX.busy[cid]) return;
