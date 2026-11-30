@@ -3849,6 +3849,7 @@ const ASET_JENIS = [
   {k:'benefit', l:'Benefit Materi, Notulensi & E-Certificate', g:'Pasca Kelas'},
   {k:'ebook', l:'E-book', g:'Benefit Tambahan'},
   {k:'voucher', l:'Voucher Kelas Berikutnya', g:'Benefit Tambahan'},
+  {k:'dokumentasi', l:'Dokumentasi Kelas', g:'Benefit Tambahan', opt:1},
   {k:'ecourse', l:'Link E-course', g:'Benefit Tambahan'},
   {k:'feedback', l:'Rekap Feedback Peserta', g:'Recap Kelas', nolms:1},
 ];
@@ -4422,7 +4423,7 @@ function brandLink(url, jenis) {
   const u = String(url || '').toLowerCase();
   if (/youtu/.test(u)) return 'yt'; if (/chat\.whatsapp|wa\.me|whatsapp/.test(u)) return 'wa'; if (/zoom\.us/.test(u)) return 'zoom';
   if (/forms\.gle|docs\.google\.com\/forms/.test(u)) return 'form'; if (/drive\.google|docs\.google/.test(u)) return 'drive'; if (/s\.id\//.test(u)) return 'sid'; if (/lynk\.id/.test(u)) return 'lynk';
-  return {grup:'wa', zoom:'zoom', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', feedback:'form', qna:'form', materi:'drive', modul:'drive', benefit:'drive', ebook:'book', voucher:'gift', ecourse:'yt'}[jenis] || 'link';
+  return {grup:'wa', zoom:'zoom', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', feedback:'form', qna:'form', materi:'drive', modul:'drive', benefit:'drive', ebook:'book', voucher:'gift', ecourse:'yt', dokumentasi:'drive'}[jenis] || 'link';
 }
 const waUrl = hp => 'https://wa.me/' + String(hp || '').replace(/\D/g, '').replace(/^0/, '62');
 const LMS_INFO = {
