@@ -6223,6 +6223,31 @@ function snHtml(c) {
     <div class="cv-bot2"><div class="cv-terbit" style="margin:0;text-align:center">Diterbitkan ${esc(c.terbit)} · Pakarify · pakarify.com</div></div></div></div>`;
   return p1 + p2;
 }
+  // lapisan teks tak terlihat + link di atas gambar sertifikat, supaya teks PDF bisa dipilih/dicari dan QR bisa diklik
+function snLapisData(el, url) {
+    var base = el.getBoundingClientRect(), k = 297 / base.width, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, out = [], links = [];
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue; if (!t || !t.trim() || !n.parentElement || n.parentElement.closest('svg')) continue;
+      var st = getComputedStyle(n.parentElement); if (st.visibility === 'hidden' || st.display === 'none') continue;
+      var fs = parseFloat(st.fontSize) || 12, bold = Number(st.fontWeight) >= 600, re = /\S+/g, m, cur = null;
+      while ((m = re.exec(t))) {
+        var r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+        var b = r.getBoundingClientRect(); if (!b.width) continue;
+        if (cur && Math.abs(b.top - cur.t) < fs * 0.5) { cur.s += ' ' + m[0]; cur.r = b.right; }
+        else { cur = {s: m[0], l: b.left, r: b.right, t: b.top, b: b.bottom, fs: fs, bold: bold}; out.push(cur); }
+      }
+    }
+    Array.prototype.forEach.call(el.querySelectorAll('.cv-qr'), function (q) { var b = q.getBoundingClientRect(); if (url) links.push({x: (b.left - base.left) * k, y: (b.top - base.top) * k, w: b.width * k, h: b.height * k, url: url}); });
+    return {k: k, base: base, baris: out, links: links};
+  }
+function snLapisTulis(pdf, d) {
+    d.baris.forEach(function (l) {
+      pdf.setFont('helvetica', l.bold ? 'bold' : 'normal'); pdf.setFontSize(l.fs * d.k * 72 / 25.4);
+      var x = (l.l - d.base.left) * d.k, y = (l.b - d.base.top) * d.k - l.fs * d.k * 0.25, wmm = (l.r - l.l) * d.k, tw = pdf.getTextWidth(l.s);
+      pdf.text(l.s, x, y, {renderingMode: 'invisible', charSpace: l.s.length > 1 ? (wmm - tw) / (l.s.length - 1) : 0});
+    });
+    d.links.forEach(function (a) { pdf.link(a.x, a.y, a.w, a.h, {url: a.url}); });
+  }
 function snSkala() { const w = $('#snPrev'); if (!w) return; const s = Math.min(1, (w.parentElement.clientWidth - 4) / 1123); $$('#snPrev .cert').forEach(el => { el.style.transform = `scale(${s})`; el.style.marginBottom = (18 - 794 * (1 - s)) + 'px'; }); }
 function renderSertNara() {
   const host = $('#snPrev'); if (!host || $('#v-sertnara').hidden) return;
@@ -6249,9 +6274,10 @@ document.addEventListener('click', async e => {
     const pdf = new window.jspdf.jsPDF({orientation:'landscape', unit:'mm', format:'a4', compress:true}), els = $$('#snPrev .cert');
     for (let i = 0; i < els.length; i++) {
       const el = els[i], t = el.style.transform, mb = el.style.marginBottom; el.style.transform = 'none'; el.style.marginBottom = '0';
+      const lap = snLapisData(el, '');
       const cv = await html2canvas(el, {scale:2, useCORS:true, backgroundColor:'#ffffff', width:1123, height:794, windowWidth:1400});
       el.style.transform = t; el.style.marginBottom = mb;
-      if (i) pdf.addPage('a4', 'landscape'); pdf.addImage(cv.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, 297, 210);
+      if (i) pdf.addPage('a4', 'landscape'); pdf.addImage(cv.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, 297, 210); snLapisTulis(pdf, lap);
     }
     pdf.save(`Sertifikat Narasumber - ${d.nama} - ${d.judul}.pdf`); toast('PDF sertifikat narasumber diunduh');
   } catch (er) { toast('Gagal membuat PDF: ' + (er.message || er), 'err'); }
