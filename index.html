@@ -979,7 +979,7 @@ select.ua{padding:4px 22px 4px 8px;min-width:0}
 .pvh{display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}.pvh small{font-weight:700;text-transform:none;letter-spacing:0;color:var(--blue-d)}
 .pvp{background:#fff;border-radius:16px;padding:12px;box-shadow:0 10px 24px -16px rgba(15,23,42,.4);border:1px solid var(--line)}
 .pvsel{padding:3px 24px 3px 8px!important;font-size:11px!important;text-transform:none;letter-spacing:0}
-.pvfloat{position:absolute;z-index:20;margin:0!important}
+.pvf.pvfloat{position:absolute;z-index:20;margin:0!important}
 .pvmode{display:flex;justify-content:center;margin:0 auto 10px;width:max-content}.pvmode button{padding:5px 12px;font-size:11.5px}
 .oeg.desk{grid-template-columns:1fr}.oeg.desk .pv{max-width:none}
 .pvf.desk{width:100%;height:auto;aspect-ratio:1280/800;border-radius:14px;border-width:6px}
@@ -4090,6 +4090,8 @@ function opsPvMount(c) {
   requestAnimationFrame(opsPvPos);
 }
 window.addEventListener('resize', () => requestAnimationFrame(opsPvPos));
+window.addEventListener('scroll', () => requestAnimationFrame(opsPvPos), {passive:true});
+if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(opsPvPos)).observe(document.body);
 window.addEventListener('hashchange', () => setTimeout(opsPvPos, 60));
 document.addEventListener('click', e => { if (e.target.closest('[data-ogrp],[data-ohid]')) setTimeout(opsPvPos, 30); });
 function opsPvUlang() { if (!PV.el) return; const c = S.classes.find(x => x.id === OPS.cid); if (!c) return; const u = LMS_URL + opsPvPath(c) + '/~' + (++PV.n); try { PV.el.contentWindow.location.replace(u); } catch (_) { PV.el.src = u; } }
