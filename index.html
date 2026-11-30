@@ -980,6 +980,9 @@ select.ua{padding:4px 22px 4px 8px;min-width:0}
 .pvp{background:#fff;border-radius:16px;padding:12px;box-shadow:0 10px 24px -16px rgba(15,23,42,.4);border:1px solid var(--line)}
 .pvsel{padding:3px 24px 3px 8px!important;font-size:11px!important;text-transform:none;letter-spacing:0}
 .pvfloat{position:absolute;z-index:20;margin:0!important}
+.pvmode{display:flex;justify-content:center;margin:0 auto 10px;width:max-content}.pvmode button{padding:5px 12px;font-size:11.5px}
+.oeg.desk{grid-template-columns:1fr}.oeg.desk .pv{max-width:none}
+.pvf.desk{width:100%;height:auto;aspect-ratio:1280/800;border-radius:14px;border-width:6px}
 .pvf{width:242px;height:472px;margin:0 auto;border-radius:26px;overflow:hidden;border:6px solid #1F1640;background:#F6F4FF;box-shadow:0 18px 36px -18px rgba(31,22,64,.6);position:relative}
 .pvif{width:390px;height:762px;border:0;transform:scale(.62);transform-origin:0 0;display:block;background:#fff}
 .pvb{display:flex;gap:6px;justify-content:center;margin-top:10px}
@@ -3955,7 +3958,7 @@ function opsEditor(c, j) {
       <div class="autoa">${formTerhubung ? `<a class="btn sec sm" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/${esc(r.catatan.slice(5))}/edit">${bi('form', 'sm')} Edit form</a><button class="btn pri sm" data-frespon="${j.k}">👥 Lihat yang mengisi</button>` : `<button class="btn pri sm" data-fauto="${j.k}">⚡ Buat otomatis</button>`}</div></div><div id="fResp"></div>` : '';
   const grup = j.k === 'grup' && !skip ? (() => { const rk = LMSX.info[c.id] && LMSX.info[c.id].ringkas; return `<div class="auto">${bi('wa', 'md')}<div><b>${rk ? `${rk.grup || 0} dari ${rk.peserta} peserta sudah klik "Gabung grup"` : 'Pelacakan grup WhatsApp'}</b><p>Dihitung dari klik tombol gabung di LMS (lihat daftar di LMS → Per Kelas). WhatsApp tidak mengizinkan grup dibuat atau anggotanya dibaca otomatis tanpa WhatsApp Business API berbayar.</p></div><div class="autoa"><button class="btn sec sm" data-golms>Lihat peserta</button></div></div>`; })() : '';
   const sid = v.state === 'ok' && !/s\.id\//.test(v.link) && v.src === 'kelas' ? `<button class="btn ghost sm" data-fsid="${j.k}" title="Singkat ke s.id">${bi('sid', 'sm')} Singkat ke s.id</button>` : '';
-  return `<div class="card opsed"><div class="oeg"><div class="oem">
+  return `<div class="card opsed"><div class="${oegCls()}"><div class="oem">
     <div class="oeh"><div style="display:flex;gap:12px;align-items:flex-start">${bi(brandLink(v.link, j.k), 'lg')}<div><span class="chip">${esc(j.g)}</span><h3>${esc((r && r.label) || j.l)}</h3><p class="sub">${ket} Isian broadcast: <code>{${esc(j.k)}}</code></p></div></div>${opsIc(v)}</div>
     <div class="seg oest" role="group"><button data-asst="Pakai" aria-pressed="${!skip}">Dipakai</button><button data-asst="Tidak dipakai" aria-pressed="${skip}">Tidak dipakai</button></div>
     ${skip ? '<p class="muted" style="font-size:13px">Kelas ini tidak punya item ini. Tidak ditanyakan di broadcast dan tidak tampil di LMS.</p>' : `
@@ -3970,7 +3973,7 @@ function opsKurikulum(c) {
   if (!k) return `<div class="card opsed"><p class="muted">Memuat data LMS…</p></div>`;
   if (!OPS.kur || OPS.kur.id !== c.id) OPS.kur = {id:c.id, modul:JSON.parse(JSON.stringify((k.kurikulum && k.kurikulum.modul) || [])), tujuan:(k.kurikulum && k.kurikulum.tujuan) || [], ubah:false};
   const K = OPS.kur, sumber = {manual:'Diedit manual', TOR:'Otomatis dari TOR', 'Brief LP':'Otomatis dari Brief LP'}[k.kurSumber] || 'Belum ada';
-  return `<div class="card opsed"><div class="oeg"><div class="oem"><div class="oeh"><div style="display:flex;gap:12px;align-items:flex-start">${bi('book', 'lg')}<div><span class="chip">Isi kelas di LMS</span><h3>Kurikulum & tampilan</h3><p class="sub">Yang dilihat peserta di halaman kelas. Tanggal tampil dengan hari: <b>${esc(k.tanggal)}</b></p></div></div><span class="chip ${k.kurSumber === 'manual' ? 'warn' : k.kurSumber ? 'ok' : 'bad'}">${esc(sumber)}</span></div>
+  return `<div class="card opsed"><div class="${oegCls()}"><div class="oem"><div class="oeh"><div style="display:flex;gap:12px;align-items:flex-start">${bi('book', 'lg')}<div><span class="chip">Isi kelas di LMS</span><h3>Kurikulum & tampilan</h3><p class="sub">Yang dilihat peserta di halaman kelas. Tanggal tampil dengan hari: <b>${esc(k.tanggal)}</b></p></div></div><span class="chip ${k.kurSumber === 'manual' ? 'warn' : k.kurSumber ? 'ok' : 'bad'}">${esc(sumber)}</span></div>
     <div class="g2"><div class="fld"><label>Judul di LMS</label><input id="kuJ" placeholder="${esc(k.judul)}" value=""></div><div class="fld"><label>Syarat sertifikat</label><div class="seg" id="kuS">${['presensi', 'presensi+posttest', 'tanpa syarat'].map(o => `<button type="button" data-sv="${o}" aria-pressed="${(k.syarat || 'presensi') === o}">${o}</button>`).join('')}</div></div></div>
     <div class="fld"><label>Deskripsi singkat</label><textarea id="kuD" style="min-height:70px">${esc(k.deskripsi || '')}</textarea></div>
     <div class="fld"><label>Banner (URL gambar, opsional)</label><input id="kuB" value="${esc(k.banner || '')}"></div>
@@ -4058,10 +4061,11 @@ document.addEventListener('change', e => {
 
 /* ---------- Pratinjau LMS asli (iframe pakarify.com/course, mode pratinjau admin) ---------- */
 const LMS_URL = 'https://pakarify.com/course/';
-const PV = {el:null, paket:store.get('pkt-pv-paket', ''), n:0};
+const PV = {el:null, paket:store.get('pkt-pv-paket', ''), n:0, mode:store.get('pkt-pv-mode', 'hp')};
+const oegCls = () => PV.mode === 'desk' && LMSX.pass ? 'oeg desk' : 'oeg';
 function opsPvSlot() {
   if (!LMSX.pass) return `<div class="pv"><div class="pvh"><span>Pratinjau LMS</span></div><p class="muted" style="font-size:12.5px">Hubungkan LMS untuk melihat pratinjau.</p><button class="btn pri sm" data-lmsconn>Hubungkan LMS</button></div>`;
-  return `<div class="pv"><div class="pvh"><span>Pratinjau LMS peserta</span><select class="sel pvsel" id="pvPaket" title="Lihat sebagai paket">${[['', 'Semua paket'], ['Professional', 'Professional'], ['Exclusive', 'Exclusive']].map(([v, l]) => `<option value="${v}" ${PV.paket === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div class="pvf" id="pvSlot"></div><div class="pvb"><button class="btn sec xs" data-pv="ulang">↻ Muat ulang</button><button class="btn pri xs" data-pv="besar">Buka besar</button></div></div>`;
+  return `<div class="pv"><div class="pvh"><span>Pratinjau LMS peserta</span><select class="sel pvsel" id="pvPaket" title="Lihat sebagai paket">${[['', 'Semua paket'], ['Professional', 'Professional'], ['Exclusive', 'Exclusive']].map(([v, l]) => `<option value="${v}" ${PV.paket === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div class="seg pvmode">${[['hp', '📱 HP'], ['desk', '🖥 Desktop']].map(([k, l]) => `<button data-pvm="${k}" aria-pressed="${PV.mode === k}">${l}</button>`).join('')}</div><div class="pvf ${PV.mode === 'desk' ? 'desk' : ''}" id="pvSlot"></div><div class="pvb"><button class="btn sec xs" data-pv="ulang">↻ Muat ulang</button><button class="btn pri xs" data-pv="besar">Buka besar</button></div></div>`;
 }
 function opsPvPath(c) {
   const sel = OPS.sel === '_kur' ? '' : '/materi/' + encodeURIComponent(OPS.sel);
@@ -4072,7 +4076,10 @@ function opsPvPos() {
   if (!PV.wrap) return; const slot = $('#pvSlot');
   if (!slot || $('#v-ops').hidden || $('#modal').classList.contains('on') && false) { PV.wrap.style.display = 'none'; return; }
   const r = slot.getBoundingClientRect(); if (!r.width) { PV.wrap.style.display = 'none'; return; }
-  Object.assign(PV.wrap.style, {display:'block', top:(r.top + scrollY) + 'px', left:(r.left + scrollX) + 'px'});
+  const desk = PV.mode === 'desk', W = desk ? 1280 : 390, sc = (r.width - 12) / W;
+  Object.assign(PV.wrap.style, {display:'block', top:(r.top + scrollY) + 'px', left:(r.left + scrollX) + 'px', width:r.width + 'px', height:r.height + 'px'});
+  PV.wrap.classList.toggle('desk', desk);
+  Object.assign(PV.el.style, {width:W + 'px', height:((r.height - 12) / sc) + 'px', transform:`scale(${sc})`});
 }
 function opsPvMount(c) {
   const slot = $('#pvSlot'); if (!slot || !c) { opsPvPos(); return; }
@@ -4092,6 +4099,7 @@ window.addEventListener('message', e => {
 });
 document.addEventListener('change', e => { if (e.target.id === 'pvPaket') { PV.paket = e.target.value; store.set('pkt-pv-paket', PV.paket); const c = S.classes.find(x => x.id === OPS.cid); opsPvMount(c); } });
 document.addEventListener('click', e => {
+  const m = e.target.closest('[data-pvm]'); if (m) { PV.mode = m.dataset.pvm; store.set('pkt-pv-mode', PV.mode); return renderOps(); }
   const t = e.target.closest('[data-pv]'); if (!t) return;
   if (t.dataset.pv === 'ulang') return opsPvUlang();
   const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
