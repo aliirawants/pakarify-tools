@@ -1518,7 +1518,7 @@ select.ua{padding:4px 22px 4px 8px;min-width:0}
   <div class="wrap">
     <div class="vhead">
       <div><h1>LMS <em>Pakarify</em></h1><p>Manajemen user, peserta per kelas, katalog &amp; ebook, dan otomasi LMS pakarify.com/course.</p></div>
-      <div class="acts"><div class="seg" id="lmsTab"><button data-lmst="user" aria-pressed="true">Manajemen User</button><button data-lmst="peserta" aria-pressed="false">Per Kelas</button><button data-lmst="katalog" aria-pressed="false">Katalog &amp; Ebook</button><button data-lmst="atur" aria-pressed="false">Pengaturan</button></div></div>
+      <div class="acts"><div class="seg" id="lmsTab"><button data-lmst="user" aria-pressed="true">Manajemen User</button><button data-lmst="peserta" aria-pressed="false">Per Kelas</button><button data-lmst="katalog" aria-pressed="false">Katalog &amp; Ebook</button><button data-lmst="order" aria-pressed="false">Order</button><button data-lmst="atur" aria-pressed="false">Pengaturan</button></div></div>
     </div>
     <div id="lmsBody"></div>
   </div>
@@ -2907,7 +2907,8 @@ const FAQ_KL = [
   {q:'Pemula bisa ikut?', a:'Bisa. Materi dimulai dari dasar dan dipraktikkan langkah demi langkah bersama narasumber.'},
   {q:'Software apa yang perlu disiapkan?', a:'Panduan instalasi dan dataset latihan dikirim lewat grup WhatsApp peserta sebelum kelas dimulai.'},
   {q:'Apakah dapat sertifikat?', a:'Ya, e-certificate dikirim setelah kelas selesai.'},
-  {q:'Bagaimana cara daftarnya?', a:'Pilih paket, isi formulir pendaftaran, lalu ikuti instruksi pembayaran. Konfirmasi dikirim ke WhatsApp kamu.'},
+  {q:'Bagaimana cara daftarnya?', a:'Pilih paket, masuk dengan Google atau isi email dan WhatsApp, lalu bayar lewat QRIS, GoPay, atau virtual account. Akun ruang kelas langsung aktif setelah pembayaran berhasil.'},
+  {q:'Bisa daftar untuk tim atau kantor?', a:'Bisa. Pilih Daftar Kolektif, isi email dan WhatsApp tiap peserta, lalu satu orang membayar untuk semua. Invoice atas nama instansi terbit otomatis. Butuh faktur, kuitansi resmi, atau bayar tempo? Chat admin.'},
 ];
 let BF = null;   // {cid, type, all:{ecourse, kelas}, d, edit, fromDraft, judul}
 const bfC = () => BF && S.classes.find(x => x.id === BF.cid);
@@ -3050,12 +3051,16 @@ ISI YANG DIBUTUHKAN
 - outputs: TEPAT 5 hasil kerja. judul maks 6 kata, deskripsi maks 22 kata, visual = arahan gambar untuk desainer maks 25 kata (apa yang tampil, mis. "screenshot heatmap pelanggan di QGIS lengkap dengan legenda").
 - cocok: 4 poin, lanjutan dari kalimat "Cocok jika kamu ..." (maks 14 kata, tanpa mengulang frasa itu).
 - kurang: 3 poin, lanjutan dari kalimat "Kurang cocok jika kamu ..." (maks 14 kata).
-- narsum: bullets = 4 kredensial singkat (maks 14 kata), profil = 2–3 kalimat (maks 60 kata).${ec ? '\n- lanjutan: usulan materi lanjutan yang logis setelah e-course ini (judul maks 8 kata, deskripsi maks 22 kata).' : `\n- cek: TEPAT ${((t && t.modul) || []).length || 'satu'} kalimat, satu per modul sesuai urutan, berisi hasil konkret yang sudah jadi di akhir modul itu (maks 12 kata, mis. "Peta hotspot dan komposit citra pra–pasca siap dianalisis").`}
+- narsum: jabatan = jabatan + instansi saat ini (maks 10 kata), bullets = 4 kredensial singkat (maks 14 kata), profil = 2–3 kalimat (maks 60 kata).
+- benefit: 5 poin yang didapat peserta (maks 8 kata per poin, mis. "Rekaman kelas bisa diulang").
+- faq: 4 tanya-jawab khusus topik kelas ini (prasyarat, software, contoh kasus, level kesulitan). Pertanyaan maks 10 kata, jawaban maks 35 kata. Jangan bahas harga, cara bayar, atau sertifikat (sudah ada).${ec ? '' : `
+- paket: TEPAT ${(BF.d.paket || []).length || 2} paket sesuai urutan berikut. Nama paket boleh dipertahankan. untuk = siapa yang cocok (maks 8 kata), fitur = 3–5 poin isi paket (maks 7 kata), cta = teks tombol maks 3 kata. JANGAN tulis harga atau diskon.
+${(BF.d.paket || []).map((p, i) => `  Paket ${i + 1}: ${p.nama || '-'} (${p.harga || '-'}) · isi sekarang: ${(p.fitur || []).filter(Boolean).join('; ') || '-'}`).join('\n')}`}${ec ? '\n- lanjutan: usulan materi lanjutan yang logis setelah e-course ini (judul maks 8 kata, deskripsi maks 22 kata).' : `\n- cek: TEPAT ${((t && t.modul) || []).length || 'satu'} kalimat, satu per modul sesuai urutan, berisi hasil konkret yang sudah jadi di akhir modul itu (maks 12 kata, mis. "Peta hotspot dan komposit citra pra–pasca siap dianalisis").`}
 
 FORMAT JAWABAN
 Balas HANYA dengan satu blok kode berlabel pakarify-brief berisi JSON valid:
 \`\`\`pakarify-brief
-{"chip":"","subjudul":"","deskripsi":"","outputs":[{"judul":"","deskripsi":"","visual":""}],"cocok":[""],"kurang":[""],"narsum":{"bullets":[""],"profil":""}${ec ? ',"lanjutan":{"judul":"","deskripsi":""}' : ',"cek":[""]'}}
+{"chip":"","subjudul":"","deskripsi":"","benefit":[""],"outputs":[{"judul":"","deskripsi":"","visual":""}],"cocok":[""],"kurang":[""],"narsum":{"jabatan":"","bullets":[""],"profil":""},"faq":[{"q":"","a":""}]${ec ? ',"lanjutan":{"judul":"","deskripsi":""}' : ',"cek":[""],"paket":[{"nama":"","untuk":"","fitur":[""],"cta":""}]'}}
 \`\`\``;
 }
 // pastikan modul TOR tersedia: impor dari Link TOR bila TOR belum dibuat di tools
@@ -3074,14 +3079,14 @@ async function openBriefPrompt() {
 }
 function openBriefPaste() {
   if (!bfC()) return toast('Pilih kelas dulu', 'err');
-  openModal(`<div class="mh"><div><h3>Tempel hasil ChatGPT · Brief</h3><p>Tempel seluruh jawaban (blok pakarify-brief). Harga, daftar materi, FAQ, dan link tidak ikut diganti.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+  openModal(`<div class="mh"><div><h3>Tempel hasil ChatGPT · Brief</h3><p>Tempel seluruh jawaban (blok pakarify-brief). Semua teks ikut terisi. Harga, harga coret, jadwal, link, dan foto tidak diubah.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="fld"><label for="pasteIn">Jawaban ChatGPT</label><textarea id="pasteIn" style="min-height:220px" placeholder="Tempel di sini…"></textarea></div><div class="parse wait" id="pasteOut">Menunggu teks…</div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="pasteSave" disabled>Masukkan ke brief</button></div>`);
   let o = null;
   $('#pasteIn').addEventListener('input', e => { o = parseTor(e.target.value); const out = $('#pasteOut');
     if (!o) { out.className = 'parse bad'; out.textContent = 'Format belum terbaca. Salin seluruh blok kode dari ChatGPT, termasuk tanda { dan }.'; $('#pasteSave').disabled = true; return; }
     if (BF.type === 'ig') { const ok = Array.isArray(o.posts) && o.posts.length; out.className = ok ? 'parse ok' : 'parse bad'; out.textContent = ok ? `Terbaca: ${o.posts.length} postingan · CAVAC ${o.cavac ? 'ada' : 'tidak ada'}.` : 'Blok terbaca, tapi tidak ada "posts". Pastikan memakai prompt Instagram.'; $('#pasteSave').disabled = !ok; return; }
-    out.className = 'parse ok'; out.textContent = `Terbaca: ${(o.outputs || []).length} output · ${(o.cocok || []).length} cocok · ${(o.kurang || []).length} kurang cocok · ${((o.narsum || {}).bullets || []).length} poin narasumber.`; $('#pasteSave').disabled = false; });
+    out.className = 'parse ok'; out.textContent = `Terbaca: ${(o.outputs || []).length} output · ${(o.benefit || []).length} benefit · ${(o.cocok || []).length} cocok · ${(o.kurang || []).length} kurang cocok · ${((o.narsum || {}).bullets || []).length} poin narasumber · ${(o.faq || []).length} FAQ${o.paket ? ` · ${o.paket.length} paket` : ''}. Harga tidak diubah.`; $('#pasteSave').disabled = false; });
   $('#pasteSave').onclick = () => {
     const d = BF.d, S2 = v => String(v ?? ''), A = v => Array.isArray(v) ? v.map(S2) : [];
     if (BF.type === 'ig') {
@@ -3097,7 +3102,11 @@ function openBriefPaste() {
     ['chip', 'subjudul', 'deskripsi'].forEach(k => { if (o[k]) d[k] = S2(o[k]); });
     if (Array.isArray(o.outputs) && o.outputs.length) d.outputs = o.outputs.map((x, i) => ({judul:S2(x.judul), deskripsi:S2(x.deskripsi), visual:S2(x.visual), img:(d.outputs[i] || {}).img || ''}));
     if (o.cocok) d.cocok = A(o.cocok); if (o.kurang) d.kurang = A(o.kurang);
-    if (o.narsum) { if (o.narsum.bullets) d.narsum.bullets = A(o.narsum.bullets); if (o.narsum.profil) d.narsum.profil = S2(o.narsum.profil); }
+    if (o.narsum) { if (o.narsum.bullets) d.narsum.bullets = A(o.narsum.bullets); if (o.narsum.profil) d.narsum.profil = S2(o.narsum.profil); if (o.narsum.jabatan) d.narsum.jabatan = S2(o.narsum.jabatan); }
+    if (A(o.benefit).filter(Boolean).length) d.benefit = A(o.benefit).filter(Boolean);
+    if (Array.isArray(o.faq) && o.faq.length) { const sys = (BF.type === 'ecourse' ? FAQ_EC : FAQ_KL).filter(f => /daftar|sertifikat|kolektif|tim atau kantor|bayar/i.test(f.q)); d.faq = [...o.faq.filter(f => f && f.q).map(f => ({q:S2(f.q), a:S2(f.a)})), ...sys.filter(f => !o.faq.some(x => x && S2(x.q) === f.q)).map(f => ({...f}))]; }
+    if (Array.isArray(o.paket) && Array.isArray(d.paket)) o.paket.forEach((p, i) => { const q = d.paket[i]; if (!q || !p) return;  // harga, coret & early bird sengaja tidak disentuh
+      if (p.nama) q.nama = S2(p.nama); if (p.untuk) q.untuk = S2(p.untuk); if (A(p.fitur).filter(Boolean).length) q.fitur = A(p.fitur).filter(Boolean); if (p.cta) q.cta = S2(p.cta); });
     if (Array.isArray(o.cek) && Array.isArray(d.materi)) o.cek.forEach((x, i) => { if (d.materi[i]) d.materi[i].cek = S2(x); });
     if (o.lanjutan && d.setelah) { d.setelah.soon.judul = S2(o.lanjutan.judul) || d.setelah.soon.judul; d.setelah.soon.deskripsi = S2(o.lanjutan.deskripsi) || d.setelah.soon.deskripsi; }
     closeModal(); bfDraft(); renderBrief(); toast('Hasil ChatGPT masuk ke brief. Cek & edit di preview.');
@@ -3293,7 +3302,7 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 /* packages */
 .pkl .pk-pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:28px;max-width:920px}
 .pkl .pk-pk{background:#fff;border-radius:20px;padding:24px;box-shadow:var(--sh);display:grid;gap:14px;align-content:start;border:2px solid transparent;position:relative}
-.pkl .pk-pk.rec{border-color:var(--pri)}
+.pkl .pk-pk.pk-rec{border-color:var(--pri)}
 .pkl .pk-pk .pk-badge{position:absolute;top:-13px;left:22px;background:var(--pri);color:#fff;font-size:11.5px;font-weight:700;border-radius:100px;padding:4px 12px}
 .pkl .pk-pk h3{font-size:18px}
 .pkl .pk-who{font-size:13px;color:var(--ink2);margin-top:-8px;display:block}
@@ -3399,7 +3408,36 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 @container pkl (max-width:860px){.pkl .pk-prep{grid-template-columns:minmax(0,1fr)}}
 @container pkl (max-width:760px){.pkl .pk-fit,.pkl .pk-spk,.pkl .pk-cta{grid-template-columns:minmax(0,1fr)}.pkl .pk-ph4{max-width:220px}.pkl .pk-ft .pk-ct{grid-template-columns:1fr 1fr}.pkl .pk-lgn{display:none}}
 @container pkl (max-width:560px){.pkl .pk-outs{grid-template-columns:1fr 1fr}.pkl .pk-tl li{grid-template-columns:minmax(0,1fr)}.pkl .pk-tl .pk-w{justify-self:start}}
-@media (prefers-reduced-motion:reduce){.pkl *{transition:none!important}}`;
+@media (prefers-reduced-motion:reduce){.pkl *{transition:none!important}}
+.pkl .pk-mode{display:grid;grid-template-columns:1fr 1fr;background:var(--grey);border-radius:12px;padding:4px;gap:4px}
+.pkl .pk-mode button{border:0;background:transparent;border-radius:9px;padding:10px 8px;font:inherit;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;line-height:1.25}
+.pkl .pk-mode button small{display:block;font-size:11px;font-weight:400;color:var(--ink3)}
+.pkl .pk-mode button[aria-pressed=true]{background:#fff;color:var(--deep);box-shadow:0 1px 4px rgba(38,0,111,.12)}
+.pkl .pk-in{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;background:#fff;color:var(--ink);outline:none;margin:0;box-shadow:none}
+.pkl .pk-in:focus{border-color:var(--pri)}
+.pkl .pk-lbl small{font-weight:400;color:var(--ink3);font-size:11.5px}
+.pkl .pk-kol{display:grid;gap:14px;border-top:1px dashed var(--line);padding-top:14px}
+.pkl .pk-promo{background:var(--yelt);color:#5A4300;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5}
+.pkl .pk-promo b{color:var(--deep)}
+.pkl .pk-ck{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink2);line-height:1.45;cursor:pointer}
+.pkl .pk-ck input{width:18px;height:18px;accent-color:var(--pri);margin:1px 0 0;flex:none}
+.pkl .pk-ck b{color:var(--deep)}
+.pkl .pk-ps{display:grid;gap:8px;margin-bottom:8px}
+.pkl .pk-pr3{display:grid;grid-template-columns:1fr 1.2fr 1fr 32px;gap:6px}
+.pkl .pk-pr3 .pk-in{padding:10px;font-size:13.5px}
+.pkl .pk-x{border:0;background:var(--grey);border-radius:10px;color:var(--ink3);font-size:18px;cursor:pointer}
+.pkl .pk-x:hover{background:#FDECEA;color:var(--bad)}
+.pkl .pk-sum{display:grid;gap:6px;background:var(--grey);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--ink2)}
+.pkl .pk-sum div{display:flex;justify-content:space-between;gap:10px}
+.pkl .pk-sum .pk-dis{color:var(--good)}
+.pkl .pk-sum .pk-tot{border-top:1px solid var(--line);padding-top:8px;color:var(--deep);font-size:16px}
+.pkl .pk-sum .pk-tot b{font-size:19px}
+.pkl .pk-gob{display:grid;gap:8px;margin-top:16px}
+.pkl .pk-lnk{border:0;background:transparent;color:var(--ink3);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+.pkl .pk-go .pk-gob{padding:0;background:none;max-width:none;border-radius:0;text-align:center}
+.pkl .pk-okc{font-style:normal;width:52px;height:52px;border-radius:50%;background:var(--goodt);color:var(--good);display:grid;place-items:center;font-size:26px;font-weight:800;margin:0 auto 10px}
+@media(max-width:560px){.pkl .pk-pr3{grid-template-columns:1fr 32px}.pkl .pk-pr3 .pk-in:nth-child(2),.pkl .pk-pr3 .pk-in:nth-child(3){grid-column:1}.pkl .pk-pr3 .pk-x{grid-row:1;grid-column:2}}
+`;
 
 const LP_ICO = {
  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
@@ -3461,7 +3499,7 @@ function lpNorm(d, c) {
 function lpCtx(c, d) {
   const n = Math.max(1, +(c && c.sesi) || 1), d0 = c && typeof startOf === 'function' ? startOf(c) : null, tgl = [];
   for (let i = 0; i < n && d0; i++) { const x = new Date(d0); x.setDate(x.getDate() + i); tgl.push(x); }
-  return {kelasId:c ? c.id : '', judulKelas:c ? c.judul : '', tgl, api:(typeof settings !== 'undefined' && settings.url) || '', gcid:(typeof LPX !== 'undefined' && LPX.cfg.googleClientId) || '', wa:LP_WA};
+  return {kelasId:c ? c.id : '', judulKelas:c ? c.judul : '', tgl, api:(typeof settings !== 'undefined' && settings.url) || '', gcid:(typeof LPX !== 'undefined' && LPX.cfg.googleClientId) || '', wa:LP_WA, pay:(typeof LPX !== 'undefined' && LPX.cfg.payUrl) || '', waF:(typeof LPX !== 'undefined' && LPX.cfg.waFaktur) || ''};
 }
 const LP_BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], LP_HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 function lpTglRange(t) { if (!t.length) return 'Jadwal menyusul'; const a = t[0], b = t[t.length - 1];
@@ -3526,13 +3564,33 @@ ${P.length > 1 ? `<div class="pk-seg" data-pkseg>${P.map((p, i) => `<button type
 <div class="pk-spk"><div class="pk-ph4">${IMG('narsum.foto', nm.foto, nm.nama, `<span class="pk-ini">${lpEsc(ini)}</span>`)}</div><div>${E('narsum.nama', nm.nama, 'h3')}${E('narsum.jabatan', nm.jabatan, 'span', 'pk-rl')}
 <ul>${(nm.bullets || []).map((x, i) => has(x) ? `<li><i>${lpI(LP_PTS[i % 4])}</i>${E('narsum.bullets.' + i, x)}${C('narsum.bullets.' + i, nm.bullets.length > 1 ? 'narsum.bullets.' + i : '')}</li>` : '').join('')}</ul>${has(nm.profil) ? E('narsum.profil', nm.profil, 'p', 'pk-prof') : ''}</div></div></div></section>`;
   if (P.length) h += `<section class="pk-sec pk-g" id="paket"><div class="pk-ct"><div class="pk-kick">Paket</div><h2 class="pk-h2">Pilih paket belajarmu</h2>
-<div class="pk-pks">${(d.paket || []).map((p, i) => has(p.nama) ? `<div class="pk-pk${p.rek ? ' rec' : ''}">${p.rek ? '<span class="pk-badge">Paling banyak dipilih</span>' : ''}${E(`paket.${i}.nama`, p.nama, 'h3')}${has(p.untuk) ? E(`paket.${i}.untuk`, p.untuk, 'span', 'pk-who') : ''}
+<div class="pk-pks">${(d.paket || []).map((p, i) => has(p.nama) ? `<div class="pk-pk${p.rek ? ' pk-rec' : ''}">${p.rek ? '<span class="pk-badge">Paling banyak dipilih</span>' : ''}${E(`paket.${i}.nama`, p.nama, 'h3')}${has(p.untuk) ? E(`paket.${i}.untuk`, p.untuk, 'span', 'pk-who') : ''}
 <div class="pk-big">${ed ? `<b>${E(`paket.${i}.harga`, p.harga)}</b><s>${E(`paket.${i}.coret`, p.coret)}</s>` : priceHTML(p, true)}</div>
 <ul class="pk-inc">${L(`paket.${i}.fitur`, p.fitur)}${L(`paket.${i}.tidak`, p.tidak, 'li', ' class="no"')}</ul>
 <a class="pk-btn ${p.rek ? 'p' : 'o'} md full" href="#daftar" data-pkpick="${P.indexOf(p)}">${E(`paket.${i}.cta`, p.cta || 'Pilih paket')}</a>${C('paket.' + i, d.paket.length > 1 ? 'paket.' + i : '')}</div>` : '').join('')}</div>
 ${eb ? `<div class="pk-ebn" data-pkebbar>${lpI('clock')}<span>Harga <b>early bird</b> berlaku sampai <b>${ebTxt}</b>. Setelah itu kembali ke harga normal.</span></div>` : ''}</div></section>`;
   h += `<section class="pk-sec" id="daftar"><div class="pk-ct"><div class="pk-kick">Cara daftar</div><h2 class="pk-h2">Selesai dalam satu menit</h2><div class="pk-reg">
-<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih paket & isi nomor WhatsApp</b><p>Nomor ini dipakai untuk grup kelas dan pengingat sebelum sesi.</p></div></li>
+${X.pay ? `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih paket, sendiri atau kolektif</b><p>Masuk dengan Google atau isi email dan WhatsApp. Daftar bareng tim atau kantor? Pilih Daftar kolektif, ada promonya.</p></div></li>
+<li><span class="pk-sn">2</span><div><b>Bayar di halaman ini</b><p>QRIS, GoPay, atau virtual account lewat Midtrans. QRIS berlaku 10 menit, virtual account 30 menit.</p></div></li>
+<li><span class="pk-sn">3</span><div><b>Langsung masuk ruang kelas</b><p>Akun aktif otomatis setelah lunas. Invoice dan cara masuk dikirim ke email.</p></div></li></ol>
+<form class="pk-form" data-pkform data-pkpay novalidate><h3>Amankan kursimu</h3>
+<div class="pk-mode" data-pkmode><button type="button" aria-pressed="true" data-m="sendiri">Daftar sendiri</button><button type="button" aria-pressed="false" data-m="kolektif">Daftar kolektif<small>tim · kantor · instansi</small></button></div>
+<div><span class="pk-lbl">Paket</span><div class="pk-opts">${P.map((p, i) => `<label class="pk-opt"><input type="radio" name="pk" value="${i}" ${i === rec ? 'checked' : ''}><span><b>${lpEsc(p.nama)}</b><small>${lpEsc(p.untuk || '')}</small></span><span class="pk-pr" data-pkoph="${i}">${lpEsc(p.harga)}${lpRp(p.coret) > lpRp(p.harga) ? `<s>${lpEsc(p.coret)}</s>` : ''}</span></label>`).join('')}</div></div>
+<div data-pkgwrap class="pk-hide"><div class="pk-gbox" data-pkgbox><div class="pk-gface"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Lanjutkan dengan Google</span></div><div class="pk-g-btn" data-pkgbtn></div></div><div class="pk-who2 pk-hide" data-pkgwho></div><div class="pk-or" style="margin-top:12px">atau isi manual</div></div>
+<div><label class="pk-lbl" for="pk-nm">Nama lengkap</label><input class="pk-in" id="pk-nm" autocomplete="name" placeholder="Nama untuk sertifikat"></div>
+<div data-pkemw><label class="pk-lbl" for="pk-em">Email aktif</label><input class="pk-in" id="pk-em" type="email" autocomplete="email" placeholder="nama@email.com"></div>
+<div><label class="pk-lbl" for="pk-wa">Nomor WhatsApp aktif</label><div class="pk-wa"><span>+62</span><input id="pk-wa" name="wa" inputmode="tel" autocomplete="tel" placeholder="812 3456 7890"></div></div>
+<div class="pk-kol pk-hide" data-pkkol><div class="pk-promo" data-pkpromo></div>
+<div><label class="pk-lbl" for="pk-ins">Instansi / perusahaan <small>untuk invoice, opsional</small></label><input class="pk-in" id="pk-ins" autocomplete="organization" placeholder="mis. BPBD Provinsi Riau"></div>
+<div><label class="pk-lbl" for="pk-al">Alamat instansi <small>opsional</small></label><input class="pk-in" id="pk-al" placeholder="Alamat untuk invoice"></div>
+<label class="pk-ck"><input type="checkbox" data-pkikut checked><span>Saya juga ikut sebagai peserta</span></label>
+<div><span class="pk-lbl">Data peserta lain <small>email dan WhatsApp tiap orang dipakai untuk masuk ruang kelas</small></span><div class="pk-ps" data-pkps></div><button type="button" class="pk-btn o sm" data-pkadd>+ Tambah peserta</button></div>
+<label class="pk-ck"><input type="checkbox" data-pktempo><span><b>Bayar tempo</b> paling lambat H+14 setelah kelas. Harga normal tanpa promo, perlu persetujuan admin lewat chat.</span></label></div>
+<div class="pk-sum" data-pksum></div>
+<div class="pk-err pk-hide" data-pkerr></div>
+<button class="pk-btn p lg full" type="submit" data-pkgobtn>Lanjut bayar</button>
+<div class="pk-note"><i>${lpI('lock')}</i><span>Pembayaran diproses Midtrans: QRIS, GoPay, atau virtual account. Akun ruang kelas aktif otomatis setelah lunas.</span></div>
+<p class="pk-have">Sudah bayar? <a href="https://pakarify.com/course/">Masuk ruang kelas</a> · Butuh faktur atau kuitansi? <a href="https://wa.me/${X.waF || X.wa}?text=${encodeURIComponent('Halo Admin Pakarify, saya butuh faktur/kuitansi untuk kelas ' + (d.judul || ''))}" target="_blank" rel="noopener">Chat admin</a>${P.some(p => p.lynk) ? ' · <a href="#" data-pklynk>Bayar lewat Lynk.id</a>' : ''}</p></form>` : `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih paket & isi nomor WhatsApp</b><p>Nomor ini dipakai untuk grup kelas dan pengingat sebelum sesi.</p></div></li>
 <li><span class="pk-sn">2</span><div><b>Bayar di Lynk.id</b><p>Isi nama & email sekali, lalu bayar dengan QRIS, virtual account, atau e-wallet.</p></div></li>
 <li><span class="pk-sn">3</span><div><b>Masuk ruang kelas</b><p>Buka pakarify.com/course → "Sudah membeli kelas? Akses di sini", pakai email atau WA yang sama.</p></div></li></ol>
 <form class="pk-form" data-pkform novalidate><h3>Amankan kursimu</h3>
@@ -3541,10 +3599,10 @@ ${eb ? `<div class="pk-ebn" data-pkebbar>${lpI('clock')}<span>Harga <b>early bir
 <div><label class="pk-lbl" for="pk-wa">Nomor WhatsApp aktif</label><div class="pk-wa"><span>+62</span><input id="pk-wa" name="wa" inputmode="tel" autocomplete="tel" placeholder="812 3456 7890"></div><div class="pk-err pk-hide" data-pkerr>Isi nomor WhatsApp yang aktif, contoh 812 3456 7890.</div></div>
 <button class="pk-btn p lg full" type="submit">Lanjut bayar di Lynk.id →</button>
 <div class="pk-note"><i>${lpI('lock')}</i><span>Di Lynk.id pakai email yang aktif. Email & WA yang sama dipakai untuk masuk ruang kelas dan mengunduh sertifikat.</span></div>
-<p class="pk-have">Sudah bayar? <a href="https://pakarify.com/course/">Masuk ruang kelas</a> · Ada kendala? <a href="https://wa.me/${X.wa}" target="_blank" rel="noopener">Chat admin</a></p></form></div></div></section>`;
+<p class="pk-have">Sudah bayar? <a href="https://pakarify.com/course/">Masuk ruang kelas</a> · Ada kendala? <a href="https://wa.me/${X.wa}" target="_blank" rel="noopener">Chat admin</a></p></form>`}</div></div></section>`;
   const d1 = t[0];
   h += `<section class="pk-sec pk-g"><div class="pk-ct"><div class="pk-kick">Setelah daftar</div><h2 class="pk-h2">Semuanya ada di satu ruang kelas</h2><p class="pk-lead">Persiapan, link Zoom, rekaman, ebook, sampai sertifikat terverifikasi tersusun per tahap di pakarify.com/course.</p>
-<div class="pk-after"><ul class="pk-tl">${[['Saat lunas', 'Akses ruang kelas terbuka', 'Masuk dengan email atau WA yang dipakai di Lynk.id. Lengkapi profil sekali untuk sertifikat.'], ['Sebelum kelas', 'Siapkan tool & pretest', 'Panduan instalasi ' + (lp.tool || 'tool kelas') + ' dan pretest singkat ada di tahap Sebelum Kelas.'], [d1 ? `${d1.getDate()} ${LP_BLN[d1.getMonth()]}` : 'Hari H', 'Kelas live', `${t.length || 1} malam praktik, ${lp.jam}. Link Zoom ada di ruang kelas.`], ['Setelah kelas', 'Rekaman, posttest, sertifikat', 'Sertifikat terverifikasi dengan QR, bisa diunduh sendiri sebagai PDF.']].map(x => `<li><span class="pk-w">${lpEsc(x[0])}</span><div><b>${lpEsc(x[1])}</b><p>${lpEsc(x[2])}</p></div></li>`).join('')}</ul>
+<div class="pk-after"><ul class="pk-tl">${[['Saat lunas', 'Akses ruang kelas terbuka', X.pay ? 'Masuk dengan Google, atau email/WA yang kamu daftarkan. Lengkapi profil sekali untuk sertifikat.' : 'Masuk dengan email atau WA yang dipakai di Lynk.id. Lengkapi profil sekali untuk sertifikat.'], ['Sebelum kelas', 'Siapkan tool & pretest', 'Panduan instalasi ' + (lp.tool || 'tool kelas') + ' dan pretest singkat ada di tahap Sebelum Kelas.'], [d1 ? `${d1.getDate()} ${LP_BLN[d1.getMonth()]}` : 'Hari H', 'Kelas live', `${t.length || 1} malam praktik, ${lp.jam}. Link Zoom ada di ruang kelas.`], ['Setelah kelas', 'Rekaman, posttest, sertifikat', 'Sertifikat terverifikasi dengan QR, bisa diunduh sendiri sebagai PDF.']].map(x => `<li><span class="pk-w">${lpEsc(x[0])}</span><div><b>${lpEsc(x[1])}</b><p>${lpEsc(x[2])}</p></div></li>`).join('')}</ul>
 <div class="pk-phone"><div class="pk-scr"><div class="pk-top"><small>RUANG KELAS · PAKARIFY</small><b>${lpEsc(d.judul)}</b></div><div class="pk-tabs" data-pkptabs><span class="on" data-pkt="0">Sebelum</span><span data-pkt="1">Saat</span><span data-pkt="2">Setelah</span><span data-pkt="3">Bonus</span></div><div class="pk-its" data-pkpits></div></div></div></div></div></section>`;
   const tq = (lp.testimoni || []).filter(x => ed || x.q);
   if (tq.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Kata peserta</div><h2 class="pk-h2">Apa kata peserta Pakarify</h2><div class="pk-tq">${(lp.testimoni || []).map((x, i) => has(x.q) ? `<div class="pk-tc"><div><div class="pk-stars">★★★★★</div><p>"${E(`lp.testimoni.${i}.q`, x.q)}"</p></div><div class="pk-tw"><div class="pk-av">${lpEsc(String(x.n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</div><div>${E(`lp.testimoni.${i}.n`, x.n, 'b')}${E(`lp.testimoni.${i}.r`, x.r)}</div>${C('lp.testimoni.' + i, lp.testimoni.length > 1 ? 'lp.testimoni.' + i : '')}</div></div>` : '').join('')}</div></div></section>`;
@@ -3555,7 +3613,7 @@ ${eb ? `<div class="pk-ebn" data-pkebbar>${lpI('clock')}<span>Harga <b>early bir
 <div><h5>Ikuti</h5><ul><li><a href="https://www.instagram.com/pakarify/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://lynk.id/pakarify" target="_blank" rel="noopener">Lynk.id/pakarify</a></li></ul></div>
 <div><h5>Kontak</h5><ul><li><a href="https://wa.me/${X.wa}" target="_blank" rel="noopener">WA +62 851-9065-4750</a></li><li>pakarify.hce@gmail.com</li><li>Bulaksumur, Caturtunggal, Depok, Sleman, DI Yogyakarta</li></ul></div></div><div class="pk-cp">© ${new Date().getFullYear()} Pakarify</div></footer>
 <div class="pk-mbar"><div><div class="pk-pr" data-pkmprice>${lpEsc(p0.harga || '')}</div>${eb ? `<small data-pkebbar>Early bird s.d. ${ebTxt}</small>` : ''}</div><a class="pk-btn p md" href="#daftar">Daftar</a></div>
-</div><div class="pk-go" data-pkgo><div><b>Mengarahkan ke Lynk.id…</b>Selesaikan pembayaran di halaman berikutnya. Setelah lunas, masuk ke pakarify.com/course.</div></div>`;
+</div><div class="pk-go" data-pkgo><div data-pkgobox><b>Mengarahkan ke Lynk.id…</b>Selesaikan pembayaran di halaman berikutnya. Setelah lunas, masuk ke pakarify.com/course.</div></div>`;
   return h;
 }
 
@@ -3599,12 +3657,14 @@ function lpRuntime(root, CFG, preview) {
     const box = $('[data-pkgwrap]'); box && box.classList.remove('pk-hide');
     const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
     sc.onload = () => { try { google.accounts.id.initialize({client_id: CFG.gcid, callback: r => { gTok = r.credential; try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); gUser = JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (_) { gUser = {}; }
-        const w = $('[data-pkgwho]'); w.classList.remove('pk-hide'); w.innerHTML = `<span>Masuk sebagai <b>${String(gUser.name || '').replace(/</g, '')}</b><br><small>${String(gUser.email || '').replace(/</g, '')}</small></span><button type="button" data-pkgout>Ganti</button>`; $('[data-pkgbox]').classList.add('pk-hide'); $('#pk-wa').focus(); }});
+        const w = $('[data-pkgwho]'); w.classList.remove('pk-hide'); w.innerHTML = `<span>Masuk sebagai <b>${String(gUser.name || '').replace(/</g, '')}</b><br><small>${String(gUser.email || '').replace(/</g, '')}</small></span><button type="button" data-pkgout>Ganti</button>`; $('[data-pkgbox]').classList.add('pk-hide');
+        const nm = $('#pk-nm'); if (nm && !nm.value) nm.value = gUser.name || ''; const ew = $('[data-pkemw]'); if (ew) ew.classList.add('pk-hide'); $('#pk-wa').focus(); }});
       const gb = $('[data-pkgbtn]'); google.accounts.id.renderButton(gb, {theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: Math.min(gb.clientWidth || 320, 400), locale: 'id'}); } catch (_) { box.classList.add('pk-hide'); } };
     document.head.appendChild(sc);
-    root.addEventListener('click', e => { if (e.target.closest('[data-pkgout]')) { gTok = ''; gUser = null; $('[data-pkgwho]').classList.add('pk-hide'); $('[data-pkgbox]').classList.remove('pk-hide'); } });
+    root.addEventListener('click', e => { if (e.target.closest('[data-pkgout]')) { gTok = ''; gUser = null; $('[data-pkgwho]').classList.add('pk-hide'); $('[data-pkgbox]').classList.remove('pk-hide'); const ew = $('[data-pkemw]'); if (ew) ew.classList.remove('pk-hide'); } });
   } else if (CFG.gcid && preview) { const box = $('[data-pkgwrap]'); if (box) { box.classList.remove('pk-hide'); } }
   const form = $('[data-pkform]');
+  if (form && form.hasAttribute('data-pkpay')) return lpPay();
   form && form.addEventListener('submit', e => {
     e.preventDefault();
     let v = String($('#pk-wa').value || '').replace(/\D/g, ''); if (v.indexOf('62') === 0) v = v.slice(2); if (v.indexOf('0') === 0) v = v.slice(1);
@@ -3619,11 +3679,122 @@ function lpRuntime(root, CFG, preview) {
     try { if (window.gtag) gtag('event', 'generate_lead', {value: rp(harga(p)), currency: 'IDR'}); } catch (_) {}
     if (CFG.api) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body}).then(r => r.json()).catch(() => null).then(fin); else fin();
   });
+  // ---------- Bayar langsung (Midtrans Snap lewat Worker) ----------
+  function lpPay() {
+    const pay = String(CFG.pay || '').replace(/\/+$/, ''), K = 'pk_ord_' + CFG.kelasId, ss = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k) || 'null'); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
+    const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const rpF = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+    const box = $('[data-pkgo]'), inner = $('[data-pkgobox]');
+    let mode = 'sendiri', snapP = null, cur = ss(K), poll = null, pollEnd = 0;
+    const ps = $('[data-pkps]');
+    const row = () => { const d = document.createElement('div'); d.className = 'pk-pr3'; d.innerHTML = '<input class="pk-in" data-f="nama" placeholder="Nama" autocomplete="off"><input class="pk-in" data-f="email" type="email" placeholder="Email" autocomplete="off"><input class="pk-in" data-f="hp" inputmode="tel" placeholder="WhatsApp 08…" autocomplete="off"><button type="button" class="pk-x" data-pkdel aria-label="Hapus peserta">×</button>'; ps.appendChild(d); };
+    row();
+    const ikut = () => $('[data-pkikut]').checked, tempo = () => mode === 'kolektif' && $('[data-pktempo]').checked;
+    const jumlah = () => mode === 'sendiri' ? 1 : (ikut() ? 1 : 0) + ps.children.length;
+    const promo = (n, h) => n >= 10 ? [Math.floor(n / 10) * h, 'GRATIS ' + Math.floor(n / 10) + ' akun'] : n >= 8 ? [Math.round(h * .5), '1 akun diskon 50%'] : n >= 3 ? [Math.round(h * .1), '1 akun diskon 10%'] : [0, ''];
+    function ringkas() {
+      const p = P[sel] || P[0]; if (!p) return; const n = jumlah(), h = rp(tempo() ? (rp(p.coret) > rp(p.harga) ? p.coret : p.harga) : harga(p));
+      const [dis, lab] = mode === 'kolektif' && !tempo() ? promo(n, h) : [0, ''], tot = h * n - dis;
+      const pr = $('[data-pkpromo]');
+      if (pr) pr.innerHTML = tempo() ? 'Bayar tempo memakai harga normal, tanpa promo kolektif.'
+        : n >= 10 ? `<b>Hemat ${rpF(dis)}!</b> Kamu dapat <b>${lab}</b>. Tiap kelipatan 10 peserta, 1 akun gratis.`
+        : n >= 8 ? `<b>Hemat ${rpF(dis)}!</b> ${lab}. Tambah ${10 - n} peserta lagi, 1 akun <b>GRATIS</b>.`
+        : n >= 3 ? `<b>Hemat ${rpF(dis)}!</b> ${lab}. Tambah ${8 - n} peserta lagi untuk diskon 50%.`
+        : `Tambah ${3 - n} peserta lagi, 1 akun langsung <b>diskon 10%</b>. Makin banyak makin hemat, 10 peserta dapat 1 akun gratis.`;
+      $('[data-pksum]').innerHTML = `<div><span>${n} × ${E(p.nama)} (${rpF(h)})</span><b>${rpF(h * n)}</b></div>${dis ? `<div class="pk-dis"><span>Promo: ${lab}</span><b>−${rpF(dis)}</b></div>` : ''}<div class="pk-tot"><span>Total</span><b>${rpF(tot)}</b></div>`;
+      $('[data-pkgobtn]').textContent = tempo() ? 'Ajukan bayar tempo' : `Lanjut bayar · ${rpF(tot)}`;
+    }
+    root.addEventListener('click', e => {
+      const m = e.target.closest('[data-pkmode] button');
+      if (m) { mode = m.dataset.m; $$('[data-pkmode] button').forEach(b => b.setAttribute('aria-pressed', b === m)); $('[data-pkkol]').classList.toggle('pk-hide', mode !== 'kolektif'); ringkas(); }
+      if (e.target.closest('[data-pkadd]')) { if (ps.children.length < 49) { row(); ps.lastElementChild.querySelector('input').focus(); ringkas(); } }
+      const del = e.target.closest('[data-pkdel]'); if (del) { del.parentElement.remove(); if (!ps.children.length) row(); ringkas(); }
+      if (e.target.closest('[data-pklynk]')) { e.preventDefault(); const p = P[sel] || P[0]; if (p && p.lynk) location.href = p.lynk; }
+      if (e.target.closest('[data-pkclose]')) tutup();
+      if (e.target.closest('[data-pkresume]') && cur && cur.token) bukaSnap(cur.token);
+      if (e.target.closest('[data-pkcek]')) cek(true);
+    });
+    root.addEventListener('change', e => { if (e.target.matches('[data-pkikut],[data-pktempo],input[name=pk]')) ringkas(); });
+    root.addEventListener('input', e => { if (e.target.closest('.pk-form')) $('[data-pkerr]').classList.add('pk-hide'); });
+    ringkas();
+    if (preview) { form.addEventListener('submit', e => { e.preventDefault(); (window.toast || alert)('Pratinjau: di halaman tayang, tombol ini membuka pembayaran Midtrans.'); }); return; }
+    const loadSnap = () => snapP || (snapP = fetch(pay + '/cfg').then(r => r.json()).then(c => new Promise((ok, no) => { if (window.snap) return ok(); const sc = document.createElement('script'); sc.src = c.snapJs; sc.setAttribute('data-client-key', c.clientKey); sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); })).catch(err => { snapP = null; throw err; }));
+    form.addEventListener('focusin', () => { loadSnap().catch(() => {}); }, {once: true});
+    const tampil = h => { inner.innerHTML = h; box.classList.add('show'); };
+    const tutup = () => { box.classList.remove('show'); if (poll) { clearInterval(poll); poll = null; } };
+    const err = t => { const x = $('[data-pkerr]'); x.textContent = t; x.classList.remove('pk-hide'); x.scrollIntoView({block: 'center', behavior: 'smooth'}); };
+    const waNo = v => { v = String(v || '').replace(/\D/g, ''); if (v.indexOf('62') === 0) v = v.slice(2); if (v.indexOf('0') === 0) v = v.slice(1); return /^8\d{8,11}$/.test(v) ? '62' + v : ''; };
+    const emOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(String(v || '').trim());
+    function menunggu() {
+      tampil(`<b>Menunggu pembayaran</b>Selesaikan pembayaran di jendela Midtrans. Halaman ini berubah otomatis setelah lunas.<div class="pk-gob"><button type="button" class="pk-btn p md full" data-pkresume>Lanjutkan pembayaran</button><button type="button" class="pk-btn o md full" data-pkcek>Saya sudah bayar, cek status</button><button type="button" class="pk-lnk" data-pkclose>Tutup</button></div>`);
+      if (!poll) { pollEnd = Date.now() + 40 * 6e4; poll = setInterval(() => { if (Date.now() > pollEnd) { clearInterval(poll); poll = null; } else cek(false); }, 5000); }
+    }
+    function sukses(j) {
+      ss(K, null); if (poll) { clearInterval(poll); poll = null; }
+      const masuk = (j.course || CFG.course) + (j.tiket ? '#/tiket/' + j.tiket : '');
+      tampil(`<i class="pk-okc">✓</i><b>Pembayaran berhasil</b>Kursimu sudah aman. Invoice dan cara masuk sudah dikirim ke email.<div class="pk-gob"><a class="pk-btn p md full" href="${E(masuk)}">Masuk ruang kelas</a><a class="pk-btn o md full" href="${E(j.invoice)}" target="_blank" rel="noopener">Lihat invoice</a></div>`);
+      try { if (window.fbq) fbq('track', 'Purchase', {value: j.total, currency: 'IDR'}); } catch (_) {}
+      try { if (window.gtag) gtag('event', 'purchase', {transaction_id: cur && cur.orderId, value: j.total, currency: 'IDR'}); } catch (_) {}
+    }
+    function gagal(st) {
+      ss(K, null); if (poll) { clearInterval(poll); poll = null; }
+      tampil(`<b>${st === 'Kedaluwarsa' ? 'Waktu pembayaran habis' : 'Pembayaran dibatalkan'}</b>Belum ada uang yang terpotong. Kamu bisa mencoba lagi.<div class="pk-gob"><button type="button" class="pk-btn p md full" data-pkclose>Coba lagi</button></div>`);
+    }
+    async function cek(manual) {
+      if (!cur) return;
+      try { const j = await (await fetch(`${pay}/status?o=${encodeURIComponent(cur.orderId)}&k=${encodeURIComponent(cur.kunci)}`)).json();
+        if (!j.ok) return manual && gagal('Batal');
+        if (j.status === 'Lunas') return sukses(j);
+        if (j.status === 'Kedaluwarsa' || j.status === 'Batal') return gagal(j.status);
+        if (manual) { const b = root.querySelector('[data-pkcek]'); if (b) b.textContent = 'Belum terdeteksi lunas. Cek lagi'; }
+      } catch (_) {}
+    }
+    function bukaSnap(token) {
+      loadSnap().then(() => window.snap.pay(token, {
+        onSuccess: () => { tampil('<b>Memastikan pembayaran…</b>Sebentar, kami cek ke Midtrans.'); cek(true); menunggu(); },
+        onPending: () => menunggu(), onError: () => gagal('Batal'), onClose: () => menunggu()
+      })).catch(() => tampil(`<b>Pembayaran belum bisa dibuka</b>Periksa koneksi, lalu coba lagi.<div class="pk-gob"><button type="button" class="pk-btn p md full" data-pkclose>Tutup</button></div>`));
+    }
+    if (cur && cur.orderId) { menunggu(); cek(false); }
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const p = P[sel] || P[0], nama = String($('#pk-nm').value || '').trim(), email = gUser && gUser.email ? gUser.email : String($('#pk-em').value || '').trim(), hp = waNo($('#pk-wa').value);
+      if (!nama) return err('Isi nama lengkap untuk sertifikat.');
+      if (!emOk(email)) return err('Isi email yang aktif. Email ini dipakai untuk masuk ruang kelas.');
+      if (!hp) return err('Isi nomor WhatsApp yang aktif, contoh 812 3456 7890.');
+      const peserta = [];
+      if (mode === 'kolektif') {
+        if (ikut()) peserta.push({nama, email, hp});
+        for (const [i, r] of Array.from(ps.children).entries()) {
+          const g = f => String(r.querySelector(`[data-f="${f}"]`).value || '').trim(), x = {nama: g('nama'), email: g('email'), hp: waNo(g('hp'))};
+          if (!x.nama && !x.email && !g('hp')) continue;
+          if (!x.nama || !emOk(x.email) || !x.hp) return err(`Lengkapi data peserta lain ke-${i + 1}: nama, email, dan nomor WhatsApp.`);
+          peserta.push(x);
+        }
+        if (peserta.length < (tempo() ? 1 : 2)) return err('Daftar kolektif minimal 2 peserta. Tambah peserta, atau pilih Daftar sendiri.');
+      }
+      const q = new URLSearchParams(location.search), utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&');
+      const body = {kelasId: CFG.kelasId, paket: p.nama, mode: mode === 'kolektif' ? (tempo() ? 'tempo' : 'kolektif') : 'sendiri', idToken: gTok,
+        pembeli: {nama, email, hp, instansi: mode === 'kolektif' ? String($('#pk-ins').value || '').trim() : '', alamat: mode === 'kolektif' ? String($('#pk-al').value || '').trim() : ''},
+        peserta, halaman: location.href.split('?')[0], utm};
+      tampil('<b>Menyiapkan pembayaran…</b>Harga dan promo dihitung ulang oleh sistem.');
+      try { if (window.fbq) fbq('track', 'InitiateCheckout'); } catch (_) {}
+      loadSnap().catch(() => {});
+      try {
+        const j = await (await fetch(pay + '/order', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
+        if (!j.ok) { tutup(); return err(j.error || 'Pembayaran belum bisa dibuat. Coba lagi.'); }
+        if (j.tempo) return tampil(`<b>Pengajuan tempo terkirim</b>Satu langkah lagi: konfirmasi ke admin lewat WhatsApp. Setelah disetujui, akses ruang kelas aktif dan invoice dikirim ke ${E(email)}.<div class="pk-gob"><a class="pk-btn p md full" href="${E(j.wa)}" target="_blank" rel="noopener">Konfirmasi ke admin</a><button type="button" class="pk-lnk" data-pkclose>Tutup</button></div>`);
+        cur = {orderId: j.orderId, kunci: j.kunci, token: j.token}; ss(K, cur);
+        bukaSnap(j.token);
+      } catch (_) { tutup(); err('Koneksi bermasalah. Coba lagi sebentar.'); }
+    });
+  }
+
 }
 
 function lpCfg(d, X) {
   const P = (d.paket || []).filter(p => String(p.nama || '').trim());
-  return {kelasId:X.kelasId, judul:d.judul, earlyBird:d.lp.earlyBird || '', jam:d.lp.jam, api:X.api, gcid:X.gcid,
+  return {kelasId:X.kelasId, judul:d.judul, earlyBird:d.lp.earlyBird || '', jam:d.lp.jam, api:X.api, gcid:X.gcid, pay:X.pay || '', waF:X.waF || X.wa, course:'https://pakarify.com/course/',
     paket:P.map(p => ({nama:p.nama, harga:p.harga, coret:p.coret, fitur:(p.fitur || []).filter(Boolean), lynk:p.lynk, rek:!!p.rek})),
     ico:Object.fromEntries(['key', 'pen', 'chat', 'video', 'check', 'file', 'play', 'award', 'book', 'ticket'].map(k => [k, lpI(k)]))};
 }
@@ -3639,7 +3810,7 @@ function lpPage(d, X) {
 
 
 /* ---------- Brief LP · Halaman Kelas: editor, upload gambar, publish ke pakarify.com ---------- */
-const LPX = {cfg:{googleClientId:'', wpReady:null, parent:'kelas'}, dev:store.get('pkt-lp-dev', 'desktop'), cfgLoaded:false};
+const LPX = {cfg:{googleClientId:'', wpReady:null, parent:'kelas', payUrl:'', waFaktur:''}, dev:store.get('pkt-lp-dev', 'desktop'), cfgLoaded:false};
 document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
 #bfPrev .lp-panel{background:#fff;border:1px solid var(--line,#E8E5F0);border-radius:16px;padding:16px 18px;margin-bottom:14px;display:grid;gap:12px}
 #bfPrev .lp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
@@ -3674,7 +3845,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
 
 async function lpLoadCfg(force) {
   if ((LPX.cfgLoaded && !force) || typeof LMSX === 'undefined' || !LMSX.pass || !settings.url) return;
-  try { const j = await lmsCall('adm_lp_cfg'); LPX.cfg = {googleClientId:j.googleClientId || '', wpReady:!!j.wpReady, parent:j.parent || 'kelas'}; LPX.cfgLoaded = true; if (BF && BF.type === 'kelas') renderBrief(); } catch (_) {}
+  try { const j = await lmsCall('adm_lp_cfg'); LPX.cfg = {googleClientId:j.googleClientId || '', wpReady:!!j.wpReady, parent:j.parent || 'kelas', payUrl:j.payUrl || '', waFaktur:j.waFaktur || ''}; LPX.cfgLoaded = true; if (BF && BF.type === 'kelas') renderBrief(); } catch (_) {}
 }
 function lpCheck(d, X, c) {
   const e = [], w = [], ok = [], P = (d.paket || []).filter(p => String(p.nama || '').trim()), today = new Date(); today.setHours(0, 0, 0, 0);
@@ -3684,7 +3855,7 @@ function lpCheck(d, X, c) {
   if (!X.tgl.length) e.push('Tanggal kelas belum ada di Database Kelas (kolom Tanggal Mulai / Tanggal Kelas FIX).');
   else if (X.tgl[0] < today) e.push('Tanggal kelas sudah lewat.');
   if (!P.length) e.push('Belum ada paket.');
-  P.forEach(p => { if (!lpRp(p.harga)) e.push(`Paket "${p.nama}": harga belum diisi.`); if (!/^https:\/\/(www\.)?lynk\.id\/\S+/.test(p.lynk || '')) e.push(`Paket "${p.nama}": link produk Lynk.id belum diisi.`); if (lpRp(p.coret) && lpRp(p.coret) <= lpRp(p.harga)) w.push(`Paket "${p.nama}": harga coret tidak lebih tinggi dari harga.`); });
+  P.forEach(p => { if (!lpRp(p.harga)) e.push(`Paket "${p.nama}": harga belum diisi.`); if (!/^https:\/\/(www\.)?lynk\.id\/\S+/.test(p.lynk || '')) (X.pay ? w : e).push(`Paket "${p.nama}": link produk Lynk.id belum diisi${X.pay ? ' (cadangan bila Midtrans bermasalah)' : ''}.`); if (lpRp(p.coret) && lpRp(p.coret) <= lpRp(p.harga)) w.push(`Paket "${p.nama}": harga coret tidak lebih tinggi dari harga.`); });
   if (LPX.cfg.wpReady === false) e.push('WordPress belum terhubung: isi WP_USER & WP_APP_PASSWORD di Sheet tab LMS Pengaturan.');
   if (String(d.judul || '').length > 90) w.push(`Judul ${d.judul.length} karakter (saran ≤ 90) supaya tidak terlalu panjang di HP.`);
   if (String(d.subjudul || '').length > 140) w.push(`Janji hasil ${d.subjudul.length} karakter (saran ≤ 140).`);
@@ -3694,6 +3865,8 @@ function lpCheck(d, X, c) {
   if (!(d.materi || []).some(m => String(m.cek || '').trim())) w.push('Titik cek hasil per modul belum diisi.');
   if (d.lp.earlyBird) { const eb = new Date(d.lp.earlyBird + 'T23:59:59+07:00'); if (eb < new Date()) w.push('Tanggal early bird sudah lewat: halaman langsung menampilkan harga normal.'); else if (X.tgl[0] && eb >= X.tgl[0]) w.push('Early bird berakhir setelah kelas dimulai.'); else ok.push('Early bird aktif sampai ' + d.lp.earlyBird + '. Ingat ubah harga produk Lynk saat early bird selesai.'); }
   if (!X.gcid) w.push('Tombol "Masuk dengan Google" belum tampil (GOOGLE_CLIENT_ID belum diisi).');
+  if (X.pay) ok.push('Bayar langsung (Midtrans) aktif. Harga tiap paket ikut disalin ke Sheet tab LMS Harga saat publish, jadi tagihan selalu sama dengan halaman.');
+  else w.push('Bayar langsung (Midtrans) belum aktif: tombol daftar masih ke Lynk.id. Aktifkan PAY_AKTIF = Ya di LMS Pengaturan.');
   return {e, w, ok};
 }
 function lpEditor() {
@@ -3785,11 +3958,12 @@ async function lpPublish(status) {
   $$('#lpGo,#lpDraft').forEach(b => { b.disabled = true; }); $('#lpGo').textContent = 'Mengirim…';
   try {
     if (!(await bfSave())) throw new Error('Brief belum tersimpan');
-    const j = await lmsCall('adm_lp_publish', {kelasId:c.id, slug:d.lp.slug, title:`${d.lp.label ? d.lp.label + ': ' : ''}${d.judul}`, excerpt:d.subjudul, content:lpPage(d, X), status, pageId:d.lp.pageId || 0, mediaId:d.lp.heroImgId || 0});
+    const j = await lmsCall('adm_lp_publish', {kelasId:c.id, slug:d.lp.slug, title:`${d.lp.label ? d.lp.label + ': ' : ''}${d.judul}`, excerpt:d.subjudul, content:lpPage(d, X), status, pageId:d.lp.pageId || 0, mediaId:d.lp.heroImgId || 0,
+      earlyBird:d.lp.earlyBird || '', harga:(d.paket || []).filter(p => String(p.nama || '').trim() && lpRp(p.harga)).map(p => ({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga))}))});
     Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()});
     bfDraft(); await bfSave(); closeModal(); renderBrief();
     openModal(`<div class="mh"><div><h3>${j.status === 'draft' ? 'Draft tersimpan di WordPress' : j.baru ? 'Halaman sudah tayang' : 'Halaman sudah diperbarui'}</h3><p>${esc(j.url)}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
-      <div class="mb"><p style="font-size:13.5px">${j.status === 'draft' ? 'Buka wp-admin → Halaman untuk melihat dan menerbitkan.' : 'Cek di HP sekali, lalu pakai link ini di iklan dan bio Instagram.'} Nomor WhatsApp dari form masuk ke Sheet tab <b>LMS Leads</b>.</p></div>
+      <div class="mb"><p style="font-size:13.5px">${j.status === 'draft' ? 'Buka wp-admin → Halaman untuk melihat dan menerbitkan.' : 'Cek di HP sekali, lalu pakai link ini di iklan dan bio Instagram.'} ${X.pay ? 'Pesanan masuk ke Sheet tab <b>LMS Order</b> dan menu <b>LMS → Order</b> di Tools; harga paket sudah disalin ke tab <b>LMS Harga</b>.' : 'Nomor WhatsApp dari form masuk ke Sheet tab <b>LMS Leads</b>.'}</p></div>
       <div class="mf"><button class="btn sec" data-mclose>Tutup</button><a class="btn pri" href="${esc(j.url)}" target="_blank" rel="noopener">Buka halaman ↗</a></div>`);
   } catch (err) { toast('Publish gagal: ' + err.message, 'err'); $$('#lpGo,#lpDraft').forEach(b => { b.disabled = false; }); const g = $('#lpGo'); if (g) g.textContent = 'Coba lagi'; }
 }
@@ -5177,8 +5351,57 @@ function renderLms() {
   if (LMSX.tab === 'user') return lmsUsers(host);
   if (LMSX.tab === 'peserta') return lmsPeserta(host);
   if (LMSX.tab === 'katalog') return lmsKatalogView(host);
+  if (LMSX.tab === 'order') return lmsOrders(host);
   return lmsAtur(host);
 }
+
+/* ===== Order (Midtrans) & bayar tempo ===== */
+async function lmsMuatOrder(force) {
+  if (LMSX.ord && !force) return;
+  try { const j = await lmsCall('adm_order_list'); LMSX.ord = j.orders; } catch (e) { LMSX.ord = {err:e.message}; }
+  renderLms();
+}
+function lmsOrders(host) {
+  if (!LMSX.ord) { host.innerHTML = '<div class="card opsc"><p class="muted">Memuat order…</p></div>'; lmsMuatOrder(); return; }
+  if (LMSX.ord.err) { host.innerHTML = `<div class="card opsc"><p class="tbad">${esc(LMSX.ord.err)}</p><p class="muted" style="font-size:12.5px">Pastikan Apps Script sudah versi terbaru (ada aksi adm_order_list).</p></div>`; return; }
+  const all = LMSX.ord, f = LMSX.of || 'aksi', q = String(LMSX.oq || '').toLowerCase().trim();
+  const aksi = o => /^Tempo: (menunggu|disetujui)/.test(o.status);
+  const list = all.filter(o => f === 'semua' || (f === 'aksi' ? aksi(o) : f === 'lunas' ? o.status === 'Lunas' : o.status === 'Menunggu bayar'))
+    .filter(o => !q || [o.id, o.nama, o.email, o.hp, o.instansi, o.kelas, o.noInvoice].join(' ').toLowerCase().includes(q));
+  const rpx = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID'), tg = ms => ms ? new Date(ms).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+  const lunas = all.filter(o => o.status === 'Lunas'), nAksi = all.filter(aksi).length;
+  const chip = st => `<span class="lp-chip ${st === 'Lunas' ? 'ok' : /ditolak|Batal|Kedaluwarsa/.test(st) ? 'no' : 'wr'}" style="font-size:11px">${esc(st)}</span>`;
+  const wa = o => `https://wa.me/${esc(o.hp)}?text=${encodeURIComponent(`Halo ${o.nama}, ini admin Pakarify terkait pesanan ${o.id} (${o.kelas}).`)}`;
+  host.innerHTML = `<div class="card opsc"><div class="uhead"><div><h3>Order pembayaran</h3><p class="sub">${lunas.length} lunas · ${rpx(lunas.reduce((a, o) => a + o.total, 0))} · ${nAksi} perlu tindakan</p></div>
+    <div class="uact"><input class="lmsq" id="lmsOq" type="search" placeholder="Cari order, nama, instansi…" value="${esc(LMSX.oq || '')}"><button class="btn sec sm" data-ordx="refresh">↻ Refresh</button></div></div>
+    <div class="seg" style="margin:6px 0 12px">${[['aksi', 'Perlu tindakan'], ['menunggu', 'Menunggu bayar'], ['lunas', 'Lunas'], ['semua', 'Semua']].map(([k, l]) => `<button data-ordf="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
+    <div class="utw"><table class="jt ut"><thead><tr><th>Waktu</th><th>Pembeli</th><th>Kelas</th><th style="text-align:right">Total</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
+    ${list.slice(0, 150).map(o => `<tr><td style="white-space:nowrap">${tg(o.waktu)}<br><small class="muted">${esc(o.id)}</small></td>
+      <td><b>${esc(o.instansi || o.nama)}</b>${o.instansi ? `<br><small>${esc(o.nama)}</small>` : ''}<br><small class="muted">${esc(o.email)} · ${esc(o.hp)}</small></td>
+      <td>${esc(o.kelas)}<br><small class="muted">${esc(o.paket)} · ${o.jumlah} peserta${o.mode !== 'sendiri' ? ' · ' + esc(o.mode) : ''}</small>${o.peserta.length > 1 ? `<details style="font-size:12px"><summary class="muted">Lihat peserta</summary>${o.peserta.map(p => esc(p.nama + ' · ' + p.email + ' · ' + p.hp)).join('<br>')}</details>` : ''}</td>
+      <td style="text-align:right;white-space:nowrap"><b>${rpx(o.total)}</b>${o.promo ? `<br><small class="muted">${esc(o.promo)}</small>` : ''}</td>
+      <td>${chip(o.status)}${o.metode ? `<br><small class="muted">${esc(o.metode)}</small>` : ''}${o.jatuhTempo && /^Tempo/.test(o.status) ? `<br><small class="muted">jatuh tempo ${new Date(o.jatuhTempo).toLocaleDateString('id-ID')}</small>` : ''}${o.catatan ? `<br><small class="tbad">${esc(o.catatan)}</small>` : ''}</td>
+      <td style="text-align:right;white-space:nowrap">${o.status === 'Tempo: menunggu persetujuan' ? `<button class="btn pri sm" data-ord="setuju|${esc(o.id)}">Setujui</button> <button class="btn sec sm" data-ord="tolak|${esc(o.id)}">Tolak</button><br>` : ''}${o.status === 'Tempo: disetujui' ? `<button class="btn sec sm" data-ord="lunas|${esc(o.id)}">Tandai lunas</button> <button class="btn sec sm" data-ord="tolak|${esc(o.id)}">Cabut</button><br>` : ''}
+        ${o.invoice ? `<a class="btn sec sm" href="${esc(o.invoice)}" target="_blank" rel="noopener">Invoice</a>` : ''} <a class="btn sec sm" href="${wa(o)}" target="_blank" rel="noopener">WA</a></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada order di filter ini.</td></tr>'}
+    </tbody></table></div></div>`;
+  const qi = $('#lmsOq'); if (qi) qi.oninput = () => { LMSX.oq = qi.value; const p = qi.selectionStart; lmsOrders(host); const n = $('#lmsOq'); n.focus(); n.setSelectionRange(p, p); };
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-ord],[data-ordf],[data-ordx]'); if (!t) return;
+  if (t.dataset.ordf) { LMSX.of = t.dataset.ordf; return renderLms(); }
+  if (t.dataset.ordx === 'refresh') { LMSX.ord = null; return renderLms(); }
+  const [act, id] = String(t.dataset.ord || '').split('|'); const o = (LMSX.ord || []).find(x => x.id === id); if (!o) return;
+  const teks = {setuju:['Setujui bayar tempo?', `Akses ruang kelas dibuka untuk ${o.jumlah} peserta dan invoice tempo dikirim ke ${o.email}. Pastikan pembeli sudah konfirmasi lewat chat.`, 'Setujui & buka akses', 'adm_order_setuju'],
+    tolak:[o.status === 'Tempo: disetujui' ? 'Cabut akses tempo?' : 'Tolak pengajuan tempo?', 'Akses peserta dari order ini dicabut.', o.status === 'Tempo: disetujui' ? 'Cabut' : 'Tolak', 'adm_order_tolak'],
+    lunas:['Tandai lunas manual?', 'Pakai ini hanya bila pembayaran masuk di luar Midtrans (mis. transfer bank). Email konfirmasi dikirim ke pembeli.', 'Tandai lunas', 'adm_order_lunas']}[act];
+  if (!teks) return;
+  openModal(`<div class="mh"><div><h3>${teks[0]}</h3><p>${esc(o.id)} · ${esc(o.instansi || o.nama)} · Rp${Math.round(o.total).toLocaleString('id-ID')}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><p style="font-size:13.5px">${esc(teks[1])}</p><div class="fld"><label for="ordNote">Catatan (opsional)</label><input id="ordNote" placeholder="mis. disetujui via chat 5 Des"></div></div>
+    <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="ordGo">${teks[2]}</button></div>`);
+  $('#ordGo').onclick = async () => { $('#ordGo').disabled = true; $('#ordGo').textContent = 'Memproses…';
+    try { await lmsCall(teks[3], {id, catatan:$('#ordNote').value}); closeModal(); toast('Order diperbarui'); LMSX.ord = null; renderLms(); }
+    catch (err) { toast(err.message, 'err'); $('#ordGo').disabled = false; $('#ordGo').textContent = teks[2]; } };
+});
 
 /* ===== Manajemen User ===== */
 async function lmsMuatUsers(force) {
