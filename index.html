@@ -2996,6 +2996,7 @@ function renderBrief() {
   const d = BF.d;
   if (!d) { host.innerHTML = `<div class="card empty"><h4>Brief ${TYPE_LBL[BF.type]} belum dibuat</h4><p>Minta Product Owner membuat dan menyimpan brief ini dulu.</p></div>`; return; }
   if (BF.type === 'ig') { host.innerHTML = renderIg(d); return bfStatus(); }
+  if (BF.type === 'kelas') { const sc = $('#lpFrame') ? $('#lpFrame').scrollTop : 0; host.innerHTML = lpEditor(); lpAfter(); if (sc) $('#lpFrame').scrollTop = sc; return bfStatus(); }
   const ec = BF.type === 'ecourse', nMalam = Math.max(1, ...d.materi.map(m => +(String(m.menit).match(/Malam (\d+)/) || [0, 1])[1]));
   let h = `<div class="bpage" id="bfPage"><div class="bhead"><span>Brief ${ec ? 'Landing Page E-course' : 'Halaman Kelas'} · Pakarify</span><span>${esc(BF.judul)}</span></div>
     <div class="bhero"><div><div class="bchips"><span class="bbadge">${bEd('badge', d.badge)}</span>${d.chip || BF.edit ? `<span class="bchip">${bEd('chip', d.chip)}</span>` : ''}</div>${bEd('judul', d.judul, 'h1')}${bEd('subjudul', d.subjudul, 'p', 'blead')}${bEd('deskripsi', d.deskripsi, 'p', 'bdesc')}</div>
@@ -3049,12 +3050,12 @@ ISI YANG DIBUTUHKAN
 - outputs: TEPAT 5 hasil kerja. judul maks 6 kata, deskripsi maks 22 kata, visual = arahan gambar untuk desainer maks 25 kata (apa yang tampil, mis. "screenshot heatmap pelanggan di QGIS lengkap dengan legenda").
 - cocok: 4 poin, lanjutan dari kalimat "Cocok jika kamu ..." (maks 14 kata, tanpa mengulang frasa itu).
 - kurang: 3 poin, lanjutan dari kalimat "Kurang cocok jika kamu ..." (maks 14 kata).
-- narsum: bullets = 4 kredensial singkat (maks 14 kata), profil = 2–3 kalimat (maks 60 kata).${ec ? '\n- lanjutan: usulan materi lanjutan yang logis setelah e-course ini (judul maks 8 kata, deskripsi maks 22 kata).' : ''}
+- narsum: bullets = 4 kredensial singkat (maks 14 kata), profil = 2–3 kalimat (maks 60 kata).${ec ? '\n- lanjutan: usulan materi lanjutan yang logis setelah e-course ini (judul maks 8 kata, deskripsi maks 22 kata).' : `\n- cek: TEPAT ${((t && t.modul) || []).length || 'satu'} kalimat, satu per modul sesuai urutan, berisi hasil konkret yang sudah jadi di akhir modul itu (maks 12 kata, mis. "Peta hotspot dan komposit citra pra–pasca siap dianalisis").`}
 
 FORMAT JAWABAN
 Balas HANYA dengan satu blok kode berlabel pakarify-brief berisi JSON valid:
 \`\`\`pakarify-brief
-{"chip":"","subjudul":"","deskripsi":"","outputs":[{"judul":"","deskripsi":"","visual":""}],"cocok":[""],"kurang":[""],"narsum":{"bullets":[""],"profil":""}${ec ? ',"lanjutan":{"judul":"","deskripsi":""}' : ''}}
+{"chip":"","subjudul":"","deskripsi":"","outputs":[{"judul":"","deskripsi":"","visual":""}],"cocok":[""],"kurang":[""],"narsum":{"bullets":[""],"profil":""}${ec ? ',"lanjutan":{"judul":"","deskripsi":""}' : ',"cek":[""]'}}
 \`\`\``;
 }
 // pastikan modul TOR tersedia: impor dari Link TOR bila TOR belum dibuat di tools
@@ -3097,6 +3098,7 @@ function openBriefPaste() {
     if (Array.isArray(o.outputs) && o.outputs.length) d.outputs = o.outputs.map((x, i) => ({judul:S2(x.judul), deskripsi:S2(x.deskripsi), visual:S2(x.visual), img:(d.outputs[i] || {}).img || ''}));
     if (o.cocok) d.cocok = A(o.cocok); if (o.kurang) d.kurang = A(o.kurang);
     if (o.narsum) { if (o.narsum.bullets) d.narsum.bullets = A(o.narsum.bullets); if (o.narsum.profil) d.narsum.profil = S2(o.narsum.profil); }
+    if (Array.isArray(o.cek) && Array.isArray(d.materi)) o.cek.forEach((x, i) => { if (d.materi[i]) d.materi[i].cek = S2(x); });
     if (o.lanjutan && d.setelah) { d.setelah.soon.judul = S2(o.lanjutan.judul) || d.setelah.soon.judul; d.setelah.soon.deskripsi = S2(o.lanjutan.deskripsi) || d.setelah.soon.deskripsi; }
     closeModal(); bfDraft(); renderBrief(); toast('Hasil ChatGPT masuk ke brief. Cek & edit di preview.');
   };
@@ -3115,6 +3117,7 @@ function bfShare() {
 }
 function bfDownload() {
   if (!BF || !BF.d) return toast('Belum ada brief', 'err');
+  if (BF.type === 'kelas') { document.activeElement?.blur?.(); return lpDownload(); }
   document.activeElement?.blur?.();
   const node = $('#bfPage').cloneNode(true);
   node.querySelectorAll('[contenteditable]').forEach(e => { e.removeAttribute('contenteditable'); e.removeAttribute('data-bp'); e.removeAttribute('spellcheck'); });
@@ -3151,6 +3154,646 @@ document.addEventListener('change', e => {
   if ('bfoto' in t.dataset) { BF.d.narsum.foto = t.value.trim(); bfDraft(); renderBrief(); }
   if (t.dataset.bfpick != null) { const c = S.classes.find(x => x.id === t.value); if (c) { BF.d.setelah.kartu[+t.dataset.bfpick] = cardFrom(c); bfDraft(); renderBrief(); } }
 });
+
+/* ======================== LANDING PAGE KELAS (Brief LP → pakarify.com) ======================== */
+// Satu template untuk preview edit di Tools dan halaman yang tayang di WordPress.
+// Warna: satu warna satu arti (ungu tua teks, ungu aksi, kuning janji/tenggat, hijau termasuk, merah hemat).
+const LP_LOGO = 'https://pakarify.com/wp-content/uploads/2026/11/pakarify-logo-hitam.png';
+const LP_WA = '6285190654750';
+const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;--navy:#1F4068;--ink:#151313;--ink2:#55516A;--ink3:#8E89A0;--line:#E8E5F0;--grey:#F6F5FA;--lav:#F2EEFF;--good:#1F9D6B;--goodt:#E6F6EE;--bad:#D2453B;--sh:0 1px 2px rgba(38,0,111,.06),0 12px 32px rgba(38,0,111,.09);font-family:Poppins,ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:#fff;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;text-align:left}
+.pkl *{box-sizing:border-box}
+.pkl .pk-c{container-type:inline-size;container-name:pkl}
+.pkl h1,.pkl h2,.pkl h3,.pkl h4,.pkl p,.pkl ul,.pkl ol{margin:0;padding:0;font-family:inherit;letter-spacing:normal;text-transform:none}
+.pkl h1,.pkl h2,.pkl h3,.pkl h4{line-height:1.2;color:var(--deep);text-wrap:balance;font-weight:700}
+.pkl a{color:inherit;text-decoration:none}
+.pkl img{display:block;max-width:100%}
+.pkl button,.pkl input{font-family:inherit}
+.pkl .pk-ico{width:18px;height:18px;display:inline-block;vertical-align:-3px;flex:none}
+.pkl .pk-ct{max-width:1180px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+.pkl .pk-sec{padding-block:clamp(48px,7vw,84px)}
+.pkl .pk-g{background:var(--grey)}
+.pkl .pk-kick{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--pri);font-weight:600}
+.pkl .pk-h2{font-size:clamp(24px,3vw,34px);font-weight:700;margin-top:8px}
+.pkl .pk-lead{color:var(--ink2);max-width:64ch;margin-top:10px}
+.pkl .pk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform .15s,background .15s;text-align:center;line-height:1.3}
+.pkl .pk-btn:hover{transform:translateY(-1px)}
+.pkl .pk-btn.p{background:var(--pri);color:#fff;box-shadow:0 8px 20px rgba(92,57,220,.28)}
+.pkl .pk-btn.p:hover{background:#4E2FCB}
+.pkl .pk-btn.y{background:var(--yel);color:var(--deep)}
+.pkl .pk-btn.o{background:#fff;color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--pri)}
+.pkl .pk-btn.lg{font-size:16px;padding:15px 24px}.pkl .pk-btn.md{font-size:14.5px;padding:12px 20px}.pkl .pk-btn.sm{font-size:13px;padding:8px 14px;border-radius:8px}
+.pkl .pk-btn.full{width:100%;white-space:normal}
+.pkl .pk-pill{display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:6px 14px;font-size:12.5px;font-weight:600}
+.pkl .pk-pill.y{background:rgba(252,204,67,.32);color:#3A2A00}.pkl .pk-pill.l{background:var(--lav);color:var(--pri)}.pkl .pk-pill.r{background:#FDECEA;color:var(--bad)}
+/* header */
+.pkl .pk-hd{position:sticky;top:var(--pk-top,0px);z-index:40;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.pkl .pk-hd .pk-ct{display:flex;align-items:center;gap:22px;height:64px}
+.pkl .pk-logo img{height:34px;width:auto}
+.pkl .pk-nav{display:flex;gap:22px;font-size:13px;font-weight:500;color:var(--deep)}
+.pkl .pk-nav a{opacity:.8}.pkl .pk-nav a:hover{opacity:1;color:var(--pri)}
+.pkl .pk-hr{margin-left:auto;display:flex;gap:12px;align-items:center}
+.pkl .pk-lgn{font-size:13px;font-weight:600;color:var(--pri)}
+/* hero */
+.pkl .pk-hero{background:radial-gradient(900px 420px at 85% -10%,rgba(123,92,255,.12),transparent 60%),radial-gradient(700px 380px at -10% 10%,rgba(252,204,67,.14),transparent 60%)}
+.pkl .pk-hero>.pk-ct{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:clamp(24px,4vw,52px);align-items:start;padding-block:22px 64px}
+.pkl .pk-crumb{font-size:12px;color:var(--ink3);margin-bottom:16px}
+.pkl .pk-tags{display:flex;gap:8px;flex-wrap:wrap}
+.pkl .pk-h1{font-size:clamp(30px,4.2vw,50px);font-weight:800;line-height:1.08;margin-top:16px;letter-spacing:-.01em}
+.pkl .pk-h1 .pk-tl{display:block;font-size:.42em;font-weight:600;color:var(--pri);letter-spacing:0;margin-bottom:10px;line-height:1.3}
+.pkl .pk-prom{display:flex;gap:12px;align-items:flex-start;margin-top:18px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:12px;padding:14px 16px;font-weight:600;color:var(--deep);font-size:16px;line-height:1.45;box-shadow:var(--sh)}
+.pkl .pk-prom>i{font-style:normal;flex:none;width:32px;height:32px;border-radius:9px;background:var(--yel);color:var(--deep);display:grid;place-items:center}
+.pkl .pk-prom>span{flex:1}
+.pkl .pk-rk{color:var(--ink2);margin-top:14px;max-width:62ch}
+.pkl .pk-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.pkl .pk-fact{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:12px;color:var(--ink2);line-height:1.4}
+.pkl .pk-fact b{display:block;color:var(--deep);font-size:13.5px;margin-bottom:2px}
+.pkl .pk-fact .pk-fi{color:var(--pri);margin-bottom:6px;display:block}
+.pkl .pk-hv{margin-top:22px;border-radius:18px;overflow:hidden;position:relative;box-shadow:var(--sh);aspect-ratio:16/8.5;background:var(--grey)}
+.pkl .pk-hv img{width:100%;height:100%;object-fit:cover}
+.pkl .pk-hv .pk-cap{position:absolute;left:12px;bottom:12px;right:12px;display:flex}
+.pkl .pk-hv .pk-cap span{background:rgba(255,255,255,.95);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:600;color:var(--deep);box-shadow:var(--sh)}
+/* buy card */
+.pkl .pk-buy{position:sticky;top:calc(var(--pk-top,0px) + 84px);background:#fff;border-radius:20px;box-shadow:0 2px 4px rgba(38,0,111,.06),0 24px 60px rgba(38,0,111,.16);overflow:hidden;border:1px solid var(--line)}
+.pkl .pk-eb{background:linear-gradient(100deg,var(--deep),var(--pri));color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;flex-wrap:wrap}
+.pkl .pk-eb b{color:var(--yel)}
+.pkl .pk-cd{display:flex;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+.pkl .pk-cd span{background:rgba(255,255,255,.16);border-radius:5px;padding:2px 6px;min-width:30px;text-align:center}
+.pkl .pk-in{padding:18px;display:grid;gap:14px}
+.pkl .pk-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--grey);border-radius:11px;padding:4px;gap:4px}
+.pkl .pk-seg button{border:0;background:transparent;border-radius:8px;padding:8px 6px;font-size:12.5px;font-weight:600;color:var(--ink2);line-height:1.25;cursor:pointer}
+.pkl .pk-seg button small{display:block;font-weight:500;font-size:10.5px;color:var(--ink3)}
+.pkl .pk-seg button[aria-pressed=true]{background:#fff;color:var(--deep);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pkl .pk-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pkl .pk-big b{font-size:38px;font-weight:800;color:var(--deep);line-height:1;letter-spacing:-.02em}
+.pkl .pk-big s{color:var(--ink3);font-size:15px}
+.pkl .pk-off{background:#FDECEA;color:var(--bad);font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px}
+.pkl .pk-inc{list-style:none;display:grid;gap:7px;font-size:13.5px;color:#333}
+.pkl .pk-inc li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.pkl .pk-inc li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:var(--goodt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%231F9D6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.pkl .pk-inc li.no{color:var(--ink3)}
+.pkl .pk-inc li.no::before{background:var(--grey) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 8h6' stroke='%238E89A0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.pkl .pk-pays{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pkl .pk-pays span{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:10.5px;color:var(--ink2);background:#fff;font-weight:500}
+.pkl .pk-fine{font-size:11.5px;color:var(--ink3);line-height:1.5}
+.pkl .pk-trust{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:12px;font-size:12px;color:var(--ink2)}
+.pkl .pk-trust div{display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.pkl .pk-trust i{font-style:normal;flex:none;color:var(--pri)}
+/* outputs */
+.pkl .pk-outs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:26px}
+.pkl .pk-ou{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(38,0,111,.07)}
+.pkl .pk-ou .pk-m{aspect-ratio:1;position:relative;background:linear-gradient(150deg,#F2EEFF,#E4DCFF)}
+.pkl .pk-ou .pk-m img{width:100%;height:100%;object-fit:cover}
+.pkl .pk-ou .pk-n{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--deep);font-weight:700;font-size:12px;display:grid;place-items:center;box-shadow:var(--sh);z-index:1}
+.pkl .pk-ou .pk-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--pri);opacity:.55}
+.pkl .pk-ou .pk-ph .pk-ico{width:40px;height:40px}
+.pkl .pk-ou .pk-ot{padding:10px 12px 12px;font-size:12.5px;font-weight:600;color:var(--deep);line-height:1.35;display:block}
+.pkl .pk-ou .pk-od{display:block;font-weight:400;color:var(--ink3);font-size:11.5px;margin-top:3px}
+/* fit */
+.pkl .pk-fit{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:24px}
+.pkl .pk-fit>div{border-radius:16px;padding:22px}
+.pkl .pk-fit .pk-yes{background:var(--goodt)}.pkl .pk-fit .pk-no{background:var(--grey)}
+.pkl .pk-fit h3{font-size:16px;margin-bottom:10px}
+.pkl .pk-fit ul{list-style:none;display:grid;gap:9px;font-size:14px;color:#333}
+.pkl .pk-fit li{display:flex;gap:10px;line-height:1.45}
+.pkl .pk-fit .pk-yes li::before{content:"✓";color:var(--good);font-weight:800}
+.pkl .pk-fit .pk-no li::before{content:"–";color:var(--ink3);font-weight:800}
+/* curriculum */
+.pkl .pk-nights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:26px}
+.pkl .pk-night{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 26px rgba(38,0,111,.07)}
+.pkl .pk-nh{background:var(--deep);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pkl .pk-nh b{font-size:16px;display:block;color:#fff}
+.pkl .pk-nh small{font-size:11px;color:#CFC4FF;letter-spacing:.06em;text-transform:uppercase}
+.pkl .pk-nh .pk-t{font-size:11px;background:rgba(255,255,255,.14);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.pkl .pk-mod{padding:16px 20px 4px}
+.pkl .pk-mod+.pk-mod{border-top:1px solid var(--line)}
+.pkl .pk-mod h4{font-size:14.5px;color:var(--navy);display:flex;gap:10px;align-items:baseline}
+.pkl .pk-mod h4 em{font-style:normal;font-size:10.5px;color:var(--pri);background:var(--lav);border-radius:5px;padding:2px 7px;flex:none;font-weight:600}
+.pkl .pk-mod ol{list-style:none;margin-top:10px;display:grid;gap:2px}
+.pkl .pk-mod li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;font-size:13.5px;color:#333;padding:6px 0;line-height:1.4}
+.pkl .pk-mod li>span:first-child{font-size:11px;color:var(--ink3);padding-top:2px;font-variant-numeric:tabular-nums}
+.pkl .pk-chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0 14px;background:var(--yelt);border-radius:10px;padding:10px 12px;font-size:12.5px;color:#5A4300;line-height:1.45}
+.pkl .pk-chk b{color:var(--deep)}
+.pkl .pk-chk>i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--yel);display:grid;place-items:center;color:var(--deep)}
+.pkl .pk-chk>i .pk-ico{width:13px;height:13px}
+.pkl .pk-prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.pkl .pk-prep>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:var(--ink2);display:flex;gap:10px;line-height:1.45}
+.pkl .pk-prep b{display:block;color:var(--deep);font-size:13.5px}
+.pkl .pk-prep>div>i{font-style:normal;flex:none;color:var(--pri);width:36px;height:36px;border-radius:10px;background:var(--lav);display:grid;place-items:center}
+/* speaker */
+.pkl .pk-spk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center;margin-top:26px;background:#fff;border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:var(--sh)}
+.pkl .pk-ph4{aspect-ratio:4/5;border-radius:16px;background:linear-gradient(160deg,#7B5CFF,var(--deep));position:relative;overflow:hidden;display:grid;place-items:center}
+.pkl .pk-ph4 img{width:100%;height:100%;object-fit:cover}
+.pkl .pk-ph4 .pk-ini{font-size:64px;font-weight:800;color:rgba(255,255,255,.92)}
+.pkl .pk-spk h3{font-size:24px}
+.pkl .pk-rl{color:var(--pri);font-weight:600;margin-top:4px;display:block}
+.pkl .pk-spk ul{margin-top:16px;list-style:none;display:grid;gap:10px}
+.pkl .pk-spk li{display:flex;gap:12px;font-size:14px;color:#333;line-height:1.45}
+.pkl .pk-spk li>i{font-style:normal;flex:none;width:30px;height:30px;border-radius:9px;background:var(--lav);color:var(--pri);display:grid;place-items:center}
+.pkl .pk-prof{margin-top:14px;font-size:14px;color:var(--ink2);display:block}
+/* packages */
+.pkl .pk-pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:28px;max-width:920px}
+.pkl .pk-pk{background:#fff;border-radius:20px;padding:24px;box-shadow:var(--sh);display:grid;gap:14px;align-content:start;border:2px solid transparent;position:relative}
+.pkl .pk-pk.rec{border-color:var(--pri)}
+.pkl .pk-pk .pk-badge{position:absolute;top:-13px;left:22px;background:var(--pri);color:#fff;font-size:11.5px;font-weight:700;border-radius:100px;padding:4px 12px}
+.pkl .pk-pk h3{font-size:18px}
+.pkl .pk-who{font-size:13px;color:var(--ink2);margin-top:-8px;display:block}
+.pkl .pk-pk .pk-big b{font-size:32px}
+.pkl .pk-ebn{display:flex;gap:10px;align-items:center;background:var(--yelt);border-radius:12px;padding:12px 14px;margin-top:20px;max-width:920px;font-size:13px;color:#5A4300}
+.pkl .pk-ebn b{color:var(--deep)}
+/* register */
+.pkl .pk-reg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(22px,4vw,48px);align-items:start;margin-top:26px}
+.pkl .pk-steps{list-style:none;display:grid}
+.pkl .pk-steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding-bottom:20px;position:relative}
+.pkl .pk-steps li:not(:last-child)::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+.pkl .pk-steps .pk-sn{width:40px;height:40px;border-radius:12px;background:var(--lav);color:var(--pri);display:grid;place-items:center;font-weight:700}
+.pkl .pk-steps li:first-child .pk-sn{background:var(--pri);color:#fff}
+.pkl .pk-steps b{display:block;color:var(--deep);font-size:15px;margin-top:2px}
+.pkl .pk-steps p{font-size:13px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.pkl .pk-form{background:#fff;border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:0 2px 4px rgba(38,0,111,.06),0 24px 60px rgba(38,0,111,.14);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;border:1px solid var(--line)}
+.pkl .pk-form h3{font-size:20px}
+.pkl .pk-lbl{font-size:13px;font-weight:600;color:var(--deep);display:block;margin-bottom:6px}
+.pkl .pk-g-btn{display:flex;justify-content:center;min-height:44px}
+.pkl .pk-who2{display:flex;gap:10px;align-items:center;background:var(--goodt);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--deep)}
+.pkl .pk-who2 button{margin-left:auto;border:0;background:transparent;color:var(--ink2);font-size:12px;text-decoration:underline;cursor:pointer}
+.pkl .pk-or{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink3)}
+.pkl .pk-or::before,.pkl .pk-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.pkl .pk-opts{display:grid;gap:10px}
+.pkl .pk-opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.pkl .pk-opt input{width:18px;height:18px;accent-color:var(--pri);margin:0}
+.pkl .pk-opt b{display:block;color:var(--deep);font-size:14.5px}
+.pkl .pk-opt small{font-size:12px;color:var(--ink2)}
+.pkl .pk-opt .pk-pr{text-align:right;font-weight:700;color:var(--deep);font-size:16px;white-space:nowrap}
+.pkl .pk-opt .pk-pr s{display:block;font-weight:400;color:var(--ink3);font-size:11.5px}
+.pkl .pk-opt:has(input:checked){border-color:var(--pri);background:#FAF8FF}
+.pkl .pk-wa{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.pkl .pk-wa:focus-within{border-color:var(--pri)}
+.pkl .pk-wa span{background:var(--grey);padding:12px;font-weight:600;color:var(--ink2);font-size:14px;border-right:1px solid var(--line)}
+.pkl .pk-wa input{flex:1;min-width:0;width:100%;border:0;padding:12px 14px;font-size:15px;outline:none;background:#fff;color:var(--ink);box-shadow:none;margin:0;border-radius:0}
+.pkl .pk-err{color:var(--bad);font-size:12px;margin-top:6px}
+.pkl .pk-note{display:flex;gap:10px;background:var(--grey);border-radius:12px;padding:11px 13px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.pkl .pk-note i{font-style:normal;flex:none;color:var(--pri)}
+.pkl .pk-have{text-align:center;font-size:13px;color:var(--ink2)}
+.pkl .pk-have a{color:var(--pri);font-weight:600}
+/* after */
+.pkl .pk-after{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(24px,4vw,56px);align-items:center;margin-top:26px}
+.pkl .pk-tl{list-style:none;display:grid;gap:10px}
+.pkl .pk-tl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pkl .pk-tl .pk-w{font-size:11px;font-weight:600;color:var(--pri);background:var(--lav);border-radius:7px;padding:5px 6px;text-align:center;line-height:1.25}
+.pkl .pk-tl b{display:block;color:var(--deep);font-size:14px}
+.pkl .pk-tl p{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.pkl .pk-phone{width:100%;max-width:320px;margin:0 auto;border-radius:38px;background:#1C1530;padding:12px;box-shadow:0 30px 60px rgba(38,0,111,.25)}
+.pkl .pk-scr{background:#F7F6FB;border-radius:28px;overflow:hidden;font-size:12px}
+.pkl .pk-scr .pk-top{background:var(--deep);color:#fff;padding:18px 16px 14px}
+.pkl .pk-scr .pk-top small{font-size:9.5px;color:#CFC4FF;letter-spacing:.08em}
+.pkl .pk-scr .pk-top b{display:block;font-size:14.5px;margin-top:4px;line-height:1.3;color:#fff}
+.pkl .pk-scr .pk-tabs{display:flex;gap:4px;padding:10px 12px 0}
+.pkl .pk-scr .pk-tabs span{flex:1;text-align:center;border-radius:8px;padding:6px 0;font-size:10.5px;font-weight:600;color:var(--ink2);background:#fff;border:1px solid var(--line);cursor:pointer}
+.pkl .pk-scr .pk-tabs span.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pkl .pk-its{padding:10px 12px 14px;display:grid;gap:7px;min-height:230px;align-content:start}
+.pkl .pk-it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:9px;align-items:center}
+.pkl .pk-it>i{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--lav);color:var(--pri);display:grid;place-items:center}
+.pkl .pk-it>i .pk-ico{width:16px;height:16px}
+.pkl .pk-it b{display:block;color:var(--deep);font-size:12px;line-height:1.3}
+.pkl .pk-it small{color:var(--ink3);font-size:10px}
+.pkl .pk-it em{font-style:normal;font-size:9.5px;font-weight:700;border-radius:100px;padding:2px 7px;background:var(--goodt);color:var(--good)}
+.pkl .pk-it em.lk{background:var(--grey);color:var(--ink3)}
+/* proof & faq */
+.pkl .pk-tq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:24px}
+.pkl .pk-tc{background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 26px rgba(38,0,111,.07);display:grid;gap:14px;align-content:space-between}
+.pkl .pk-tc .pk-stars{color:#F5B301;letter-spacing:2px}
+.pkl .pk-tc p{font-size:14px;color:#333;line-height:1.65;margin-top:8px}
+.pkl .pk-tw{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink2)}
+.pkl .pk-tw b{display:block;color:var(--deep);font-size:13.5px}
+.pkl .pk-av{width:40px;height:40px;border-radius:50%;background:var(--lav);color:var(--pri);display:grid;place-items:center;font-weight:700;flex:none}
+.pkl .pk-faq{max-width:820px;margin-top:20px}
+.pkl .pk-faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.pkl .pk-faq summary{font-weight:600;color:var(--deep);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.pkl .pk-faq summary::-webkit-details-marker{display:none}
+.pkl .pk-faq summary::after{content:"+";color:var(--pri);font-size:22px;line-height:1;flex:none}
+.pkl .pk-faq details[open] summary::after{content:"–"}
+.pkl .pk-faq p{font-size:14px;color:var(--ink2);margin-top:8px;max-width:72ch}
+.pkl .pk-cta{background:linear-gradient(120deg,var(--deep),var(--pri));color:#fff;border-radius:26px;padding:clamp(26px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center}
+.pkl .pk-cta h2{color:#fff;font-size:clamp(22px,2.8vw,32px)}
+.pkl .pk-cta p{color:#DCD3FF;margin-top:8px}
+.pkl .pk-ft{border-top:1px solid var(--line);margin-top:clamp(48px,7vw,80px)}
+.pkl .pk-ft .pk-ct{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:24px;padding-block:40px;font-size:13px;color:var(--ink2)}
+.pkl .pk-ft h5{font-size:14px;margin:0 0 10px;color:var(--deep)}
+.pkl .pk-ft ul{list-style:none;display:grid;gap:5px}
+.pkl .pk-ft a:hover{color:var(--pri)}
+.pkl .pk-cp{text-align:center;font-size:12px;color:var(--ink3);padding:14px;border-top:1px solid var(--line)}
+.pkl .pk-mbar{display:none;position:sticky;bottom:0;z-index:45;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:center;gap:12px;box-shadow:0 -8px 24px rgba(38,0,111,.1)}
+.pkl .pk-mbar .pk-pr{font-weight:800;color:var(--deep);font-size:17px;line-height:1.1}
+.pkl .pk-mbar small{font-size:11px;color:var(--bad);font-weight:600}
+.pkl .pk-go{position:fixed;inset:0;z-index:99;background:rgba(20,12,40,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.pkl .pk-go.show{display:flex}
+.pkl .pk-go div{background:#fff;border-radius:18px;padding:22px;max-width:360px;text-align:center;font-size:14px;color:var(--ink2)}
+.pkl .pk-go b{display:block;color:var(--deep);font-size:17px;margin-bottom:6px}
+.pkl .pk-hide{display:none!important}
+@container pkl (max-width:980px){.pkl .pk-hero>.pk-ct{grid-template-columns:minmax(0,1fr)}.pkl .pk-buy{position:static}.pkl .pk-facts{grid-template-columns:1fr 1fr}.pkl .pk-outs{grid-template-columns:repeat(3,minmax(0,1fr))}.pkl .pk-mbar{display:flex}.pkl .pk-nav{display:none}}
+@container pkl (max-width:900px){.pkl .pk-reg,.pkl .pk-after{grid-template-columns:minmax(0,1fr)}}
+@container pkl (max-width:860px){.pkl .pk-prep{grid-template-columns:minmax(0,1fr)}}
+@container pkl (max-width:760px){.pkl .pk-fit,.pkl .pk-spk,.pkl .pk-cta{grid-template-columns:minmax(0,1fr)}.pkl .pk-ph4{max-width:220px}.pkl .pk-ft .pk-ct{grid-template-columns:1fr 1fr}.pkl .pk-lgn{display:none}}
+@container pkl (max-width:560px){.pkl .pk-outs{grid-template-columns:1fr 1fr}.pkl .pk-tl li{grid-template-columns:minmax(0,1fr)}.pkl .pk-tl .pk-w{justify-self:start}}
+@media (prefers-reduced-motion:reduce){.pkl *{transition:none!important}}`;
+
+const LP_ICO = {
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ video:'<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',
+ tool:'<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>',
+ cap:'<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11M21.5 9v5"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ bolt:'<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+ laptop:'<rect x="4.5" y="5" width="15" height="10.5" rx="1.5"/><path d="M2.5 19h19"/>',
+ chat:'<path d="M4 18.5V7a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 7v7a2.5 2.5 0 0 1-2.5 2.5H8z"/><path d="M8.5 10h7M8.5 13h4"/>',
+ check:'<path d="M4 12.5 9 17.5 20 6.5"/>',
+ award:'<circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/>',
+ play:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
+ pen:'<path d="M15 4.5 19.5 9 9 19.5H4.5V15z"/>',
+ book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/>',
+ ticket:'<path d="M3.5 7.5h17v3a2 2 0 0 0 0 3v3h-17v-3a2 2 0 0 0 0-3z"/>',
+ image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+ star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2.5 2.5M14 9l2 2"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'
+};
+const lpI = n => `<svg class="pk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LP_ICO[n] || LP_ICO.check}</svg>`;
+const LP_PTS = ['star', 'award', 'tool', 'cap'];
+const LP_TESTI = [
+  {q:'Sudah baik, narasumber sangat kompeten dengan penjelasan yang sangat mudah dimengerti dan bermanfaat.', n:'Harun Al Rasyid', r:'Dosen Universitas Brawijaya'},
+  {q:'Penjelasan materi mudah dipahami dan dilengkapi tutorial. Sangat bermanfaat bagi saya yang masih pemula.', n:'Nursakti Niko Rosandy', r:'Manager PT Telkom Indonesia'},
+  {q:'Baik sekali, menambah pengetahuan. Semoga ada pelatihan secara offline.', n:'Muhammad Irvansyah', r:'Konsultan PT Centria Integrity Advisory'}];
+const LP_FAQ_PLUS = [
+  {q:'Bagaimana cara bayar? Aman?', a:'Pembayaran diproses Lynk.id dengan QRIS, virtual account, atau e-wallet. Status lunas tercatat otomatis, tidak perlu kirim bukti transfer.'},
+  {q:'Sudah bayar, lalu ke mana?', a:'Buka pakarify.com/course, pilih "Sudah membeli kelas? Akses di sini", lalu masukkan email atau nomor WhatsApp yang dipakai saat membayar. Link Zoom, grup WhatsApp, dan panduan persiapan ada di sana.'}];
+
+const lpSlug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/^masterclass\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').split('-').slice(0, 7).join('-');
+function lpRp(s) { const t = String(s || '').toLowerCase().replace(/\s/g, ''); const m = t.match(/(\d+(?:[.,]\d+)*)/); if (!m) return 0; let n = m[1];
+  if (/rb|ribu|k\b|k$/.test(t)) return Math.round(parseFloat(n.replace(',', '.')) * 1000);
+  if (/jt|juta/.test(t)) return Math.round(parseFloat(n.replace(',', '.')) * 1e6);
+  return +n.replace(/[.,]/g, ''); }
+const lpFmt = n => n ? (n % 1000 ? 'Rp' + n.toLocaleString('id-ID') : 'Rp' + (n / 1000) + 'rb') : '';
+
+// lengkapi data brief "kelas" lama dengan field yang dibutuhkan halaman tayang
+function lpNorm(d, c) {
+  const kat = (typeof catToType === 'function' && catToType(c && c.kategori)) || (c && c.kategori) || '';
+  if (!d.lp && /:/.test(d.judul || '')) d.judul = d.judul.split(':').slice(1).join(':').trim();
+  d.lp = Object.assign({slug:lpSlug(d.judul || (c && c.judul)), label:c && /:/.test(c.judul || '') ? c.judul.split(':')[0].trim() : (c && /^masterclass/i.test(c.judul) ? 'Masterclass' : 'Kelas live'), tool:'', jam:'19.00–21.00 WIB', format:'Live Zoom', earlyBird:'', kategori:kat,
+    persiapan:[{t:'Laptop & internet stabil', s:'Spesifikasi menyesuaikan tool di kelas.'}, {t:'Tool sudah terpasang', s:'Panduan instalasi ada di ruang kelas, tahap Sebelum Kelas.'}, {t:'WhatsApp aktif', s:'Untuk grup kelas dan pengingat sebelum sesi dimulai.'}],
+    testimoni:LP_TESTI.map(x => ({...x})), pageId:0, url:'', publishedAt:'', heroImgId:0}, d.lp || {});
+  if (!d.lp.faqPlus) { d.faq = (d.faq || []).concat(LP_FAQ_PLUS.filter(f => !(d.faq || []).some(x => x.q === f.q)).map(x => ({...x}))); d.lp.faqPlus = 1; }
+  (d.paket || []).forEach((p, i) => { p.lynk = p.lynk || ''; p.untuk = p.untuk ?? ''; p.tidak = Array.isArray(p.tidak) && p.tidak.length ? p.tidak : ['']; if (p.rek == null) p.rek = i === d.paket.length - 1 && d.paket.length > 1; });
+  (d.materi || []).forEach(m => { if (m.cek == null) m.cek = ''; });
+  (d.outputs || []).forEach(o => { if (o.imgId == null) o.imgId = 0; });
+  if (!Array.isArray(d.cocok) || !d.cocok.length) d.cocok = [''];
+  if (!Array.isArray(d.kurang) || !d.kurang.length) d.kurang = [''];
+  return d;
+}
+
+// konteks dari Database Kelas (tanggal, hari) + konfigurasi publik
+function lpCtx(c, d) {
+  const n = Math.max(1, +(c && c.sesi) || 1), d0 = c && typeof startOf === 'function' ? startOf(c) : null, tgl = [];
+  for (let i = 0; i < n && d0; i++) { const x = new Date(d0); x.setDate(x.getDate() + i); tgl.push(x); }
+  return {kelasId:c ? c.id : '', judulKelas:c ? c.judul : '', tgl, api:(typeof settings !== 'undefined' && settings.url) || '', gcid:(typeof LPX !== 'undefined' && LPX.cfg.googleClientId) || '', wa:LP_WA};
+}
+const LP_BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], LP_HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+function lpTglRange(t) { if (!t.length) return 'Jadwal menyusul'; const a = t[0], b = t[t.length - 1];
+  if (+a === +b) return `${a.getDate()} ${LP_BLN[a.getMonth()]} ${a.getFullYear()}`;
+  return a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${LP_BLN[b.getMonth()]} ${b.getFullYear()}` : `${a.getDate()} ${LP_BLN[a.getMonth()]} – ${b.getDate()} ${LP_BLN[b.getMonth()]} ${b.getFullYear()}`; }
+const lpHari = t => !t.length ? '' : t.length > 1 ? `${LP_HARI[t[0].getDay()]}–${LP_HARI[t[t.length - 1].getDay()]}` : LP_HARI[t[0].getDay()];
+const lpEsc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+
+// HTML halaman. ed = true → mode edit di Tools (contenteditable + tombol +/×), false → halaman tayang.
+function lpHTML(d, X, ed) {
+  const E = (p, v, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''}${ed ? ` contenteditable="plaintext-only" spellcheck="false" data-bp="${p}"` : ''}>${lpEsc(v ?? '')}</${tag}>`;
+  const C = (add, del) => ed ? `<span class="bctl">${add ? `<button data-bfadd="${add}" title="Tambah">+</button>` : ''}${del ? `<button data-bfdel="${del}" title="Hapus">×</button>` : ''}</span>` : '';
+  const has = v => ed || String(v ?? '').trim() !== '';
+  const L = (key, arr, li = 'li', extra = '') => (arr || []).map((x, i) => has(x) ? `<${li}${extra}>${E(key + '.' + i, x)}${C(key + '.' + i, arr.length > 1 ? key + '.' + i : '')}</${li}>` : '').join('');
+  const IMG = (path, url, alt, ph) => ed ? `<div class="lp-up" data-lpimg="${path}" title="Klik untuk upload gambar">${url ? `<img src="${lpEsc(url)}" alt="">` : ph}<span class="lp-upb">${url ? 'Ganti gambar' : 'Upload gambar'}</span></div>` : (url ? `<img src="${lpEsc(url)}" alt="${lpEsc(alt)}" loading="lazy">` : ph);
+  const lp = d.lp, t = X.tgl, P = (d.paket || []).filter(p => has(p.nama)), rec = Math.max(0, P.findIndex(p => p.rek));
+  const p0 = P[rec] || {}, n0 = lpRp(p0.harga), c0 = lpRp(p0.coret), outs = (d.outputs || []).filter(o => ed || o.judul);
+  const tglTxt = lpTglRange(t), hari = lpHari(t), eb = lp.earlyBird ? new Date(lp.earlyBird + 'T23:59:59+07:00') : null, ebTxt = eb ? `${eb.getDate()} ${LP_BLN[eb.getMonth()]}` : '';
+  const nm = (d.narsum || {}), ini = String(nm.nama || 'P').replace(/^(dr|prof|ir)\.?\s+/i, '').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  // kelompokkan modul per malam (menit: "Malam 1 · Jumat, 18 Des")
+  const nights = []; (d.materi || []).forEach((m, i) => { const k = +((String(m.menit).match(/Malam\s*(\d+)/i) || [0, 1])[1]) - 1; (nights[k] = nights[k] || []).push(i); });
+  let no = 0, mn = 0;
+  const priceHTML = (p, small) => { const a = lpRp(p.harga), b = lpRp(p.coret); return `<b data-pkh>${lpEsc(p.harga)}</b>${b > a ? `<s data-pkc>${lpEsc(p.coret)}</s>${small ? '' : `<span class="pk-off" data-pko>Hemat ${lpFmt(b - a)}</span>`}` : ''}`; };
+  let h = `<div class="pk-c">
+<header class="pk-hd"><div class="pk-ct"><a class="pk-logo" href="https://pakarify.com/" aria-label="Pakarify"><img src="${LP_LOGO}" alt="Pakarify"></a>
+<nav class="pk-nav"><a href="#hasil">Hasil</a><a href="#kurikulum">Kurikulum</a><a href="#narasumber">Narasumber</a><a href="#paket">Paket</a><a href="#faq">FAQ</a></nav>
+<div class="pk-hr"><a class="pk-lgn" href="https://pakarify.com/course/">Sudah beli? Masuk kelas →</a><a class="pk-btn p sm" href="#daftar">Daftar</a></div></div></header>
+<section class="pk-hero"><div class="pk-ct"><div>
+<div class="pk-crumb">Kelas / ${lpEsc(lp.kategori || 'Pakarify')}</div>
+<div class="pk-tags"><span class="pk-pill y">${E('badge', d.badge)}</span>${has(d.chip) ? `<span class="pk-pill r">${E('chip', d.chip)}</span>` : ''}</div>
+<h1 class="pk-h1">${E('lp.label', lp.label, 'span', 'pk-tl')}${E('judul', d.judul)}</h1>
+${has(d.subjudul) ? `<div class="pk-prom"><i>${lpI('target')}</i>${E('subjudul', d.subjudul)}</div>` : ''}
+${has(d.deskripsi) ? E('deskripsi', d.deskripsi, 'p', 'pk-rk') : ''}
+<div class="pk-facts"><div class="pk-fact"><span class="pk-fi">${lpI('cal')}</span><b>${lpEsc(hari ? hari + ', ' : '')}${lpEsc(tglTxt)}</b>${E('lp.jam', lp.jam)}</div>
+<div class="pk-fact"><span class="pk-fi">${lpI('video')}</span><b>${E('lp.format', lp.format)}</b>${t.length || 1} sesi praktik</div>
+<div class="pk-fact"><span class="pk-fi">${lpI('tool')}</span><b>${E('lp.tool', lp.tool || 'Tool kelas')}</b>Dipraktikkan langsung</div>
+<div class="pk-fact"><span class="pk-fi">${lpI('award')}</span><b>Sertifikat terverifikasi</b>QR verifikasi publik</div></div>
+${outs[0] && (outs[0].img || ed) ? `<div class="pk-hv">${IMG('outputs.0.img', outs[0].img, outs[0].judul, '<div class="lp-ph">Gambar utama = output 1</div>')}${outs[0].img ? `<div class="pk-cap"><span>Contoh hasil: ${lpEsc(outs[0].judul)}</span></div>` : ''}</div>` : ''}
+</div>
+<aside class="pk-buy" aria-label="Pendaftaran">
+${eb ? `<div class="pk-eb" data-pkebbar><span>${lpI('clock')} <b>Early bird</b> berakhir ${ebTxt}</span><div class="pk-cd" data-pkcd></div></div>` : ''}
+<div class="pk-in">
+${P.length > 1 ? `<div class="pk-seg" data-pkseg>${P.map((p, i) => `<button type="button" aria-pressed="${i === rec}" data-pki="${i}">${lpEsc(p.nama)}<small>${lpEsc(p.harga)}</small></button>`).join('')}</div>` : ''}
+<div><div class="pk-big" data-pkbprice>${priceHTML(p0)}</div>${eb && c0 > n0 ? `<div class="pk-fine" style="margin-top:6px" data-pkebnote>Harga normal ${lpEsc(p0.coret)} setelah ${ebTxt}.</div>` : ''}</div>
+<ul class="pk-inc" data-pkbinc>${(p0.fitur || []).filter(Boolean).map(x => `<li>${lpEsc(x)}</li>`).join('')}</ul>
+<a class="pk-btn p lg full" href="#daftar" data-pkbcta>Daftar ${lpEsc(p0.nama || '')} · ${lpEsc(p0.harga || '')}</a>
+<div class="pk-pays"><span>QRIS</span><span>VA Bank</span><span>GoPay</span><span>OVO</span><span>DANA</span></div>
+<p class="pk-fine" style="text-align:center;margin-top:-6px">Pembayaran aman diproses oleh <b style="color:var(--deep)">Lynk.id</b></p>
+<div class="pk-trust"><div><i>${lpI('bolt')}</i><span>Akses ruang kelas di <b>pakarify.com/course</b> terbuka setelah pembayaran terkonfirmasi.</span></div><div><i>${lpI('refresh')}</i><span>Jadwal berubah? Pindah batch atau refund penuh.</span></div></div>
+</div></aside></div></section>`;
+  if (outs.length) h += `<section class="pk-sec pk-g" id="hasil"><div class="pk-ct"><div class="pk-kick">Yang kamu bawa pulang</div><h2 class="pk-h2">${outs.length} hasil kerja, dikerjakan sendiri saat kelas</h2>
+<div class="pk-outs">${(d.outputs || []).map((o, i) => has(o.judul) ? `<div class="pk-ou"><div class="pk-m"><span class="pk-n">${i + 1}</span>${IMG(`outputs.${i}.img`, o.img, o.judul, `<span class="pk-ph">${lpI('image')}</span>`)}</div><div class="pk-ot">${E(`outputs.${i}.judul`, o.judul)}${has(o.deskripsi) ? E(`outputs.${i}.deskripsi`, o.deskripsi, 'span', 'pk-od') : ''}${C('outputs.' + i, d.outputs.length > 1 ? 'outputs.' + i : '')}</div></div>` : '').join('')}</div></div></section>`;
+  const cy = (d.cocok || []).filter(has), ck = (d.kurang || []).filter(has);
+  if (cy.length || ck.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Untuk siapa</div><h2 class="pk-h2">Kelas ini cocok kalau kamu…</h2>
+<div class="pk-fit"><div class="pk-yes"><h3>Cocok untuk kamu yang</h3><ul>${L('cocok', d.cocok)}</ul></div>${ck.length ? `<div class="pk-no"><h3>Kurang cocok kalau kamu</h3><ul>${L('kurang', d.kurang)}</ul></div>` : ''}</div></div></section>`;
+  if ((d.materi || []).length) h += `<section class="pk-sec pk-g" id="kurikulum"><div class="pk-ct"><div class="pk-kick">Kurikulum</div><h2 class="pk-h2">${nights.filter(Boolean).length} malam, ${d.materi.length} modul, ${d.materi.reduce((s, m) => s + (m.sub || []).length, 0)} materi</h2>
+<p class="pk-lead">Setiap modul ditutup dengan titik cek hasil, supaya tidak ada yang tertinggal sebelum lanjut.</p>
+<div class="pk-nights">${nights.map((ix, k) => { if (!ix) return ''; const dt = t[k]; return `<div class="pk-night"><div class="pk-nh"><div><small>${dt ? LP_HARI[dt.getDay()] + ', ' + dt.getDate() + ' ' + LP_BLN[dt.getMonth()] : 'Jadwal menyusul'}</small><b>Malam ${k + 1}</b></div><span class="pk-t">${lpEsc(lp.jam)}</span></div>` +
+    ix.map(i => { const m = d.materi[i]; mn++; return `<div class="pk-mod"><h4><em>MODUL ${mn}</em>${E(`materi.${i}.judul`, m.judul)}${C('materi.' + i, d.materi.length > 1 ? 'materi.' + i : '')}</h4><ol>${(m.sub || []).map((s, j) => `<li><span>${String(++no).padStart(2, '0')}</span>${E(`materi.${i}.sub.${j}.judul`, s.judul)}${C(`materi.${i}.sub.${j}`, m.sub.length > 1 ? `materi.${i}.sub.${j}` : '')}</li>`).join('')}</ol>${has(m.cek) ? `<div class="pk-chk"><i>${lpI('check')}</i><span><b>Titik cek hasil:</b> ${E(`materi.${i}.cek`, m.cek)}</span></div>` : ''}</div>`; }).join('') + '</div>'; }).join('')}</div>
+<div class="pk-prep">${(lp.persiapan || []).map((p, i) => `<div><i>${lpI(['laptop', 'key', 'chat'][i % 3])}</i><span>${E(`lp.persiapan.${i}.t`, p.t, 'b')}${E(`lp.persiapan.${i}.s`, p.s)}</span></div>`).join('')}</div></div></section>`;
+  if (has(nm.nama)) h += `<section class="pk-sec" id="narasumber"><div class="pk-ct"><div class="pk-kick">Narasumber</div><h2 class="pk-h2">Belajar dari praktisi yang memakainya setiap hari</h2>
+<div class="pk-spk"><div class="pk-ph4">${IMG('narsum.foto', nm.foto, nm.nama, `<span class="pk-ini">${lpEsc(ini)}</span>`)}</div><div>${E('narsum.nama', nm.nama, 'h3')}${E('narsum.jabatan', nm.jabatan, 'span', 'pk-rl')}
+<ul>${(nm.bullets || []).map((x, i) => has(x) ? `<li><i>${lpI(LP_PTS[i % 4])}</i>${E('narsum.bullets.' + i, x)}${C('narsum.bullets.' + i, nm.bullets.length > 1 ? 'narsum.bullets.' + i : '')}</li>` : '').join('')}</ul>${has(nm.profil) ? E('narsum.profil', nm.profil, 'p', 'pk-prof') : ''}</div></div></div></section>`;
+  if (P.length) h += `<section class="pk-sec pk-g" id="paket"><div class="pk-ct"><div class="pk-kick">Paket</div><h2 class="pk-h2">Pilih paket belajarmu</h2>
+<div class="pk-pks">${(d.paket || []).map((p, i) => has(p.nama) ? `<div class="pk-pk${p.rek ? ' rec' : ''}">${p.rek ? '<span class="pk-badge">Paling banyak dipilih</span>' : ''}${E(`paket.${i}.nama`, p.nama, 'h3')}${has(p.untuk) ? E(`paket.${i}.untuk`, p.untuk, 'span', 'pk-who') : ''}
+<div class="pk-big">${ed ? `<b>${E(`paket.${i}.harga`, p.harga)}</b><s>${E(`paket.${i}.coret`, p.coret)}</s>` : priceHTML(p, true)}</div>
+<ul class="pk-inc">${L(`paket.${i}.fitur`, p.fitur)}${L(`paket.${i}.tidak`, p.tidak, 'li', ' class="no"')}</ul>
+<a class="pk-btn ${p.rek ? 'p' : 'o'} md full" href="#daftar" data-pkpick="${P.indexOf(p)}">${E(`paket.${i}.cta`, p.cta || 'Pilih paket')}</a>${C('paket.' + i, d.paket.length > 1 ? 'paket.' + i : '')}</div>` : '').join('')}</div>
+${eb ? `<div class="pk-ebn" data-pkebbar>${lpI('clock')}<span>Harga <b>early bird</b> berlaku sampai <b>${ebTxt}</b>. Setelah itu kembali ke harga normal.</span></div>` : ''}</div></section>`;
+  h += `<section class="pk-sec" id="daftar"><div class="pk-ct"><div class="pk-kick">Cara daftar</div><h2 class="pk-h2">Selesai dalam satu menit</h2><div class="pk-reg">
+<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih paket & isi nomor WhatsApp</b><p>Nomor ini dipakai untuk grup kelas dan pengingat sebelum sesi.</p></div></li>
+<li><span class="pk-sn">2</span><div><b>Bayar di Lynk.id</b><p>Isi nama & email sekali, lalu bayar dengan QRIS, virtual account, atau e-wallet.</p></div></li>
+<li><span class="pk-sn">3</span><div><b>Masuk ruang kelas</b><p>Buka pakarify.com/course → "Sudah membeli kelas? Akses di sini", pakai email atau WA yang sama.</p></div></li></ol>
+<form class="pk-form" data-pkform novalidate><h3>Amankan kursimu</h3>
+<div data-pkgwrap class="pk-hide"><div class="pk-g-btn" data-pkgbtn></div><div class="pk-who2 pk-hide" data-pkgwho></div><div class="pk-or" style="margin-top:12px">atau isi nomor WhatsApp saja</div></div>
+<div><span class="pk-lbl">Paket</span><div class="pk-opts">${P.map((p, i) => `<label class="pk-opt"><input type="radio" name="pk" value="${i}" ${i === rec ? 'checked' : ''}><span><b>${lpEsc(p.nama)}</b><small>${lpEsc(p.untuk || '')}</small></span><span class="pk-pr" data-pkoph="${i}">${lpEsc(p.harga)}${lpRp(p.coret) > lpRp(p.harga) ? `<s>${lpEsc(p.coret)}</s>` : ''}</span></label>`).join('')}</div></div>
+<div><label class="pk-lbl" for="pk-wa">Nomor WhatsApp aktif</label><div class="pk-wa"><span>+62</span><input id="pk-wa" name="wa" inputmode="tel" autocomplete="tel" placeholder="812 3456 7890"></div><div class="pk-err pk-hide" data-pkerr>Isi nomor WhatsApp yang aktif, contoh 812 3456 7890.</div></div>
+<button class="pk-btn p lg full" type="submit">Lanjut bayar di Lynk.id →</button>
+<div class="pk-note"><i>${lpI('lock')}</i><span>Di Lynk.id pakai email yang aktif. Email & WA yang sama dipakai untuk masuk ruang kelas dan mengunduh sertifikat.</span></div>
+<p class="pk-have">Sudah bayar? <a href="https://pakarify.com/course/">Masuk ruang kelas</a> · Ada kendala? <a href="https://wa.me/${X.wa}" target="_blank" rel="noopener">Chat admin</a></p></form></div></div></section>`;
+  const d1 = t[0];
+  h += `<section class="pk-sec pk-g"><div class="pk-ct"><div class="pk-kick">Setelah daftar</div><h2 class="pk-h2">Semuanya ada di satu ruang kelas</h2><p class="pk-lead">Persiapan, link Zoom, rekaman, ebook, sampai sertifikat terverifikasi tersusun per tahap di pakarify.com/course.</p>
+<div class="pk-after"><ul class="pk-tl">${[['Saat lunas', 'Akses ruang kelas terbuka', 'Masuk dengan email atau WA yang dipakai di Lynk.id. Lengkapi profil sekali untuk sertifikat.'], ['Sebelum kelas', 'Siapkan tool & pretest', 'Panduan instalasi ' + (lp.tool || 'tool kelas') + ' dan pretest singkat ada di tahap Sebelum Kelas.'], [d1 ? `${d1.getDate()} ${LP_BLN[d1.getMonth()]}` : 'Hari H', 'Kelas live', `${t.length || 1} malam praktik, ${lp.jam}. Link Zoom ada di ruang kelas.`], ['Setelah kelas', 'Rekaman, posttest, sertifikat', 'Sertifikat terverifikasi dengan QR, bisa diunduh sendiri sebagai PDF.']].map(x => `<li><span class="pk-w">${lpEsc(x[0])}</span><div><b>${lpEsc(x[1])}</b><p>${lpEsc(x[2])}</p></div></li>`).join('')}</ul>
+<div class="pk-phone"><div class="pk-scr"><div class="pk-top"><small>RUANG KELAS · PAKARIFY</small><b>${lpEsc(d.judul)}</b></div><div class="pk-tabs" data-pkptabs><span class="on" data-pkt="0">Sebelum</span><span data-pkt="1">Saat</span><span data-pkt="2">Setelah</span><span data-pkt="3">Bonus</span></div><div class="pk-its" data-pkpits></div></div></div></div></div></section>`;
+  const tq = (lp.testimoni || []).filter(x => ed || x.q);
+  if (tq.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Kata peserta</div><h2 class="pk-h2">Apa kata peserta Pakarify</h2><div class="pk-tq">${(lp.testimoni || []).map((x, i) => has(x.q) ? `<div class="pk-tc"><div><div class="pk-stars">★★★★★</div><p>"${E(`lp.testimoni.${i}.q`, x.q)}"</p></div><div class="pk-tw"><div class="pk-av">${lpEsc(String(x.n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</div><div>${E(`lp.testimoni.${i}.n`, x.n, 'b')}${E(`lp.testimoni.${i}.r`, x.r)}</div>${C('lp.testimoni.' + i, lp.testimoni.length > 1 ? 'lp.testimoni.' + i : '')}</div></div>` : '').join('')}</div></div></section>`;
+  h += `<section class="pk-sec pk-g" id="faq"><div class="pk-ct"><div class="pk-kick">FAQ</div><h2 class="pk-h2">Sebelum mendaftar</h2><div class="pk-faq">${(d.faq || []).map((f, i) => has(f.q) ? (ed ? `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${E(`faq.${i}.q`, f.q, 'b')}${C('faq.' + i, d.faq.length > 1 ? 'faq.' + i : '')}${E(`faq.${i}.a`, f.a, 'p')}</div>` : `<details${i === 0 ? ' open' : ''}><summary>${lpEsc(f.q)}</summary><p>${lpEsc(f.a)}</p></details>`) : '').join('')}</div></div></section>
+<section class="pk-sec" style="padding-bottom:0"><div class="pk-ct"><div class="pk-cta"><div><h2>${lpEsc(d.judul)}</h2><p>${lpEsc((hari ? hari + ', ' : '') + tglTxt + ' · ' + lp.jam)}${p0.harga ? ' · mulai ' + lpEsc((P.slice().sort((a, b) => lpRp(a.harga) - lpRp(b.harga))[0] || p0).harga) : ''}</p></div><a class="pk-btn y lg" href="#daftar">${eb ? 'Amankan harga early bird' : 'Daftar sekarang'}</a></div></div></section>
+<footer class="pk-ft"><div class="pk-ct"><div><img src="${LP_LOGO}" alt="Pakarify" style="height:34px;width:auto"><p style="margin-top:10px;max-width:32ch">Kelas live berbasis tool, langsung dari praktisi. Pulang membawa hasil kerja nyata.</p></div>
+<div><h5>Menu</h5><ul><li><a href="https://pakarify.com/kelas/">Jadwal kelas</a></li><li><a href="https://pakarify.com/e-courses/">E-Course</a></li><li><a href="https://pakarify.com/course/">Ruang kelas</a></li></ul></div>
+<div><h5>Ikuti</h5><ul><li><a href="https://www.instagram.com/pakarify/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://lynk.id/pakarify" target="_blank" rel="noopener">Lynk.id/pakarify</a></li></ul></div>
+<div><h5>Kontak</h5><ul><li><a href="https://wa.me/${X.wa}" target="_blank" rel="noopener">WA +62 851-9065-4750</a></li><li>pakarify.hce@gmail.com</li><li>Bulaksumur, Caturtunggal, Depok, Sleman, DI Yogyakarta</li></ul></div></div><div class="pk-cp">© ${new Date().getFullYear()} Pakarify</div></footer>
+<div class="pk-mbar"><div><div class="pk-pr" data-pkmprice>${lpEsc(p0.harga || '')}</div>${eb ? `<small data-pkebbar>Early bird s.d. ${ebTxt}</small>` : ''}</div><a class="pk-btn p md" href="#daftar">Daftar</a></div>
+</div><div class="pk-go" data-pkgo><div><b>Mengarahkan ke Lynk.id…</b>Selesaikan pembayaran di halaman berikutnya. Setelah lunas, masuk ke pakarify.com/course.</div></div>`;
+  return h;
+}
+
+// Interaksi halaman. Mandiri (tanpa fungsi Tools) supaya bisa ikut dikirim ke WordPress.
+function lpRuntime(root, CFG, preview) {
+  if (!root) return;
+  const $ = s => root.querySelector(s), $$ = s => Array.from(root.querySelectorAll(s));
+  const P = CFG.paket, eb = CFG.earlyBird ? new Date(CFG.earlyBird + 'T23:59:59+07:00') : null;
+  const rp = s => { const t = String(s || '').toLowerCase().replace(/\s/g, ''), m = t.match(/(\d+(?:[.,]\d+)*)/); if (!m) return 0; if (/rb|ribu|k$/.test(t)) return Math.round(parseFloat(m[1].replace(',', '.')) * 1000); return +m[1].replace(/[.,]/g, ''); };
+  const fmt = n => n % 1000 ? 'Rp' + n.toLocaleString('id-ID') : 'Rp' + n / 1000 + 'rb';
+  const ebOver = () => eb && Date.now() > eb.getTime();
+  const harga = p => ebOver() && rp(p.coret) > rp(p.harga) ? p.coret : p.harga;
+  let sel = Math.max(0, P.findIndex(p => p.rek));
+  function paint() {
+    const p = P[sel]; if (!p) return; const a = rp(harga(p)), b = rp(p.coret), showS = !ebOver() && b > a;
+    const bp = $('[data-pkbprice]'); if (bp) bp.innerHTML = `<b>${harga(p)}</b>${showS ? `<s>${p.coret}</s><span class="pk-off">Hemat ${fmt(b - a)}</span>` : ''}`;
+    const inc = $('[data-pkbinc]'); if (inc) inc.innerHTML = (p.fitur || []).filter(Boolean).map(x => `<li>${x.replace(/</g, '&lt;')}</li>`).join('');
+    const cta = $('[data-pkbcta]'); if (cta) cta.textContent = `Daftar ${p.nama} · ${harga(p)}`;
+    $$('[data-pkseg] button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.pki === sel));
+    const r = root.querySelector(`input[name=pk][value="${sel}"]`); if (r) r.checked = true;
+    const mp = $('[data-pkmprice]'); if (mp) mp.textContent = harga(P[Math.max(0, P.findIndex(q => q.rek))] || p);
+  }
+  if (ebOver()) { $$('[data-pkebbar],[data-pkebnote]').forEach(e => e.remove()); P.forEach((p, i) => { const o = root.querySelector(`[data-pkoph="${i}"]`); if (o) o.textContent = harga(p); }); }
+  root.addEventListener('click', e => {
+    const s = e.target.closest('[data-pkseg] button'); if (s) { sel = +s.dataset.pki; paint(); }
+    const k = e.target.closest('[data-pkpick]'); if (k) { sel = +k.dataset.pkpick; paint(); }
+    const t = e.target.closest('[data-pkptabs] span'); if (t) tab(+t.dataset.pkt);
+  });
+  root.addEventListener('change', e => { if (e.target.name === 'pk') { sel = +e.target.value; paint(); } });
+  const tick = () => { const el = $$('[data-pkcd]'); if (!eb || !el.length) return; const ms = eb - Date.now(); if (ms <= 0) { if (!preview) location.reload(); return; }
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60, z = n => String(n).padStart(2, '0');
+    el.forEach(x => x.innerHTML = `<span>${d}h</span><span>${z(h)}j</span><span>${z(m)}m</span><span>${z(s)}d</span>`); };
+  tick(); if (window.__pkTick) clearInterval(window.__pkTick); window.__pkTick = setInterval(tick, 1000);
+  const IT = [[['key', 'Panduan instalasi & akun', 'wajib sebelum kelas', 1], ['pen', 'Pretest 5 menit', 'sebelum kelas', 0], ['chat', 'Gabung grup WhatsApp', 'klik untuk masuk', 1]], [['video', 'Live Zoom Kelas', CFG.jam, 1], ['check', 'Presensi', 'dibuka saat kelas', 0], ['file', 'Materi & data latihan', 'unduh', 1]], [['play', 'Rekaman kelas', 'setelah kelas', 1], ['pen', 'Posttest', 'syarat sertifikat', 0], ['award', 'Sertifikat terverifikasi', 'QR verifikasi publik', 1]], [['book', 'Ebook', 'mode buku', 1], ['ticket', 'Voucher kelas berikutnya', 'untuk alumni', 1]]];
+  function tab(i) { $$('[data-pkptabs] span').forEach(x => x.classList.toggle('on', +x.dataset.pkt === i)); const box = $('[data-pkpits]'); if (!box) return;
+    box.innerHTML = IT[i].map(x => `<div class="pk-it"><i>${CFG.ico[x[0]] || ''}</i><span><b>${x[1]}</b><small>${x[2]}</small></span><em class="${x[3] ? '' : 'lk'}">${x[3] ? 'Buka' : 'Nanti'}</em></div>`).join(''); }
+  tab(0); paint();
+  // Masuk dengan Google (opsional, hanya bila GOOGLE_CLIENT_ID diisi)
+  let gTok = '', gUser = null;
+  if (CFG.gcid && !preview) {
+    const box = $('[data-pkgwrap]'); box && box.classList.remove('pk-hide');
+    const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = () => { try { google.accounts.id.initialize({client_id: CFG.gcid, callback: r => { gTok = r.credential; try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); gUser = JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (_) { gUser = {}; }
+        const w = $('[data-pkgwho]'); w.classList.remove('pk-hide'); w.innerHTML = `<span>Masuk sebagai <b>${String(gUser.name || '').replace(/</g, '')}</b><br><small>${String(gUser.email || '').replace(/</g, '')}</small></span><button type="button" data-pkgout>Ganti</button>`; $('[data-pkgbtn]').classList.add('pk-hide'); $('#pk-wa').focus(); }});
+      google.accounts.id.renderButton($('[data-pkgbtn]'), {theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 300, locale: 'id'}); } catch (_) { box.classList.add('pk-hide'); } };
+    document.head.appendChild(sc);
+    root.addEventListener('click', e => { if (e.target.closest('[data-pkgout]')) { gTok = ''; gUser = null; $('[data-pkgwho]').classList.add('pk-hide'); $('[data-pkgbtn]').classList.remove('pk-hide'); } });
+  } else if (CFG.gcid && preview) { const box = $('[data-pkgwrap]'); if (box) { box.classList.remove('pk-hide'); $('[data-pkgbtn]').innerHTML = '<span class="pk-btn o md full" style="pointer-events:none">G · Lanjutkan dengan Google</span>'; } }
+  const form = $('[data-pkform]');
+  form && form.addEventListener('submit', e => {
+    e.preventDefault();
+    let v = String($('#pk-wa').value || '').replace(/\D/g, ''); if (v.indexOf('62') === 0) v = v.slice(2); if (v.indexOf('0') === 0) v = v.slice(1);
+    const ok = /^8\d{8,11}$/.test(v); $('[data-pkerr]').classList.toggle('pk-hide', ok); if (!ok) { $('#pk-wa').focus(); return; }
+    const p = P[sel] || P[0]; if (preview) { (window.toast || alert)(`Pratinjau: lead tersimpan lalu dibuka ${p.lynk || '(link Lynk belum diisi)'}`); return; }
+    $('[data-pkgo]').classList.add('show');
+    const go = () => { location.href = p.lynk || 'https://lynk.id/pakarify'; };
+    const q = new URLSearchParams(location.search), utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&');
+    const body = JSON.stringify({action: 'lms_lead', kelasId: CFG.kelasId, judul: CFG.judul, paket: p.nama, hp: '62' + v, idToken: gTok, nama: gUser ? gUser.name : '', email: gUser ? gUser.email : '', halaman: location.href.split('?')[0], utm});
+    let done = false; const fin = () => { if (!done) { done = true; go(); } }; setTimeout(fin, 3500);
+    try { if (window.fbq) fbq('track', 'Lead'); } catch (_) {}
+    try { if (window.gtag) gtag('event', 'generate_lead', {value: rp(harga(p)), currency: 'IDR'}); } catch (_) {}
+    if (CFG.api) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body}).then(r => r.json()).catch(() => null).then(fin); else fin();
+  });
+}
+
+function lpCfg(d, X) {
+  const P = (d.paket || []).filter(p => String(p.nama || '').trim());
+  return {kelasId:X.kelasId, judul:d.judul, earlyBird:d.lp.earlyBird || '', jam:d.lp.jam, api:X.api, gcid:X.gcid,
+    paket:P.map(p => ({nama:p.nama, harga:p.harga, coret:p.coret, fitur:(p.fitur || []).filter(Boolean), lynk:p.lynk, rek:!!p.rek})),
+    ico:Object.fromEntries(['key', 'pen', 'chat', 'video', 'check', 'file', 'play', 'award', 'book', 'ticket'].map(k => [k, lpI(k)]))};
+}
+// isi halaman untuk WordPress (dibungkus wp:html di backend). JS dikirim base64 karena WordPress meng-encode "&".
+function lpPage(d, X) {
+  const js = `(${lpRuntime.toString()})(document.getElementById('pkl'),${JSON.stringify(lpCfg(d, X))},false);`;
+  const b64 = btoa(unescape(encodeURIComponent(js)));
+  return `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0}${LP_CSS}</style>
+<div class="pkl" id="pkl" data-kelas="${lpEsc(X.kelasId)}">${lpHTML(d, X, false)}</div>
+<script>(0,eval)(decodeURIComponent(escape(atob("${b64}"))));<\/script>`;
+}
+
+
+/* ---------- Brief LP · Halaman Kelas: editor, upload gambar, publish ke pakarify.com ---------- */
+const LPX = {cfg:{googleClientId:'', wpReady:null, parent:'kelas'}, dev:store.get('pkt-lp-dev', 'desktop'), cfgLoaded:false};
+document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
+#bfPrev .lp-panel{background:#fff;border:1px solid var(--line,#E8E5F0);border-radius:16px;padding:16px 18px;margin-bottom:14px;display:grid;gap:12px}
+#bfPrev .lp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+#bfPrev .lp-row label{display:grid;gap:4px;font-size:12px;font-weight:600;color:#26006F}
+#bfPrev .lp-row label small{font-weight:400;color:#8E89A0}
+#bfPrev .lp-row input{font:inherit;font-size:13px;padding:8px 10px;border:1.5px solid #DDD6F5;border-radius:9px;min-width:0;width:100%;background:#fff}
+#bfPrev .lp-row input:focus{outline:0;border-color:#5C39DC}
+#bfPrev .lp-slug{display:flex;border:1.5px solid #DDD6F5;border-radius:9px;overflow:hidden}
+#bfPrev .lp-slug span{background:#F6F5FA;padding:8px 8px;font-size:12px;color:#8E89A0;font-weight:500;white-space:nowrap}
+#bfPrev .lp-slug input{border:0!important;border-radius:0!important}
+#bfPrev .lp-bar{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;border-top:1px dashed #E8E5F0;padding-top:12px}
+#bfPrev .lp-chip{font-size:11.5px;font-weight:600;border-radius:100px;padding:4px 10px;background:#F6F5FA;color:#55516A}
+#bfPrev .lp-chip.ok{background:#E6F6EE;color:#1F9D6B}#bfPrev .lp-chip.no{background:#FDECEA;color:#D2453B}#bfPrev .lp-chip.wr{background:#FFF4D1;color:#8A6A00}
+#bfPrev .lp-bar .sp{margin-right:auto}
+#bfPrev .lp-dev{display:inline-flex;background:#F6F5FA;border-radius:9px;padding:3px;gap:3px}
+#bfPrev .lp-dev button{border:0;background:transparent;border-radius:7px;padding:6px 12px;font-size:12.5px;font-weight:600;color:#55516A}
+#bfPrev .lp-dev button[aria-pressed=true]{background:#fff;color:#26006F;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#bfPrev .lp-frame{border:1px solid #E8E5F0;border-radius:16px;overflow:auto;height:78vh;background:#fff;box-shadow:0 10px 30px rgba(42,10,107,.08)}
+#bfPrev .lp-frame.hp{width:400px;max-width:100%;margin:0 auto;border:10px solid #1C1530;border-radius:34px}
+#bfPrev .lp-up{position:absolute;inset:0;cursor:pointer;display:grid;place-items:center;z-index:0}
+#bfPrev .lp-up img{width:100%;height:100%;object-fit:cover}
+#bfPrev .lp-up .lp-ph{font-size:12px;color:#8E89A0;font-weight:600;text-align:center;padding:10px}
+#bfPrev .lp-upb{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(28,21,48,.86);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:100px;white-space:nowrap;pointer-events:none}
+#bfPrev .lp-up:hover .lp-upb{background:#5C39DC}
+#bfPrev .pkl .bctl{margin-left:6px}
+#bfPrev .lp-warn{font-size:12.5px;color:#55516A}
+#bfPrev .lp-warn summary{cursor:pointer;font-weight:600;color:#8A6A00}
+#bfPrev .lp-warn ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px}
+.lp-chk{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13px}
+.lp-chk li{display:flex;gap:8px;line-height:1.45}.lp-chk li.e::before{content:"✕";color:#D2453B;font-weight:800}.lp-chk li.w::before{content:"!";color:#8A6A00;font-weight:800}.lp-chk li.k::before{content:"✓";color:#1F9D6B;font-weight:800}
+</style>`);
+
+async function lpLoadCfg(force) {
+  if ((LPX.cfgLoaded && !force) || typeof LMSX === 'undefined' || !LMSX.pass || !settings.url) return;
+  try { const j = await lmsCall('adm_lp_cfg'); LPX.cfg = {googleClientId:j.googleClientId || '', wpReady:!!j.wpReady, parent:j.parent || 'kelas'}; LPX.cfgLoaded = true; if (BF && BF.type === 'kelas') renderBrief(); } catch (_) {}
+}
+function lpCheck(d, X, c) {
+  const e = [], w = [], ok = [], P = (d.paket || []).filter(p => String(p.nama || '').trim()), today = new Date(); today.setHours(0, 0, 0, 0);
+  if (!c) e.push('Kelas tidak ditemukan di Database Kelas.');
+  if (!d.lp.slug) e.push('Alamat halaman (slug) masih kosong.');
+  if (!String(d.judul || '').trim()) e.push('Judul halaman masih kosong.');
+  if (!X.tgl.length) e.push('Tanggal kelas belum ada di Database Kelas (kolom Tanggal Mulai / Tanggal Kelas FIX).');
+  else if (X.tgl[0] < today) e.push('Tanggal kelas sudah lewat.');
+  if (!P.length) e.push('Belum ada paket.');
+  P.forEach(p => { if (!lpRp(p.harga)) e.push(`Paket "${p.nama}": harga belum diisi.`); if (!/^https:\/\/(www\.)?lynk\.id\/\S+/.test(p.lynk || '')) e.push(`Paket "${p.nama}": link produk Lynk.id belum diisi.`); if (lpRp(p.coret) && lpRp(p.coret) <= lpRp(p.harga)) w.push(`Paket "${p.nama}": harga coret tidak lebih tinggi dari harga.`); });
+  if (LPX.cfg.wpReady === false) e.push('WordPress belum terhubung: isi WP_USER & WP_APP_PASSWORD di Sheet tab LMS Pengaturan.');
+  if (String(d.judul || '').length > 90) w.push(`Judul ${d.judul.length} karakter (saran ≤ 90) supaya tidak terlalu panjang di HP.`);
+  if (String(d.subjudul || '').length > 140) w.push(`Janji hasil ${d.subjudul.length} karakter (saran ≤ 140).`);
+  const noImg = (d.outputs || []).filter(o => o.judul && !o.img).length; if (noImg) w.push(`${noImg} hasil kerja belum punya gambar (screenshot output dari narasumber).`); else ok.push('Semua hasil kerja punya gambar.');
+  if (!(d.narsum || {}).foto) w.push('Foto narasumber belum ada.'); else ok.push('Foto narasumber ada.');
+  if (!(d.materi || []).length) w.push('Kurikulum kosong. Ambil dari TOR dulu.');
+  if (!(d.materi || []).some(m => String(m.cek || '').trim())) w.push('Titik cek hasil per modul belum diisi.');
+  if (d.lp.earlyBird) { const eb = new Date(d.lp.earlyBird + 'T23:59:59+07:00'); if (eb < new Date()) w.push('Tanggal early bird sudah lewat: halaman langsung menampilkan harga normal.'); else if (X.tgl[0] && eb >= X.tgl[0]) w.push('Early bird berakhir setelah kelas dimulai.'); else ok.push('Early bird aktif sampai ' + d.lp.earlyBird + '. Ingat ubah harga produk Lynk saat early bird selesai.'); }
+  if (!X.gcid) w.push('Tombol "Masuk dengan Google" belum tampil (GOOGLE_CLIENT_ID belum diisi).');
+  return {e, w, ok};
+}
+function lpEditor() {
+  const c = bfC(), d = lpNorm(BF.d, c || {judul:BF.judul}), X = lpCtx(c, d), ed = BF.edit;
+  let h = '';
+  if (ed) {
+    const ck = lpCheck(d, X, c), live = d.lp.url;
+    h += `<div class="lp-panel"><div class="lp-row">
+      <label>Alamat halaman<div class="lp-slug"><span>pakarify.com/${esc(LPX.cfg.parent || 'kelas')}/</span><input data-lpf="lp.slug" value="${esc(d.lp.slug)}" spellcheck="false"></div></label>
+      <label>Tool utama <small>tampil di fakta & persiapan</small><input data-lpf="lp.tool" value="${esc(d.lp.tool)}" placeholder="mis. Google Earth Engine"></label>
+      <label>Early bird sampai <small>kosong = tanpa early bird</small><input type="date" data-lpf="lp.earlyBird" value="${esc(d.lp.earlyBird)}"></label>
+      <label>Kategori <small>tampil di breadcrumb</small><input data-lpf="lp.kategori" value="${esc(d.lp.kategori)}"></label></div>
+      <div class="lp-row">${(d.paket || []).map((p, i) => `<label>Link Lynk · ${esc(p.nama || 'Paket ' + (i + 1))} <small><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''} style="width:auto;margin:0 4px 0 0;vertical-align:-2px">rekomendasi</small><input data-lpf="paket.${i}.lynk" value="${esc(p.lynk)}" placeholder="https://lynk.id/pakarify/…" spellcheck="false"></label>`).join('')}</div>
+      ${ck.e.length || ck.w.length ? `<details class="lp-warn"><summary>${ck.e.length ? ck.e.length + ' harus dibereskan · ' : ''}${ck.w.length} catatan kualitas</summary><ul>${ck.e.map(x => `<li style="color:#D2453B">${esc(x)}</li>`).join('')}${ck.w.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+      <div class="lp-bar">
+        <span class="lp-chip ${LPX.cfg.wpReady ? 'ok' : LPX.cfg.wpReady === false ? 'no' : ''}">WordPress ${LPX.cfg.wpReady ? 'terhubung' : LPX.cfg.wpReady === false ? 'belum terhubung' : '· hubungkan LMS dulu'}</span>
+        <span class="lp-chip ${X.gcid ? 'ok' : 'wr'}">Login Google ${X.gcid ? 'aktif' : 'belum aktif'}</span>
+        ${live ? `<a class="lp-chip ok" href="${esc(live)}" target="_blank" rel="noopener">${d.lp.status === 'draft' ? 'Draft' : 'Tayang'} · ${esc(live.replace(/^https?:\/\//, ''))} ↗</a>` : '<span class="lp-chip">Belum dipublish</span>'}
+        <span class="sp"></span>
+        <div class="lp-dev">${['desktop', 'hp'].map(v => `<button data-lpdev="${v}" aria-pressed="${LPX.dev === v}">${v === 'hp' ? 'HP' : 'Desktop'}</button>`).join('')}</div>
+        ${!(typeof LMSX !== 'undefined' && LMSX.pass) ? '<button class="btn sec" id="lpConn">Hubungkan LMS</button>' : ''}
+        <button class="btn pri" id="lpPubBtn">${live ? 'Update halaman' : 'Publish ke pakarify.com'}</button></div></div>`;
+  }
+  return h + `<div class="lp-frame ${LPX.dev}" id="lpFrame"><div class="pkl" id="pklPrev">${lpHTML(d, X, ed)}</div></div>`;
+}
+function lpAfter() {
+  const c = bfC(), d = BF.d, X = lpCtx(c, d);
+  lpRuntime($('#pklPrev'), lpCfg(d, X), true);
+  lpLoadCfg();
+}
+// anchor di dalam pratinjau jangan mengganti halaman Tools
+document.addEventListener('click', e => {
+  const a = e.target.closest('#pklPrev a'); if (!a) return;
+  e.preventDefault(); const h = a.getAttribute('href') || '';
+  if (h.startsWith('#')) { const el = $('#pklPrev').querySelector(`[id="${h.slice(1)}"]`); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+}, true);
+document.addEventListener('click', async e => {
+  if (!BF || BF.type !== 'kelas') return;
+  const dv = e.target.closest('[data-lpdev]'); if (dv) { LPX.dev = dv.dataset.lpdev; store.set('pkt-lp-dev', LPX.dev); return renderBrief(); }
+  if (e.target.closest('#lpConn')) return lmsConnect(() => lpLoadCfg(true));
+  if (e.target.closest('#lpPubBtn')) return lpPublishOpen();
+  const up = BF.edit && e.target.closest('#pklPrev [data-lpimg]'); if (up) return lpPickImg(up.dataset.lpimg);
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!BF || BF.type !== 'kelas' || !BF.d) return;
+  if (t.dataset.lpf) { const [o, k] = bfPath(t.dataset.lpf); let v = t.value.trim(); if (t.dataset.lpf === 'lp.slug') v = lpSlug(v) || lpSlug(BF.d.judul); o[k] = v; bfDraft(); renderBrief(); }
+  if (t.dataset.lprek != null) { BF.d.paket.forEach((p, i) => p.rek = i === +t.dataset.lprek); bfDraft(); renderBrief(); }
+});
+function lpResize(file, max = 1600) {
+  return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+      ok(cv.toDataURL('image/jpeg', 0.86).split(',')[1]); };
+    img.onerror = () => no(new Error('File bukan gambar')); img.src = u; });
+}
+function lpPickImg(path) {
+  if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true); lpPickImg(path); });
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    toast('Mengunggah gambar…', 'info');
+    try {
+      const b64 = await lpResize(f), c = bfC(), base = lpSlug(BF.d.judul || (c && c.judul) || 'kelas');
+      const nm = path === 'narsum.foto' ? 'narasumber' : path.replace(/^outputs\.(\d+)\.img$/, (m, i) => 'hasil-' + (+i + 1));
+      const j = await lmsCall('adm_lp_media', {b64, mime:'image/jpeg', nama:`${base}-${nm}.jpg`, alt:path === 'narsum.foto' ? (BF.d.narsum.nama || '') : ((BF.d.outputs[+(path.split('.')[1])] || {}).judul || '')});
+      const [o, k] = bfPath(path); o[k] = j.url;
+      if (path === 'outputs.0.img') BF.d.lp.heroImgId = j.id;
+      bfDraft(); renderBrief(); toast('Gambar terpasang. Tekan Simpan atau Publish.');
+    } catch (err) { toast('Upload gagal: ' + err.message, 'err'); }
+  };
+  inp.click();
+}
+function lpPublishOpen() {
+  document.activeElement?.blur?.();
+  const c = bfC(), d = BF.d, X = lpCtx(c, d);
+  if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true).then(lpPublishOpen); });
+  const ck = lpCheck(d, X, c), live = !!d.lp.pageId;
+  openModal(`<div class="mh"><div><h3>${live ? 'Update' : 'Publish'} halaman kelas</h3><p>pakarify.com/${esc(LPX.cfg.parent || 'kelas')}/${esc(d.lp.slug)}/</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><ul class="lp-chk">${ck.e.map(x => `<li class="e">${esc(x)}</li>`).join('')}${ck.w.map(x => `<li class="w">${esc(x)}</li>`).join('')}${ck.ok.map(x => `<li class="k">${esc(x)}</li>`).join('')}</ul>
+    ${ck.e.length ? '<p class="muted" style="margin-top:12px;font-size:12.5px">Bereskan yang bertanda ✕ dulu, lalu buka lagi.</p>' : `<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;font-weight:600"><input type="checkbox" id="lpHpOk"> Saya sudah cek tampilan HP di pratinjau</label>`}</div>
+    <div class="mf"><button class="btn sec" data-mclose>Batal</button>${ck.e.length ? '' : `<button class="btn sec" id="lpDraft" disabled>Simpan sebagai draft</button><button class="btn pri" id="lpGo" disabled>${live ? 'Update' : 'Publish'} sekarang</button>`}</div>`);
+  const hp = $('#lpHpOk'); if (!hp) return;
+  hp.onchange = () => { $('#lpGo').disabled = $('#lpDraft').disabled = !hp.checked; };
+  $('#lpGo').onclick = () => lpPublish('publish');
+  $('#lpDraft').onclick = () => lpPublish('draft');
+}
+async function lpPublish(status) {
+  const c = bfC(), d = BF.d, X = lpCtx(c, d);
+  $$('#lpGo,#lpDraft').forEach(b => { b.disabled = true; }); $('#lpGo').textContent = 'Mengirim…';
+  try {
+    if (!(await bfSave())) throw new Error('Brief belum tersimpan');
+    const j = await lmsCall('adm_lp_publish', {kelasId:c.id, slug:d.lp.slug, title:`${d.lp.label ? d.lp.label + ': ' : ''}${d.judul}`, excerpt:d.subjudul, content:lpPage(d, X), status, pageId:d.lp.pageId || 0, mediaId:d.lp.heroImgId || 0});
+    Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()});
+    bfDraft(); await bfSave(); closeModal(); renderBrief();
+    openModal(`<div class="mh"><div><h3>${j.status === 'draft' ? 'Draft tersimpan di WordPress' : j.baru ? 'Halaman sudah tayang' : 'Halaman sudah diperbarui'}</h3><p>${esc(j.url)}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+      <div class="mb"><p style="font-size:13.5px">${j.status === 'draft' ? 'Buka wp-admin → Halaman untuk melihat dan menerbitkan.' : 'Cek di HP sekali, lalu pakai link ini di iklan dan bio Instagram.'} Nomor WhatsApp dari form masuk ke Sheet tab <b>LMS Leads</b>.</p></div>
+      <div class="mf"><button class="btn sec" data-mclose>Tutup</button><a class="btn pri" href="${esc(j.url)}" target="_blank" rel="noopener">Buka halaman ↗</a></div>`);
+  } catch (err) { toast('Publish gagal: ' + err.message, 'err'); $$('#lpGo,#lpDraft').forEach(b => { b.disabled = false; }); const g = $('#lpGo'); if (g) g.textContent = 'Coba lagi'; }
+}
+function lpDownload() {
+  const c = bfC(), d = BF.d, X = lpCtx(c, d);
+  const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.judul)} · Pakarify</title></head><body>${lpPage(d, X)}</body></html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type:'text/html'})); a.download = `Halaman Kelas - ${lpSlug(d.judul)}.html`; document.body.appendChild(a); a.click(); a.remove();
+  toast('HTML halaman kelas diunduh');
+}
 
 /* ---------- Database Kelas (tabel ala spreadsheet) ---------- */
 function linkCell(v, url) {
