@@ -3312,7 +3312,12 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-form{background:#fff;border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:0 2px 4px rgba(38,0,111,.06),0 24px 60px rgba(38,0,111,.14);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;border:1px solid var(--line)}
 .pkl .pk-form h3{font-size:20px}
 .pkl .pk-lbl{font-size:13px;font-weight:600;color:var(--deep);display:block;margin-bottom:6px}
-.pkl .pk-g-btn{display:flex;justify-content:center;min-height:44px}
+.pkl .pk-gbox{position:relative;height:50px}
+.pkl .pk-gface{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;border:1.5px solid #DADCE0;border-radius:12px;background:#fff;color:#1F1F1F;font-weight:600;font-size:15px;box-shadow:0 1px 2px rgba(38,0,111,.06);transition:border-color .15s,box-shadow .15s,background .15s;pointer-events:none}
+.pkl .pk-gface svg{flex:none;width:20px;height:20px}
+.pkl .pk-gbox:hover .pk-gface{border-color:var(--pri);box-shadow:0 4px 14px rgba(92,57,220,.14);background:#FAF9FF}
+.pkl .pk-g-btn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.011;overflow:hidden;cursor:pointer}
+.pkl .pk-g-btn>div,.pkl .pk-g-btn iframe{width:100%!important;max-width:none!important;transform:scaleY(1.25)}
 .pkl .pk-who2{display:flex;gap:10px;align-items:center;background:var(--goodt);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--deep)}
 .pkl .pk-who2 button{margin-left:auto;border:0;background:transparent;color:var(--ink2);font-size:12px;text-decoration:underline;cursor:pointer}
 .pkl .pk-or{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink3)}
@@ -3531,7 +3536,7 @@ ${eb ? `<div class="pk-ebn" data-pkebbar>${lpI('clock')}<span>Harga <b>early bir
 <li><span class="pk-sn">2</span><div><b>Bayar di Lynk.id</b><p>Isi nama & email sekali, lalu bayar dengan QRIS, virtual account, atau e-wallet.</p></div></li>
 <li><span class="pk-sn">3</span><div><b>Masuk ruang kelas</b><p>Buka pakarify.com/course → "Sudah membeli kelas? Akses di sini", pakai email atau WA yang sama.</p></div></li></ol>
 <form class="pk-form" data-pkform novalidate><h3>Amankan kursimu</h3>
-<div data-pkgwrap class="pk-hide"><div class="pk-g-btn" data-pkgbtn></div><div class="pk-who2 pk-hide" data-pkgwho></div><div class="pk-or" style="margin-top:12px">atau isi nomor WhatsApp saja</div></div>
+<div data-pkgwrap class="pk-hide"><div class="pk-gbox" data-pkgbox><div class="pk-gface"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Lanjutkan dengan Google</span></div><div class="pk-g-btn" data-pkgbtn></div></div><div class="pk-who2 pk-hide" data-pkgwho></div><div class="pk-or" style="margin-top:12px">atau isi nomor WhatsApp saja</div></div>
 <div><span class="pk-lbl">Paket</span><div class="pk-opts">${P.map((p, i) => `<label class="pk-opt"><input type="radio" name="pk" value="${i}" ${i === rec ? 'checked' : ''}><span><b>${lpEsc(p.nama)}</b><small>${lpEsc(p.untuk || '')}</small></span><span class="pk-pr" data-pkoph="${i}">${lpEsc(p.harga)}${lpRp(p.coret) > lpRp(p.harga) ? `<s>${lpEsc(p.coret)}</s>` : ''}</span></label>`).join('')}</div></div>
 <div><label class="pk-lbl" for="pk-wa">Nomor WhatsApp aktif</label><div class="pk-wa"><span>+62</span><input id="pk-wa" name="wa" inputmode="tel" autocomplete="tel" placeholder="812 3456 7890"></div><div class="pk-err pk-hide" data-pkerr>Isi nomor WhatsApp yang aktif, contoh 812 3456 7890.</div></div>
 <button class="pk-btn p lg full" type="submit">Lanjut bayar di Lynk.id →</button>
@@ -3594,11 +3599,11 @@ function lpRuntime(root, CFG, preview) {
     const box = $('[data-pkgwrap]'); box && box.classList.remove('pk-hide');
     const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
     sc.onload = () => { try { google.accounts.id.initialize({client_id: CFG.gcid, callback: r => { gTok = r.credential; try { const b = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); gUser = JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (_) { gUser = {}; }
-        const w = $('[data-pkgwho]'); w.classList.remove('pk-hide'); w.innerHTML = `<span>Masuk sebagai <b>${String(gUser.name || '').replace(/</g, '')}</b><br><small>${String(gUser.email || '').replace(/</g, '')}</small></span><button type="button" data-pkgout>Ganti</button>`; $('[data-pkgbtn]').classList.add('pk-hide'); $('#pk-wa').focus(); }});
-      google.accounts.id.renderButton($('[data-pkgbtn]'), {theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 300, locale: 'id'}); } catch (_) { box.classList.add('pk-hide'); } };
+        const w = $('[data-pkgwho]'); w.classList.remove('pk-hide'); w.innerHTML = `<span>Masuk sebagai <b>${String(gUser.name || '').replace(/</g, '')}</b><br><small>${String(gUser.email || '').replace(/</g, '')}</small></span><button type="button" data-pkgout>Ganti</button>`; $('[data-pkgbox]').classList.add('pk-hide'); $('#pk-wa').focus(); }});
+      const gb = $('[data-pkgbtn]'); google.accounts.id.renderButton(gb, {theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: Math.min(gb.clientWidth || 320, 400), locale: 'id'}); } catch (_) { box.classList.add('pk-hide'); } };
     document.head.appendChild(sc);
-    root.addEventListener('click', e => { if (e.target.closest('[data-pkgout]')) { gTok = ''; gUser = null; $('[data-pkgwho]').classList.add('pk-hide'); $('[data-pkgbtn]').classList.remove('pk-hide'); } });
-  } else if (CFG.gcid && preview) { const box = $('[data-pkgwrap]'); if (box) { box.classList.remove('pk-hide'); $('[data-pkgbtn]').innerHTML = '<span class="pk-btn o md full" style="pointer-events:none">G · Lanjutkan dengan Google</span>'; } }
+    root.addEventListener('click', e => { if (e.target.closest('[data-pkgout]')) { gTok = ''; gUser = null; $('[data-pkgwho]').classList.add('pk-hide'); $('[data-pkgbox]').classList.remove('pk-hide'); } });
+  } else if (CFG.gcid && preview) { const box = $('[data-pkgwrap]'); if (box) { box.classList.remove('pk-hide'); } }
   const form = $('[data-pkform]');
   form && form.addEventListener('submit', e => {
     e.preventDefault();
