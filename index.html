@@ -3593,7 +3593,7 @@ ${X.pay ? `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih pa
 <div class="pk-sum" data-pksum></div>
 <div class="pk-err pk-hide" data-pkerr></div>
 <button class="pk-btn p lg full" type="submit" data-pkgobtn>Lanjut bayar</button>
-<div class="pk-note"><i>${lpI('lock')}</i><span>Pembayaran diproses Midtrans: QRIS, GoPay, atau virtual account. Akun ruang kelas aktif otomatis setelah lunas.</span></div>
+<div class="pk-note"><i>${lpI('lock')}</i><span>Pembayaran diproses Midtrans: QRIS, GoPay, atau virtual account. Di layar Midtrans, penerimanya tertulis <b>Hcelerate AI</b>, akun pembayaran resmi Pakarify. Akun ruang kelas aktif otomatis setelah lunas.</span></div>
 <p class="pk-have">Sudah bayar? <a href="https://pakarify.com/course/">Masuk ruang kelas</a> · Butuh faktur atau kuitansi? <a href="https://wa.me/${X.waF || X.wa}?text=${encodeURIComponent('Halo Admin Pakarify, saya butuh faktur/kuitansi untuk kelas ' + (d.judul || ''))}" target="_blank" rel="noopener">Chat admin</a>${P.some(p => p.lynk) ? ' · <a href="#" data-pklynk>Bayar lewat Lynk.id</a>' : ''}</p></form>` : `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih paket & isi nomor WhatsApp</b><p>Nomor ini dipakai untuk grup kelas dan pengingat sebelum sesi.</p></div></li>
 <li><span class="pk-sn">2</span><div><b>Bayar di Lynk.id</b><p>Isi nama & email sekali, lalu bayar dengan QRIS, virtual account, atau e-wallet.</p></div></li>
 <li><span class="pk-sn">3</span><div><b>Masuk ruang kelas</b><p>Buka pakarify.com/course → "Sudah membeli kelas? Akses di sini", pakai email atau WA yang sama.</p></div></li></ol>
