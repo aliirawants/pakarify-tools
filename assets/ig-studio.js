@@ -289,7 +289,7 @@ LANGKAH
 1. Upgrade brief: cek setiap angka ke sumber aslinya (perbaiki bila salah atau basi; kalau pembanding persen tidak jelas, tulis apa adanya), tajamkan hook, rapikan caption.
 2. Cari FOTO/CITRA ASLI lewat pencarian web dan ambil URL file gambarnya langsung (berakhiran .jpg/.png/.webp), misalnya upload.wikimedia.org, eoimages.gsfc.nasa.gov / science.nasa.gov, images.unsplash.com, images.pexels.com, atau situs instansi. Cukup URL-nya, jangan diunduh. Jangan foto tokoh publik, jangan gambar AI. Kalau foto bukan tahun kejadian, cantumkan tahunnya di label. Catat kredit.
 3. Tulis HTML tiap slide memakai KIT di bawah. ${reels ? `Frame 1 = cover/thumbnail Reels, lalu 1 frame per adegan dengan teks layar di zona aman.` : `Slide terakhir = Poster-CTA kelas.`}
-4. Balas dengan blok di bawah, lalu 2–4 baris catatan singkat untuk manusia (hal yang perlu dicek). Jangan tampilkan gambar di chat.
+4. Balas dengan blok di bawah, lalu 2–4 baris catatan singkat untuk manusia (hal yang perlu dicek). Kalau kamu bisa membuat file, kirim juga JSON yang sama sebagai file ${key}.json supaya bisa diunggah tanpa salin-tempel. Jangan tampilkan gambar di chat.
 
 FORMAT JAWABAN (JSON valid, total maksimal 35.000 karakter, CSS dipakai bersama, tanpa base64)
 \`\`\`pakarify-slides
@@ -312,10 +312,25 @@ ${ATURAN}
 
 HEMAT TOKEN: jangan merender, mengunduh, atau memeriksa gambar. Pastikan teks muat: judul berblok maks 3 baris × ±18 karakter, isi kartu maks ±25 kata, jangan ada teks di luar ${W}×${H}.`;
 }
+// JSON dari chat kadang rusak saat disalin (baris baru asli di dalam string, kutip melengkung, terpotong). Perbaiki dulu.
+function fixJson(t) {
+  let o = '', inS = false, esc2 = false;
+  for (const ch of t) {
+    if (inS) { if (esc2) { o += ch; esc2 = false; continue; } if (ch === '\\') { o += ch; esc2 = true; continue; } if (ch === '"') { inS = false; o += ch; continue; }
+      if (ch === '\n') { o += '\\n'; continue; } if (ch === '\r') continue; if (ch === '\t') { o += '\\t'; continue; } o += ch; continue; }
+    if (ch === '"') inS = true; o += ch;
+  }
+  return o;
+}
 function parseSlides(txt) {
-  const m = String(txt).match(/```(?:pakarify-slides|json)?\s*([\s\S]*?)```/); const raw = m ? m[1] : txt;
-  const a = raw.indexOf('{'), b = raw.lastIndexOf('}'); if (a < 0 || b < 0) throw new Error('Blok pakarify-slides tidak ditemukan');
-  const j = JSON.parse(raw.slice(a, b + 1)); if (!Array.isArray(j.slides) || !j.slides.length) throw new Error('"slides" kosong');
+  txt = String(txt || '').replace(/\u00a0/g, ' ');
+  const m = txt.match(/```(?:pakarify-slides|json)?[ \t]*\r?\n([\s\S]*?)```/) || txt.match(/```(?:pakarify-slides|json)?\s*([\s\S]*)$/); const raw = m ? m[1] : txt;
+  const a = raw.indexOf('{'), b = raw.lastIndexOf('}'); if (a < 0) throw new Error('Blok pakarify-slides tidak ditemukan');
+  if (b < a) throw new Error(`teks terpotong (${raw.length.toLocaleString('id')} karakter, tidak ada penutup "}"). Salin ulang seluruh blok, atau unggah file .json-nya.`);
+  const body = raw.slice(a, b + 1); let j;
+  try { j = JSON.parse(body); }
+  catch (e1) { try { j = JSON.parse(fixJson(body)); } catch (e2) { try { j = JSON.parse(fixJson(body.replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'"))); } catch (e3) { throw new Error(/Unterminated|end of JSON|Expected/.test(e1.message) ? `teks yang tertempel terpotong (hanya ${body.length.toLocaleString('id')} karakter). Salin ulang seluruh blok atau unggah file .json-nya.` : e1.message + '. Coba unggah file .json-nya.'); } } }
+  if (!Array.isArray(j.slides) || !j.slides.length) throw new Error('"slides" kosong');
   j.w = +j.w || 1080; j.h = +j.h || (j.jenis === 'Reels' ? 1920 : 1350); return j;
 }
 
@@ -432,7 +447,7 @@ function s4(c) {
 }
 function postCard(c, r) {
   const k = kOf(r.key) || {}, h = r.d.hasil, head = `<div class="igs-ph"><img src="assets/pakarify-logo.png" alt=""><b>pakarify</b><span>${esc(k.jenis || '')} · ${esc(k.nama || '')}</span></div>`;
-  if (!h) return `${head}<div class="igs-wait"><b>Tempel jawaban Claude</b><p>Blok \`\`\`pakarify-slides … \`\`\` dari Claude.</p><textarea class="igs-ta" data-igpastebox="${esc(r.id)}" placeholder="Tempel di sini"></textarea><div class="igs-row" style="justify-content:center"><button class="btn pri sm" data-igsavehasil="${esc(r.id)}">Simpan & render</button><button class="btn sec sm" data-igcopy="claude:${esc(r.key)}">Salin prompt Claude lagi</button></div></div>`;
+  if (!h) return `${head}<div class="igs-wait"><b>Tempel jawaban Claude</b><p>Blok \`\`\`pakarify-slides … \`\`\` dari Claude.</p><textarea class="igs-ta" data-igpastebox="${esc(r.id)}" placeholder="Tempel di sini"></textarea><label class="btn ghost sm igs-file">atau unggah file .json / .txt<input type="file" accept=".json,.txt,.md,application/json,text/plain" data-igfile="${esc(r.id)}" hidden></label><div class="igs-row" style="justify-content:center"><button class="btn pri sm" data-igsavehasil="${esc(r.id)}">Simpan & render</button><button class="btn sec sm" data-igcopy="claude:${esc(r.key)}">Salin prompt Claude lagi</button></div></div>`;
   const P = st.png[r.id], n = st.slide[r.id] || 0, N = h.slides.length, reels = r.jenis === 'Reels', img = P && P.list[n];
   const cap = h.caption ? [h.caption, (h.hashtag || []).join(' ')].filter(Boolean).join('\n\n') : capText(r.d.gpt || {});
   return `${head}<div class="igs-media ${reels ? 'v' : ''}">${img ? `<img src="${img}" alt="Slide ${n + 1}">` : `<div class="igs-load">${P ? 'Slide ini gagal dirender' : 'Merender slide…'}</div>`}${N > 1 ? `<button class="nv l" data-igsl="${esc(r.id)}|-1" aria-label="Sebelumnya">‹</button><button class="nv r" data-igsl="${esc(r.id)}|1" aria-label="Berikutnya">›</button><span class="ct">${n + 1}/${N}</span>` : ''}</div>
@@ -526,6 +541,7 @@ document.addEventListener('click', async e => {
   if (d.igsch) return schedule(c, d.igsch);
 });
 document.addEventListener('change', e => {
+  const fi = e.target.closest('[data-igfile]'); if (fi && fi.files[0]) { fi.files[0].text().then(t => { const box = document.querySelector(`[data-igpastebox="${fi.dataset.igfile}"]`); if (box) { box.value = t; const b = document.querySelector(`[data-igsavehasil="${fi.dataset.igfile}"]`); if (b) b.click(); } }); return; }
   const t = e.target.closest('[data-igf]'); if (!t || !cls()) return;
   saveStrat({[t.dataset.igf]:t.value.trim()}).then(() => renderBrief());
 });
@@ -568,7 +584,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .igs-kf{display:flex;gap:8px;align-items:center;justify-content:flex-start;margin-top:auto;padding-top:12px;font-size:12px}
 .igs-st{display:inline-block;background:#F1F4FA;color:var(--ink2);border-radius:999px;padding:3px 10px;font-weight:700}.igs-st.w{background:#FFF7DB;color:#8A6200}.igs-st.ok{background:#DCFCE7;color:#166534}.igs-st.sch{background:#E0E7FF;color:#3730A3}.igs-sk{color:var(--ink3)}
 .igs-k .igs-row{margin-top:10px}.igs-note.bad{color:#B91C1C}
-.igs-wait .igs-ta{min-height:110px;background:#fff}
+.igs-file{display:inline-flex;margin-top:6px;cursor:pointer}.igs-wait .igs-ta{min-height:110px;background:#fff}
 .igs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .igs-k{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(20,15,58,.06);border-top:5px solid var(--tc);display:flex;flex-direction:column}
 .igs-k.star{box-shadow:0 0 0 2px #FFC83D,0 6px 20px rgba(20,15,58,.08)}
