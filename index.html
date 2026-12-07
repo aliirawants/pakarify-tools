@@ -1752,8 +1752,6 @@ const TABS = {
   // Tools Operasional: link aset per kelas ('*' = berlaku semua kelas) + template BC
   opsAset: {sheet:'Ops Aset', cols:{id:'ID', kelas:'Kelas ID', jenis:'Jenis', label:'Label', link:'Link', status:'Status', catatan:'Catatan', dibuat:'Dibuat', paket:'Untuk Paket', rekaman:'Link Rekaman'}},
   opsTpl: {sheet:'Ops Template', cols:{id:'ID', nama:'Nama', fase:'Fase', isi:'Isi', urutan:'Urutan'}},
-  // Design > Instagram: 1 baris = strategi GPT per kelas (Jenis=Strategi) atau 1 postingan (Carousel/Reels)
-  igk: {sheet:'Konten IG', cols:{id:'ID', kelasId:'Kelas ID', kelas:'Kelas', jenis:'Jenis', katalog:'Katalog', tahap:'Tahap', judul:'Judul', status:'Status', tanggal:'Tanggal Posting', rekom:'Rekomendasi', data:'Data (JSON)', folder:'Folder Gambar', dibuat:'Dibuat', diupdate:'Diupdate'}},
 };
 const ARR = new Set(['tipe','sumber']);
 const ARR_TABS = new Set(['kandidat','db']);   // 'sumber' di Core Tasks = teks (MoM/Task), bukan daftar
@@ -4770,7 +4768,7 @@ const OPS = {cid:store.get('pkt-ops-cid', ''), sel:store.get('pkt-ops-sel', 'pre
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').slice(0, 30);
 const asetRow = (cid, k) => S.opsAset.find(r => r.kelas === cid && r.jenis === k);
 function jenisFor(cid) {   // jenis bawaan + jenis tambahan milik kelas ini / link umum
-  const extra = S.opsAset.filter(r => (r.kelas === cid || r.kelas === '*') && !ASET_JENIS.some(j => j.k === r.jenis));
+  const extra = S.opsAset.filter(r => (r.kelas === cid || r.kelas === '*') && !/^IG /.test(r.jenis || '') && !ASET_JENIS.some(j => j.k === r.jenis));
   return [...ASET_JENIS, ...[...new Map(extra.map(r => [r.jenis, {k:r.jenis, l:r.label || r.jenis, g:'Benefit Tambahan'}])).values()]];
 }
 function asetVal(cid, k) {
