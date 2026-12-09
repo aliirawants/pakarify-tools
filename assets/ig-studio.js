@@ -374,6 +374,31 @@ function fixJson(t) {
   }
   return o;
 }
+/* D: linter (peringatan, tidak memblokir) — batas sama dengan prompt */
+const words = t => String(t || '').replace(/\*/g, '').trim().split(/\s+/).filter(Boolean).length;
+function lint(h) {
+  const W = [], sl = (h.slides || []).filter(x => x && typeof x === 'object'), all = h.slides || [];
+  all.forEach((x, i) => { if (!x || typeof x !== 'object') return; const n = i + 1, t = x.t || 'html';
+    const tl = String(x.title || '').replace(/\*/g, ''); if (tl.length > (t === 'kpi' ? 24 : 32)) W.push(`Slide ${n} (${t}): title ${tl.length} karakter (maks ${t === 'kpi' ? 24 : 32}).`);
+    const ln = Array.isArray(x.lines) ? x.lines : []; if (ln.length > 3) W.push(`Slide ${n}: lines ${ln.length} baris (maks 3).`);
+    ln.forEach(l => { if (String(l).replace(/\*/g, '').length > 16) W.push(`Slide ${n}: baris "${String(l).slice(0, 30)}" lebih dari 16 karakter.`); if (/\*/.test(l)) W.push(`Slide ${n}: ada * di lines (aman dirender, tapi sebaiknya tanpa sorotan).`); });
+    if (String(x.src || '').length > 50) W.push(`Slide ${n}: src ${String(x.src).length} karakter (maks 50).`);
+    if (x.close && words(x.close) > 8) W.push(`Slide ${n}: close ${words(x.close)} kata (maks 8).`);
+    for (const f of ['sub', 'body', 'post']) { const v = Array.isArray(x[f]) ? x[f].join(' ') : x[f]; if (v && words(v) > 22) W.push(`Slide ${n}: ${f} ${words(v)} kata (maks 22).`); }
+    [...A2(x.steps), ...A2(x.cards), ...A2(x.rows), ...A2(x.items)].forEach(c => { const v = c && (c.text || c.cap); if (v && words(v) > 15) W.push(`Slide ${n}: teks kartu/langkah ${words(v)} kata (maks 15).`); });
+    if (Array.isArray(x.learn)) { if (x.learn.length > 4) W.push(`Slide ${n}: learn ${x.learn.length} butir (maks 4).`); x.learn.forEach(l => { if (String(l).length > 35) W.push(`Slide ${n}: butir learn "${String(l).slice(0, 30)}…" lebih dari 35 karakter.`); }); }
+    if (/arsip/i.test(JSON.stringify(x))) W.push(`Slide ${n}: mengandung kata "arsip".`);
+    if (t === 'satellite') W.push(`Slide ${n}: template satellite dipakai, pastikan citranya sezaman dengan data.`);
+  });
+  const imgs = []; const walk = o => { if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.entries(o).forEach(([k, v]) => { if (typeof v === 'string' && /^https?:/.test(v) && /^(img|img2|imgTop|imgM|imgF|hero|foto)$/.test(k)) imgs.push(v); else walk(v); }); };
+  walk(sl); const seen = {}; imgs.forEach(u => { seen[u] = (seen[u] || 0) + 1; }); Object.entries(seen).filter(([, c]) => c > 1).forEach(([u]) => W.push(`Foto dipakai ${seen[u]}×: ${u.slice(0, 70)}`));
+  if (Object.keys(seen).length < all.length - 1) W.push(`Foto unik hanya ${Object.keys(seen).length} untuk ${all.length} slide (minimal ${all.length - 1}).`);
+  const ts = all.map(x => (x && x.t) || 'html'); ts.forEach((t, i) => { if (i && t === ts[i - 1] && t !== 'html') W.push(`Slide ${i} dan ${i + 1} memakai template yang sama (${t}).`); });
+  if (new Set(ts).size < 4 && ts.length >= 4) W.push(`Hanya ${new Set(ts).size} template berbeda (minimal 4).`);
+  if (ts.length && ts[ts.length - 1] !== 'poster') W.push('Slide terakhir bukan poster.');
+  return W;
+}
+const A2 = v => Array.isArray(v) ? v : [];
 function parseSlides(txt) {
   txt = String(txt || '').replace(/\u00a0/g, ' ');
   const m = txt.match(/```(?:pakarify-slides|json)?[ \t]*\r?\n([\s\S]*?)```/) || txt.match(/```(?:pakarify-slides|json)?\s*([\s\S]*)$/); const raw = m ? m[1] : txt;
@@ -399,6 +424,7 @@ function prepHtml(s, c) {
 function decorate(html, reels) { // slide HTML lama/freestyle: tambahkan logo saja (tanpa footer)
   const box = document.createElement('div'); box.innerHTML = html; const sec = box.querySelector('section') || box.firstElementChild; if (!sec) return html;
   sec.querySelectorAll('.pk-foot').forEach(x => x.remove());
+  [...sec.querySelectorAll('*')].filter(x => !x.children.length && (/@pakarify\s*·\s*pakarify\.com/i.test(x.textContent) || /^\s*0\d\s*\/\s*0\d\s*$/.test(x.textContent))).forEach(x => { const par = x.parentElement; x.remove(); if (par && par !== sec && !par.textContent.trim() && !par.querySelector('img')) par.remove(); });
   if (!sec.classList.contains('pk-nologo') && !sec.querySelector('.logo,.pk-logo')) { const dark = /pk-dark|pk-ink|pk-photofoot|dark|photo/.test(sec.className); sec.insertAdjacentHTML('afterbegin', `<img class="logo c" src="${BASE()}assets/logo/${dark ? 'logo-white' : 'logo-black'}.png" alt="">`); }
   if (!/\bs\b/.test(sec.className) && !/pk-slide/.test(sec.className)) sec.classList.add('s'); if (reels) sec.classList.add('reel');
   return box.innerHTML;
@@ -410,8 +436,40 @@ async function cutBg(url) { // hapus latar di browser (dipakai seminimal mungkin
   catch (e) { console.warn('hapus latar gagal', e); CUT[url] = url; }
   return CUT[url];
 }
+/* A8: URL Wikimedia Special:FilePath / File: → upload.wikimedia.org (thumb 1600) */
+const WIKI = {};
+async function wikiUrl(u) {
+  const m = String(u).match(/commons\.wikimedia\.org\/wiki\/(?:Special:FilePath\/|File:)([^?#]+)/i); if (!m) return u;
+  if (WIKI[u]) return WIKI[u];
+  try { const name = decodeURIComponent(m[1]).replace(/_/g, ' '); const j = await (await fetch(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + name)}&prop=imageinfo&iiprop=url&iiurlwidth=1600&format=json&origin=*`)).json();
+    const pg = Object.values((j.query || {}).pages || {})[0] || {}, ii = (pg.imageinfo || [])[0] || {}; WIKI[u] = ii.thumburl || ii.url || u; }
+  catch (e) { WIKI[u] = u; }
+  return WIKI[u];
+}
+async function resolveUrls(o) {
+  if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) o[i] = typeof o[i] === 'string' ? await wikiUrl(o[i]) : (await resolveUrls(o[i]), o[i]); return o; }
+  if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (typeof o[k] === 'string' && /commons\.wikimedia\.org\/wiki\//i.test(o[k])) o[k] = await wikiUrl(o[k]); else if (typeof o[k] === 'object') await resolveUrls(o[k]); else if (typeof o[k] === 'string' && /commons\.wikimedia\.org\/wiki\//i.test(o[k])) o[k] = await wikiUrl(o[k]); }
+  if (o && typeof o === 'object' && typeof o.html === 'string') o.html = o.html.replace(/https?:\/\/commons\.wikimedia\.org\/wiki\/(?:Special:FilePath\/|File:)[^"')\s]+/g, m => WIKI[m] || m);
+  return o;
+}
+/* A7: muat semua gambar dulu (crossOrigin) — yang gagal dicatat & diganti latar gradasi Purple→Ink */
+const FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2BE0"/><stop offset="1" stop-color="#140F3A"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>');
+const PRE = {};
+function preload(u) {
+  if (u in PRE) return PRE[u];
+  return PRE[u] = new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous'; const t = setTimeout(() => ok(false), 15000); im.onload = () => { clearTimeout(t); ok(im.naturalWidth > 0); }; im.onerror = () => { clearTimeout(t); ok(false); }; im.src = u; });
+}
+const origOf = u => { const m = String(u).match(/wsrv\.nl\/\?url=([^&]+)/); return m ? decodeURIComponent(m[1]) : u; };
+async function preflight(parts) {
+  const errs = [];
+  for (let i = 0; i < parts.length; i++) {
+    const urls = [...new Set([...parts[i].matchAll(/src="([^"]+)"/g), ...parts[i].matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(m => m[1].replace(/&amp;/g, '&')).filter(u => !/^data:|^blob:/.test(u)))];
+    for (const u of urls) { if (await preload(u)) continue; errs.push({slide:i + 1, url:origOf(u)}); const esc2 = u.replace(/&/g, '&amp;'); parts[i] = parts[i].split(esc2).join(FALLBACK).split(u).join(FALLBACK); }
+  }
+  return errs;
+}
 async function slideHtml(c, h, reels) {
-  await PKT.loadEmoji(BASE());
+  await PKT.loadEmoji(BASE()); h = JSON.parse(JSON.stringify(h)); await resolveUrls(h.slides);
   const out = [];
   for (const s of h.slides) {
     let html = typeof s === 'string' ? decorate(prepHtml(s, c), reels) : (() => { const r = PKT.render(s, {base:BASE(), reel:reels}); return r.raw ? decorate(prepHtml(r.html, c), reels) : prepHtml(r.html, c); })();
@@ -424,7 +482,7 @@ async function slideHtml(c, h, reels) {
 async function renderPng(c, r) {
   const h = r.d.hasil; if (!h) return [];
   const sig = r.id + '|' + JSON.stringify(h).length + '|' + (r.d.hasilAt || ''); if (st.png[r.id] && st.png[r.id].sig === sig) return st.png[r.id].list;
-  const reels = r.jenis === 'Reels', W = h.w, H = h.h, parts = await slideHtml(c, h, reels);
+  const reels = r.jenis === 'Reels', W = h.w, H = h.h, parts = await slideHtml(c, h, reels), errs = await preflight(parts);
   const doc = `<!doctype html><html><head><meta charset="utf-8"><base href="${BASE()}"><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${KIT_CSS}${PKT.CSS}${prepHtml(h.css || '', c)}</style></head><body>${parts.map(p => `<div class="pk-frame" style="width:${W}px;height:${H}px">${p}</div>`).join('')}<script src="assets/vendor/html-to-image.js"><\/script></body></html>`;
   const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;border:0;opacity:0;pointer-events:none`; fr.srcdoc = doc; document.body.appendChild(fr);
   try {
@@ -433,9 +491,10 @@ async function renderPng(c, r) {
     await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; setTimeout(ok, 15000); })));
     try { w.eval(PKT.FIT_JS); } catch (e) { console.warn(e); }
     await new Promise(ok => setTimeout(ok, 200));
+    if (window.__igAudit) { try { window.__igAuditRes = window.__igAudit(d, W, H); } catch (e) { window.__igAuditRes = String(e); } }
     const list = []; for (const f of d.querySelectorAll('.pk-frame')) { try { list.push(await w.htmlToImage.toPng(f, {width:W, height:H, pixelRatio:1, cacheBust:false, skipAutoScale:true})); } catch (e) { console.warn(e); list.push(null); } }
     const bad = [...d.images].filter(im => !im.naturalWidth).length;
-    st.png[r.id] = {sig, list, bad}; return list;
+    st.png[r.id] = {sig, list, bad, errs}; return list;
   } finally { fr.remove(); }
 }
 
@@ -546,7 +605,8 @@ function postCard(c, r) {
   <div class="igs-act"><span>♡</span><span>💬</span><span>➤</span><span style="margin-left:auto">🔖</span></div>
   <div class="igs-cap"><b>pakarify</b> ${esc(cap)}</div>
   <div class="igs-row wrap"><button class="btn soft sm" data-igcopy="capm:${esc(r.id)}">Salin caption</button><button class="btn sec sm" data-igfull="${esc(r.id)}" ${img ? '' : 'disabled'}>Layar penuh</button><button class="btn sec sm" data-igdl1="${esc(r.id)}" ${img ? '' : 'disabled'}>Unduh slide ini</button><button class="btn sec sm" data-igdl="${esc(r.id)}" ${P ? '' : 'disabled'}>Unduh semua</button><button class="btn ghost sm" data-igredo="${esc(r.id)}">Ganti hasil</button></div>
-  ${P && P.bad ? `<p class="igs-note bad">${P.bad} gambar tidak termuat (link mati/diblokir). Minta Claude mengganti URL-nya.</p>` : ''}
+  ${P && (P.errs || []).length ? `<div class="igs-warn bad"><b>${P.errs.length} gambar gagal dimuat</b> (diganti latar gradasi):<ul>${P.errs.map(e => `<li>Slide ${e.slide}: <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.url.slice(0, 80))}</a></li>`).join('')}</ul>Minta Claude mengganti URL-nya.</div>` : ''}
+  ${(() => { const L = lint(h); return L.length ? `<details class="igs-warn"><summary><b>${L.length} catatan linter</b> (tidak memblokir)</summary><ul>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''; })()}
   ${(h.kredit || []).length || h.catatan ? `<p class="igs-note">${(h.kredit || []).map(esc).join(' · ')}${h.catatan ? `<br><b>Cek:</b> ${esc(h.catatan)}` : ''}</p>` : ''}
   ${sched(r)}`;
 }
@@ -781,6 +841,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .igs-reel{padding:4px 12px 0;display:grid;gap:8px}.igs-reel .igs-row{margin-top:0}
 .igs-rs{display:flex;gap:10px;align-items:center;font-weight:800;font-size:13px;margin-top:6px}.igs-rs b{width:24px;height:24px;border-radius:50%;background:#F1F4FA;display:grid;place-items:center;font-size:12px}.igs-rs.ok b{background:#16A34A;color:#fff}
 .igs-reel select,.igs-form select,.igs-form textarea{border:1.5px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
+.igs-warn{margin:8px 12px 0;padding:10px 12px;border-radius:12px;background:#FFF7DB;font-size:12.5px;line-height:1.45}.igs-warn.bad{background:#FFE4EA;color:#9F1239}.igs-warn ul{margin:6px 0 0;padding-left:18px}.igs-warn summary{cursor:pointer}
 .igs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .igs-k{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(20,15,58,.06);border-top:5px solid var(--tc);display:flex;flex-direction:column}
 .igs-k.star{box-shadow:0 0 0 2px #FFC83D,0 6px 20px rgba(20,15,58,.08)}
@@ -809,6 +870,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @media(max-width:760px){.igs-cavac{grid-template-columns:1fr 1fr}.igs-cal>div{min-height:64px}}
 </style>`);
 
-window.IGS = {renderTest:(h, jenis) => renderPng(cls() || S.classes[0], {id:'test-' + Date.now(), jenis:jenis || 'Carousel', d:{hasil:h}}), render, calendar, KATALOG_C, KATALOG_R, promptGpt, promptClaude, promptVideo, parseGpt, parseSlides, KIT_CSS};
+window.IGS = {lint, renderTest:async (h, jenis) => { const r = {id:'test-' + Date.now(), jenis:jenis || 'Carousel', d:{hasil:h}}; const L = await renderPng(cls() || S.classes[0], r); window.__igErr = st.png[r.id].errs; return L; }, render, calendar, KATALOG_C, KATALOG_R, promptGpt, promptClaude, promptVideo, parseGpt, parseSlides, KIT_CSS};
 if (typeof renderBrief === 'function' && document.querySelector('#v-brief') && !document.querySelector('#v-brief').hidden) renderBrief();
 })();
