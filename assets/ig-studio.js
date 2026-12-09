@@ -10,59 +10,76 @@
 'use strict';
 
 /* ---------- katalog ---------- */
-const TAHAP = {Reach:'#33C4F0', Problem:'#E8336B', Education:'#5B2BE0', Proof:'#E0A800', Trust:'#8B6CFF', Conversion:'#140F3A'};
+const TAHAP = {Reach:'#33C4F0', Problem:'#E8336B', Education:'#5B2BE0', Proof:'#E0A800', Trust:'#8B6CFF', Conversion:'#140F3A', Custom:'#16A34A'};
 const KATALOG_C = [
-  {id:'c1', nama:'Data Insight', tahap:'Reach', slide:'4–5', tpl:'Cover-Foto → Data-AngkaBesar / Data-Bar → Edukasi-3Langkah → Poster-CTA', isi:'Angka nyata yang sedang relevan (gaya GoodStats): judul angka besar + foto asli + sumber resmi, lalu dikaitkan ke skill kelas.'},
-  {id:'c2', nama:'Mitos vs Fakta', tahap:'Reach', slide:'5', tpl:'Cover-Gelap → 3 slide mitos/fakta → Poster-CTA', isi:'Tiga anggapan keliru seputar topik kelas, dibantah dengan fakta dan sumber.'},
-  {id:'c3', nama:'Berita / Tren Terkini', tahap:'Reach', slide:'4', tpl:'Cover-Foto → konteks berita → kaitan skill → Poster-CTA', isi:'Isu yang sedang ramai (berita, regulasi, bencana, momen) lalu tunjukkan peran skill kelas di situ.'},
-  {id:'c4', nama:'Kesalahan Umum', tahap:'Problem', slide:'5', tpl:'Cover-Gelap → 3 kesalahan → Poster-CTA', isi:'Kesalahan yang sering dilakukan pemula/praktisi beserta akibatnya (waktu, biaya, hasil jelek).'},
-  {id:'c5', nama:'Kenapa X Susah / Gagal', tahap:'Problem', slide:'4–5', tpl:'Cover-Foto → akar masalah → jalan keluar → Poster-CTA', isi:'Sakit kepala yang dirasakan target pembeli (CEP) dan kenapa cara lama tidak berhasil.'},
-  {id:'c6', nama:'Tutorial 3 Langkah', tahap:'Education', slide:'5', tpl:'Cover-Foto → Edukasi-3Langkah (1 slide per langkah boleh) → Poster-CTA', isi:'Cara kerja singkat dari materi TOR, cukup untuk "aha", bukan seluruh kelas.'},
-  {id:'c7', nama:'Kamus Istilah', tahap:'Education', slide:'5', tpl:'Cover-Gelap → 3–4 istilah per slide → Poster-CTA', isi:'Istilah teknis di materi kelas dijelaskan dengan bahasa sehari-hari + contoh.'},
-  {id:'c8', nama:'Tools A vs B', tahap:'Education', slide:'4', tpl:'Cover → tabel perbandingan → kapan pakai yang mana → Poster-CTA', isi:'Tool gratis yang diajarkan vs alternatif berbayar/lama: biaya, fitur, kapan cocok.'},
-  {id:'c9', nama:'Contoh Output / Before–After', tahap:'Proof', slide:'4–5', tpl:'Cover-Foto → before → after → cara → Poster-CTA', isi:'Hasil nyata yang akan dibuat peserta (peta, dashboard, laporan) dibanding kondisi sebelumnya.'},
-  {id:'c10', nama:'Peluang Karier', tahap:'Proof', slide:'4', tpl:'Cover → Data-Bar lowongan/gaji → skill yang dicari → Poster-CTA', isi:'Kebutuhan industri, lowongan, atau rentang gaji untuk skill ini dari sumber yang bisa dicek.'},
-  {id:'c11', nama:'Insight & Cerita Expert', tahap:'Trust', slide:'4–5', tpl:'Cover-Foto/kutipan → cerita → pelajaran → Poster-CTA', isi:'Pengalaman atau pendapat expert (narasumber kelas atau praktisi/tokoh bidang ini) yang relatable, dengan sumber jelas. Kutipan tidak boleh dikarang.'},
-  {id:'c12', nama:'Poster Kelas + CTA', tahap:'Conversion', slide:'1–2', tpl:'Poster-CTA (gaya slide 04 Karhutla)', isi:'Poster kelas: judul, narasumber, "Kamu akan belajar", jadwal, harga/early bird, link daftar.'},
+  {id:'c1', nama:'Data Insight', tahap:'Reach', slide:'5', tpl:'cover-photo → big-numbers / bar-rank / donut → kpi atau satellite → steps → poster', isi:'Angka nyata yang sedang relevan (gaya GoodStats), lalu dikaitkan ke skill kelas.'},
+  {id:'c2', nama:'Mitos vs Fakta', tahap:'Reach', slide:'5', tpl:'news → myth-fact ×2–3 → poster', isi:'Anggapan keliru seputar topik kelas, dibantah dengan fakta dan sumber.'},
+  {id:'c3', nama:'Berita / Tren Terkini', tahap:'Reach', slide:'5', tpl:'news → sandwich → two-photo / icon-list → statement → poster', isi:'Isu yang sedang ramai (berita, regulasi, bencana, momen), lalu tunjukkan peran skill kelas di situ.'},
+  {id:'c4', nama:'Kesalahan Umum', tahap:'Problem', slide:'5', tpl:'statement / news → zigzag / sandwich → table → poster', isi:'Kesalahan yang sering dilakukan pemula/praktisi beserta akibatnya.'},
+  {id:'c5', nama:'Kenapa X Susah / Gagal', tahap:'Problem', slide:'5', tpl:'object-hero → cycle → ribbon → steps → poster', isi:'Sakit kepala yang dirasakan target pembeli (CEP) dan kenapa cara lama tidak berhasil.'},
+  {id:'c6', nama:'Tutorial 3 Langkah', tahap:'Education', slide:'5', tpl:'cover-full → steps → photo-grid → poster', isi:'Cara kerja singkat dari materi TOR, cukup untuk "aha", bukan seluruh kelas.'},
+  {id:'c7', nama:'Kamus Istilah', tahap:'Education', slide:'5', tpl:'playful → matrix / table → icon-list → poster', isi:'Istilah teknis di materi kelas dijelaskan dengan bahasa sehari-hari + contoh.'},
+  {id:'c8', nama:'Tools A vs B', tahap:'Education', slide:'5', tpl:'news → compare → table → object-hero → poster', isi:'Tool yang diajarkan vs alternatif: biaya, fitur, kapan cocok.'},
+  {id:'c9', nama:'Contoh Output / Before–After', tahap:'Proof', slide:'5', tpl:'cover-full → two-photo → satellite / photo-grid → steps → poster', isi:'Hasil nyata yang akan dibuat peserta dibanding kondisi sebelumnya.'},
+  {id:'c10', nama:'Peluang Karier', tahap:'Proof', slide:'5', tpl:'editorial → bar-rank → kpi → timeline → poster', isi:'Kebutuhan industri, lowongan, atau rentang gaji untuk skill ini dari sumber yang bisa dicek.'},
+  {id:'c11', nama:'Insight & Cerita Expert', tahap:'Trust', slide:'5', tpl:'editorial → quote → letter / zigzag → poster', isi:'Pengalaman atau pendapat expert yang relatable (narasumber kelas atau praktisi bidang ini), dengan sumber jelas. Kutipan tidak boleh dikarang.'},
+  {id:'c12', nama:'Poster Kelas + CTA', tahap:'Conversion', slide:'2', tpl:'playful / timeline → poster', isi:'Poster kelas: judul, narasumber, "Kamu akan belajar", jadwal, harga/early bird, link daftar.'},
+  {id:'c13', nama:'Trending Minggu Ini', tahap:'Reach', slide:'5', tpl:'trend → sandwich → big-numbers / satellite → steps → poster', isi:'Topik yang sedang viral di Threads, X, TikTok, Google Trends, atau berita 7 hari terakhir, lalu dikaitkan ke skill kelas.'},
 ];
+const LEMO = {
+  'flat-space-explainer':'Flat Space Explainer: bentuk datar solid dengan glow, kamera zoom lintas skala (dari besar ke detail) sambil ada pembacaan skala.',
+  'iso-infographic':'Isometric Infographic: blok isometrik 3 warna, label tipis, angka Isotype; benda "terbuka" menunjukkan isinya. Cocok untuk proses/alur.',
+  'teardown':'Teardown: objek diurai lapis demi lapis pada satu sumbu, tiap bagian diberi label. Cocok untuk membongkar mitos/komponen.',
+  'living-screencast':'Living Screencast: maskot piksel kecil "hidup" di dalam antarmuka aplikasi nyata (mis. QGIS/Earth Engine) memperagakan langkah.',
+  'desktop-flythrough':'Desktop Flythrough: meja bercahaya dengan kartu-kartu kertas berisi layar/alat, karakter voxel kecil membawa pekerjaan antar kartu, satu kamera tanpa putus.',
+  'satellite-briefing':'Satellite Briefing: citra satelit dengan grading abu analis, garis ukur putih tipis (reticle, outline, satu angka).',
+  'data-physical':'Data Physical: statistik sebagai benda fisik (balok, koin, lempeng) yang bisa dihitung, ditumpuk sesuai skala, gaya foto studio.',
+  'map-explainer':'3D Map Explainer: peta 3D gelap dengan elevasi nyata, rute dan ukuran menyala sebagai lapisan data; kamera dari globe turun ke lokasi.',
+};
 const KATALOG_R = [
-  {id:'r1', nama:'Teaser Loop', durasi:7, tahap:'Reach', isi:'Satu fakta mengejutkan, kalimat terakhir menyambung ke kalimat pertama supaya ditonton ulang.'},
-  {id:'r2', nama:'Fakta Cepat', durasi:15, tahap:'Reach', isi:'Satu angka + satu konteks + satu ajakan. Visual foto/peta asli dengan teks besar.'},
-  {id:'r3', nama:'Mitos vs Fakta', durasi:20, tahap:'Problem', isi:'Satu mitos yang dipercaya target pembeli, dibantah dengan fakta dan sumber.'},
-  {id:'r4', nama:'Tutorial Mini', durasi:30, tahap:'Education', isi:'Tiga langkah singkat dari materi TOR dengan rekaman layar/ilustrasi tiap langkah.'},
-  {id:'r5', nama:'Data Story', durasi:30, tahap:'Proof', isi:'Cerita dari data (angka, peta, grafik) yang berujung pada kenapa skill kelas dibutuhkan.'},
-  {id:'r6', nama:'Countdown / Promo', durasi:15, tahap:'Conversion', isi:'Info kelas, narasumber, early bird/sisa kursi, satu CTA ke link daftar.'},
+  {id:'r1', nama:'Teaser Loop', durasi:7, tahap:'Reach', gaya:'flat-space-explainer', isi:'Satu fakta mengejutkan, kalimat terakhir menyambung ke kalimat pertama supaya ditonton ulang.'},
+  {id:'r2', nama:'Fakta Cepat', durasi:15, tahap:'Reach', gaya:'data-physical', isi:'Satu angka + satu konteks + satu ajakan.'},
+  {id:'r3', nama:'Mitos vs Fakta', durasi:20, tahap:'Problem', gaya:'teardown', isi:'Satu mitos yang dipercaya target pembeli, dibongkar dengan fakta dan sumber.'},
+  {id:'r4', nama:'Tutorial Mini', durasi:30, tahap:'Education', gaya:'living-screencast', isi:'Tiga langkah singkat dari materi TOR diperagakan di layar aplikasi.'},
+  {id:'r5', nama:'Data Story', durasi:30, tahap:'Proof', gaya:'satellite-briefing', isi:'Cerita dari data (angka, peta, citra) yang berujung pada kenapa skill kelas dibutuhkan.'},
+  {id:'r6', nama:'Countdown / Promo', durasi:15, tahap:'Conversion', gaya:'desktop-flythrough', isi:'Info kelas, early bird/sisa kursi, satu CTA ke link daftar.'},
+  {id:'r7', nama:'Trending Reels', durasi:20, tahap:'Reach', gaya:'map-explainer', isi:'Topik yang sedang viral minggu ini dijelaskan cepat lalu dikaitkan ke skill kelas.'},
 ];
 const ALL_K = [...KATALOG_C.map(k => ({...k, jenis:'Carousel'})), ...KATALOG_R.map(k => ({...k, jenis:'Reels'}))];
-const kOf = id => ALL_K.find(k => k.id === id);
-
-const TEMPLATES = `- Cover-Foto (gaya GoodStats): latar Paper #F7F5FF. Atas: subjudul kecil Inter. Judul Montserrat 900 dalam BLOK WARNA per baris (blok Purple #5B2BE0 teks putih; baris penekanan blok Pink #E8336B). Setengah bawah: FOTO ASLI dengan tepi atas seperti kertas sobek, sudut bingkai cyan #33C4F0, label pil gelap (mis. "Citra MODIS · 1 Sep 2026"), sumber & kredit foto kecil miring di bawah.
-- Cover-Gelap (gaya CEO Insights): latar Ink #140F3A, huruf kapital super tebal, 1–2 kata kunci disorot blok Gold #FFC83D, tombol kecil "Geser →".
-- Data-AngkaBesar: label pil lavender #ECE6FF teks purple; judul berblok; kartu gelap Ink berisi 2 angka besar Anton (Gold & Pink) + keterangan putih; deret chip putih; kotak putih bergaris violet #8B6CFF dengan angka Anton purple; sumber kecil miring.
-- Data-Bar: bar chart horizontal sederhana, tiap bar diberi pil angka, judul berblok, sumber di bawah.
-- Edukasi-3Langkah: latar ungu gelap bertekstur titik halus; label pil Gold; judul berblok Gold teks Ink; 3 kartu semi-transparan bergaris tipis, tiap kartu: thumbnail visual asli/ilustrasi + nomor bulat Gold + judul Montserrat 900 + deskripsi Inter; kalimat penutup dengan kata kunci Gold.
-- Poster-CTA: latar foto asli gelap dengan overlay ungu; pil Gold (track) & Pink (jenis kelas); judul putih besar, baris terakhir Gold; avatar bulat narasumber + "bersama" + nama + jabatan Gold; kartu putih "KAMU AKAN BELAJAR" dengan checklist kotak ungu; kotak harga bergaris Gold (angka Anton) + tombol Gold "Daftar: <link>" dengan bayangan Pink.
-- Semua slide: logo Pakarify menggantung di tengah atas dalam tab putih, footer "@pakarify · pakarify.com" dan nomor halaman "01/04" (keduanya DITAMBAHKAN OTOMATIS oleh website).`;
+const kOf = id => ALL_K.find(k => k.id === id) || (() => { const r = (S.opsAset || []).find(x => /^IG /.test(x.jenis || '') && x.paket === id); if (!r) return null; const d = pj(r.catatan, {}), g = d.gpt || {}; return {id, nama:'Custom · ' + (g.judul || 'Ide sendiri').slice(0, 40), tahap:g.tahap || 'Custom', jenis:(r.jenis || '').slice(3), durasi:g.durasi || 20, gaya:g.gaya || 'iso-infographic', slide:String(g.slides || 5), isi:g.angle || '', custom:true}; })();
 
 const BRAND = `Warna: Ink #140F3A · Purple #5B2BE0 · Violet #8B6CFF · Pink #E8336B · Gold #FFC83D · Cyan #33C4F0 · Lavender #ECE6FF · Paper #F7F5FF.
-Font: Montserrat 900 (judul) · Anton (angka besar) · Inter (teks isi). Carousel 1080×1350 (4:5). Reels 1080×1920 (9:16), 30 fps.`;
+Font: Montserrat 900 (judul) · Anton (angka besar/headline kapital) · Inter (isi) · DM Serif Display (editorial) · Caveat (aksen tulisan tangan). Carousel 1080×1350. Reels 1080×1920, 30 fps.
+Vibes Pakarify: pintar tapi membumi, data asli + visual padat, ungu-gelap & paper dengan aksen emas/pink, ikon 3D yang playful.`;
+
+const COPY = `COPYWRITING (wajib, ini yang membuat postingan tidak generik)
+1. Setiap slide punya SATU tugas dan berakhir dengan alasan untuk geser (pertanyaan menggantung, "tapi…", angka yang belum dijelaskan).
+2. Pola judul yang terbukti (pakai, variasikan):
+   • GoodStats: "[Konteks singkat], / [Angka]* [Hasil]" → "Jaga Denyut Ekonomi, 75,9% Kredit Mengalir ke UMKM".
+   • Ternak Uang (kalimat sandwich): kalimat kecil pembuka → HEADLINE KAPITAL 2–4 KATA → kalimat kecil penutup ("Fasilitas ini punya kapasitas besar, / KARENA BISA / mengolah 1.000 ton sampah per hari").
+   • Telkom: "[Pernyataan], / [pertanyaan santai]?" → "Teknologi Makin Canggih, Impact-nya Buat Kita Apa?".
+   • HumanStats: "Dari [A] ke [B]: [pertanyaan penasaran]".
+   • Kemendikdasmen: "Mengapa [hal]?" + pita judul + paragraf dengan kata kunci tebal.
+3. Bahasa Indonesia sehari-hari yang rapi (boleh "nggak", "bareng", "ternyata"), kalimat pendek, kata kerja aktif. Angka spesifik > kata sifat. Satu istilah asing per kalimat, sisanya Indonesia.
+4. Slide 1 = janji yang jelas (angka mengejutkan / pertentangan / pertanyaan yang relate). Slide tengah = bukti + "jadi apa artinya buat kamu". Slide akhir = CTA kelas yang terasa sebagai kelanjutan cerita, bukan iklan tempelan.
+5. Hindari: kalimat pembuka basa-basi, "di era digital", "mari kita", "tak hanya… tetapi juga", "game changer", "revolusioner", "bukan sekadar… melainkan", em dash (—), tiga serangkai yang dipaksakan, emoji berlebihan.
+6. Caption: 125 karakter pertama berdiri sendiri + kata kunci pencarian; lalu 3–5 paragraf pendek (cerita/insight, bukan ulang slide); satu CTA; maksimal 5 hashtag.`;
 
 const ATURAN = `ATURAN KONTEN (wajib)
-1. Hook: kalimat pertama ≤ 10 kata, langsung ke klaim/angka. Dilarang membuka dengan sapaan ("Halo guys"), "Stop scroll", "Di video ini", "Siapa di sini yang…".
-2. Angka lebih kuat daripada kata sifat ("202 ribu hektare" bukan "sangat luas"). Satu postingan = satu ide.
-3. TIDAK BOLEH mengarang data, kutipan, testimoni, atau hasil. Setiap angka wajib punya sumber + tahun + link yang bisa dicek. Kalau tidak ketemu, tulis {{angka}} atau {{sumber}} dan tandai.
-4. Caption: 125 karakter pertama harus berdiri sendiri (itu yang terlihat sebelum "… selengkapnya"); masukkan 1–2 kata kunci pencarian di kalimat awal; satu CTA saja; maksimal 5 hashtag (disarankan 3); total < 2.200 karakter.
-5. Carousel: slide 1 harus membuat orang geser; satu poin per slide; teks per slide ≤ 25 kata; slide terakhir CTA kelas.
-6. Gaya bahasa manusia, santai-profesional khas Pakarify: tanpa em dash (—), tanpa frasa klise AI ("di era digital", "mari kita", "tak hanya… tetapi juga", "game changer", "revolusioner", "bukan sekadar… melainkan"), hindari pola tiga serangkai yang dipaksakan, emoji secukupnya.
-7. Visual mengutamakan FOTO/CITRA ASLI dari internet (NASA, Wikimedia Commons, situs instansi, Unsplash/Pexels), bukan gambar AI. Sebutkan kata kunci pencarian fotonya.`;
+1. TIDAK BOLEH mengarang data, kutipan, testimoni, atau hasil. Setiap angka wajib punya sumber + tahun + link yang bisa dicek. Kalau tidak ketemu, tulis {{angka}} atau {{sumber}} dan tandai.
+2. Jangan tampilkan nama atau foto orang (tokoh, pejabat, "pakar X") sebagai pemanis. Ganti dengan objek, ikon 3D, peran ("analis GIS", "petugas lapangan"), atau lembaga. Pengecualian: narasumber kelas di slide poster, dan kutipan nyata yang bersumber.
+3. VISUAL HEAVY: setiap slide wajib punya visual kuat (foto asli, citra satelit, atau objek 3D). Satu postingan memakai foto BERBEDA di tiap slide (minimal jumlah slide − 1 foto unik, dari beberapa sumber); jangan pakai foto yang sama dua kali.
+4. Sumber foto: NASA/USGS/ESA, Wikimedia Commons, Unsplash, Pexels, Pixabay, situs instansi resmi. Pinterest hanya untuk inspirasi, jangan dipakai sebagai file. Ambil URL file gambarnya langsung (.jpg/.png/.webp). Foto lama boleh, cantumkan tahunnya.
+5. Objek 3D: pakai emoji di field obj/hero/objs (website mengubahnya jadi ikon 3D Fluent), mis. 🛰️ 🔥 🗺️ 📊 💰 🌳 🏭 🧭 📡 💻. Pilih benda yang spesifik; jangan pakai emoji wajah/orang.
+6. Hapus latar (cut:true) hanya jika benar-benar perlu, maksimal 1 gambar per postingan; lebih baik pakai objek 3D atau foto yang memang bersih.`;
 
 const ATURAN_REELS = `ATURAN REELS
 - Maksimal 30 detik. Hook terucap dalam 2–3 detik pertama dan muncul sebagai teks layar sejak frame pertama.
 - "voiceover" ditulis sebagai kalimat polos siap tempel ke ElevenLabs, per paragraf, TANPA timestamp/durasi. Boleh tag emosi bahasa Inggris dalam kurung siku di awal kalimat, mis. [thoughtfully], [excited], [serious], [whispers]. Patokan ±2,3 kata per detik (30 detik ≈ 65–70 kata, 15 detik ≈ 35 kata, 7 detik ≈ 16 kata).
 - Kalimat terakhir mengulang satu kata dari hook supaya video terasa nge-loop.
-- "teksLayar": maks 6 kata per kartu, ditaruh di zona aman (tidak di 230 px atas, 480 px bawah, 230 px kanan).
-- "adegan": arahan visual per adegan (foto/citra asli, rekaman layar, peta), ganti visual tiap ±3 detik.
-- "musik": mood, genre, tempo (BPM), contoh kata kunci pencarian audio bebas lisensi atau tipe Audio Instagram, dan catatan volume (di bawah suara VO).`;
+- "teksLayar": maks 6 kata per kartu, di zona aman (tidak di 230 px atas, 480 px bawah, 230 px kanan).
+- "adegan": arahan visual per adegan sesuai gaya Lemo yang dipilih, ganti visual tiap ±3 detik.
+- "musik": mood, genre, tempo (BPM), kata kunci pencarian audio bebas lisensi, dan catatan volume (di bawah suara VO).`;
 
 /* ---------- kit slide Pakarify (dipakai website saat merender HTML dari Claude) ---------- */
 const KIT_CSS = `
@@ -215,18 +232,21 @@ ${i.materi.map((m, k) => `  ${k + 1}. ${m.judul}${m.sub.length ? ': ' + m.sub.jo
 
 TUGAS
 1. Isi CAVAC: arah brand, CEP (situasi kapan skill ini dicari), advertised value, angle cerita, lakukan & hindari.
-2. Buat 12 ide CAROUSEL, satu per katalog berikut (id wajib sama):
+2. Buat 13 ide CAROUSEL, satu per katalog berikut (id wajib sama). Untuk c13 (Trending), cari topik yang BENAR-BENAR sedang ramai 7 hari terakhir di Threads, X, TikTok, Google Trends, atau portal berita, tulis buktinya di data, lalu kaitkan ke kelas:
 ${KATALOG_C.map(k => `   ${k.id} · ${k.nama} [${k.tahap}] (${k.slide} slide): ${k.isi}`).join('\n')}
-3. Buat 6 ide REELS, satu per katalog berikut (id & durasi wajib sama, maks 30 detik):
-${KATALOG_R.map(k => `   ${k.id} · ${k.nama} · ${k.durasi} detik [${k.tahap}]: ${k.isi}`).join('\n')}
+3. Buat 7 ide REELS, satu per katalog berikut (id & durasi wajib sama, maks 30 detik; isi "gaya" dengan gaya video yang disarankan):
+${KATALOG_R.map(k => `   ${k.id} · ${k.nama} · ${k.durasi} detik [${k.tahap}] · gaya ${k.gaya}: ${k.isi}`).join('\n')}
+   Gaya video yang tersedia: ${Object.entries(LEMO).map(([g, v]) => g + ' (' + v.split(':')[0] + ')').join(', ')}
 4. Beri setiap ide "skor" 0–100 (kekuatan hook + relevansi CEP + ketersediaan data asli). Pilih 1 carousel dan 1 reels paling direkomendasikan.
 5. Susun "alur" posting: 6–8 postingan (campur carousel & reels) dari Reach sampai Conversion, dengan jadwal relatif terhadap tanggal kelas (contoh "H-21", "H-14", "H-3").
+
+${COPY}
 
 ${ATURAN}
 
 ${ATURAN_REELS}
 
-TEMPLATE VISUAL YANG TERSEDIA (pilih per slide): Cover-Foto, Cover-Gelap, Data-AngkaBesar, Data-Bar, Edukasi-3Langkah, Poster-CTA.
+TEMPLATE VISUAL (isi "template" per slide dengan salah satu): ${PKT.names.join(', ')}. Variasikan; jangan semua slide pakai template yang sama.
 
 FORMAT JAWABAN
 Balas HANYA dengan satu blok kode berlabel pakarify-ig berisi JSON valid (tanpa komentar):
@@ -243,14 +263,14 @@ Balas HANYA dengan satu blok kode berlabel pakarify-ig berisi JSON valid (tanpa 
      "caption": "caption lengkap", "hashtag": ["#tag"], "cta": "satu ajakan"}
   ],
   "reels": [
-    {"id": "r1", "judul": "", "durasi": 7, "tujuan": "", "hook": "", "skor": 80,
+    {"id": "r1", "judul": "", "durasi": 7, "gaya": "flat-space-explainer", "tujuan": "", "hook": "", "skor": 80,
      "voiceover": "paragraf VO siap tempel ElevenLabs", "teksLayar": ["maks 6 kata"], "adegan": ["arahan visual per adegan"],
      "musik": "mood, genre, BPM, kata kunci audio, catatan volume", "foto": ["kata kunci foto/video asli"],
      "caption": "", "hashtag": ["#tag"], "cta": ""}
   ]
 }
 \`\`\`
-"carousel" berisi TEPAT 12 objek (c1–c12) dan "reels" TEPAT 6 objek (r1–r6).`;
+"carousel" berisi TEPAT 13 objek (c1–c13) dan "reels" TEPAT 7 objek (r1–r7).`;
 }
 function parseGpt(txt) {
   const m = String(txt).match(/```(?:pakarify-ig|json)?\s*([\s\S]*?)```/); const raw = m ? m[1] : txt;
@@ -270,49 +290,81 @@ async function saveGpt(c, g) {
   return bulkIg(list, `Strategi tersimpan: ${g.carousel.length} carousel, ${g.reels.length} reels`);
 }
 
-/* ---------- prompt Claude (langkah 3): hasilnya HTML, dirender website ---------- */
+/* ---------- prompt Claude (carousel): Claude mengisi template / freestyle; website yang merender ---------- */
 function promptClaude(c, key) {
-  const i = classInfo(c), k = kOf(key), p = gptOf(c.id, key) || {id:key, judul:k.nama}, reels = k.jenis === 'Reels', W = 1080, H = reels ? 1920 : 1350;
-  return `Buat desain satu postingan Instagram ${reels ? 'REELS (frame cover + adegan)' : 'CAROUSEL'} Pakarify. Kamu TIDAK perlu mengunduh foto, membuat file, atau push ke GitHub. Hasil akhirmu cukup SATU blok kode yang nanti ditempel ke website Pakarify Tools; website yang merender jadi PNG ${W}×${H}.
+  const i = classInfo(c), k = kOf(key), r = postRow(c.id, key), p = (r && r.d.gpt) || {id:key, judul:k.nama}, reels = k.jenis === 'Reels';
+  if (reels) return promptVideo(c, key);
+  const free = p.mode === 'freestyle', n = +p.slides || +String(k.slide).replace(/\D.*/, '') || 5, trend = key === 'c13' || p.trending;
+  return `Kamu desainer + copywriter konten Instagram Pakarify (platform kelas skill online). Buat SATU postingan CAROUSEL ${n} slide yang terasa segar, visual heavy, dan copywriting-nya kuat. Kamu TIDAK merender gambar dan TIDAK mengunduh file: cukup kirim JSON. Website Pakarify Tools yang merender PNG 1080×1350 dari JSON-mu, lengkap dengan logo resmi.
 
 DATA KELAS
 - Judul: ${i.judul}
 - Jadwal: ${i.jadwal} · ${i.sesi} sesi live via Zoom
-- Narasumber: ${i.narsum}${i.jabatan ? ' — ' + i.jabatan : ''} · foto: ${i.foto ? 'pakai {{FOTO_NARSUM}}' : 'belum ada → avatar inisial (pk-avatar berisi inisial)'}
-- Harga: ${i.harga || '{{harga}} (tulis di "catatan")'} · Link daftar: ${i.link}
-- Materi utama: ${i.materi.map(m => m.judul).join('; ') || '-'}
+- Narasumber: ${i.narsum}${i.jabatan ? ' (' + i.jabatan + ')' : ''}${i.foto ? ' · foto: ' + i.foto : ' · foto belum ada → poster pakai obj (ikon), bukan inisial'}
+- Harga: ${i.harga || '{{harga}}'} · Link daftar: ${i.link}
+- Materi: ${i.materi.map(m => m.judul).join('; ') || '-'}
 
-BRIEF DARI CHATGPT (katalog ${k.id} · ${k.nama} · tahap ${k.tahap}${reels ? ' · ' + k.durasi + ' detik' : ''})
+BRIEF (${k.custom ? 'IDE CUSTOM dari tim, buat sesuatu yang segar' : 'katalog ' + k.id + ' · ' + k.nama + ' · tahap ' + k.tahap})
 ${JSON.stringify(p, null, 1)}
+${k.tpl ? '\nSaran alur template: ' + k.tpl + ' (boleh diubah kalau ada yang lebih pas).' : ''}
 
 LANGKAH
-1. Upgrade brief: cek setiap angka ke sumber aslinya (perbaiki bila salah atau basi; kalau pembanding persen tidak jelas, tulis apa adanya), tajamkan hook, rapikan caption.
-2. Cari FOTO/CITRA ASLI lewat pencarian web dan ambil URL file gambarnya langsung (berakhiran .jpg/.png/.webp), misalnya upload.wikimedia.org, eoimages.gsfc.nasa.gov / science.nasa.gov, images.unsplash.com, images.pexels.com, atau situs instansi. Cukup URL-nya, jangan diunduh. Jangan foto tokoh publik, jangan gambar AI. Kalau foto bukan tahun kejadian, cantumkan tahunnya di label. Catat kredit.
-3. Tulis HTML tiap slide memakai KIT di bawah. ${reels ? `Frame 1 = cover/thumbnail Reels, lalu 1 frame per adegan dengan teks layar di zona aman.` : `Slide terakhir = Poster-CTA kelas.`}
-4. Balas dengan blok di bawah, lalu 2–4 baris catatan singkat untuk manusia (hal yang perlu dicek). Kalau kamu bisa membuat file, kirim juga JSON yang sama sebagai file ${key}.json supaya bisa diunggah tanpa salin-tempel. Jangan tampilkan gambar di chat.
+1. Riset cepat: verifikasi setiap angka ke sumber asli (perbaiki yang salah/basi).${trend ? ' Cari juga topik yang BENAR-BENAR sedang ramai 7 hari terakhir (Threads, X, TikTok, Google Trends, portal berita) dan tulis buktinya di sumberData; ringkas diskusinya dengan kata-katamu sendiri, jangan mengarang kutipan atau akun.' : ''}
+2. Cari ${Math.max(4, n)}+ foto ASLI yang berbeda-beda (satu per slide, beda sumber kalau bisa) + pilih objek 3D (emoji) yang pas. Cukup URL file gambar.
+3. Susun ${n} slide. ${free ? 'Mode FREESTYLE: semua slide boleh {"t":"html"} dengan desainmu sendiri (tetap pakai brand & kelas CSS kit), asal tetap visual heavy dan rapi.' : 'Pakai minimal 4 template BERBEDA dari daftar di bawah; jangan pakai template yang sama berturut-turut. Boleh 1 slide {"t":"html"} freestyle bila tidak ada template yang pas.'} Slide terakhir = poster kelas.
+4. Balas HANYA dengan blok di bawah + 2–3 baris catatan untuk manusia. Kalau bisa membuat file, kirim juga JSON yang sama sebagai ${key}.json.
 
-FORMAT JAWABAN (JSON valid, total maksimal 35.000 karakter, CSS dipakai bersama, tanpa base64)
+FORMAT
 \`\`\`pakarify-slides
-{"id":"${key}","jenis":"${k.jenis}","w":${W},"h":${H},
- "css":".x{...} (opsional, CSS tambahan)",
- "slides":["<section class=\\"pk-slide${reels ? ' pk-reel' : ''}\\">…</section>", "…"],
- "caption":"caption final (125 karakter pertama berdiri sendiri)","hashtag":["#maks5"],
- ${reels ? '"voiceover":"VO final siap tempel ElevenLabs (paragraf, tag emosi [..] boleh, tanpa durasi)","musik":"arahan musik",' : ''}"kredit":["Foto: …"],"sumberData":["…"],"catatan":"hal yang perlu dicek manusia"}
+{"id":"${key}","jenis":"Carousel","w":1080,"h":1350,
+ "slides":[{"t":"cover-photo","kicker":"…","lines":["…","…"],"img":"https://…","tag":"…","src":"…"}, {"t":"…"}],
+ "caption":"…","hashtag":["#…"],"kredit":["Foto: …"],"sumberData":["…"],"catatan":"…"}
 \`\`\`
 
-${KIT_DOC}
+${PKT.DOC}
 
-GAYA VISUAL (contoh asli: https://aliirawants.github.io/pakarify-tools/assets/ig-ref/01-cover-foto-goodstats.png, 02-data-angkabesar.png, 03-edukasi-3langkah.png, 04-poster-cta.png; buka maksimal 1 hanya kalau perlu)
-${TEMPLATES}
+${COPY}
+
+${ATURAN}
 
 BRAND
 ${BRAND}
-${reels ? '\n' + ATURAN_REELS + '\n' : ''}
-${ATURAN}
+Logo, ukuran, font, dan auto-fit teks sudah diurus website. Tidak ada footer/watermark. Jaga teks tetap ringkas (judul ≤ 3 baris, isi kartu ≤ 25 kata).
 
-HEMAT TOKEN: jangan merender, mengunduh, atau memeriksa gambar. Pastikan teks muat: judul berblok maks 3 baris × ±18 karakter, isi kartu maks ±25 kata, jangan ada teks di luar ${W}×${H}.`;
+HEMAT TOKEN: jangan merender, mengunduh, atau membuka gambar; jangan tulis CSS panjang. Fokus ke riset, pilihan visual, dan kata-kata.`;
 }
-// JSON dari chat kadang rusak saat disalin (baris baru asli di dalam string, kutip melengkung, terpotong). Perbaiki dulu.
+/* ---------- prompt Claude (Reels → video MP4 gaya Lemo) ---------- */
+function promptVideo(c, key) {
+  const i = classInfo(c), k = kOf(key), r = postRow(c.id, key), d = (r && r.d) || {}, p = d.gpt || {}, gaya = d.gaya || p.gaya || k.gaya || 'iso-infographic', RAW = 'https://raw.githubusercontent.com/aliirawants/pakarify-tools/main/assets/logo/';
+  return `Buat video Instagram Reels Pakarify (MP4, 1080×1920, 30 fps, maksimal ${k.durasi || 30} detik) memakai skill **Lemo-Opuscar** (anthropic-skills:lemo-opuscar) dengan gaya **${gaya}**, dipersonalisasi dengan vibes Pakarify. Kalau skill itu tidak tersedia, buat film dalam kode (HTML/Canvas/Remotion lalu render ke MP4) dengan prinsip gaya yang sama.
+
+GAYA: ${LEMO[gaya] || gaya}
+Adaptasi Pakarify: palet Ink #140F3A, Purple #5B2BE0, Violet #8B6CFF, Pink #E8336B, Gold #FFC83D, Cyan #33C4F0; teks layar Montserrat 900 / Anton untuk angka, Inter untuk label (paket npm @fontsource); logo resmi di frame pembuka kecil dan end card: ${RAW}logo-for-dark.png (latar gelap) atau ${RAW}logo-for-light.png (latar terang). Tidak ada watermark lain.
+
+AUDIO (WAJIB, sudah final sebelum render)
+- Voiceover sudah direkam di ElevenLabs dan ${d.audio ? 'tersimpan di: ' + d.audio.url + ' (pengguna juga akan melampirkan file MP3-nya di chat ini)' : 'dilampirkan pengguna sebagai file MP3 di chat ini'}. Jadikan audio itu patokan waktu: potong adegan mengikuti jeda kalimat, durasi video = durasi audio + 0,5 detik.
+- Kalau file audio TIDAK terlampir, berhenti dan minta file-nya. Jangan merender tanpa audio.
+- Naskah VO final (untuk teks layar & sinkron):
+"""
+${d.voFinal || p.voiceover || ''}
+"""
+- Musik: ${p.musik || 'instrumental tipis, bebas lisensi, volume jauh di bawah VO'}. Kalau tidak bisa mengambil musik bebas lisensi, render tanpa musik dan tulis di catatan.
+
+ISI
+- Kelas: ${i.judul} · ${i.jadwal} · ${i.harga || '{{harga}}'} · daftar: ${i.link}
+- Brief: ${JSON.stringify({judul:p.judul, hook:p.hook, tujuan:p.tujuan, teksLayar:p.teksLayar, adegan:p.adegan, cta:p.cta})}
+- Hook muncul sebagai teks besar sejak frame pertama. Teks layar maks 6 kata, di zona aman (230 px atas, 480 px bawah, 230 px kanan kosong).
+- End card 2 detik: judul kelas singkat + tanggal + "Daftar: ${i.link}".
+- Data/angka harus nyata dan bersumber; jangan menampilkan wajah/nama orang selain narasumber kelas.
+
+OUTPUT
+1. Satu file MP4 (H.264 + AAC) bernama ${slug(short(c)).slice(0, 24)}-${key}.mp4, ukuran < 25 MB, dan satu PNG cover 1080×1920 (frame terbaik) bernama ${key}-cover.png.
+2. Kirim kedua file ke saya. Saya akan mengunggahnya ke website.
+3. Catatan singkat: sumber data, kredit visual/musik, hal yang perlu dicek.
+
+HEMAT TOKEN: cek visual cukup 1 contact sheet kecil (4–6 frame) sebelum render final; jangan menampilkan frame satu per satu di chat.`;
+}
+// JSON dari chat kadang rusak saat disalin. Perbaiki dulu.
 function fixJson(t) {
   let o = '', inS = false, esc2 = false;
   for (const ch of t) {
@@ -334,33 +386,54 @@ function parseSlides(txt) {
   j.w = +j.w || 1080; j.h = +j.h || (j.jenis === 'Reels' ? 1920 : 1350); return j;
 }
 
-/* ---------- renderer HTML → PNG (di browser, tanpa server) ---------- */
+/* ---------- renderer slide JSON/HTML → PNG (di browser, tanpa server) ---------- */
 const BASE = () => location.href.split('#')[0].replace(/[^/]*$/, '');
-const PROXY = u => /^https?:\/\//i.test(u) && !u.startsWith(location.origin) && !/wsrv\.nl/.test(u) ? 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=2200&we' : u;
+const NOPROXY = /wsrv\.nl|cdn\.jsdelivr\.net|^blob:|^data:/;
+const PROXY = u => /^https?:\/\//i.test(u) && !u.startsWith(location.origin) && !NOPROXY.test(u) ? 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=2200&we' : u;
 function prepHtml(s, c) {
   const i = classInfo(c);
-  return String(s || '').replace(/\{\{LOGO\}\}/g, BASE() + 'assets/pakarify-logo.png').replace(/\{\{FOTO_NARSUM\}\}/g, i.foto || '')
-    .replace(/(src\s*=\s*["'])(https?:\/\/[^"']+)/gi, (m, a, u) => a + PROXY(u))
-    .replace(/url\(\s*(["']?)(https?:\/\/[^"')]+)\1\s*\)/gi, (m, q, u) => `url("${PROXY(u)}")`);
+  return String(s || '').replace(/\{\{LOGO\}\}/g, BASE() + 'assets/logo/logo-for-light.png').replace(/\{\{FOTO_NARSUM\}\}/g, i.foto || '')
+    .replace(/(src\s*=\s*["'])(https?:\/\/[^"']+)/gi, (m, a, u) => a + PROXY(u.replace(/&amp;/g, '&')))
+    .replace(/url\(\s*(["']?)(https?:\/\/[^"')]+)\1\s*\)/gi, (m, q, u) => `url("${PROXY(u.replace(/&amp;/g, '&'))}")`);
 }
-function decorate(html, n, total, reels) {
+function decorate(html, reels) { // slide HTML lama/freestyle: tambahkan logo saja (tanpa footer)
   const box = document.createElement('div'); box.innerHTML = html; const sec = box.querySelector('section') || box.firstElementChild; if (!sec) return html;
-  if (!sec.classList.contains('pk-nologo')) sec.insertAdjacentHTML('afterbegin', `<div class="pk-logo"><img src="${BASE()}assets/pakarify-logo.png" alt=""><span>Pakarify</span></div>`);
-  if (!reels && !sec.classList.contains('pk-nofoot')) sec.insertAdjacentHTML('beforeend', `<div class="pk-foot"><span>@pakarify · pakarify.com</span><b>${String(n).padStart(2, '0')}<small>/${String(total).padStart(2, '0')}</small></b></div>`);
+  sec.querySelectorAll('.pk-foot').forEach(x => x.remove());
+  if (!sec.classList.contains('pk-nologo') && !sec.querySelector('.logo,.pk-logo')) { const dark = /pk-dark|pk-ink|pk-photofoot|dark|photo/.test(sec.className); sec.insertAdjacentHTML('afterbegin', `<img class="logo c" src="${BASE()}assets/logo/${dark ? 'logo-white' : 'logo-for-light'}.png" alt="">`); }
+  if (!/\bs\b/.test(sec.className) && !/pk-slide/.test(sec.className)) sec.classList.add('s'); if (reels) sec.classList.add('reel');
   return box.innerHTML;
+}
+const CUT = {};
+async function cutBg(url) { // hapus latar di browser (dipakai seminimal mungkin)
+  if (CUT[url]) return CUT[url];
+  try { const m = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'); const blob = await m.removeBackground(url, {output:{format:'image/png'}}); CUT[url] = URL.createObjectURL(blob); }
+  catch (e) { console.warn('hapus latar gagal', e); CUT[url] = url; }
+  return CUT[url];
+}
+async function slideHtml(c, h, reels) {
+  await PKT.loadEmoji(BASE());
+  const out = [];
+  for (const s of h.slides) {
+    let html = typeof s === 'string' ? decorate(prepHtml(s, c), reels) : (() => { const r = PKT.render(s, {base:BASE(), reel:reels}); return r.raw ? decorate(prepHtml(r.html, c), reels) : prepHtml(r.html, c); })();
+    const cuts = [...html.matchAll(/data-cut="1" src="([^"]+)"/g)].map(m => m[1]).slice(0, 2);
+    for (const u of cuts) { toast('Menghapus latar foto… (sekali saja, ±20 detik)', 'info'); const b = await cutBg(u.replace(/&amp;/g, '&')); html = html.split(u).join(b); }
+    out.push(html);
+  }
+  return out;
 }
 async function renderPng(c, r) {
   const h = r.d.hasil; if (!h) return [];
   const sig = r.id + '|' + JSON.stringify(h).length + '|' + (r.d.hasilAt || ''); if (st.png[r.id] && st.png[r.id].sig === sig) return st.png[r.id].list;
-  const reels = r.jenis === 'Reels', W = h.w, H = h.h, N = h.slides.length;
-  const doc = `<!doctype html><html><head><meta charset="utf-8"><base href="${BASE()}"><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${KIT_CSS}${prepHtml(h.css || '', c)}</style></head><body>${h.slides.map((s, n) => `<div class="pk-frame" style="width:${W}px;height:${H}px">${decorate(prepHtml(s, c), n + 1, N, reels)}</div>`).join('')}<script src="assets/vendor/html-to-image.js"><\/script></body></html>`;
+  const reels = r.jenis === 'Reels', W = h.w, H = h.h, parts = await slideHtml(c, h, reels);
+  const doc = `<!doctype html><html><head><meta charset="utf-8"><base href="${BASE()}"><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${KIT_CSS}${PKT.CSS}${prepHtml(h.css || '', c)}</style></head><body>${parts.map(p => `<div class="pk-frame" style="width:${W}px;height:${H}px">${p}</div>`).join('')}<script src="assets/vendor/html-to-image.js"><\/script></body></html>`;
   const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;border:0;opacity:0;pointer-events:none`; fr.srcdoc = doc; document.body.appendChild(fr);
   try {
     await new Promise(ok => fr.onload = ok);
     const w = fr.contentWindow, d = fr.contentDocument; await d.fonts.ready;
-    await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; })));
-    await new Promise(ok => setTimeout(ok, 250));
-    const list = []; for (const f of d.querySelectorAll('.pk-frame')) { try { list.push(await w.htmlToImage.toPng(f, {width:W, height:H, pixelRatio:1, cacheBust:false, skipAutoScale:true})); } catch (e) { list.push(null); } }
+    await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; setTimeout(ok, 15000); })));
+    try { w.eval(PKT.FIT_JS); } catch (e) { console.warn(e); }
+    await new Promise(ok => setTimeout(ok, 200));
+    const list = []; for (const f of d.querySelectorAll('.pk-frame')) { try { list.push(await w.htmlToImage.toPng(f, {width:W, height:H, pixelRatio:1, cacheBust:false, skipAutoScale:true})); } catch (e) { console.warn(e); list.push(null); } }
     const bad = [...d.images].filter(im => !im.naturalWidth).length;
     st.png[r.id] = {sig, list, bad}; return list;
   } finally { fr.remove(); }
@@ -407,64 +480,118 @@ function cavacBox(cv) {
 }
 function s3(c) {
   const sd = stratData(c.id), rk = sd.rekomendasi || {}, alur = sd.alur || [];
-  const items = ALL_K.filter(k => st.filter === 'Semua' || st.filter === k.jenis || st.filter === k.tahap);
+  const customs = postsOf(c.id).filter(r => /^u/.test(r.key)).map(r => kOf(r.key)).filter(Boolean);
+  const items = [...ALL_K, ...customs].filter(k => st.filter === 'Semua' || st.filter === k.jenis || st.filter === k.tahap || (st.filter === 'Custom' && k.custom));
   const rec = [rk.carousel, rk.reels].filter(Boolean);
-  return `<div class="igs-card"><h3>Alur posting yang disarankan</h3>${alur.length ? `<div class="igs-flow">${alur.map((a, n) => { const k = kOf(a.id) || {}; return `<button data-igdet="${esc(a.id)}" style="--tc:${TAHAP[k.tahap] || '#5B2BE0'}"><small>${esc(a.jadwal || 'Langkah ' + (n + 1))}</small><b>${esc(k.nama || a.id)}</b><span>${esc(k.jenis || '')} · ${esc(k.tahap || '')}</span></button>`; }).join('<i>→</i>')}</div>` : '<p class="muted">Belum ada alur. Tempel hasil ChatGPT di langkah 2.</p>'}
+  return `<div class="igs-card"><h3>Alur posting yang disarankan</h3>${alur.length ? `<div class="igs-flow">${alur.map((a, n) => { const k = kOf(a.id) || {}; return `<button data-igdet="${esc(a.id)}" style="--tc:${TAHAP[k.tahap] || '#5B2BE0'}"><small>${esc(a.jadwal || 'Langkah ' + (n + 1))}</small><b>${esc(k.nama || a.id)}</b><span>${esc(k.jenis || '')} · ${esc(k.tahap || '')}</span></button>`; }).join('<i>→</i>')}</div>` : '<p class="muted">Belum ada alur. Tempel hasil ChatGPT di langkah 2, atau langsung buat postingan custom.</p>'}
    ${rec.length ? `<div class="igs-rec">⭐ <b>Most recommended:</b> ${rec.map(id => esc((kOf(id) || {}).nama || id) + ' (' + esc((kOf(id) || {}).jenis || '') + ')').join(' · ')}${rk.alasan ? ` — <span>${esc(rk.alasan)}</span>` : ''}</div>` : ''}</div>
-  <div class="igs-filter">${['Semua', 'Carousel', 'Reels', ...Object.keys(TAHAP)].map(f => `<button data-igfil="${f}" aria-pressed="${st.filter === f}">${f}</button>`).join('')}</div>
-  <div class="igs-grid">${items.map(k => card(c, k, rec)).join('')}</div>`;
+  <div class="igs-filter">${['Semua', 'Carousel', 'Reels', 'Custom', ...Object.keys(TAHAP).filter(t => t !== 'Custom')].map(f => `<button data-igfil="${f}" aria-pressed="${st.filter === f}">${f}</button>`).join('')}</div>
+  <div class="igs-grid"><button class="igs-k igs-new" data-ignew><b>＋</b><h4>Buat postingan custom</h4><p class="igs-jd">Ide sendiri, tidak mengambil dari katalog. Carousel (template atau freestyle) atau Reels.</p></button>${items.map(k => card(c, k, rec)).join('')}</div>`;
 }
-const STCLS = s => ({'Ide':'', 'Prompt Claude disalin':'w', 'Siap posting':'ok', 'Terjadwal':'sch'}[s] || '');
+const STCLS = s => ({'Ide':'', 'Prompt Claude disalin':'w', 'Siapkan VO':'w', 'VO siap':'w', 'Prompt video disalin':'w', 'Siap posting':'ok', 'Terjadwal':'sch'}[s] || '');
 function card(c, k, rec) {
-  const r = postRow(c.id, k.id), p = (r && r.d.gpt) || {}, status = r ? r.status : 'Belum ada ide', star = rec.includes(k.id);
-  return `<div class="igs-k ${star ? 'star' : ''}" style="--tc:${TAHAP[k.tahap]}">
-    <div class="igs-kh"><span class="igs-tag">${k.tahap}</span><span class="igs-jn">${k.jenis === 'Reels' ? '▶ Reels · ' + k.durasi + ' dtk' : 'Carousel · ' + k.slide + ' slide'}</span>${star ? '<span class="igs-star">⭐ Rekomendasi</span>' : ''}</div>
-    <h4>${esc(k.nama)}</h4><p class="igs-jd">${esc(p.judul || k.isi)}</p>${p.hook ? `<p class="igs-hk">“${esc(p.hook)}”</p>` : ''}
+  const r = postRow(c.id, k.id), p = (r && r.d.gpt) || {}, status = r ? r.status : 'Belum ada ide', star = rec.includes(k.id), reels = k.jenis === 'Reels', has = p.id || k.custom || skipOn(c.id);
+  return `<div class="igs-k ${star ? 'star' : ''}" style="--tc:${TAHAP[k.tahap] || TAHAP.Custom}">
+    <div class="igs-kh"><span class="igs-tag">${esc(k.tahap)}</span><span class="igs-jn">${reels ? '▶ Reels · ' + k.durasi + ' dtk' : 'Carousel · ' + k.slide + ' slide'}</span>${star ? '<span class="igs-star">⭐ Rekomendasi</span>' : ''}${k.id === 'c13' || k.id === 'r7' ? '<span class="igs-star" style="background:#FFE4EA;color:#BE123C">🔥 Trending</span>' : ''}</div>
+    <h4>${esc(k.nama)}</h4><p class="igs-jd">${esc(p.judul || k.isi)}</p>${p.hook ? `<p class="igs-hk">“${esc(p.hook)}”</p>` : ''}${reels ? `<p class="igs-jd" style="margin-top:6px">🎬 Gaya: ${esc((r && r.d.gaya) || p.gaya || k.gaya)}</p>` : ''}
     <div class="igs-kf"><span class="igs-st ${STCLS(status)}">${esc(status)}${r && r.tanggal ? ' · ' + esc(r.tanggal) : ''}</span>${p.skor ? `<span class="igs-sk">skor ${esc(p.skor)}</span>` : ''}</div>
-    <div class="igs-row"><button class="btn sec sm" data-igdet="${k.id}" ${p.id ? '' : 'disabled'}>Detail</button><button class="btn pri sm" data-igcopy="claude:${k.id}" ${p.id || skipOn(c.id) ? '' : 'disabled'}>Salin prompt Claude</button>${r && r.status !== 'Ide' ? `<button class="btn soft sm" data-igpaste="${k.id}">${r.d.hasil ? 'Lihat hasil' : 'Tempel hasil Claude'}</button>` : ''}</div></div>`;
+    <div class="igs-row"><button class="btn sec sm" data-igdet="${k.id}" ${p.id || k.custom ? '' : 'disabled'}>Detail</button>${reels ? `<button class="btn pri sm" data-igvid="${k.id}" ${has ? '' : 'disabled'}>Siapkan video</button>` : `<button class="btn pri sm" data-igcopy="claude:${k.id}" ${has ? '' : 'disabled'}>Salin prompt Claude</button>`}${r && r.status !== 'Ide' && !reels ? `<button class="btn soft sm" data-igpaste="${k.id}">${r.d.hasil ? 'Lihat hasil' : 'Tempel hasil'}</button>` : ''}</div></div>`;
+}
+function newCustom(c) {
+  openModal(`<div class="mh"><div><h3>Postingan custom</h3><p>Ide segar di luar katalog. Hasilnya tetap lewat Claude dan dirender website.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">×</button></div>
+  <div class="mb igs-form" style="grid-template-columns:1fr 1fr">
+    <label>Jenis<select id="cuJ"><option>Carousel</option><option>Reels</option></select></label>
+    <label>Tahap funnel<select id="cuT">${Object.keys(TAHAP).map(t => `<option ${t === 'Custom' ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label style="grid-column:span 2">Ide / topik / sudut cerita<textarea id="cuI" class="igs-ta" style="min-height:110px;margin:0" placeholder="Mis. Kenapa peta banjir Jakarta selalu telat? Bandingkan data BNPB vs citra Sentinel-1…"></textarea></label>
+    <label>Gaya carousel<select id="cuM"><option value="mix">Template (variasi)</option><option value="freestyle">Freestyle penuh</option></select></label>
+    <label>Jumlah slide / durasi<input id="cuN" type="number" min="1" max="10" value="5" placeholder="slide (carousel) atau detik (reels)"></label>
+    <label>Gaya video (Reels)<select id="cuG">${Object.keys(LEMO).map(g => `<option>${g}</option>`).join('')}</select></label>
+    <label><span><input id="cuTr" type="checkbox"> Kaitkan dengan topik trending minggu ini</span></label>
+    <label style="grid-column:span 2">Referensi (opsional)<input id="cuR" placeholder="link berita/post/akun referensi"></label>
+  </div><div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" data-igcusave>Buat & salin prompt</button></div>`);
+  $('#mbox').classList.add('wide');
 }
 const capText = p => [p.caption || '', (p.hashtag || []).join(' ')].filter(Boolean).join('\n\n');
 function detail(c, key) {
   const k = kOf(key), p = gptOf(c.id, key); if (!p) return toast('Belum ada ide untuk katalog ini', 'err');
   const li = a => (a || []).map(x => `<li>${esc(typeof x === 'string' ? x : JSON.stringify(x))}</li>`).join('');
-  let b = `<p><b>Hook:</b> ${esc(p.hook || '')}</p>${p.angle || p.tujuan ? `<p><b>${p.tujuan ? 'Tujuan' : 'Angle'}:</b> ${esc(p.tujuan || p.angle)}</p>` : ''}`;
-  if (k.jenis === 'Carousel') b += `<h4>Slide</h4><ol class="igs-sl">${(p.slides || []).map(s => `<li><small>${esc(s.template || '')}</small><b>${esc(s.judul || '')}</b><p>${esc(s.isi || '')}</p><em>Visual: ${esc(s.visual || '')}</em></li>`).join('')}</ol>`;
+  let b = `<p><b>Hook:</b> ${esc(p.hook || '-')}</p>${p.angle || p.tujuan ? `<p><b>${p.tujuan ? 'Tujuan' : 'Angle'}:</b> ${esc(p.tujuan || p.angle)}</p>` : ''}`;
+  if (k.jenis === 'Carousel') b += (p.slides && p.slides.length ? `<h4>Slide</h4><ol class="igs-sl">${(p.slides || []).map(s => `<li><small>${esc(s.template || '')}</small><b>${esc(s.judul || '')}</b><p>${esc(s.isi || '')}</p><em>Visual: ${esc(s.visual || '')}</em></li>`).join('')}</ol>` : '');
   else b += `<h4>Voiceover <button class="btn soft sm" data-igcopy="vo:${key}">Salin voiceover</button></h4><pre class="igs-vo">${esc(p.voiceover || '')}</pre>
     <h4>Teks layar</h4><ul>${li(p.teksLayar)}</ul><h4>Adegan</h4><ol>${li(p.adegan)}</ol><h4>Musik</h4><p>${esc(p.musik || '')}</p>`;
   if ((p.data || []).length) b += `<h4>Data & sumber</h4><ul>${(p.data || []).map(d => `<li><b>${esc(d.angka)}</b> ${esc(d.keterangan)} · <i>${esc([d.sumber, d.tahun].filter(Boolean).join(', '))}</i>${d.link ? ` <a href="${esc(d.link)}" target="_blank" rel="noopener">link</a>` : ''}</li>`).join('')}</ul>`;
   if ((p.foto || []).length) b += `<h4>Foto asli yang dicari</h4><ul>${li(p.foto)}</ul>`;
-  b += `<h4>Caption <button class="btn soft sm" data-igcopy="cap:${key}">Salin caption</button></h4><pre class="igs-vo">${esc(capText(p))}</pre>`;
-  openModal(`<div class="mh"><div><h3>${esc(k.nama)} · ${esc(p.judul || '')}</h3><p>${k.jenis} · ${k.tahap}${p.skor ? ' · skor ' + esc(p.skor) : ''}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">×</button></div><div class="mb igs-det">${b}</div><div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn pri" data-igcopy="claude:${key}">Salin prompt Claude</button></div>`);
+  if (p.caption) b += `<h4>Caption <button class="btn soft sm" data-igcopy="cap:${key}">Salin caption</button></h4><pre class="igs-vo">${esc(capText(p))}</pre>`;
+  openModal(`<div class="mh"><div><h3>${esc(k.nama)} · ${esc(p.judul || '')}</h3><p>${k.jenis} · ${k.tahap}${p.skor ? ' · skor ' + esc(p.skor) : ''}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">×</button></div><div class="mb igs-det">${b}</div><div class="mf"><button class="btn sec" data-mclose>Tutup</button>${k.jenis === 'Reels' ? `<button class="btn pri" data-igvid="${key}">Siapkan video</button>` : `<button class="btn pri" data-igcopy="claude:${key}">Salin prompt Claude</button>`}</div>`);
   $('#mbox').classList.add('wide');
 }
 
-/* ---------- langkah 4: tempel hasil Claude → preview ala Instagram ---------- */
+/* ---------- langkah 4: hasil (tab Carousel / Reels) ---------- */
 function s4(c) {
-  const posts = postsOf(c.id).filter(r => r.status !== 'Ide');
-  if (!posts.length) return `<div class="igs-card empty"><h4>Belum ada postingan yang diproses</h4><p>Pilih katalog di langkah 3 lalu tekan "Salin prompt Claude".</p></div>`;
-  return `<div class="igs-card"><h3 style="margin:0">4 · Hasil & jadwal</h3><p class="muted" style="margin:4px 0 0">Tempel jawaban Claude di kartu postingan. Website merender slide jadi PNG ukuran asli; tidak ada yang perlu di-push atau diunggah.</p></div>
-  <div class="igs-res">${posts.map(r => `<div class="igs-post" id="box-${esc(r.id)}">${postCard(c, r)}</div>`).join('')}</div>`;
+  const all = postsOf(c.id).filter(r => r.status !== 'Ide'), car = all.filter(r => r.jenis !== 'Reels'), ree = all.filter(r => r.jenis === 'Reels');
+  if (!st.tab4) st.tab4 = car.length || !ree.length ? 'Carousel' : 'Reels';
+  const list = st.tab4 === 'Reels' ? ree : car;
+  return `<div class="igs-card"><div class="igs-row" style="justify-content:space-between;margin:0"><div><h3 style="margin:0">4 · Hasil & jadwal</h3><p class="muted" style="margin:4px 0 0">${st.tab4 === 'Reels' ? 'Reels: kunci VO → siapkan audio ElevenLabs → salin prompt video → unggah MP4 hasil Claude.' : 'Carousel: tempel/unggah jawaban Claude, website merender PNG ukuran asli.'}</p></div>
+    <div class="igs-filter">${[['Carousel', car.length], ['Reels', ree.length]].map(([t, n]) => `<button data-igtab="${t}" aria-pressed="${st.tab4 === t}">${t === 'Reels' ? '▶ ' : ''}${t} (${n})</button>`).join('')}</div></div></div>
+  ${list.length ? `<div class="igs-res">${list.map(r => `<div class="igs-post" id="box-${esc(r.id)}">${r.jenis === 'Reels' ? reelCard(c, r) : postCard(c, r)}</div>`).join('')}</div>` : `<div class="igs-card empty"><h4>Belum ada ${st.tab4}</h4><p>Pilih dari katalog di langkah 3${st.tab4 === 'Reels' ? ' lalu tekan "Siapkan video"' : ' lalu tekan "Salin prompt Claude"'}.</p></div>`}`;
 }
+function head(k) { return `<div class="igs-ph"><img src="assets/logo/logo-for-light.png" alt=""><b>pakarify</b><span>${esc(k.jenis || '')} · ${esc(k.nama || '')}</span></div>`; }
 function postCard(c, r) {
-  const k = kOf(r.key) || {}, h = r.d.hasil, head = `<div class="igs-ph"><img src="assets/pakarify-logo.png" alt=""><b>pakarify</b><span>${esc(k.jenis || '')} · ${esc(k.nama || '')}</span></div>`;
-  if (!h) return `${head}<div class="igs-wait"><b>Tempel jawaban Claude</b><p>Blok \`\`\`pakarify-slides … \`\`\` dari Claude.</p><textarea class="igs-ta" data-igpastebox="${esc(r.id)}" placeholder="Tempel di sini"></textarea><label class="btn ghost sm igs-file">atau unggah file .json / .txt<input type="file" accept=".json,.txt,.md,application/json,text/plain" data-igfile="${esc(r.id)}" hidden></label><div class="igs-row" style="justify-content:center"><button class="btn pri sm" data-igsavehasil="${esc(r.id)}">Simpan & render</button><button class="btn sec sm" data-igcopy="claude:${esc(r.key)}">Salin prompt Claude lagi</button></div></div>`;
-  const P = st.png[r.id], n = st.slide[r.id] || 0, N = h.slides.length, reels = r.jenis === 'Reels', img = P && P.list[n];
+  const k = kOf(r.key) || {}, h = r.d.hasil;
+  if (!h) return `${head(k)}<div class="igs-wait"><b>Tempel jawaban Claude</b><p>Blok \`\`\`pakarify-slides … \`\`\` dari Claude.</p><textarea class="igs-ta" data-igpastebox="${esc(r.id)}" placeholder="Tempel di sini"></textarea><label class="btn ghost sm igs-file">atau unggah file .json / .txt<input type="file" accept=".json,.txt,.md,application/json,text/plain" data-igfile="${esc(r.id)}" hidden></label><div class="igs-row" style="justify-content:center"><button class="btn pri sm" data-igsavehasil="${esc(r.id)}">Simpan & render</button><button class="btn sec sm" data-igcopy="claude:${esc(r.key)}">Salin prompt Claude lagi</button></div></div>`;
+  const P = st.png[r.id], n = st.slide[r.id] || 0, N = h.slides.length, img = P && P.list[n];
   const cap = h.caption ? [h.caption, (h.hashtag || []).join(' ')].filter(Boolean).join('\n\n') : capText(r.d.gpt || {});
-  return `${head}<div class="igs-media ${reels ? 'v' : ''}">${img ? `<img src="${img}" alt="Slide ${n + 1}">` : `<div class="igs-load">${P ? 'Slide ini gagal dirender' : 'Merender slide…'}</div>`}${N > 1 ? `<button class="nv l" data-igsl="${esc(r.id)}|-1" aria-label="Sebelumnya">‹</button><button class="nv r" data-igsl="${esc(r.id)}|1" aria-label="Berikutnya">›</button><span class="ct">${n + 1}/${N}</span>` : ''}</div>
+  return `${head(k)}<div class="igs-media">${img ? `<img src="${img}" alt="Slide ${n + 1}">` : `<div class="igs-load">${P ? 'Slide ini gagal dirender' : 'Merender slide…'}</div>`}${N > 1 ? `<button class="nv l" data-igsl="${esc(r.id)}|-1" aria-label="Sebelumnya">‹</button><button class="nv r" data-igsl="${esc(r.id)}|1" aria-label="Berikutnya">›</button><span class="ct">${n + 1}/${N}</span>` : ''}${img ? `<button class="fs" data-igfull="${esc(r.id)}" aria-label="Layar penuh" title="Layar penuh">⛶</button>` : ''}</div>
   ${N > 1 ? `<div class="igs-dots">${h.slides.map((_, j) => `<i class="${j === n ? 'on' : ''}"></i>`).join('')}</div>` : ''}
   <div class="igs-act"><span>♡</span><span>💬</span><span>➤</span><span style="margin-left:auto">🔖</span></div>
   <div class="igs-cap"><b>pakarify</b> ${esc(cap)}</div>
-  <div class="igs-row wrap"><button class="btn soft sm" data-igcopy="capm:${esc(r.id)}">Salin caption</button>${h.voiceover ? `<button class="btn soft sm" data-igcopy="vom:${esc(r.id)}">Salin voiceover</button>` : ''}<button class="btn sec sm" data-igdl1="${esc(r.id)}" ${img ? '' : 'disabled'}>Unduh slide ini</button><button class="btn sec sm" data-igdl="${esc(r.id)}" ${P ? '' : 'disabled'}>Unduh semua</button><button class="btn ghost sm" data-igredo="${esc(r.id)}">Ganti hasil</button></div>
-  ${P && P.bad ? `<p class="igs-note bad">${P.bad} foto tidak termuat (link mati/diblokir). Minta Claude mengganti URL fotonya.</p>` : ''}
-  ${(h.kredit || []).length || h.catatan || h.musik ? `<p class="igs-note">${(h.kredit || []).map(esc).join(' · ')}${h.musik ? `<br><b>Musik:</b> ${esc(h.musik)}` : ''}${h.catatan ? `<br><b>Cek:</b> ${esc(h.catatan)}` : ''}</p>` : ''}
+  <div class="igs-row wrap"><button class="btn soft sm" data-igcopy="capm:${esc(r.id)}">Salin caption</button><button class="btn sec sm" data-igfull="${esc(r.id)}" ${img ? '' : 'disabled'}>Layar penuh</button><button class="btn sec sm" data-igdl1="${esc(r.id)}" ${img ? '' : 'disabled'}>Unduh slide ini</button><button class="btn sec sm" data-igdl="${esc(r.id)}" ${P ? '' : 'disabled'}>Unduh semua</button><button class="btn ghost sm" data-igredo="${esc(r.id)}">Ganti hasil</button></div>
+  ${P && P.bad ? `<p class="igs-note bad">${P.bad} gambar tidak termuat (link mati/diblokir). Minta Claude mengganti URL-nya.</p>` : ''}
+  ${(h.kredit || []).length || h.catatan ? `<p class="igs-note">${(h.kredit || []).map(esc).join(' · ')}${h.catatan ? `<br><b>Cek:</b> ${esc(h.catatan)}` : ''}</p>` : ''}
+  ${sched(r)}`;
+}
+const driveId = u => (String(u || '').match(/\/d\/([\w-]{20,})/) || String(u || '').match(/[?&]id=([\w-]{20,})/) || [])[1];
+function reelCard(c, r) {
+  const k = kOf(r.key) || {}, d = r.d, p = d.gpt || {}, vo = d.voFinal != null ? d.voFinal : (p.voiceover || ''), voOk = !!d.voOk, auOk = !!(d.audio || d.audioSelf), gaya = d.gaya || p.gaya || k.gaya || 'iso-infographic';
+  const vid = d.video, vId = vid && driveId(vid.url), cov = d.cover && driveId(d.cover.url);
+  const media = vid ? (vId ? `<iframe src="https://drive.google.com/file/d/${vId}/preview" allow="autoplay" allowfullscreen></iframe>` : `<div class="igs-load">Video tersimpan (mode contoh)</div>`) : `<div class="igs-load" style="color:#fff">${cov ? '' : '🎬 Video belum ada'}</div>`;
+  const step = (n, ok, t) => `<div class="igs-rs ${ok ? 'ok' : ''}"><b>${ok ? '✓' : n}</b><span>${t}</span></div>`;
+  return `${head(k)}<div class="igs-media v" ${cov && !vid ? `style="background:#000 url('https://drive.google.com/thumbnail?id=${cov}&sz=w1080') center/cover"` : ''}>${media}</div>
+  <div class="igs-reel">
+    ${step(1, voOk, 'Kunci naskah voiceover')}<textarea class="igs-ta" data-igvo="${esc(r.id)}" style="min-height:130px" ${voOk ? 'readonly' : ''}>${esc(vo)}</textarea>
+    <div class="igs-row">${voOk ? `<button class="btn ghost sm" data-igvoedit="${esc(r.id)}">Ubah VO</button>` : `<button class="btn pri sm" data-igvosave="${esc(r.id)}">Kunci VO</button>`}<button class="btn soft sm" data-igcopy="vom:${esc(r.id)}">Salin VO ke ElevenLabs</button></div>
+    ${step(2, auOk, 'Audio VO dari ElevenLabs')}
+    <div class="igs-row">${d.audio ? `<a class="btn soft sm" href="${esc(d.audio.url)}" target="_blank" rel="noopener">🔊 ${esc(d.audio.name || 'audio')}</a>` : ''}<label class="btn sec sm igs-file" ${voOk ? '' : 'style="opacity:.5;pointer-events:none"'}>Unggah MP3<input type="file" accept="audio/*" data-igaudio="${esc(r.id)}" hidden></label><label style="font-size:13px"><input type="checkbox" data-igaudioself="${esc(r.id)}" ${d.audioSelf ? 'checked' : ''} ${voOk ? '' : 'disabled'}> lampirkan langsung ke Claude</label></div>
+    ${step(3, r.status === 'Prompt video disalin' || !!vid, 'Prompt video Claude (Lemo)')}
+    <div class="igs-row"><select data-iggaya="${esc(r.id)}">${Object.keys(LEMO).map(g => `<option ${g === gaya ? 'selected' : ''}>${g}</option>`).join('')}</select><button class="btn pri sm" data-igcopy="claude:${esc(r.key)}" ${voOk && auOk ? '' : 'disabled title="Kunci VO dan siapkan audio dulu"'}>Salin prompt video</button></div>
+    ${step(4, !!vid, 'Unggah MP4 hasil Claude')}
+    <div class="igs-row"><label class="btn sec sm igs-file">${vid ? 'Ganti' : 'Unggah'} MP4<input type="file" accept="video/*" data-igvideo="${esc(r.id)}" hidden></label><label class="btn ghost sm igs-file">Cover PNG<input type="file" accept="image/*" data-igcover="${esc(r.id)}" hidden></label>${vid ? `<a class="btn soft sm" href="${esc(vid.url)}" target="_blank" rel="noopener">Buka di Drive</a>` : ''}</div>
+  </div>
+  ${p.caption ? `<div class="igs-cap"><b>pakarify</b> ${esc(capText(p))}</div><div class="igs-row wrap"><button class="btn soft sm" data-igcopy="cap:${esc(r.key)}">Salin caption</button></div>` : ''}
+  ${p.musik ? `<p class="igs-note"><b>Musik:</b> ${esc(p.musik)}</p>` : ''}
   ${sched(r)}`;
 }
 async function paintResults(c) {
-  for (const r of postsOf(c.id).filter(x => x.status !== 'Ide' && x.d.hasil)) {
+  for (const r of postsOf(c.id).filter(x => x.status !== 'Ide' && x.d.hasil && x.jenis !== 'Reels')) {
     if (st.busy[r.id]) continue; st.busy[r.id] = true;
     try { await renderPng(c, r); } catch (e) { console.warn(e); st.png[r.id] = {sig:'x', list:[], bad:0}; }
     st.busy[r.id] = false; const box = document.getElementById('box-' + r.id); if (box) box.innerHTML = postCard(c, rowsOf(c.id).find(x => x.id === r.id));
   }
+}
+/* layar penuh */
+function full(id, n) {
+  const P = st.png[id]; if (!P) return; const L = P.list.length; n = ((n % L) + L) % L; st.slide[id] = n; st.fs = id;
+  let ov = document.getElementById('igsFull'); if (!ov) { ov = document.createElement('div'); ov.id = 'igsFull'; document.body.appendChild(ov); }
+  ov.innerHTML = `<img src="${P.list[n] || ''}" alt=""><button class="x" data-igfsx aria-label="Tutup">×</button>${L > 1 ? `<button class="a l" data-igfsn="-1" aria-label="Sebelumnya">‹</button><button class="a r" data-igfsn="1" aria-label="Berikutnya">›</button>` : ''}<span class="n">${n + 1} / ${L}</span>`;
+  ov.hidden = false;
+}
+function fullClose() { const ov = document.getElementById('igsFull'); if (ov) ov.hidden = true; const c = cls(); if (c && st.fs) { const r = rowsOf(c.id).find(x => x.id === st.fs), b = document.getElementById('box-' + st.fs); if (r && b) b.innerHTML = postCard(c, r); } st.fs = null; }
+document.addEventListener('keydown', e => { if (!st.fs) return; if (e.key === 'Escape') fullClose(); if (e.key === 'ArrowRight') full(st.fs, (st.slide[st.fs] || 0) + 1); if (e.key === 'ArrowLeft') full(st.fs, (st.slide[st.fs] || 0) - 1); });
+async function upIg(c, r, file, kind, maxMb) {
+  if (!file) return null; if (file.size > maxMb * 1024 * 1024) { toast(`File lebih dari ${maxMb} MB. Kompres dulu.`, 'err'); return null; }
+  toast(`Mengunggah ${file.name}…`, 'info');
+  try { const u = await api.upload(file, {nama:'Konten IG ' + short(c).slice(0, 50), id:r.id, kind}); return {url:u.url, name:file.name, demo:!!u.demo}; }
+  catch (e) { toast('Gagal mengunggah: ' + e.message, 'err'); return null; }
 }
 function sched(r) {
   return `<div class="igs-sched"><b>Agendakan posting</b><input type="date" data-igdate="${esc(r.id)}" value="${esc(r.tanggal)}"><input type="time" data-igtime="${esc(r.id)}" value="${esc(r.d.jam || '19:00')}"><button class="btn pri sm" data-igsch="${esc(r.id)}">${r.tanggal ? 'Ubah jadwal' : 'Simpan jadwal'}</button>${r.tanggal ? `<span class="igs-ok">✓ ${esc(r.status)} ${esc(r.tanggal)}</span>` : ''}</div>`;
@@ -497,17 +624,60 @@ function calendar(host) {
 }
 
 /* ---------- event ---------- */
+function promptVO(c, key) {
+  const i = classInfo(c), k = kOf(key), p = gptOf(c.id, key) || {};
+  return `Tulis naskah Reels Instagram Pakarify ${k.durasi || 20} detik untuk kelas "${i.judul}" (${i.jadwal}, daftar: ${i.link}).
+Ide: ${p.angle || p.judul || k.isi}
+Gaya visual video: ${LEMO[k.gaya || p.gaya] || ''}
+Cari data nyata terbaru bila perlu (sertakan sumber).
+
+${ATURAN_REELS}
+
+${COPY}
+
+Balas dengan: 1) VOICEOVER (paragraf polos siap tempel ElevenLabs, boleh tag emosi [..], tanpa durasi), 2) teks layar per adegan, 3) arahan adegan, 4) musik, 5) caption + maks 5 hashtag, 6) sumber data.`;
+}
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-igstep],[data-igskip],[data-igcopy],[data-igview],[data-igsave],[data-igfil],[data-igdet],[data-igpaste],[data-igsavehasil],[data-igredo],[data-igsl],[data-igdl],[data-igdl1],[data-igsch],[data-igcal],[data-igopen]');
-  if (!t) return; const d = t.dataset;
+  const t = e.target.closest('[data-igstep],[data-igskip],[data-igcopy],[data-igview],[data-igsave],[data-igfil],[data-igdet],[data-igpaste],[data-igsavehasil],[data-igredo],[data-igsl],[data-igdl],[data-igdl1],[data-igsch],[data-igcal],[data-igopen],[data-ignew],[data-igcusave],[data-igvid],[data-igtab],[data-igfull],[data-igfsx],[data-igfsn],[data-igvosave],[data-igvoedit]');
+  if (!t) { if (st.fs && e.target.id === 'igsFull') fullClose(); return; }
+  const d = t.dataset;
+  if ('igfsx' in d) return fullClose();
+  if (d.igfsn) return full(st.fs, (st.slide[st.fs] || 0) + +d.igfsn);
   if (d.igcal) { st.calM = new Date(st.calM.getFullYear(), st.calM.getMonth() + +d.igcal, 1); return renderBrief(); }
   if (d.igopen) { window.BF_PEND = 'ig'; st.cid = null; bfOpen(d.igopen, 'ig'); st.step = 4; return renderBrief(); }
   const c = cls(); if (!c) return;
   if (d.igstep) { const n = +d.igstep; if (!unlocked(c, n)) return toast('Selesaikan langkah sebelumnya, atau tekan "Lewati kunci →"', 'info'); st.step = n; return renderBrief(); }
   if ('igskip' in d) { store.set('pkt-igskip-' + c.id, !skipOn(c.id)); return renderBrief(); }
   if (d.igfil) { st.filter = d.igfil; return renderBrief(); }
+  if (d.igtab) { st.tab4 = d.igtab; return renderBrief(); }
   if (d.igdet) return detail(c, d.igdet);
-  if (d.igpaste) { closeModal(); st.step = 4; renderBrief(); setTimeout(() => { const b = document.getElementById('box-' + pid(c.id, d.igpaste)); if (b) b.scrollIntoView({behavior:'smooth', block:'center'}); }, 80); return; }
+  if ('ignew' in d) return newCustom(c);
+  if ('igcusave' in d) {
+    const idea = $('#cuI').value.trim(); if (!idea) return toast('Tulis idenya dulu', 'err');
+    const jenis = $('#cuJ').value, key = 'u' + Date.now().toString(36), nn = Math.max(1, +$('#cuN').value || 5);
+    const g = {id:key, judul:idea.split(/[.?!\n]/)[0].slice(0, 80), angle:idea, tahap:$('#cuT').value, mode:$('#cuM').value, trending:$('#cuTr').checked, referensi:$('#cuR').value.trim(), gaya:$('#cuG').value, custom:true};
+    if (jenis === 'Reels') g.durasi = Math.min(30, nn > 10 ? nn : 20); else g.slides = Math.min(10, nn);
+    const ok = await saveIg({id:pid(c.id, key), kelasId:c.id, jenis, key, status:jenis === 'Reels' ? 'Siapkan VO' : 'Prompt Claude disalin', label:'Custom · ' + g.judul, d:{gpt:g, gaya:g.gaya}});
+    if (!ok) return; closeModal();
+    if (jenis === 'Reels') { st.step = 4; st.tab4 = 'Reels'; renderBrief(); return copy(promptVO(c, key), 'Prompt naskah Reels disalin. Tempel di ChatGPT/Claude, lalu isi VO di kartu Reels.'); }
+    await copy(promptClaude(c, key), 'Prompt Claude disalin. Tempel di Claude, lalu tempel hasilnya di langkah 4.'); st.step = 4; st.tab4 = 'Carousel'; return renderBrief();
+  }
+  if (d.igvid) {
+    closeModal(); const k = kOf(d.igvid), r = postRow(c.id, d.igvid);
+    if (!r) await saveIg({id:pid(c.id, d.igvid), kelasId:c.id, jenis:'Reels', key:d.igvid, status:'Siapkan VO', label:k.nama, d:{}});
+    else if (r.status === 'Ide') await saveIg({...r, status:'Siapkan VO', label:r.raw.label});
+    st.step = 4; st.tab4 = 'Reels'; renderBrief(); setTimeout(() => { const b = document.getElementById('box-' + pid(c.id, d.igvid)); if (b) b.scrollIntoView({behavior:'smooth', block:'center'}); }, 80); return;
+  }
+  if (d.igvosave || d.igvoedit) {
+    const id = d.igvosave || d.igvoedit, r = rowsOf(c.id).find(x => x.id === id); if (!r) return;
+    if (d.igvoedit) { await saveIg({...r, label:r.raw.label, d:{...r.d, voOk:false}}); return renderBrief(); }
+    const v = (document.querySelector(`[data-igvo="${id}"]`) || {}).value || ''; if (v.trim().split(/\s+/).length < 8) return toast('Naskah VO terlalu pendek', 'err');
+    const words = v.replace(/\[[^\]]*\]/g, '').trim().split(/\s+/).length, k = kOf(r.key) || {}, est = Math.round(words / 2.3);
+    if (est > 32) toast(`VO ±${est} detik (${words} kata). Maksimal 30 detik, pertimbangkan dipersingkat.`, 'info');
+    await saveIg({...r, status:r.status === 'Siapkan VO' ? 'VO siap' : r.status, label:r.raw.label, d:{...r.d, voFinal:v.trim(), voOk:true}}, `VO dikunci (±${est} dtk). Rekam di ElevenLabs lalu unggah MP3-nya.`); return renderBrief();
+  }
+  if (d.igfull) { closeModal(); return full(d.igfull, st.slide[d.igfull] || 0); }
+  if (d.igpaste) { closeModal(); st.step = 4; st.tab4 = 'Carousel'; renderBrief(); setTimeout(() => { const b = document.getElementById('box-' + pid(c.id, d.igpaste)); if (b) b.scrollIntoView({behavior:'smooth', block:'center'}); }, 80); return; }
   if (d.igview === 'gpt') { openModal(`<div class="mh"><div><h3>Prompt ChatGPT</h3></div><button class="icon-btn" data-mclose aria-label="Tutup">×</button></div><div class="mb"><pre class="igs-vo" style="max-height:60vh">${esc(promptGpt(c))}</pre></div><div class="mf"><button class="btn pri" data-igcopy="gpt">Salin</button></div>`); $('#mbox').classList.add('wide'); return; }
   if (d.igsave === 'gpt') {
     const v = $('#igsPaste').value.trim(); if (!v) return toast('Tempel jawaban ChatGPT dulu', 'err');
@@ -523,14 +693,19 @@ document.addEventListener('click', async e => {
   if (d.igcopy) {
     const [what, key] = d.igcopy.split(':');
     if (what === 'gpt') return copy(promptGpt(c), 'Prompt disalin. Tempel di ChatGPT.');
-    if (what === 'claude') { await copy(promptClaude(c, key), 'Prompt Claude disalin. Tempel di Claude, lalu tempel jawabannya di kartu postingan.'); const r = postRow(c.id, key);
-      if (!r) { const k = kOf(key); await saveIg({id:pid(c.id, key), kelasId:c.id, jenis:k.jenis, key, status:'Prompt Claude disalin', label:k.nama, d:{}}); }
+    if (what === 'vop') return copy(promptVO(c, key), 'Prompt naskah disalin.');
+    if (what === 'claude') {
+      const k = kOf(key), r = postRow(c.id, key);
+      if (k.jenis === 'Reels') { if (!r || !r.d.voOk || !(r.d.audio || r.d.audioSelf)) return toast('Kunci VO dan siapkan audio dulu', 'err'); await copy(promptVideo(c, key), 'Prompt video disalin. Tempel di Claude + lampirkan MP3 VO.'); if (r.status !== 'Siap posting' && r.status !== 'Terjadwal') await saveIg({...r, status:'Prompt video disalin', label:r.raw.label}); return renderBrief(); }
+      await copy(promptClaude(c, key), 'Prompt Claude disalin. Tempel di Claude, lalu tempel jawabannya di kartu postingan.');
+      if (!r) await saveIg({id:pid(c.id, key), kelasId:c.id, jenis:k.jenis, key, status:'Prompt Claude disalin', label:k.nama, d:{}});
       else if (r.status === 'Ide') await saveIg({...r, status:'Prompt Claude disalin', label:r.raw.label});
-      return renderBrief(); }
+      return renderBrief();
+    }
     if (what === 'vo') return copy((gptOf(c.id, key) || {}).voiceover || '', 'Voiceover disalin. Tempel di ElevenLabs.');
     if (what === 'cap') return copy(capText(gptOf(c.id, key) || {}), 'Caption disalin');
-    const r = rowsOf(c.id).find(x => x.id === key), h = (r && r.d.hasil) || {};
-    if (what === 'vom') return copy(h.voiceover || (r.d.gpt || {}).voiceover || '', 'Voiceover disalin. Tempel di ElevenLabs.');
+    const r = rowsOf(c.id).find(x => x.id === key); if (!r) return; const h = r.d.hasil || {};
+    if (what === 'vom') { const box = document.querySelector(`[data-igvo="${key}"]`); return copy((box && box.value) || r.d.voFinal || h.voiceover || (r.d.gpt || {}).voiceover || '', 'Voiceover disalin. Tempel di ElevenLabs.'); }
     if (what === 'capm') return copy(h.caption ? [h.caption, (h.hashtag || []).join(' ')].filter(Boolean).join('\n\n') : capText(r.d.gpt || {}), 'Caption disalin');
   }
   if (d.igsl) { const [id, dir] = d.igsl.split('|'), r = rowsOf(c.id).find(x => x.id === id); if (!r || !r.d.hasil) return; const L = r.d.hasil.slides.length; st.slide[id] = ((st.slide[id] || 0) + +dir + L) % L; const box = document.getElementById('box-' + id); if (box) box.innerHTML = postCard(c, r); return; }
@@ -540,11 +715,21 @@ document.addEventListener('click', async e => {
     return toast(P.list.filter(Boolean).length + ' PNG diunduh (izinkan unduhan ganda jika browser bertanya)'); }
   if (d.igsch) return schedule(c, d.igsch);
 });
-document.addEventListener('change', e => {
-  const fi = e.target.closest('[data-igfile]'); if (fi && fi.files[0]) { fi.files[0].text().then(t => { const box = document.querySelector(`[data-igpastebox="${fi.dataset.igfile}"]`); if (box) { box.value = t; const b = document.querySelector(`[data-igsavehasil="${fi.dataset.igfile}"]`); if (b) b.click(); } }); return; }
-  const t = e.target.closest('[data-igf]'); if (!t || !cls()) return;
-  saveStrat({[t.dataset.igf]:t.value.trim()}).then(() => renderBrief());
+document.addEventListener('change', async e => {
+  const fi = e.target.closest('[data-igfile]'); if (fi && fi.files[0]) { const tx = await fi.files[0].text(); const box = document.querySelector(`[data-igpastebox="${fi.dataset.igfile}"]`); if (box) { box.value = tx; const b = document.querySelector(`[data-igsavehasil="${fi.dataset.igfile}"]`); if (b) b.click(); } return; }
+  const c = cls(); if (!c) return;
+  const t = e.target.closest('[data-igf]'); if (t) { await saveStrat({[t.dataset.igf]:t.value.trim()}); return renderBrief(); }
+  const g = e.target.closest('[data-iggaya]'); if (g) { const r = rowsOf(c.id).find(x => x.id === g.dataset.iggaya); if (r) await saveIg({...r, label:r.raw.label, d:{...r.d, gaya:g.value}}); return; }
+  const as = e.target.closest('[data-igaudioself]'); if (as) { const r = rowsOf(c.id).find(x => x.id === as.dataset.igaudioself); if (r) await saveIg({...r, label:r.raw.label, d:{...r.d, audioSelf:as.checked}}); return renderBrief(); }
+  for (const [attr, kind, mb, field] of [['data-igaudio', 'IG Audio VO', 20, 'audio'], ['data-igvideo', 'IG Reels MP4', 25, 'video'], ['data-igcover', 'IG Reels Cover', 10, 'cover']]) {
+    const el = e.target.closest(`[${attr}]`); if (!el || !el.files[0]) continue;
+    const r = rowsOf(c.id).find(x => x.id === el.getAttribute(attr)); if (!r) return;
+    const u = await upIg(c, r, el.files[0], kind, mb); if (!u) return;
+    const st2 = field === 'video' && r.status !== 'Terjadwal' ? 'Siap posting' : r.status;
+    await saveIg({...r, status:st2, label:r.raw.label, d:{...r.d, [field]:u}}, u.demo ? 'Mode contoh: file tercatat (belum ke Drive)' : el.files[0].name + ' masuk ke Drive'); return renderBrief();
+  }
 });
+
 /* ---------- gaya ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
 .igs{display:grid;gap:16px;margin-top:6px}
@@ -585,6 +770,17 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .igs-st{display:inline-block;background:#F1F4FA;color:var(--ink2);border-radius:999px;padding:3px 10px;font-weight:700}.igs-st.w{background:#FFF7DB;color:#8A6200}.igs-st.ok{background:#DCFCE7;color:#166534}.igs-st.sch{background:#E0E7FF;color:#3730A3}.igs-sk{color:var(--ink3)}
 .igs-k .igs-row{margin-top:10px}.igs-note.bad{color:#B91C1C}
 .igs-file{display:inline-flex;margin-top:6px;cursor:pointer}.igs-wait .igs-ta{min-height:110px;background:#fff}
+.igs-new{border:2px dashed #B9A8FF !important;background:#FBFAFF !important;cursor:pointer;text-align:left;font:inherit;border-top:2px dashed #B9A8FF !important}.igs-new b{font-size:34px;color:#5B2BE0}
+.igs-media .fs{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:8px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
+#igsFull{position:fixed;inset:0;z-index:9999;background:rgba(8,6,20,.94);display:flex;align-items:center;justify-content:center}#igsFull[hidden]{display:none}
+#igsFull img{max-width:96vw;max-height:94vh;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#igsFull .x{position:absolute;right:20px;top:16px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;font-size:28px;cursor:pointer}
+#igsFull .a{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:32px;cursor:pointer}#igsFull .a.l{left:24px}#igsFull .a.r{right:24px}
+#igsFull .n{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-weight:700}
+.igs-media iframe{width:100%;height:100%;border:0;display:block}
+.igs-reel{padding:4px 12px 0;display:grid;gap:8px}.igs-reel .igs-row{margin-top:0}
+.igs-rs{display:flex;gap:10px;align-items:center;font-weight:800;font-size:13px;margin-top:6px}.igs-rs b{width:24px;height:24px;border-radius:50%;background:#F1F4FA;display:grid;place-items:center;font-size:12px}.igs-rs.ok b{background:#16A34A;color:#fff}
+.igs-reel select,.igs-form select,.igs-form textarea{border:1.5px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px}
 .igs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .igs-k{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(20,15,58,.06);border-top:5px solid var(--tc);display:flex;flex-direction:column}
 .igs-k.star{box-shadow:0 0 0 2px #FFC83D,0 6px 20px rgba(20,15,58,.08)}
@@ -613,6 +809,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @media(max-width:760px){.igs-cavac{grid-template-columns:1fr 1fr}.igs-cal>div{min-height:64px}}
 </style>`);
 
-window.IGS = {render, calendar, KATALOG_C, KATALOG_R, promptGpt, promptClaude, parseGpt, parseSlides, KIT_CSS};
+window.IGS = {renderTest:(h, jenis) => renderPng(cls() || S.classes[0], {id:'test-' + Date.now(), jenis:jenis || 'Carousel', d:{hasil:h}}), render, calendar, KATALOG_C, KATALOG_R, promptGpt, promptClaude, promptVideo, parseGpt, parseSlides, KIT_CSS};
 if (typeof renderBrief === 'function' && document.querySelector('#v-brief') && !document.querySelector('#v-brief').hidden) renderBrief();
 })();
