@@ -70,7 +70,7 @@ const ATURAN = `ATURAN KONTEN (wajib)
 2. Jangan tampilkan nama atau foto orang (tokoh, pejabat, "pakar X") sebagai pemanis. Ganti dengan objek, ikon 3D, peran ("analis GIS", "petugas lapangan"), atau lembaga. Pengecualian: narasumber kelas di slide poster, dan kutipan nyata yang bersumber.
 3. VISUAL HEAVY: setiap slide wajib punya visual kuat (foto asli, citra satelit, atau objek 3D). Satu postingan memakai foto BERBEDA di tiap slide (minimal jumlah slide − 1 foto unik, dari beberapa sumber); jangan pakai foto yang sama dua kali.
 4. Sumber foto: NASA/USGS/ESA, Wikimedia Commons, Unsplash, Pexels, Pixabay, situs instansi resmi. Pinterest hanya untuk inspirasi, jangan dipakai sebagai file. Ambil URL file gambarnya langsung (.jpg/.png/.webp). Foto lama boleh, cantumkan tahunnya.
-5. Objek 3D: pakai emoji di field obj/hero/objs (website mengubahnya jadi ikon 3D Fluent), mis. 🛰️ 🔥 🗺️ 📊 💰 🌳 🏭 🧭 📡 💻. Pilih benda yang spesifik; jangan pakai emoji wajah/orang.
+5. Utamakan FOTO ASLI di setiap slot visual (img, hero, thumbnail tile/daftar, node siklus). Emoji 3D (field obj) hanya cadangan: MAKSIMAL 2 per postingan, dan jangan emoji wajah/orang.
 6. Hapus latar (cut:true) hanya jika benar-benar perlu, maksimal 1 gambar per postingan; lebih baik pakai objek 3D atau foto yang memang bersih.`;
 
 const ATURAN_REELS = `ATURAN REELS
@@ -310,7 +310,7 @@ ${k.tpl ? '\nSaran alur template: ' + k.tpl + ' (boleh diubah kalau ada yang leb
 
 LANGKAH
 1. Riset cepat: verifikasi setiap angka ke sumber asli (perbaiki yang salah/basi).${trend ? ' Cari juga topik yang BENAR-BENAR sedang ramai 7 hari terakhir (Threads, X, TikTok, Google Trends, portal berita) dan tulis buktinya di sumberData; ringkas diskusinya dengan kata-katamu sendiri, jangan mengarang kutipan atau akun.' : ''}
-2. Cari ${Math.max(4, n)}+ foto ASLI yang berbeda-beda (satu per slide, beda sumber kalau bisa) + pilih objek 3D (emoji) yang pas. Cukup URL file gambar.
+2. Cari ${Math.max(8, n * 2)} foto ASLI yang berbeda-beda (foto utama tiap slide + foto kecil untuk thumbnail/tile), dari beberapa sumber. Cukup URL file gambar. Emoji 3D maksimal 2.
 3. Susun ${n} slide. ${free ? 'Mode FREESTYLE: semua slide boleh {"t":"html"} dengan desainmu sendiri (tetap pakai brand & kelas CSS kit), asal tetap visual heavy dan rapi.' : 'Pakai minimal 4 template BERBEDA dari daftar di bawah; jangan pakai template yang sama berturut-turut. Boleh 1 slide {"t":"html"} freestyle bila tidak ada template yang pas.'} Slide terakhir = poster kelas.
 4. Balas HANYA dengan blok di bawah + 2–3 baris catatan untuk manusia. Kalau bisa membuat file, kirim juga JSON yang sama sebagai ${key}.json.
 
@@ -392,14 +392,14 @@ const NOPROXY = /wsrv\.nl|cdn\.jsdelivr\.net|^blob:|^data:/;
 const PROXY = u => /^https?:\/\//i.test(u) && !u.startsWith(location.origin) && !NOPROXY.test(u) ? 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=2200&we' : u;
 function prepHtml(s, c) {
   const i = classInfo(c);
-  return String(s || '').replace(/\{\{LOGO\}\}/g, BASE() + 'assets/logo/logo-for-light.png').replace(/\{\{FOTO_NARSUM\}\}/g, i.foto || '')
+  return String(s || '').replace(/\{\{LOGO\}\}/g, BASE() + 'assets/logo/logo-black.png').replace(/\{\{FOTO_NARSUM\}\}/g, i.foto || '')
     .replace(/(src\s*=\s*["'])(https?:\/\/[^"']+)/gi, (m, a, u) => a + PROXY(u.replace(/&amp;/g, '&')))
     .replace(/url\(\s*(["']?)(https?:\/\/[^"')]+)\1\s*\)/gi, (m, q, u) => `url("${PROXY(u.replace(/&amp;/g, '&'))}")`);
 }
 function decorate(html, reels) { // slide HTML lama/freestyle: tambahkan logo saja (tanpa footer)
   const box = document.createElement('div'); box.innerHTML = html; const sec = box.querySelector('section') || box.firstElementChild; if (!sec) return html;
   sec.querySelectorAll('.pk-foot').forEach(x => x.remove());
-  if (!sec.classList.contains('pk-nologo') && !sec.querySelector('.logo,.pk-logo')) { const dark = /pk-dark|pk-ink|pk-photofoot|dark|photo/.test(sec.className); sec.insertAdjacentHTML('afterbegin', `<img class="logo c" src="${BASE()}assets/logo/${dark ? 'logo-white' : 'logo-for-light'}.png" alt="">`); }
+  if (!sec.classList.contains('pk-nologo') && !sec.querySelector('.logo,.pk-logo')) { const dark = /pk-dark|pk-ink|pk-photofoot|dark|photo/.test(sec.className); sec.insertAdjacentHTML('afterbegin', `<img class="logo c" src="${BASE()}assets/logo/${dark ? 'logo-white' : 'logo-black'}.png" alt="">`); }
   if (!/\bs\b/.test(sec.className) && !/pk-slide/.test(sec.className)) sec.classList.add('s'); if (reels) sec.classList.add('reel');
   return box.innerHTML;
 }

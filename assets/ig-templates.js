@@ -20,6 +20,9 @@ function emojiUrl(ch) {
 async function loadEmoji(base) { if (EMO) return; try { EMO = new Set(await (await fetch(base + 'assets/vendor/emoji3d.json')).json()); } catch (_) { EMO = null; } }
 // objek: emoji → ikon 3D; URL → gambar
 const O = (v, size, st = '', cls = '') => { if (!v) return ''; const u = /^https?:|^\{\{/.test(v) ? v : emojiUrl(v); return u ? `<img class="o ${cls}" src="${E(u)}" style="width:${size}px;height:${size}px;${st}" alt="">` : ''; };
+const isU = v => /^https?:|^\{\{|^blob:|^data:/.test(String(v || ''));
+// visual slot: URL foto (diutamakan) → thumbnail foto; emoji → ikon 3D
+const V = (v, size, r = 22, st = '') => !v ? '' : isU(v) ? `<img class="ph th" src="${E(v)}" style="width:${size}px;height:${size}px;border-radius:${r}px;object-fit:cover;${st}" alt="">` : O(v, Math.round(size * .8), st);
 const FX = fx => fx ? ' fx-' + String(fx).split(/[ ,]+/).join(' fx-') : '';
 const IMG = (url, st = '', fx = '', cut = false) => url ? `<img class="ph${FX(fx)}" ${cut ? 'data-cut="1"' : ''} src="${E(url)}" style="${st}" alt="">` : `<div class="ph ph-empty" style="${st}"></div>`;
 const SRC = s => s ? `<p class="src">${HL(s)}</p>` : '';
@@ -38,7 +41,7 @@ const CSS = `
 .src{font:italic 400 22px/1.35 Inter,sans-serif;color:#6B6790;margin:0}
 .dark .src,.photo .src{color:rgba(255,255,255,.78)}
 .hl{font-style:normal;color:var(--pink)}
-.logo{position:absolute;z-index:50;height:96px;top:40px;left:56px}.logo.c{left:50%;transform:translateX(-50%)}.logo.r{left:auto;right:56px}
+.logo{position:absolute;z-index:50;height:96px;top:40px;left:56px}.photo .logo,.dark .logo{filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}.logo.c{left:50%;transform:translateX(-50%)}.logo.r{left:auto;right:56px}
 .k{font:800 26px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 .pill{display:inline-flex;align-items:center;gap:12px;border-radius:999px;padding:12px 26px;font:800 25px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:var(--lav);color:var(--purple)}
 .pill::before{content:"";width:12px;height:12px;border-radius:50%;background:currentColor}
@@ -67,7 +70,7 @@ const CSS = `
 .t-cover-full .kick{color:var(--gold);margin-bottom:18px}
 /* 3 news-poster (Ternak Uang) */
 .t-news .bg{position:absolute;inset:0}.t-news .grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,30,.82),rgba(10,8,30,.25) 46%,rgba(10,8,30,.05) 62%,rgba(10,8,30,.55))}
-.t-news .txt{position:absolute;left:56px;right:56px;top:170px;text-align:center;color:#fff}
+.t-news .txt{position:absolute;left:56px;right:56px;top:185px;text-align:center;color:#fff}
 .t-news .kick{font:700 34px/1.25 Inter;text-transform:uppercase;letter-spacing:.02em;margin:0 0 6px}
 .t-news h1{font:400 150px/.92 Anton;text-transform:uppercase;margin:0;letter-spacing:-.5px}
 .t-news h1 .hl{color:var(--gold)}
@@ -95,7 +98,7 @@ const CSS = `
 .t-kpi .head{position:absolute;left:0;right:0;top:440px;text-align:center}
 .t-kpi .head span{background:var(--gold);font:900 52px Montserrat;padding:6px 22px}
 .t-kpi .tiles{position:absolute;left:56px;right:56px;top:560px;display:grid;gap:26px}
-.t-kpi .tile{text-align:center}.t-kpi .tile .ic{width:190px;height:190px;margin:0 auto 18px;border-radius:28px;background:var(--lav);display:grid;place-items:center}
+.t-kpi .tile{text-align:center}.t-kpi .tile .ic{width:190px;height:190px;margin:0 auto 18px;border-radius:28px;background:var(--lav);display:grid;place-items:center;overflow:hidden;box-shadow:0 12px 26px rgba(20,15,58,.14)}
 .t-kpi .tile .lb{font:500 30px Inter;color:#4B4670}.t-kpi .tile .v{font:900 52px/1.1 Montserrat}.t-kpi .tile .d{display:inline-block;margin-top:8px;font:700 26px Inter;color:#15803D;background:#DCFCE7;border-radius:999px;padding:4px 14px}
 .t-kpi .tile .d.n{color:#B91C1C;background:#FEE2E2}
 .t-kpi .pic{position:absolute;left:0;right:0;bottom:0;height:300px}
@@ -119,7 +122,7 @@ const CSS = `
 .t-ilist .lst{position:absolute;left:64px;right:64px;top:640px;bottom:70px;display:flex;flex-direction:column}
 .t-ilist .lst h3{font:800 38px Montserrat;margin:0 0 6px}.t-ilist .lst small{font:500 26px Inter;color:#6B6790}
 .t-ilist .row{display:flex;align-items:center;gap:26px;padding:16px 0;border-bottom:2px solid #E4DEFA}
-.t-ilist .row .ic{width:110px;height:110px;flex:none;border-radius:22px;background:#fff;box-shadow:0 8px 20px rgba(20,15,58,.08);display:grid;place-items:center}
+.t-ilist .row .ic{width:110px;height:110px;flex:none;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(20,15,58,.08);display:grid;place-items:center}
 .t-ilist .row p{margin:0;font:500 32px/1.3 Inter}.t-ilist .row p b{font-weight:800}
 /* 9 bar-rank */
 .t-bar .txt{position:absolute;left:64px;right:64px;top:170px;text-align:center}
@@ -134,20 +137,20 @@ const CSS = `
 .t-bar .hero{position:absolute;right:10px;top:620px;z-index:3}
 .t-bar .foot{position:absolute;left:64px;right:64px;bottom:56px}
 /* 10 table */
-.t-table .txt{position:absolute;left:64px;right:64px;top:170px}
+.t-table .txt{position:absolute;left:64px;right:64px;top:190px}
 .t-table h1{font:900 62px/1.1 Montserrat;margin:0}.t-table .sub{font:500 28px Inter;color:#4B4670;margin:10px 0 0}
 .t-table table{position:absolute;left:56px;right:56px;top:420px;width:calc(100% - 112px);border-collapse:collapse;font:500 30px Inter;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px rgba(20,15,58,.08)}
 .t-table th{background:var(--ink);color:#fff;font:800 27px Inter;padding:20px 18px;text-align:left}
 .t-table td{padding:18px;border-bottom:2px solid #EEE9FC}.t-table tr.on td{background:#FFF4CF;font-weight:800}
-.t-table .hero{position:absolute;right:30px;top:140px;z-index:3}
+.t-table .hero{position:absolute;right:40px;top:170px;z-index:3}
 .t-table .foot{position:absolute;left:64px;right:64px;bottom:56px}
 /* 11 editorial */
 .t-edit{background:var(--cream)}
 .t-edit .txt{position:absolute;left:64px;right:64px;top:170px}
 .t-edit h1{font:400 86px/1.06 'DM Serif Display',serif;margin:0}.t-edit h1 .hl{color:var(--purple)}
 .t-edit .by{font:700 30px 'DM Serif Display',serif;color:var(--purple);margin:18px 0 0}
-.t-edit .pic{position:absolute;left:0;right:0;top:600px;height:440px}
-.t-edit .q{position:absolute;left:64px;right:64px;bottom:70px;font:400 30px/1.45 'DM Serif Display',serif;color:#3A3550;padding-left:58px}
+.t-edit .pic{position:absolute;left:0;right:0;top:560px;height:520px}
+.t-edit .q{position:absolute;left:64px;right:64px;top:1120px;font:400 30px/1.45 'DM Serif Display',serif;color:#3A3550;padding-left:58px}
 .t-edit .q::before{content:"\\201C";position:absolute;left:0;top:-30px;font:400 120px 'DM Serif Display',serif;color:var(--purple)}
 /* 12 matrix */
 .t-matrix{background:var(--cream)}
@@ -168,11 +171,11 @@ const CSS = `
 .t-bign .foot{position:absolute;left:64px;right:64px;bottom:40px;text-align:center}
 /* 14 cycle (Telkom) */
 .t-cycle{background:radial-gradient(circle at 50% 40%,#fff,#ECE9F8)}
-.t-cycle .ring{position:absolute;left:90px;top:230px;width:900px;height:900px;border:3px solid #CFC8EE;border-radius:50%}
-.t-cycle .mid{position:absolute;left:250px;top:530px;width:580px;height:300px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.t-cycle .ring{position:absolute;left:140px;top:360px;width:800px;height:800px;border:3px solid #CFC8EE;border-radius:50%}
+.t-cycle .mid{position:absolute;left:270px;top:610px;width:540px;height:300px;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .t-cycle .mid h2{font:900 44px/1.2 Montserrat;margin:0}.t-cycle .mid p{font:500 34px/1.35 Inter;margin:12px 0 0}
 .t-cycle .node{position:absolute;width:220px;text-align:center;transform:translate(-50%,-50%)}
-.t-cycle .node .c{width:170px;height:170px;margin:0 auto;border-radius:50%;background:#fff;border:3px solid #CFC8EE;display:grid;place-items:center;box-shadow:0 12px 30px rgba(20,15,58,.1)}
+.t-cycle .node .c{width:170px;height:170px;margin:0 auto;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #CFC8EE;display:grid;place-items:center;box-shadow:0 12px 30px rgba(20,15,58,.1)}
 .t-cycle .node b{display:block;margin-top:12px;font:800 28px Inter}
 /* 15 compare */
 .t-cmp .txt{position:absolute;left:64px;right:64px;top:170px;text-align:center}
@@ -229,8 +232,8 @@ const CSS = `
 /* 21 myth-fact */
 .t-myth .ttl{position:absolute;left:64px;right:64px;top:170px;text-align:center}
 .t-myth .m,.t-myth .f{position:absolute;left:56px;right:56px;border-radius:30px;padding:36px 40px 36px 200px;min-height:300px;display:flex;flex-direction:column;justify-content:center}
-.t-myth .m{top:440px;background:#FFE4EA}.t-myth .f{top:800px;background:var(--ink);color:#fff}
-.t-myth .m .o,.t-myth .f .o{position:absolute;left:30px;top:50%;margin-top:-75px}
+.t-myth .m{top:460px;min-height:330px;background:#FFE4EA}.t-myth .f{top:840px;min-height:380px;background:var(--ink);color:#fff}
+.t-myth .m .o,.t-myth .f .o,.t-myth .ph.th,.t-myth .ic{position:absolute;left:28px;top:50%;margin-top:-75px}.t-myth .ic{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font:900 90px Inter;font-style:normal;color:#fff;background:var(--pink)}.t-myth .ic.ok{background:var(--green)}
 .t-myth small{font:800 26px Inter;letter-spacing:.16em}.t-myth .m small{color:var(--pink)}.t-myth .f small{color:var(--gold)}
 .t-myth .m p{font:700 38px/1.3 Inter;margin:10px 0 0;text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:4px}
 .t-myth .f p{font:700 38px/1.3 Inter;margin:10px 0 0}
@@ -240,7 +243,7 @@ const CSS = `
 .t-quote .qm{position:absolute;left:64px;top:230px;font:400 300px/1 'DM Serif Display',serif;color:var(--gold)}
 .t-quote .q{position:absolute;left:64px;right:64px;top:470px;font:400 66px/1.18 'DM Serif Display',serif;color:#fff}.t-quote .q .hl{color:var(--gold);font-style:italic}
 .t-quote .who{position:absolute;left:64px;right:64px;bottom:120px;display:flex;gap:24px;align-items:center;color:#fff}
-.t-quote .who .c{width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.t-quote .who .c{width:120px;height:120px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
 .t-quote .who b{display:block;font:800 34px Montserrat}.t-quote .who span{font:500 26px Inter;color:#CFC8F5}
 .t-quote .src{position:absolute;left:64px;right:64px;bottom:50px}
 /* 23 satellite */
@@ -325,79 +328,79 @@ T['news'] = s => ({theme:'photo', logo:'c', html:`<div class="t-news grain"><div
 T['sandwich'] = s => ({theme:s.dark ? 'dark' : 'light', logo:'c', html:`<div class="t-sand ${s.dark ? 'dark' : ''}" style="--sbg:${s.dark ? '#0F0B2E' : '#F7F5FF'};position:absolute;inset:0;${s.dark ? 'background:#0F0B2E;color:#fff' : ''}"><div class="txt">${s.pre ? `<p class="pre">${HL(s.pre)}</p>` : ''}<h1 data-fit="h:300">${HL(s.title)}</h1>${s.post ? `<p class="post">${HL(s.post)}</p>` : ''}</div><div class="pic">${IMG(s.img, '', s.fx, s.cut)}${s.src ? `<p class="note">${HL(s.src)}</p>` : ''}</div></div>`});
 T['two-photo'] = s => ({theme:'light', logo:'c', html:`<div class="t-two"><div class="txt">${s.pre ? `<p class="pre">${HL(s.pre)}</p>` : ''}<h1 data-fit="h:240">${HL(s.title)}</h1></div><div class="cards">${A(s.cards).slice(0, 2).map(c => `<div class="card">${IMG(c.img, '', c.fx, c.cut)}<div class="cap"><small>${HL(c.cap)}</small><b>${HL(c.big)}</b></div></div>`).join('')}</div>${s.src ? `<div class="abs" style="left:64px;right:64px;bottom:36px;text-align:center">${SRC(s.src)}</div>` : ''}</div>`});
 T['kpi'] = s => { const t = A(s.tiles).slice(0, 3); return {theme:'light', lt:'photo', logo:'c', html:`<div class="t-kpi"><div class="panel"><p data-fit="h:200">${HL(s.body)}</p></div><div class="head"><span>${HL(s.title)}</span></div>
-  <div class="tiles" style="grid-template-columns:repeat(${t.length || 1},1fr)">${t.map(x => `<div class="tile"><div class="ic">${O(x.obj, 130)}</div><div class="lb">${HL(x.label)}</div><div class="v">${HL(x.value)}</div>${x.delta ? `<span class="d ${/^[-−▼]/.test(x.delta) ? 'n' : ''}">${E(x.delta)}</span>` : ''}</div>`).join('')}</div>
+  <div class="tiles" style="grid-template-columns:repeat(${t.length || 1},1fr)">${t.map(x => `<div class="tile"><div class="ic">${V(x.img || x.obj, 190, 28)}</div><div class="lb">${HL(x.label)}</div><div class="v">${HL(x.value)}</div>${x.delta ? `<span class="d ${/^[-−▼]/.test(x.delta) ? 'n' : ''}">${E(x.delta)}</span>` : ''}</div>`).join('')}</div>
   <div class="pic fadeTop">${IMG(s.img, '', s.fx)}</div>${s.src ? `<div class="abs" style="right:40px;bottom:24px;z-index:5;text-align:right">${SRC(s.src)}</div>` : ''}</div>`}; };
 T['donut'] = s => { const v = Math.max(0, Math.min(100, parseFloat(String(s.pct).replace(',', '.')) || 0)); return {theme:'light', logo:'c', html:`<div class="t-donut"><div class="txt"><h1 data-fit="h:160">${HL(s.title)}</h1>${s.sub ? `<p class="sub">${HL(s.sub)}</p>` : ''}</div>
-  <div class="ring" style="background:conic-gradient(var(--purple) 0 ${v}%,#C9C2E6 ${v}% 100%)"></div><div class="mid">${O(s.obj, 120)}<b>${HL(s.center)}</b><span>${HL(s.centerLabel)}</span></div>
-  ${s.callLabel ? `<div class="call">${HL(s.callLabel)}<b>${HL(s.callValue)}</b></div>` : ''}${s.hero ? `<div class="hero">${O(s.hero, 340)}</div>` : ''}<div class="note">${SRC(s.src)}</div></div>`}; };
+  <div class="ring" style="background:conic-gradient(var(--purple) 0 ${v}%,#C9C2E6 ${v}% 100%)"></div><div class="mid">${s.obj && !isU(s.obj) ? O(s.obj, 110) : ''}<b>${HL(s.center)}</b><span>${HL(s.centerLabel)}</span></div>
+  ${s.callLabel ? `<div class="call">${HL(s.callLabel)}<b>${HL(s.callValue)}</b></div>` : ''}${s.hero ? `<div class="hero">${V(s.hero, 320, 30, 'border:8px solid #fff;box-shadow:0 20px 40px rgba(20,15,58,.25)')}</div>` : ''}<div class="note">${SRC(s.src)}</div></div>`}; };
 T['icon-list'] = s => ({theme:'light', lt:'photo', logo:'r', html:`<div class="t-ilist"><div class="top"><div class="pic">${IMG(s.img, '', s.fx)}</div><div class="pan"><h2 data-fit="h:190">${HL(s.title)}</h2><p data-fit="h:220">${HL(s.body)}</p></div></div>
-  <div class="lst"><h3>${HL(s.listTitle)}</h3>${s.listSub ? `<small>${HL(s.listSub)}</small>` : ''}${A(s.items).slice(0, 5).map(x => `<div class="row"><div class="ic">${O(x.obj, 80)}</div><p>${HL(x.text)}</p></div>`).join('')}<div style="margin-top:auto">${SRC(s.src)}</div></div></div>`});
+  <div class="lst"><h3>${HL(s.listTitle)}</h3>${s.listSub ? `<small>${HL(s.listSub)}</small>` : ''}${A(s.items).slice(0, 5).map(x => `<div class="row"><div class="ic">${V(x.img || x.obj, 110, 22)}</div><p>${HL(x.text)}</p></div>`).join('')}<div style="margin-top:auto">${SRC(s.src)}</div></div></div>`});
 T['bar-rank'] = s => { const it = A(s.items).slice(0, 10), mx = Math.max(...it.map(x => parseFloat(String(x.value).replace(',', '.')) || 0), 1); return {theme:'light', logo:'c', html:`<div class="t-bar"><div class="txt"><h1 data-fit="h:160">${HL(s.title)}</h1>${s.sub ? `<p class="sub">${HL(s.sub)}</p>` : ''}</div>
   <div class="rows" style="${s.hero ? 'right:300px' : ''}">${it.map((x, i) => `<div class="r ${i === s.hl ? 'on' : ''}"><div class="l">${x.obj ? O(x.obj, 46, 'filter:none') : ''}<span>${E(x.label)}</span></div><div class="tr"><i style="width:${Math.max(18, (parseFloat(String(x.value).replace(',', '.')) || 0) / mx * 100)}%"><b>${E(x.show || x.value)}</b></i></div></div>`).join('')}</div>
-  ${s.hero ? `<div class="hero">${/^https?:/.test(s.hero) ? `<div style="width:360px;height:360px">${IMG(s.hero, 'object-fit:contain', '', s.cut)}</div>` : O(s.hero, 300)}</div>` : ''}<div class="foot">${SRC(s.src)}</div></div>`}; };
-T['table'] = s => ({theme:'light', logo:'r', html:`<div class="t-table"><div class="txt" style="right:${s.hero ? 340 : 64}px"><h1 data-fit="h:170">${HL(s.title)}</h1>${s.sub ? `<p class="sub">${HL(s.sub)}</p>` : ''}</div>${s.hero ? `<div class="hero">${O(s.hero, 260)}</div>` : ''}
+  ${s.hero ? `<div class="hero">${V(s.hero, 270, 30, 'border:8px solid #fff;box-shadow:0 20px 40px rgba(20,15,58,.25)')}</div>` : ''}<div class="foot">${SRC(s.src)}</div></div>`}; };
+T['table'] = s => ({theme:'light', logo:'c', html:`<div class="t-table"><div class="txt" style="right:${s.hero ? 340 : 64}px"><h1 data-fit="h:170">${HL(s.title)}</h1>${s.sub ? `<p class="sub">${HL(s.sub)}</p>` : ''}</div>${s.hero ? `<div class="hero">${V(s.hero, 250, 30, 'border:8px solid #fff;box-shadow:0 16px 30px rgba(20,15,58,.2)')}</div>` : ''}
   <table data-fit="h:760"><tr>${A(s.cols).map(c => `<th>${E(c)}</th>`).join('')}</tr>${A(s.rows).slice(0, 10).map((r, i) => `<tr class="${i === s.hl ? 'on' : ''}">${A(r).map(c => `<td>${HL(c)}</td>`).join('')}</tr>`).join('')}</table><div class="foot">${SRC(s.src)}</div></div>`});
 T['editorial'] = s => ({theme:'light', logo:'r', html:`<div class="t-edit" style="position:absolute;inset:0"><div class="txt"><h1 data-fit="h:370">${HL(s.title)}</h1><p class="by">${E(s.by || 'by Pakarify')}</p></div><div class="pic">${IMG(s.img, '', s.fx)}</div><p class="q" data-fit="h:200">${HL(s.quote)}</p></div>`});
 T['matrix'] = s => ({theme:'light', logo:'r', html:`<div class="t-matrix" style="position:absolute;inset:0">${s.quote ? `<div class="bub">${HL(s.quote)}</div>` : ''}${s.label ? `<div class="lbl">${E(s.label)}</div>` : ''}
-  <table data-fit="h:780"><tr><th></th>${A(s.cols).map(c => `<th>${E(c)}</th>`).join('')}</tr>${A(s.rows).slice(0, 6).map(r => `<tr><td class="rh">${O(r.obj, 64, 'filter:none')}${E(r.label)}</td>${A(r.cells).map(c => `<td>${HL(c)}</td>`).join('')}</tr>`).join('')}</table><div class="foot">${SRC(s.src)}</div></div>`});
+  <table data-fit="h:780"><tr><th></th>${A(s.cols).map(c => `<th>${E(c)}</th>`).join('')}</tr>${A(s.rows).slice(0, 6).map(r => `<tr><td class="rh">${V(r.img || r.obj, 80, 14, 'margin:0 auto 8px;display:block')}${E(r.label)}</td>${A(r.cells).map(c => `<td>${HL(c)}</td>`).join('')}</tr>`).join('')}</table><div class="foot">${SRC(s.src)}</div></div>`});
 T['big-numbers'] = s => ({theme:'light', logo:'c', html:`<div class="t-bign"><div class="txt">${s.label ? `<span class="pill">${E(s.label)}</span>` : ''}<div class="blocks c" style="margin-top:22px" data-fit="h:250">${A(s.lines).map((l, i) => `<span class="${i === A(s.lines).length - 1 ? 'pk' : ''}">${E(l)}</span>`).join('')}</div></div>
   <div class="card" style="grid-template-columns:repeat(${Math.min(2, A(s.stats).length) || 1},1fr)">${A(s.stats).slice(0, 2).map((x, i) => `<div><div class="big" style="color:${i ? 'var(--pink)' : 'var(--gold)'};font-size:150px">${E(x.v)}</div><p>${HL(x.label)}</p></div>`).join('')}</div>
   ${A(s.chips).length ? `<div class="chips">${A(s.chips).map(c => `<span>${E(c)}</span>`).join('')}</div>` : ''}${s.box ? `<div class="box">${s.box.obj ? O(s.box.obj, 110) : `<div class="big">${E(s.box.v)}</div>`}<p>${HL(s.box.text)}</p></div>` : ''}<div class="foot">${SRC(s.src)}</div></div>`});
-T['cycle'] = s => { const n = A(s.nodes).slice(0, 5), cx = 540, cy = 680, r = 450; return {theme:'light', logo:'c', html:`<div class="t-cycle" style="position:absolute;inset:0"><div class="ring"></div>${n.map((x, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n.length; return `<div class="node" style="left:${cx + r * Math.cos(a)}px;top:${cy + r * Math.sin(a)}px"><div class="c">${O(x.obj, 110, 'filter:none')}</div><b>${E(x.label)}</b></div>`; }).join('')}<div class="mid"><h2 data-fit="h:150">${HL(s.title)}</h2>${s.sub ? `<p>${HL(s.sub)}</p>` : ''}</div></div>`}; };
-T['compare'] = s => { const c = A(s.cols).slice(0, 3); return {theme:'light', logo:'c', html:`<div class="t-cmp"><div class="txt"><h1 data-fit="h:170">${HL(s.title)}</h1>${s.sub ? `<p class="sub">${HL(s.sub)}</p>` : ''}</div><div class="cols" style="grid-template-columns:repeat(${c.length},1fr)">${c.map(x => `<div class="col"><h3>${HL(x.name)}</h3>${A(x.points).slice(0, 5).map(p => `<div class="it">${typeof p === 'object' ? `<small>${E(p.k)}</small><b>${HL(p.v)}</b>` : `<b>${HL(p)}</b>`}</div>`).join('')}${x.obj ? O(x.obj, c.length > 2 ? 150 : 190) : ''}</div>`).join('')}${c.length === 2 && s.vs !== false ? '<div class="vs">VS</div>' : ''}</div>${s.src ? `<div class="abs" style="left:64px;right:64px;bottom:30px;text-align:center">${SRC(s.src)}</div>` : ''}</div>`}; };
+T['cycle'] = s => { const n = A(s.nodes).slice(0, 5), cx = 540, cy = 760, r = 400; return {theme:'light', logo:'l', html:`<div class="t-cycle" style="position:absolute;inset:0"><div class="ring"></div>${n.map((x, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n.length; return `<div class="node" style="left:${cx + r * Math.cos(a)}px;top:${cy + r * Math.sin(a)}px"><div class="c">${V(x.img || x.obj, 164, 999)}</div><b>${E(x.label)}</b></div>`; }).join('')}<div class="mid"><h2 data-fit="h:150">${HL(s.title)}</h2>${s.sub ? `<p>${HL(s.sub)}</p>` : ''}</div></div>`}; };
+T['compare'] = s => { const c = A(s.cols).slice(0, 3); return {theme:'light', logo:'c', html:`<div class="t-cmp"><div class="txt"><h1 data-fit="h:170">${HL(s.title)}</h1>${s.sub ? `<p class="sub">${HL(s.sub)}</p>` : ''}</div><div class="cols" style="grid-template-columns:repeat(${c.length},1fr)">${c.map(x => `<div class="col"><h3>${HL(x.name)}</h3>${A(x.points).slice(0, 5).map(p => `<div class="it">${typeof p === 'object' ? `<small>${E(p.k)}</small><b>${HL(p.v)}</b>` : `<b>${HL(p)}</b>`}</div>`).join('')}${x.img ? `<div style="margin-top:auto;height:${c.length > 2 ? 200 : 260}px;border-radius:20px;overflow:hidden">${IMG(x.img, '', x.fx)}</div>` : x.obj ? O(x.obj, c.length > 2 ? 140 : 170) : ''}</div>`).join('')}${c.length === 2 && s.vs !== false ? '<div class="vs">VS</div>' : ''}</div>${s.src ? `<div class="abs" style="left:64px;right:64px;bottom:30px;text-align:center">${SRC(s.src)}</div>` : ''}</div>`}; };
 T['ribbon'] = s => ({theme:'light', logo:'r', html:`<div class="t-rib" style="position:absolute;inset:0"><div class="bgtop">${IMG(s.imgTop || s.img, '', 'bw')}</div><div class="ttl"><span>${HL(s.title)}</span>${s.sub ? `<p>${HL(s.sub)}</p>` : ''}</div><div class="body" data-fit="h:420">${A(s.body).map(p => `<p>${String(E(p)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/_([^_]+)_/g, '<em>$1</em>')}</p>`).join('')}</div><div class="pic">${IMG(s.img, '', s.fx)}</div>${s.src ? `<div class="abs" style="left:40px;bottom:20px;z-index:5">${SRC(s.src)}</div>` : ''}</div>`});
 T['zigzag'] = s => ({theme:'light', logo:'r', html:`<div class="t-zig"><div class="ttl"><h1 data-fit="h:190">${HL(s.title)}</h1></div>${A(s.rows).slice(0, 2).map((r, i) => `<div class="rw ${i ? 'b' : ''}" style="top:${420 + i * 440}px">${i ? `<div class="tx" data-fit="h:400"><div>${String(E(r.text)).replace(/\*([^*]+)\*/g, '<b>$1</b>')}</div></div><div class="pp">${IMG(r.img, '', r.fx)}</div>` : `<div class="pp">${IMG(r.img, '', r.fx)}</div><div class="tx" data-fit="h:400"><div>${String(E(r.text)).replace(/\*([^*]+)\*/g, '<b>$1</b>')}</div></div>`}</div>`).join('')}${s.src ? `<div class="abs" style="left:64px;right:64px;bottom:30px">${SRC(s.src)}</div>` : ''}</div>`});
-T['letter'] = s => ({theme:'dark', logo:'c', html:`<div class="t-letter" style="position:absolute;inset:0"><div class="sheet"><div data-fit="h:860">${s.title ? `<h2>${HL(s.title)}</h2>` : ''}${A(s.body).map(p => `<p>${HL(p)}</p>`).join('')}</div>${s.sign ? `<div class="sg">${E(s.sign)}</div>` : ''}</div>${s.obj ? `<div class="o1">${O(s.obj, 220)}</div>` : ''}${s.obj2 ? `<div class="o2">${O(s.obj2, 170)}</div>` : ''}</div>`});
-T['playful'] = s => { const f = A(s.objs).slice(0, 5), pos = [[70, 260, 170, -12], [840, 300, 160, 10], [60, 980, 190, 8], [850, 1000, 180, -10], [470, 1150, 140, 0]]; return {theme:'dark', logo:'c', html:`<div class="t-play" style="position:absolute;inset:0"><div class="ground"></div><div class="kick" data-fit="h:140">${HL(s.kicker)}</div><div class="num"><span data-fit="w:980" style="display:inline-block;white-space:nowrap">${E(s.big)}</span></div><div class="sub" data-fit="h:180">${HL(s.sub)}</div>${s.sub2 ? `<div class="sub2">${HL(s.sub2)}</div>` : ''}${f.map((o, i) => `<div class="fl" style="left:${pos[i][0]}px;top:${pos[i][1]}px;transform:rotate(${pos[i][3]}deg)">${O(o, pos[i][2])}</div>`).join('')}</div>`}; };
+T['letter'] = s => ({theme:'dark', logo:'c', html:`<div class="t-letter" style="position:absolute;inset:0"><div class="sheet"><div data-fit="h:860">${s.title ? `<h2>${HL(s.title)}</h2>` : ''}${A(s.body).map(p => `<p>${HL(p)}</p>`).join('')}</div>${s.sign ? `<div class="sg">${E(s.sign)}</div>` : ''}</div>${s.img ? `<div class="o1">${V(s.img, 260, 20, 'transform:rotate(-6deg);border:10px solid #fff;box-shadow:0 20px 40px rgba(20,15,58,.3)')}</div>` : s.obj ? `<div class="o1">${O(s.obj, 200)}</div>` : ''}${s.img2 ? `<div class="o2">${V(s.img2, 220, 20, 'transform:rotate(7deg);border:10px solid #fff;box-shadow:0 20px 40px rgba(20,15,58,.3)')}</div>` : s.obj2 ? `<div class="o2">${O(s.obj2, 160)}</div>` : ''}</div>`});
+T['playful'] = s => { const f = A(s.objs).slice(0, 5), pos = [[50, 360, 170, -10], [860, 380, 170, 9], [60, 980, 180, 7], [850, 1000, 180, -8], [470, 1150, 140, 0]]; return {theme:'dark', logo:'c', html:`<div class="t-play" style="position:absolute;inset:0"><div class="ground"></div><div class="kick" data-fit="h:140">${HL(s.kicker)}</div><div class="num"><span data-fit="w:980" style="display:inline-block;white-space:nowrap">${E(s.big)}</span></div><div class="sub" data-fit="h:180">${HL(s.sub)}</div>${s.sub2 ? `<div class="sub2">${HL(s.sub2)}</div>` : ''}${f.map((o, i) => `<div class="fl" style="left:${pos[i][0]}px;top:${pos[i][1]}px;transform:rotate(${pos[i][3]}deg)">${V(o, pos[i][2], 24, 'border:8px solid #fff;box-shadow:0 18px 30px rgba(20,15,58,.3)')}</div>`).join('')}</div>`}; };
 T['steps'] = s => { const st = A(s.steps).slice(0, 3); return {theme:'dark', logo:'r', html:`<div class="t-steps dark" style="position:absolute;inset:0;background:#1E1650 radial-gradient(rgba(255,255,255,.07) 2px,transparent 2px) 0 0/34px 34px"><div class="ttl">${s.label ? `<span class="pill g">${E(s.label)}</span>` : ''}<div class="blocks" style="margin-top:22px" data-fit="h:250">${A(s.lines).map(l => `<span class="gd">${E(l)}</span>`).join('')}</div></div>
-  <div class="rows">${st.map((x, i) => `<div class="st"><div class="th">${x.img ? IMG(x.img, '', x.fx) : O(x.obj, 140)}</div><div><h3><i>${i + 1}</i>${HL(x.title)}</h3><p>${HL(x.text)}</p></div></div>`).join('')}</div>${s.close ? `<div class="close">${HL(s.close)}</div>` : ''}</div>`}; };
+  <div class="rows">${st.map((x, i) => `<div class="st"><div class="th">${x.img ? IMG(x.img, '', x.fx) : x.obj ? O(x.obj, 130) : ''}</div><div><h3><i>${i + 1}</i>${HL(x.title)}</h3><p>${HL(x.text)}</p></div></div>`).join('')}</div>${s.close ? `<div class="close">${HL(s.close)}</div>` : ''}</div>`}; };
 T['myth-fact'] = s => ({theme:'light', logo:'c', html:`<div class="t-myth"><div class="ttl">${s.label ? `<span class="pill p">${E(s.label)}</span>` : ''}<div class="blocks c" style="margin-top:20px" data-fit="h:170">${A(s.lines).map((l, i) => `<span class="${i ? 'pk' : ''}">${E(l)}</span>`).join('')}</div></div>
-  <div class="m">${O(s.objM || '❌', 150)}<small>MITOS</small><p>${HL(s.myth)}</p></div><div class="f">${O(s.objF || '✅', 150)}<small>FAKTA</small><p data-fit="h:300">${HL(s.fact)}</p></div><div class="foot">${SRC(s.src)}</div></div>`});
-T['quote'] = s => ({theme:'photo', logo:'r', html:`<div class="t-quote"><div class="bg">${IMG(s.img, '', s.fx || 'bw')}</div><div class="sh"></div><div class="qm">“</div><div class="q" data-fit="h:520">${HL(s.quote)}</div><div class="who"><div class="c">${O(s.obj || '💡', 80)}</div><div><b>${E(s.who)}</b><span>${E(s.role)}</span></div></div>${SRC(s.src)}</div>`});
+  <div class="m">${s.imgM ? V(s.imgM, 150, 999) : '<i class="ic x">✕</i>'}<small>MITOS</small><p>${HL(s.myth)}</p></div><div class="f">${s.imgF ? V(s.imgF, 150, 999) : '<i class="ic ok">✓</i>'}<small>FAKTA</small><p data-fit="h:300">${HL(s.fact)}</p></div><div class="foot">${SRC(s.src)}</div></div>`});
+T['quote'] = s => ({theme:'photo', logo:'r', html:`<div class="t-quote"><div class="bg">${IMG(s.img, '', s.fx || 'bw')}</div><div class="sh"></div><div class="qm">“</div><div class="q" data-fit="h:520">${HL(s.quote)}</div><div class="who">${s.img2 || s.obj ? `<div class="c">${V(s.img2 || s.obj, 120, 999)}</div>` : ''}<div><b>${E(s.who)}</b><span>${E(s.role)}</span></div></div>${SRC(s.src)}</div>`});
 T['satellite'] = s => ({theme:'photo', logo:'r', html:`<div class="t-sat"><div class="bg">${IMG(s.img, '', s.fx)}</div><div class="vig"></div><div class="txt">${s.label ? `<span class="pill d">${E(s.label)}</span>` : ''}<h1 data-fit="h:240">${HL(s.title)}</h1></div>${A(s.pins).slice(0, 3).map(p => `<div class="pin ${p.x > 620 ? 'l' : ''}" style="left:${p.x}px;top:${p.y}px"><div class="rt"></div><div class="lb"><b>${E(p.value)}</b>${E(p.label)}</div></div>`).join('')}${s.scale ? `<div class="scale"><i></i>${E(s.scale)}</div>` : ''}${SRC(s.src)}</div>`});
-T['timeline'] = s => ({theme:'light', logo:'r', html:`<div class="t-time"><div class="ttl">${s.label ? `<span class="pill">${E(s.label)}</span>` : ''}<div class="blocks" style="margin-top:20px" data-fit="h:230">${A(s.lines).map((l, i) => `<span class="${i ? 'pk' : ''}">${E(l)}</span>`).join('')}</div></div><div class="ln"></div><div class="rows">${A(s.items).slice(0, 4).map(x => `<div class="it"><div class="d">${x.obj ? O(x.obj, 70, 'filter:none;margin-bottom:4px') : ''}<b>${E(x.big)}</b><span>${E(x.small)}</span></div><div><h3>${HL(x.title)}</h3><p>${HL(x.text)}</p></div></div>`).join('')}</div></div>`});
+T['timeline'] = s => ({theme:'light', logo:'r', html:`<div class="t-time"><div class="ttl">${s.label ? `<span class="pill">${E(s.label)}</span>` : ''}<div class="blocks" style="margin-top:20px" data-fit="h:230">${A(s.lines).map((l, i) => `<span class="${i ? 'pk' : ''}">${E(l)}</span>`).join('')}</div></div><div class="ln"></div><div class="rows">${A(s.items).slice(0, 4).map(x => `<div class="it"><div class="d"><b>${E(x.big)}</b><span>${E(x.small)}</span></div><div><h3>${HL(x.title)}</h3><p>${HL(x.text)}</p></div></div>`).join('')}</div></div>`});
 T['poster'] = s => ({theme:'photo', logo:'c', html:`<div class="t-poster"><div class="bg">${IMG(s.img, '', s.fx)}</div><div class="sh"></div><div class="in"><div style="display:flex;gap:16px;flex-wrap:wrap">${A(s.tags).map((t, i) => `<span class="pill ${i ? 'p' : 'g'}">${E(t)}</span>`).join('')}</div>
-  <h1 data-fit="h:330">${HL(s.title)}</h1><div class="nar"><div class="av" ${s.foto ? `style="background-image:url('${E(s.foto)}')"` : ''}>${s.foto ? '' : O(s.obj || '🎓', 84, 'filter:none')}</div><div><small>bersama</small><b>${E(s.name)}</b><span>${E(s.role)}</span></div></div>
+  <h1 data-fit="h:330">${HL(s.title)}</h1><div class="nar">${s.foto ? `<div class="av" style="background-image:url('${E(s.foto)}')"></div>` : ''}<div><small>bersama</small><b>${E(s.name)}</b><span>${E(s.role)}</span></div></div>
   <div class="lrn"><small>${E(s.learnTitle || 'KAMU AKAN BELAJAR')}</small><ul>${A(s.learn).slice(0, 5).map(l => `<li>${HL(l)}</li>`).join('')}</ul></div>
   <div class="bot"><div class="price"><small>${E(s.when)}</small><b>${E(s.price)}</b></div><div class="cta">${E(s.cta)}</div></div></div></div>`});
-T['trend'] = s => ({theme:'dark', logo:'r', html:`<div class="t-trend" style="position:absolute;inset:0"><div class="bg">${IMG(s.img, '', s.fx)}</div><div class="sh"></div><div class="kick"><span class="live">LAGI RAMAI</span><span class="k" style="color:#CFC8F5">${E(s.platform)}</span></div>${s.obj ? `<div class="fl">${O(s.obj, 200)}</div>` : ''}
+T['trend'] = s => ({theme:'dark', logo:'r', html:`<div class="t-trend" style="position:absolute;inset:0"><div class="bg">${IMG(s.img, '', s.fx)}</div><div class="sh"></div><div class="kick"><span class="live">LAGI RAMAI</span><span class="k" style="color:#CFC8F5">${E(s.platform)}</span></div>${s.img2 ? `<div class="fl">${V(s.img2, 240, 26, 'transform:rotate(6deg);border:8px solid #fff;box-shadow:0 20px 40px rgba(0,0,0,.4)')}</div>` : s.obj ? `<div class="fl">${O(s.obj, 180)}</div>` : ''}
   <h1 data-fit="h:400">${HL(s.title)}</h1><div class="post"><div class="hd"><i>${E((s.platform || 'T')[0])}</i>${E(s.handle || 'Topik yang sedang dibahas')}</div><p data-fit="h:260">${HL(s.gist)}</p>${s.metric ? `<div class="mt">${A(s.metric).map(m => `<span>${E(m)}</span>`).join('')}</div>` : ''}</div>
   <div class="rel" data-fit="h:150">${HL(s.relate)}</div>${SRC(s.src)}</div>`});
 T['photo-grid'] = s => { const c = A(s.photos).slice(0, 5); return {theme:'light', logo:'r', html:`<div class="t-grid"><div class="ttl">${s.label ? `<span class="pill">${E(s.label)}</span>` : ''}<h1 style="margin-top:18px" data-fit="h:180">${HL(s.title)}</h1></div><div class="g">${c.map((p, i) => `<div class="c ${(c.length === 3 && i === 0) || (c.length === 5 && i === 0) ? 'w' : ''}">${IMG(p.img, '', p.fx, p.cut)}${p.cap ? `<span>${E(p.cap)}</span>` : ''}</div>`).join('')}</div>${s.src ? `<div class="abs" style="left:64px;right:64px;bottom:24px">${SRC(s.src)}</div>` : ''}</div>`}; };
 T['statement'] = s => ({theme:'photo', logo:'r', html:`<div class="t-state ${s.pos === 'top' ? 'top' : ''}"><div class="bg">${IMG(s.img, '', s.fx)}</div><div class="sh"></div><div class="txt"><h1 data-fit="h:330">${HL(s.title)}</h1>${s.sub ? `<p>${HL(s.sub)}</p>` : ''}</div></div>`});
-T['object-hero'] = s => ({theme:'light', logo:'l', html:`<div class="t-objh" style="position:absolute;inset:0"><div class="txt"><h1 data-fit="h:380">${HL(s.title)}</h1>${s.sub ? `<p>${HL(s.sub)}</p>` : ''}</div><div class="hero">${/^https?:/.test(s.hero || '') ? IMG(s.hero, '', '', s.cut) : O(s.hero || s.obj, 640, 'margin:40px')}</div>${A(s.chips).length ? `<div class="chips">${A(s.chips).slice(0, 4).map(c => `<span>${HL(c)}</span>`).join('')}</div>` : ''}${s.src ? `<div class="abs" style="left:64px;right:64px;bottom:40px">${SRC(s.src)}</div>` : ''}</div>`});
+T['object-hero'] = s => ({theme:'light', logo:'l', html:`<div class="t-objh" style="position:absolute;inset:0"><div class="txt"><h1 data-fit="h:380">${HL(s.title)}</h1>${s.sub ? `<p>${HL(s.sub)}</p>` : ''}</div><div class="hero">${isU(s.hero) ? IMG(s.hero, s.cut ? '' : 'object-fit:cover;border-radius:36px', '', s.cut) : O(s.hero || s.obj, 600, 'margin:60px')}</div>${A(s.chips).length ? `<div class="chips">${A(s.chips).slice(0, 4).map(c => `<span>${HL(c)}</span>`).join('')}</div>` : ''}${s.src ? `<div class="abs" style="left:64px;right:64px;bottom:40px">${SRC(s.src)}</div>` : ''}</div>`});
 
-const DOC = `TEMPLATE (isi "t" + field; *kata* = sorotan; obj/hero = emoji 3D mis. "🔥" atau URL PNG transparan; img = URL foto; fx = "bw"|"dim"|"blur"|"warm"; cut:true = hapus latar otomatis (pakai SANGAT jarang); src = sumber)
-- cover-photo {kicker, lines[≤3 baris ±18 huruf], hl(index baris pink), img, tag, src}  → GoodStats: judul berblok + foto tepi sobek
+const DOC = `TEMPLATE (isi "t" + field; *kata* = sorotan; img/hero/foto = URL FOTO ASLI (utamakan selalu); obj = emoji 3D, MAKSIMAL 2 emoji per postingan dan hanya bila tidak ada foto yang pas; fx = "bw"|"dim"|"blur"|"warm"; cut:true = hapus latar (sangat jarang); src = sumber)
+- cover-photo {kicker, lines[≤3 baris, ±18 huruf/baris], hl(index baris pink), img, tag, src}  → GoodStats: judul berblok + foto tepi sobek
 - cover-full {img, lines[] | title+sub+style:"clean", kicker, pos:"top"|"bottom", hl, center}  → foto penuh + judul
-- news {img, kicker, title (pendek, KAPITAL otomatis, *kata* emas), tag, src}  → Ternak Uang: headline raksasa di atas foto
-- sandwich {pre, title (KAPITAL), post, img, dark, src}  → kalimat kecil · HEADLINE · kalimat kecil + foto bawah
-- two-photo {pre, title, cards:[{img,cap,big}×2], src}  → dua kartu foto dengan pita angka
-- kpi {body, title, tiles:[{obj,label,value,delta}×3], img, src}  → panel teks + 3 KPI + foto
-- donut {title, sub, pct(0–100), obj, center, centerLabel, callLabel, callValue, hero(emoji besar), src}
-- icon-list {img, title, body, listTitle, listSub, items:[{obj,text}≤5], src}  → foto+panel lalu daftar ikon
-- bar-rank {title, sub, items:[{label,value,show,obj}≤10], hl(index), hero(emoji atau URL cutout), src}
-- table {title, sub, cols[], rows[[...]]≤10, hl, hero, src}
-- editorial {title (serif, *kata* ungu), by, img, quote}  → HumanStats: majalah krem
-- matrix {quote, label, cols[], rows:[{obj,label,cells[]}]≤6, src}  → tabel matriks ikon
-- big-numbers {label, lines[], stats:[{v,label}×2], chips[], box:{v|obj,text}, src}
-- cycle {title, sub, nodes:[{obj,label}×3–5]}  → Telkom: lingkaran siklus ikon 3D
-- compare {title, sub, cols:[{name, points:[{k,v}|"teks"], obj}×2–3], vs, src}
-- ribbon {imgTop, title, sub, body:["paragraf, **tebal**, _miring_"], img, src}  → Kemendikdasmen: pita judul
-- zigzag {title, rows:[{img,text}×2], src}  → panel foto + teks selang-seling
-- letter {title, body:[paragraf], sign, obj, obj2}  → GCC: surat/pernyataan di kertas
-- playful {kicker, big (angka/kata pendek), sub, sub2, objs:[emoji ≤5]}  → GCC: angka 3D + objek melayang
-- steps {label, lines[], steps:[{img|obj,title,text}×3], close}
-- myth-fact {label, lines[], myth, fact, objM, objF, src}
-- quote {img, quote, who (peran/lembaga, BUKAN nama orang kecuali kutipan nyata bersumber), role, obj, src}
-- satellite {img (citra satelit), label, title, pins:[{x,y,value,label}≤3] (koordinat px di 1080×1350), scale, src}
-- timeline {label, lines[], items:[{big,small,obj,title,text}≤4]}
-- poster {img, tags[2], title (*kata* emas), name, role, foto (opsional), obj (ikon pengganti foto), learnTitle, learn[≤5], when, price, cta}
-- trend {img, platform ("Threads"/"X"/"Google Trends"/"TikTok"), handle (mis. "Topik ramai minggu ini"), title, gist (ringkasan isi diskusi dengan kata-katamu, BUKAN kutipan palsu), metric[], relate (kaitan ke kelas, *kata*), obj, src}
+- news {img, kicker, title (≤5 kata, kapital otomatis, *kata* emas), tag, src}  → Ternak Uang: headline raksasa di atas foto
+- sandwich {pre, title (≤4 kata, kapital), post, img, dark, src}  → kalimat kecil · HEADLINE · kalimat kecil + foto bawah
+- two-photo {pre, title (≤3 kata), cards:[{img,cap,big}×2], src}  → dua kartu foto dengan pita angka
+- kpi {body (≤30 kata), title, tiles:[{img (foto), label, value, delta}×3], img (foto bawah), src}
+- donut {title, sub, pct(0–100), center, centerLabel, callLabel, callValue, hero (foto), src}
+- icon-list {img, title, body (≤30 kata), listTitle, listSub, items:[{img (foto kecil), text}≤4], src}
+- bar-rank {title, sub, items:[{label,value,show}≤8], hl(index), hero (foto), src}
+- table {title, sub, cols[≤4], rows[[...]]≤8, hl, hero (foto), src}
+- editorial {title (serif, *kata* ungu, ≤12 kata), by, img, quote (≤35 kata)}  → HumanStats: majalah krem
+- matrix {quote, label, cols[≤3], rows:[{img (foto kecil), label, cells[]}]≤4, src}
+- big-numbers {label, lines[≤2], stats:[{v,label}×2], chips[≤6], box:{v,text}, src}
+- cycle {title (≤10 kata), sub, nodes:[{img (foto bulat), label}×3–4]}  → Telkom: lingkaran siklus
+- compare {title, sub, cols:[{name, points:[{k,v}]≤3, img}×2–3], vs, src}
+- ribbon {imgTop, title (≤20 huruf), sub, body:["paragraf ≤30 kata, **tebal**, _miring_"]≤2, img, src}  → Kemendikdasmen: pita judul
+- zigzag {title (≤8 kata), rows:[{img, text ≤30 kata}×2], src}
+- letter {title, body:[paragraf]≤3, sign, img, img2}  → GCC: pernyataan di kertas + 2 foto polaroid
+- playful {kicker, big (angka/kata ≤4 karakter), sub, sub2, objs:[URL foto ≤4]}  → GCC: angka 3D + foto melayang
+- steps {label, lines[≤2], steps:[{img,title,text ≤18 kata}×3], close}
+- myth-fact {label, lines[≤2], myth (≤18 kata), fact (≤28 kata), imgM, imgF, src}
+- quote {img, quote (≤28 kata), who (peran/lembaga, BUKAN nama orang kecuali kutipan nyata bersumber), role, img2, src}
+- satellite {img (citra satelit), label, title (≤8 kata), pins:[{x,y,value,label}≤3] (px di kanvas 1080×1350, area aman y 450–1150), scale, src}
+- timeline {label, lines[≤2], items:[{big,small,title,text ≤14 kata}≤4]}
+- poster {img, tags[2], title (≤10 kata, *kata* emas), name, role, foto (hanya jika ada), learnTitle, learn[≤4], when, price, cta}
+- trend {img, platform, handle, title (≤7 kata), gist (ringkasan diskusi dengan kata-katamu, BUKAN kutipan palsu), metric[], relate, img2, src}
 - photo-grid {label, title, photos:[{img,cap}×3–5], src}  → visual heavy
 - statement {img, title (*kata* miring), sub, pos}  → Telkom: foto sinematik + kalimat
-- object-hero {title, sub, hero (emoji 3D atau URL PNG transparan), chips[], src}  → Telkom: objek still-life
-- html {html:"<section class=\\"s\\">…</section>"}  → FREESTYLE: bebas, kelas CSS di atas boleh dipakai`;
+- object-hero {title, sub, hero (URL foto/PNG objek; cut:true bila latarnya perlu dibuang), chips[≤3], src}  → Telkom: still-life
+- html {html:"<section class=\\"s\\">…</section>"}  → FREESTYLE (kelas CSS di atas boleh dipakai)`;
 
 /* ---------- auto-fit teks (dijalankan di iframe sebelum capture) ---------- */
 const FIT_JS = `(function(){document.querySelectorAll('[data-fit]').forEach(function(el){var m=el.getAttribute('data-fit').split(':'),lim=+m[1],k=0;var fs=parseFloat(getComputedStyle(el).fontSize)||40;var kids=el.querySelectorAll('*');
@@ -408,7 +411,7 @@ function render(slide, ctx) {
   const s = slide || {}; const reel = ctx.reel;
   if (s.t === 'html' || (!s.t && s.html)) return {html:s.html || '', theme:s.theme || 'light', raw:true};
   const fn = T[s.t]; if (!fn) return {html:`<div style="padding:200px 64px;font:700 40px Inter">Template "${E(s.t)}" tidak dikenal</div>`, theme:'light'};
-  const r = fn(s), lt = r.lt || r.theme; const logo = s.logo === 'none' ? '' : `<img class="logo ${s.logo || r.logo || ''}" src="${ctx.base}assets/logo/${lt === 'light' ? 'logo-for-light' : lt === 'dark' ? 'logo-for-dark' : 'logo-white'}.png" alt="">`;
+  const r = fn(s), lt = r.lt || r.theme; const logo = s.logo === 'none' ? '' : `<img class="logo ${s.logo || r.logo || ''}" src="${ctx.base}assets/logo/${lt === 'light' ? 'logo-black' : 'logo-white'}.png" alt="">`;
   return {html:`<section class="s ${reel ? 'reel' : ''} ${r.theme === 'dark' ? 'dark' : r.theme === 'photo' ? 'photo' : ''}">${logo}${r.html}</section>`, theme:r.theme};
 }
 window.PKT = {CSS, DOC, FIT_JS, render, loadEmoji, emojiUrl, names:Object.keys(T)};
