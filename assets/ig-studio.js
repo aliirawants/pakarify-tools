@@ -870,6 +870,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @media(max-width:760px){.igs-cavac{grid-template-columns:1fr 1fr}.igs-cal>div{min-height:64px}}
 </style>`);
 
-window.IGS = {lint, renderTest:async (h, jenis) => { const r = {id:'test-' + Date.now(), jenis:jenis || 'Carousel', d:{hasil:h}}; const L = await renderPng(cls() || S.classes[0], r); window.__igErr = st.png[r.id].errs; return L; }, render, calendar, KATALOG_C, KATALOG_R, promptGpt, promptClaude, promptVideo, parseGpt, parseSlides, KIT_CSS};
+window.IGS = {lint, fixJson, renderTest:async (h, jenis) => { const r = {id:'test-' + Date.now(), jenis:jenis || 'Carousel', d:{hasil:h}}; const L = await renderPng(cls() || S.classes[0], r); window.__igErr = st.png[r.id].errs; return L; }, render, calendar, KATALOG_C, KATALOG_R, promptGpt, promptClaude, promptVideo, parseGpt, parseSlides, KIT_CSS};
 if (typeof renderBrief === 'function' && document.querySelector('#v-brief') && !document.querySelector('#v-brief').hidden) renderBrief();
 })();
