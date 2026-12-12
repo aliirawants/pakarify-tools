@@ -3515,7 +3515,7 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-2c{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .pkl .pk-2c:has(>[data-pkjab]:not(.pk-hide)){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 .pkl .pk-pr3{grid-template-columns:26px 1fr 1.2fr 1fr 32px;align-items:center}
-.pkl .pk-no{width:26px;height:26px;border-radius:8px;background:var(--pri);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.pkl .pk-num{width:26px;height:26px;border-radius:8px;background:var(--pri);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .pkl .pk-x:disabled{opacity:.35;cursor:default}
 .pkl .pk-kode{display:grid;gap:8px}
 .pkl .pk-kt{justify-self:start;display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;font-size:13.5px;font-weight:600;color:var(--pri);cursor:pointer}
@@ -3527,6 +3527,11 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-km.ok{color:var(--good)}
 .pkl .pk-km.no{color:var(--bad)}
 @container pkl (max-width:560px){.pkl .pk-pr3{grid-template-columns:26px 1fr 32px}.pkl .pk-pr3 .pk-in:nth-child(3),.pkl .pk-pr3 .pk-in:nth-child(4){grid-column:2}.pkl .pk-pr3 .pk-x{grid-row:1;grid-column:3}.pkl .pk-2c:has(>[data-pkjab]:not(.pk-hide)){grid-template-columns:minmax(0,1fr)}}
+.pkl .pk-ctab{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end}
+.pkl .pk-btn.w{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.55);display:inline-flex;align-items:center;gap:8px}
+.pkl .pk-btn.w:hover{background:rgba(255,255,255,.2);border-color:#fff}
+.pkl .pk-btn.w .pk-ico{width:18px;height:18px}
+@container pkl (max-width:760px){.pkl .pk-ctab{justify-content:flex-start}.pkl .pk-ctab .pk-btn{flex:1 1 200px;justify-content:center}}
 `;
 
 const LP_ICO = {
@@ -3724,7 +3729,7 @@ ${X.pay ? `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih pa
   const tq = (lp.testimoni || []).filter(x => ed || x.q);
   if (tq.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Kata peserta</div><h2 class="pk-h2">Apa kata peserta Pakarify</h2><div class="pk-tq">${(lp.testimoni || []).map((x, i) => has(x.q) ? `<div class="pk-tc"><div><div class="pk-stars">★★★★★</div><p>"${E(`lp.testimoni.${i}.q`, x.q)}"</p></div><div class="pk-tw"><div class="pk-av">${lpEsc(String(x.n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</div><div>${E(`lp.testimoni.${i}.n`, x.n, 'b')}${E(`lp.testimoni.${i}.r`, x.r)}</div>${C('lp.testimoni.' + i, lp.testimoni.length > 1 ? 'lp.testimoni.' + i : '')}</div></div>` : '').join('')}</div></div></section>`;
   h += `<section class="pk-sec pk-g" id="faq"><div class="pk-ct"><div class="pk-kick">FAQ</div><h2 class="pk-h2">Sebelum mendaftar</h2><div class="pk-faq">${(d.faq || []).map((f, i) => has(f.q) ? (ed ? `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${E(`faq.${i}.q`, f.q, 'b')}${C('faq.' + i, d.faq.length > 1 ? 'faq.' + i : '')}${E(`faq.${i}.a`, f.a, 'p')}</div>` : `<details${i === 0 ? ' open' : ''}><summary>${lpEsc(f.q)}</summary><p>${lpEsc(X.pay && LP_FAQ_PAY[f.a] ? LP_FAQ_PAY[f.a] : f.a)}</p></details>`) : '').join('')}</div></div></section>
-<section class="pk-sec" style="padding-bottom:0"><div class="pk-ct"><div class="pk-cta"><div><h2>${lpEsc(d.judul)}</h2><p>${lpEsc((hari ? hari + ', ' : '') + tglTxt + ' · ' + lp.jam)}${p0.harga ? ' · mulai ' + lpEsc((P.slice().sort((a, b) => lpRp(a.harga) - lpRp(b.harga))[0] || p0).harga) : ''}</p></div><a class="pk-btn y lg" href="#daftar">${eb ? 'Amankan harga early bird' : 'Daftar sekarang'}</a></div></div></section>
+<section class="pk-sec" style="padding-bottom:0"><div class="pk-ct"><div class="pk-cta"><div><h2>${lpEsc(d.judul)}</h2><p>${lpEsc((hari ? hari + ', ' : '') + tglTxt + ' · ' + lp.jam)}${p0.harga ? ' · mulai ' + lpEsc((P.slice().sort((a, b) => lpRp(a.harga) - lpRp(b.harga))[0] || p0).harga) : ''}</p></div><div class="pk-ctab"><a class="pk-btn y lg" href="#daftar">${eb ? 'Amankan harga early bird' : 'Daftar sekarang'}</a><a class="pk-btn w lg" href="https://wa.me/${X.waF || X.wa}?text=${encodeURIComponent('Halo Admin Pakarify, saya mau tanya tentang kelas ' + (d.judul || ''))}" target="_blank" rel="noopener">${lpI('chat')}Hubungi Kami</a></div></div></div></section>
 <footer class="pk-ft"><div class="pk-ct"><div><img src="${LP_LOGO}" alt="Pakarify" style="height:34px;width:auto"><p style="margin-top:10px;max-width:32ch">Kelas live berbasis tool, langsung dari praktisi. Pulang membawa hasil kerja nyata.</p></div>
 <div><h5>Menu</h5><ul><li><a href="https://pakarify.com/kelas/">Jadwal kelas</a></li><li><a href="https://pakarify.com/e-courses/">E-Course</a></li><li><a href="https://pakarify.com/course/">Ruang kelas</a></li></ul></div>
 <div><h5>Ikuti</h5><ul><li><a href="https://www.instagram.com/pakarify/" target="_blank" rel="noopener">Instagram</a></li>${X.pay ? '' : '<li><a href="https://lynk.id/pakarify" target="_blank" rel="noopener">Lynk.id/pakarify</a></li>'}</ul></div>
@@ -3804,8 +3809,8 @@ function lpRuntime(root, CFG, preview) {
     const box = $('[data-pkgo]'), inner = $('[data-pkgobox]');
     let mode = 'sendiri', snapP = null, cur = ss(K), poll = null, pollEnd = 0;
     const ps = $('[data-pkps]');
-    const nomor = () => Array.from(ps.children).forEach((r, i) => { r.querySelector('.pk-no').textContent = i + 1; r.querySelector('[data-pkdel]').disabled = ps.children.length < 2; });
-    const row = () => { const d = document.createElement('div'); d.className = 'pk-pr3'; d.innerHTML = '<span class="pk-no" title="Urutan peserta"></span><input class="pk-in" data-f="nama" placeholder="Nama lengkap" autocomplete="off"><input class="pk-in" data-f="email" type="email" placeholder="Email" autocomplete="off"><input class="pk-in" data-f="hp" inputmode="tel" placeholder="WhatsApp 08…" autocomplete="off"><button type="button" class="pk-x" data-pkdel aria-label="Hapus peserta">×</button>'; ps.appendChild(d); nomor(); };
+    const nomor = () => Array.from(ps.children).forEach((r, i) => { r.querySelector('.pk-num').textContent = i + 1; r.querySelector('[data-pkdel]').disabled = ps.children.length < 2; });
+    const row = () => { const d = document.createElement('div'); d.className = 'pk-pr3'; d.innerHTML = '<span class="pk-num" title="Urutan peserta"></span><input class="pk-in" data-f="nama" placeholder="Nama lengkap" autocomplete="off"><input class="pk-in" data-f="email" type="email" placeholder="Email" autocomplete="off"><input class="pk-in" data-f="hp" inputmode="tel" placeholder="WhatsApp 08…" autocomplete="off"><button type="button" class="pk-x" data-pkdel aria-label="Hapus peserta">×</button>'; ps.appendChild(d); nomor(); };
     row(); row();
     const tempo = () => mode === 'kolektif' && $('[data-pktempo]').checked;
     const jumlah = () => mode === 'sendiri' ? 1 : ps.children.length;
