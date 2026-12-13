@@ -1600,6 +1600,9 @@ tr.kd-use td{padding-top:0;border-top:0}
       <h3 class="pktsec">Dokumen untuk narasumber</h3>
       <p class="pkthint">Unduh untuk dikirim langsung, atau salin link Drive. Pastikan file di Drive sudah dibagikan (siapa saja yang memiliki link dapat melihat).</p>
       <div id="pktDocs" class="pktdocs"></div>
+      <h3 class="pktsec">Form feedback narasumber</h3>
+      <p class="pkthint">Form singkat (±2 menit) khusus narasumber: koordinasi, persiapan, dukungan teknis, dan kesediaan kolaborasi Offline Workshop. Link-nya otomatis ikut di chat "7 · Terima kasih".</p>
+      <div id="pktForm"></div>
       <h3 class="pktsec">Template chat narasumber</h3>
       <p class="pkthint">Teks terisi otomatis dari data kelas dan bisa diedit sebelum disalin. Centang kalau sudah dikirim.</p>
       <div id="pktBody" class="pktlist"></div>
@@ -1639,6 +1642,7 @@ tr.kd-use td{padding-top:0;border-top:0}
     </div>
     <div class="corewho" id="coreWho" hidden></div>
     <div class="corenext" id="coreNext" hidden></div>
+    <div class="coreoff" id="coreOff" hidden></div>
     <div class="seg coretabs" id="coreTabs"><button data-ctab="task" aria-pressed="true">Task &amp; MoM</button><button data-ctab="chk" aria-pressed="false">Checklist Kelas<b id="ctabN">0</b></button></div>
     <div id="coreTaskPane">
     <div class="corebar">
@@ -5151,7 +5155,7 @@ const ASET_JENIS = [
   {k:'modul', l:'Modul & Data Latihan', g:'Saat Kelas'},
   {k:'youtube', l:'Akses Recording YouTube', g:'Pasca Kelas'},
   {k:'presensi', l:'Link Presensi & Feedback', g:'Pasca Kelas'},
-  {k:'posttest', l:'Posttest', g:'Pasca Kelas', opt:1},
+  {k:'posttest', l:'Posttest & Feedback', g:'Pasca Kelas', opt:1},
   {k:'qna', l:'QnA Sepekan', g:'Pasca Kelas'},
   {k:'benefit', l:'Benefit Materi, Notulensi & E-Certificate', g:'Pasca Kelas'},
   {k:'ebook', l:'E-book', g:'Benefit Tambahan'},
@@ -5327,7 +5331,7 @@ function opsSide(c, js) {
   const kur = LMSX.info[c.id] && LMSX.info[c.id].kelas;
   return `<div class="card opsside"><div class="og on"><div class="ogh" style="cursor:default"><span>Isi kelas di LMS</span></div><div class="ogb"><button class="oi" data-oitem="_kur" aria-current="${OPS.sel === '_kur'}">${kur && kur.kurikulum ? '<i class="oc ok">✓</i>' : '<i class="oc no">!</i>'}${bi('book', 'sm')}<span>Kurikulum & tampilan</span></button></div></div>${groups}<button class="oi add" data-opsadd="${c.id}">+ Tambah item</button>${OPS.hid ? '<button class="oi more" data-ohid>Sembunyikan yang tidak dipakai</button>' : ''}</div>`;
 }
-const FORM_J = {presensi:'Presensi & Feedback', pretest:'Pretest', posttest:'Posttest'};
+const FORM_J = {presensi:'Presensi & Feedback', pretest:'Pretest', posttest:'Posttest & Feedback', narsum:'Feedback Narasumber'};
 function opsPreview(c, j, r, v) {
   const st = lmsSt(c.id), paket = r && r.paket;
   const status = j.nolms ? ['Tidak tampil di LMS', 'gry'] : v.state === 'skip' ? ['Disembunyikan', 'gry'] : st === 'Draft' ? ['Segera dibuka (kelas Draft)', 'yel'] : st === 'Arsip' ? ['Kelas diarsipkan', 'gry'] : v.state === 'ok' ? ['Bisa dibuka peserta', 'grn'] : ['Segera tersedia', 'yel'];
@@ -5570,9 +5574,9 @@ Narasumber: ${c.pembicara || '-'}
 Tanggal: ${torTanggal(c)}
 ${mod.length ? 'Materi kelas:\n' + mod.map((m, i) => `${i + 1}. ${m.judul}${(m.sub || []).length ? ' (' + m.sub.map(x => x.judul).join('; ') + ')' : ''}`).join('\n') : 'Materi kelas: sesuai judul kelas di atas.'}
 
-Buatkan soal pilihan ganda dalam Bahasa Indonesia:
-- "pretest": 5 soal, tingkat MUDAH, level kognitif L2 (Bloom: memahami / understanding). Tujuannya mengukur pemahaman awal peserta sebelum kelas, jadi jangan menanyakan istilah teknis yang belum diajarkan.
-- "posttest": 5 soal, tingkat mudah–sedang, level L2–L3 (memahami & menerapkan), mencakup materi inti kelas.
+Buatkan 10 soal pilihan ganda dalam Bahasa Indonesia. Soal yang SAMA dipakai untuk pretest (sebelum kelas) dan posttest (setelah kelas), supaya kenaikan pemahaman peserta bisa dibandingkan.
+- Tingkat mudah–sedang, level kognitif L2–L3 (Bloom: memahami & menerapkan), mencakup materi inti kelas secara merata.
+- Tetap bisa dicoba peserta sebelum kelas: hindari istilah yang terlalu teknis tanpa konteks.
 
 Aturan:
 1. Tiap soal punya tepat 4 pilihan, hanya 1 yang benar, pengecoh masuk akal.
@@ -5582,25 +5586,27 @@ Aturan:
 5. Isi "jawaban" dengan teks pilihan yang benar (sama persis dengan salah satu pilihan).
 
 Balas HANYA dengan JSON valid, tanpa penjelasan, tanpa \`\`\`, dengan format:
-{"pretest":[{"soal":"...","pilihan":["...","...","...","..."],"jawaban":"...","pembahasan":"..."}],"posttest":[{"soal":"...","pilihan":["...","...","...","..."],"jawaban":"...","pembahasan":"..."}]}`;
+{"soal":[{"soal":"...","pilihan":["...","...","...","..."],"jawaban":"...","pembahasan":"..."}]}`;
 }
 function soalParse(txt) {
   let t = String(txt || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
   const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('Tidak menemukan JSON. Pastikan menyalin seluruh balasan ChatGPT.');
   const o = JSON.parse(t.slice(a, b + 1));
   const norm = q => { const pil = (q.pilihan || q.opsi || q.options || []).map(String); let jw = q.jawaban ?? q.answer; if (typeof jw === 'number') jw = pil[jw]; else if (/^[A-Da-d]$/.test(String(jw))) jw = pil['abcd'.indexOf(String(jw).toLowerCase())]; return {soal:String(q.soal || q.pertanyaan || q.question || ''), pilihan:pil, jawaban:String(jw ?? ''), pembahasan:String(q.pembahasan || q.penjelasan || '')}; };
-  const out = {pretest:(o.pretest || []).map(norm), posttest:(o.posttest || []).map(norm)};
+  // format baru: {"soal":[10 soal]} dipakai sama untuk pretest & posttest; format lama {"pretest","posttest"} tetap diterima
+  const sama = Array.isArray(o.soal) ? o.soal.map(norm) : null;
+  const out = sama ? {pretest:sama, posttest:sama.map(q => ({...q}))} : {pretest:(o.pretest || []).map(norm), posttest:(o.posttest || []).map(norm)};
   const bad = [...out.pretest, ...out.posttest].find(q => !q.soal || q.pilihan.length < 2 || !q.pilihan.includes(q.jawaban));
-  if (!out.pretest.length && !out.posttest.length) throw new Error('JSON harus berisi "pretest" dan/atau "posttest".');
+  if (!out.pretest.length && !out.posttest.length) throw new Error('JSON harus berisi "soal" (10 soal).');
   if (bad) throw new Error('Ada soal yang jawabannya tidak cocok dengan pilihan: "' + bad.soal.slice(0, 60) + '…"');
   return out;
 }
 function opsSoalModal(jenis) {
   const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
   const prompt = soalPrompt(c);
-  openModal(`<div class="mh"><div><h3>Soal ${FORM_J[jenis]} dari ChatGPT</h3><p>1) Salin prompt → tempel di ChatGPT. 2) Salin balasan JSON-nya → tempel di kotak bawah. Satu JSON sekaligus berisi pretest & posttest.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+  openModal(`<div class="mh"><div><h3>Soal ${FORM_J[jenis]} dari ChatGPT</h3><p>1) Salin prompt → tempel di ChatGPT. 2) Salin balasan JSON-nya → tempel di kotak bawah. 10 soal yang sama dipakai untuk Pretest dan Posttest &amp; Feedback.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="fld"><span class="l">Langkah 1 · Prompt untuk ChatGPT</span><pre class="gptp">${esc(prompt)}</pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="sqCopy">📋 Salin prompt</button><a class="btn sec sm" href="https://chatgpt.com/" target="_blank" rel="noopener">Buka ChatGPT ${ICON.ext}</a></div></div>
-    <div class="fld"><label for="sqJ">Langkah 2 · Tempel JSON dari ChatGPT</label><textarea id="sqJ" style="min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder='{"pretest":[…],"posttest":[…]}'></textarea></div><div id="sqPrev"></div></div>
+    <div class="fld"><label for="sqJ">Langkah 2 · Tempel JSON dari ChatGPT</label><textarea id="sqJ" style="min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:12px" placeholder='{"soal":[…10 soal…]}'></textarea></div><div id="sqPrev"></div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="sqGo" disabled>Simpan soal</button></div>`);
   $('#mbox').classList.add('wide');
   $('#sqCopy').onclick = async () => { try { await navigator.clipboard.writeText(prompt); toast('Prompt disalin. Tempel di ChatGPT.'); } catch (_) { toast('Gagal menyalin', 'err'); } };
@@ -5609,7 +5615,8 @@ function opsSoalModal(jenis) {
     const box = $('#sqPrev'); hasil = null; $('#sqGo').disabled = true; if (!$('#sqJ').value.trim()) { box.innerHTML = ''; return; }
     try {
       hasil = soalParse($('#sqJ').value); $('#sqGo').disabled = false;
-      box.innerHTML = ['pretest', 'posttest'].filter(k => hasil[k].length).map(k => `<div class="sqb"><b>${FORM_J[k]} · ${hasil[k].length} soal</b><ol>${hasil[k].map(q => `<li>${esc(q.soal)}<ul>${q.pilihan.map(o => `<li class="${o === q.jawaban ? 'ok' : ''}">${o === q.jawaban ? '✓ ' : ''}${esc(o)}</li>`).join('')}</ul></li>`).join('')}</ol></div>`).join('');
+      const sm = JSON.stringify(hasil.pretest) === JSON.stringify(hasil.posttest);
+      box.innerHTML = (sm ? ['pretest'] : ['pretest', 'posttest']).filter(k => hasil[k].length).map(k => `<div class="sqb"><b>${sm ? 'Pretest = Posttest' : FORM_J[k]} · ${hasil[k].length} soal</b><ol>${hasil[k].map(q => `<li>${esc(q.soal)}<ul>${q.pilihan.map(o => `<li class="${o === q.jawaban ? 'ok' : ''}">${o === q.jawaban ? '✓ ' : ''}${esc(o)}</li>`).join('')}</ul></li>`).join('')}</ol></div>`).join('');
     } catch (e) { box.innerHTML = `<p class="tbad" style="font-size:13px">${esc(e.message)}</p>`; }
   };
   $('#sqGo').onclick = async () => {
@@ -5625,7 +5632,7 @@ function opsFormBlock(c, j, r) {
   if (!terhubung) {
     const langkahSoal = kuis ? `<div class="fstep ${ns ? 'done' : ''}"><i>1</i><div><b>Soal dari ChatGPT</b><small>${ns ? `${ns} soal ${FORM_J[j.k].toLowerCase()} siap` : 'Wajib diisi dulu: salin prompt → ChatGPT → tempel JSON'}</small></div><button class="btn ${ns ? 'sec' : 'pri'} sm" data-fsoal="${j.k}">${ns ? 'Ganti soal' : '✨ Isi soal (JSON)'}</button></div>` : '';
     const siap = !kuis || ns > 0;
-    return `<div class="auto fblk">${bi('bolt', 'md')}<div><b>Otomasi Google Form</b><p>${kuis ? 'Form berisi data diri (nama, WhatsApp, email' + (j.k === 'pretest' ? ', ekspektasi' : '') + ', pertanyaan untuk mentor) lalu halaman soal. Setelah submit, peserta dapat akses Ebook Gratis Pakarify.' : 'Buat form dari template terkunci, simpan di Drive Pakarify, link langsung terpasang di LMS & broadcast.'}</p></div></div>
+    return `<div class="auto fblk">${bi('bolt', 'md')}<div><b>Otomasi Google Form</b><p>${kuis ? (j.k === 'pretest' ? 'Halaman 1: email, nama lengkap, ikut lewat Live Class (tanggal) atau E-course LMS (agar sertifikat tidak dobel). Halaman 2: 10 soal. Halaman 3: 2–3 pertanyaan harapan singkat. Setelah kirim: Ebook Gratis.' : 'Halaman 1: email & nama. Halaman 2: 10 soal (sama dengan pretest). Lalu feedback narasumber, evaluasi keseluruhan, dan pertanyaan Pelatihan Offline (jawaban Ya muncul sebagai notifikasi di CORE HCE). Penutup + Ebook Gratis.') : 'Buat form dari template terkunci, simpan di Drive Pakarify, link langsung terpasang di LMS & broadcast.'}</p></div></div>
       <div class="fsteps">${langkahSoal}<div class="fstep"><i>${kuis ? 2 : 1}</i><div><b>Buat Google Form + banner</b><small>Disimpan di Drive Pakarify, link otomatis terpasang di LMS</small></div><button class="btn pri sm" data-fauto="${j.k}" ${siap ? '' : 'disabled title="Isi soal dulu"'}>⚡ Buat otomatis</button></div></div>`;
   }
   const fid = r.catatan.slice(5), tutup = OPS.ftutup[j.k], key = c.id + '|' + j.k, d = OPS.respData[key];
@@ -6057,7 +6064,7 @@ async function lmsAtur(host) {
     ${kartu('bolt', 'Otomasi pembelian Lynk', wh ? '<span class="chip ok">● Aktif</span> Setiap pembayaran sukses di Lynk langsung membuka akses kelas di LMS.' : 'Belum aktif.', `<button class="btn pri sm" data-sx="wh">Salin URL webhook</button><button class="btn sec sm" data-lmsx="sinkron">Tarik transaksi sekarang</button>`, 'big')}
     ${kartu('lynk', 'Produk Lynk → Kelas', 'Kata kunci judul produk di Lynk untuk tiap kelas. Dipakai agar pembeli otomatis masuk kelas yang benar.', `<button class="btn sec sm" data-sx="tab:LMS Sumber">Atur</button>`)}
     ${kartu('tag', 'Paket', 'Nama paket di Lynk (mis. Professional) → label di LMS (mis. Exclusive). Menentukan benefit yang terbuka.', `<button class="btn sec sm" data-sx="tab:LMS Paket">Atur</button>`)}
-    ${kartu('form', 'Template Google Form', '🔒 Terkunci. Dipakai tombol "Buat otomatis" di Operasional untuk Presensi & Feedback, Pretest, Posttest.', ['presensi', 'pretest', 'posttest'].map(x => `<button class="btn sec sm" data-sx="tpl:${x}">${{presensi:'Presensi & Feedback', pretest:'Pretest', posttest:'Posttest'}[x]}</button>`).join(''))}
+    ${kartu('form', 'Template Google Form', '🔒 Terkunci. Dipakai tombol "Buat otomatis" di Operasional (Presensi, Pretest, Posttest & Feedback) dan Dokumen Narasumber (Feedback Narasumber).', ['presensi', 'pretest', 'posttest', 'narsum'].map(x => `<button class="btn sec sm" data-sx="tpl:${x}">${FORM_J[x]}</button>`).join(''))}
     ${kartu('sid', 's.id (singkat link)', sid ? '<span class="chip ok">● Terhubung</span> Link form bisa disingkat ke s.id setelah kamu cek form-nya.' : 'Tempel API key s.id (Dashboard s.id → Developer → API Keys).', `<button class="btn ${sid ? 'sec' : 'pri'} sm" data-sx="set:SID_API_KEY">${sid ? 'Ganti API key' : 'Hubungkan s.id'}</button>`)}
     ${kartu('wa', 'WhatsApp admin', `Nomor yang dihubungi peserta: <b>${esc(nilai('WA_ADMIN') || '-')}</b>`, `<button class="btn sec sm" data-sx="set:WA_ADMIN">Ubah</button>`)}
     ${kartu('num', 'Angka alumni di halaman login', `Penghitung berhenti di <b>${Number(nilai('ALUMNI_TAMPIL') || 0).toLocaleString('id-ID')}+</b>`, `<button class="btn sec sm" data-sx="set:ALUMNI_TAMPIL">Ubah</button>`)}
@@ -6074,9 +6081,9 @@ function lmsSetForm(k) {
   $('#stGo').onclick = async () => { const v = $('#stV').value.trim(); if (!v) return; try { await lmsCall('adm_set', {kunci:k, nilai:v}); if (k === 'ADMIN_PASSCODE') { LMSX.pass = v; store.set('pkt-lms-pass', v); } closeModal(); toast('Tersimpan'); delete LMSX.tbl['LMS Pengaturan']; renderLms(); } catch (e) { toast(e.message, 'err'); } };
 }
 async function lmsTplForm(jenis) {
-  if (!confirm('Template form ini terkunci supaya otomasi tetap rapi.\n\nYakin mau mengubah template ' + ({presensi:'Presensi & Feedback', pretest:'Pretest', posttest:'Posttest'}[jenis]) + '? Perubahan hanya berlaku untuk form yang dibuat setelah ini.')) return;
+  if (!confirm('Template form ini terkunci supaya otomasi tetap rapi.\n\nYakin mau mengubah template ' + FORM_J[jenis] + '? Perubahan hanya berlaku untuk form yang dibuat setelah ini.')) return;
   let j; try { j = await lmsCall('adm_template', {jenis}); } catch (e) { return toast(e.message, 'err'); }
-  const TIPE = [['deskripsi', 'Deskripsi form'], ['teks', 'Jawaban singkat'], ['email', 'Email'], ['paragraf', 'Paragraf'], ['skala', 'Skala 1–5'], ['pilihan', 'Pilihan ganda'], ['centang', 'Kotak centang'], ['bagian', 'Judul bagian']];
+  const TIPE = [['deskripsi', 'Deskripsi form'], ['halaman', 'Halaman baru'], ['soal', 'Halaman soal'], ['teks', 'Jawaban singkat'], ['email', 'Email'], ['paragraf', 'Paragraf'], ['skala', 'Skala 1–5'], ['skala10', 'Skala 1–10'], ['pilihan', 'Pilihan ganda'], ['offline', 'Pilihan Ya → halaman berikut'], ['centang', 'Kotak centang'], ['bagian', 'Judul bagian']];
   const baris = (q, i) => `<div class="tq" data-tq><select data-q="0">${TIPE.map(([k, l]) => `<option value="${k}" ${q[0] === k ? 'selected' : ''}>${l}</option>`).join('')}</select><input data-q="1" value="${esc(q[1])}" placeholder="Pertanyaan"><input data-q="2" value="${esc(q[2] || '')}" placeholder="Pilihan: A|B|C"><label><input type="checkbox" data-q="3" ${/^ya$/i.test(q[3]) ? 'checked' : ''}> Wajib</label><button class="btn ghost xs" data-tqdel title="Hapus">✕</button></div>`;
   openModal(`<div class="mh"><div><h3>Template form · ${esc(jenis)}</h3><p>Bisa pakai {kelas}, {narasumber}, {tanggal}. Untuk pilihan/skala, pisahkan dengan |.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div id="tqL">${j.items.map(baris).join('')}</div><button class="btn soft sm" id="tqAdd" style="justify-self:start">+ Pertanyaan</button></div>
@@ -7985,7 +7992,7 @@ function pktVars(c) {
   const nama = (String(c.pembicara || '').split(/\s*(?:&|\/|;|\n|\bdan\b)\s*/i)[0] || '').trim() || '[Nama Narasumber]';
   const docLine = id => { const doc = PKT_DOCS.find(x => x.id === id); return doc.files.map(f => `${f.jenis}: ${pktLink(f)}`).join('\n'); };
   return {nama, sapa:PKT.set.sapa || 'Bapak/Ibu', dari:PKT.set.dari || 'Tim Pakarify', kelas:snBersih(c.judul || '[Judul Kelas]'), tgl, jam:'19.00–21.00 WIB',
-    h7:mund(7), h2:mund(2), h1:mund(1), zoom:PKT.set.zoom || '[link Zoom]', tot:docLine('tot'), tpl:docLine('tpl')};
+    h7:mund(7), h2:mund(2), h1:mund(1), zoom:PKT.set.zoom || '[link Zoom]', tot:docLine('tot'), tpl:docLine('tpl'), form:(pktFormRow(c) || {}).link || '[link form feedback narasumber]'};
 }
 const PKT_CHAT = [
   {id:'pks', judul:'1 · Kirim PKS', kapan:'Setelah narasumber setuju', teks:v => `Halo ${v.sapa} ${v.nama}, perkenalkan saya ${v.dari} dari Tim Pakarify 🙏
@@ -8042,6 +8049,9 @@ Sampai jumpa nanti malam!`},
 
 Peserta sangat terbantu dengan materi dan praktiknya. Sertifikat narasumber akan kami kirimkan menyusul, dan honorarium diproses sesuai PKS.
 
+Boleh minta waktunya ±2 menit untuk mengisi form feedback singkat ini? Masukan ${v.sapa} sangat membantu kami, termasuk kalau ada peluang kolaborasi Offline Workshop ke depannya:
+${v.form}
+
 Semoga bisa berkolaborasi lagi di kelas berikutnya!`}
 ];
 function pktWa(c) {
@@ -8059,12 +8069,53 @@ function renderPaket() {
   const c = S.classes.find(x => x.id === SN.cid);
   if (!c) { host.innerHTML = '<div class="card empty"><h4>Belum ada kelas</h4></div>'; return; }
   const v = pktVars(c), wa = pktWa(c), done = PKT.done[c.id] || {};
+  pktFormRender(c);
   $('#pktSt').innerHTML = `Narasumber: <b>${esc(v.nama)}</b> · Kelas: <b>${esc(v.tgl)}</b>` + (wa ? ` · WhatsApp ditemukan di Database Narasumber` : ' · <span class="tbad">Nomor WhatsApp belum ada di Database Narasumber</span>, salin teksnya saja');
   host.innerHTML = PKT_CHAT.map(t => { const kapan = typeof t.kapan === 'function' ? t.kapan(v) : t.kapan, teks = t.teks(v);
     return `<div class="card pktchat${done[t.id] ? ' done' : ''}"><div class="pkth"><label class="chk"><input type="checkbox" data-pktdone="${t.id}" ${done[t.id] ? 'checked' : ''}> ${esc(t.judul)}</label><span class="muted">${esc(kapan)}</span></div>
       <textarea data-pktteks="${t.id}" rows="${Math.min(14, teks.split('\n').length + 1)}">${esc(teks)}</textarea>
       <div class="pkta"><button class="btn pri sm" data-pktsalin="${t.id}">Salin teks</button>${wa ? `<a class="btn sec sm" target="_blank" rel="noopener" data-pktwa="${t.id}" href="https://wa.me/${wa}?text=${encodeURIComponent(teks)}">Buka WhatsApp</a>` : ''}</div></div>`; }).join('');
 }
+/* ----- Form feedback narasumber (Google Form otomatis, data: Ops Aset Kelas ID "narsum:<id>") ----- */
+const pktFormRow = c => (S.opsAset || []).find(r => r.kelas === 'narsum:' + c.id && r.jenis === 'narsum' && r.link);
+function pktFormRender(c) {
+  const host = $('#pktForm'); if (!host) return;
+  const r = pktFormRow(c), fid = r && /^form:/.test(r.catatan || '') ? r.catatan.slice(5) : '';
+  host.innerHTML = r ? `<div class="card pktdoc"><div><h3>✅ Form feedback narasumber siap</h3><p><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></p></div>
+      <div class="pktfiles"><button class="btn pri sm" data-pktf="salin">Salin link</button><a class="btn sec sm" href="${esc(r.link)}" target="_blank" rel="noopener">Buka form</a>${fid ? `<a class="btn sec sm" href="https://docs.google.com/forms/d/${esc(fid)}/edit" target="_blank" rel="noopener">Edit</a>` : ''}<button class="btn sec sm" data-pktf="respon">Lihat jawaban</button><button class="btn ghost sm" data-pktf="hapus">Hapus</button></div></div>`
+    : `<div class="card pktdoc"><div><h3>Belum ada form untuk kelas ini</h3><p>Dibuat dari template "Feedback Narasumber" (bisa diubah di LMS → Pengaturan → Template Google Form), disimpan di Drive Pakarify.</p></div><div class="pktfiles"><button class="btn pri sm" data-pktf="buat">⚡ Buat form otomatis</button></div></div>`;
+}
+async function pktFormAksi(a) {
+  const c = S.classes.find(x => x.id === SN.cid); if (!c) return;
+  if (!LMSX.pass) return lmsConnect(() => pktFormAksi(a));
+  const r = pktFormRow(c);
+  if (a === 'salin') return pktCopy(r.link, 'Link form feedback narasumber disalin');
+  if (a === 'buat') {
+    toast('Membuat Google Form…', 'info');
+    try {
+      const j = await lmsCall('adm_forms_buat', {id:c.id, jenis:'narsum'});
+      let row = (S.opsAset || []).find(x => x.kelas === 'narsum:' + c.id && x.jenis === 'narsum');
+      if (!row) { row = {id:uid('a'), kelas:'narsum:' + c.id, jenis:'narsum', dibuat:new Date().toISOString()}; S.opsAset.push(row); }
+      Object.assign(row, {link:j.link, status:'Ada', label:'Feedback Narasumber', catatan:'form:' + j.formId});
+      renderPaket(); toast('Form feedback narasumber dibuat · link masuk ke chat "Terima kasih"');
+    } catch (e) { toast(e.message, 'err'); }
+    return;
+  }
+  if (a === 'hapus') {
+    if (!confirm(`Hapus form feedback narasumber untuk ${c.judul}? File dipindah ke Sampah Drive (bisa dipulihkan 30 hari).`)) return;
+    try { await lmsCall('adm_forms_hapus', {id:c.id, jenis:'narsum'}); Object.assign(r, {link:'', status:'Belum ada', catatan:''}); renderPaket(); toast('Form dihapus', 'info'); } catch (e) { toast(e.message, 'err'); }
+    return;
+  }
+  if (a === 'respon') {
+    try {
+      const j = await lmsCall('adm_forms_respon', {id:c.id, jenis:'narsum'});
+      const list = j.respon || [];
+      openModal(`<div class="mh"><div><h3>Jawaban feedback narasumber</h3><p>${esc(c.judul)} · ${list.length} jawaban</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+        <div class="mb">${list.length ? list.map(x => `<div class="card" style="padding:12px 14px;margin-bottom:8px"><small class="muted">${esc(x.waktu)}</small>${x.jawab.map(([t, v]) => `<div style="margin-top:6px;font-size:13px"><b>${esc(t)}</b><br>${esc(v) || '<span class="muted">—</span>'}</div>`).join('')}</div>`).join('') : '<p class="muted">Belum ada jawaban.</p>'}</div>`);
+    } catch (e) { toast(e.message, 'err'); }
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pktf]'); if (b) pktFormAksi(b.dataset.pktf); });
 async function pktCopy(txt, msg) { try { await navigator.clipboard.writeText(txt); toast(msg); } catch (_) { toast('Tidak bisa menyalin otomatis. Pilih teksnya lalu Ctrl/Cmd + C.', 'err'); } }
 document.addEventListener('click', e => {
   const cp = e.target.closest('[data-pktcopy]'); if (cp) return pktCopy(cp.dataset.pktcopy, 'Link Drive disalin. Pastikan file di Drive sudah dibagikan ke narasumber.');

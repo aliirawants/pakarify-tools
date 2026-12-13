@@ -318,6 +318,38 @@ function openClassNote() {
   $('#ckCNGo').onclick = () => { d.note = $('#ckCN').value.trim(); closeModal(); saveClass(c, d, 'Catatan kelas disimpan'); renderChk(); };
 }
 
+/* ---------- notifikasi peminat Pelatihan Offline (form Posttest & Feedback + Feedback Narasumber) ---------- */
+const OFF = {list:null, at:0, busy:false, err:'', seen:new Set(store.get('pkt-offline-seen', []))};
+async function offFetch(force) {
+  if (typeof LMSX === 'undefined' || !LMSX.pass || OFF.busy) return;
+  if (!force && OFF.list && Date.now() - OFF.at < 5 * 60e3) return;
+  OFF.busy = true;
+  try { const j = await lmsCall('adm_offline', {segar:force ? 1 : 0}); OFF.list = j.list || []; OFF.err = ''; }
+  catch (e) { OFF.err = e.message; }
+  finally { OFF.at = Date.now(); OFF.busy = false; renderOff(); }
+}
+function renderOff() {
+  const host = $('#coreOff'); if (!host) return;
+  if (CORE.team) { host.hidden = true; return; }
+  host.hidden = false;
+  if (typeof LMSX === 'undefined' || !LMSX.pass) { host.className = 'coreoff mute'; host.innerHTML = `<span>🔔 Notifikasi peminat <b>Pelatihan Offline</b> (dari form Posttest &amp; Feedback dan Feedback Narasumber) butuh koneksi LMS.</span><button class="btn soft xs" data-ck="offlms">Hubungkan LMS</button>`; return; }
+  if (!OFF.list) { host.className = 'coreoff mute'; host.innerHTML = `<span>🔔 ${OFF.err ? 'Gagal cek peminat Pelatihan Offline: ' + esc(OFF.err) : 'Mengecek peminat Pelatihan Offline…'}</span>`; offFetch(); return; }
+  const baru = OFF.list.filter(x => !OFF.seen.has(x.id));
+  if (!OFF.list.length) { host.className = 'coreoff mute'; host.innerHTML = `<span>🔔 Belum ada peminat Pelatihan Offline dari form kelas.</span><button class="btn ghost xs" data-ck="offre">Cek ulang</button>`; return; }
+  host.className = 'coreoff' + (baru.length ? ' hot' : '');
+  host.innerHTML = `<span>${baru.length ? `🔔 <b>${baru.length} peminat Pelatihan Offline baru</b>` : `🔔 ${OFF.list.length} peminat Pelatihan Offline`} · ${esc([...new Set((baru.length ? baru : OFF.list).slice(0, 3).map(x => `${x.nama || x.email || 'Tanpa nama'}${x.instansi ? ' (' + x.instansi + ')' : ''}`))].join(', '))}${(baru.length || OFF.list.length) > 3 ? ' …' : ''}</span><span style="display:flex;gap:6px"><button class="btn ghost xs" data-ck="offre">Cek ulang</button><button class="btn ${baru.length ? 'pri' : 'sec'} xs" data-ck="offlihat">Lihat</button></span>`;
+}
+function offModal() {
+  const L = OFF.list || [];
+  const waLink = v => { let n = String(v || '').replace(/[^\d]/g, ''); if (n.startsWith('0')) n = '62' + n.slice(1); return n.length >= 10 ? `<a href="https://wa.me/${n}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v || '—'); };
+  openModal(`<div class="mh"><div><h3>Peminat Pelatihan Offline</h3><p>Jawaban "Ya" di form Posttest &amp; Feedback (peserta) dan "Ya/Mungkin" di Feedback Narasumber. Follow up lewat WhatsApp/email.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><div class="xscroll"><table class="ct" style="min-width:900px"><thead><tr><th>Waktu</th><th>Dari</th><th>Kelas</th><th>Nama</th><th>Instansi / jabatan</th><th>WhatsApp</th><th>Email</th><th>Peserta</th></tr></thead><tbody>${L.map(x => `<tr class="${OFF.seen.has(x.id) ? '' : 'late'}"><td>${esc(String(x.waktu || '').slice(0, 16))}${OFF.seen.has(x.id) ? '' : ' <span class="ck-tag ok">baru</span>'}</td><td><span class="src ${x.sumber === 'Narasumber' ? 'mom' : 'task'}">${esc(x.sumber)}</span></td><td>${esc(String(x.kelas || '').replace(/^Masterclass\s*/i, ''))}</td><td><b>${esc(x.nama || '—')}</b><small class="muted" style="display:block">${esc(x.jawab || '')}</small></td><td>${esc([x.instansi, x.jabatan].filter(Boolean).join(' · ') || '—')}</td><td>${waLink(x.wa)}</td><td>${esc(x.email || '—')}</td><td>${esc(x.peserta || '—')}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="mf"><button class="btn sec" id="offCopy">Salin daftar</button><button class="btn pri" data-mclose>Tutup</button></div>`);
+  $('#mbox').classList.add('wide');
+  $('#offCopy').onclick = async () => { const t = L.map(x => [x.waktu, x.sumber, x.kelas, x.nama, x.instansi, x.jabatan, x.wa, x.email, x.peserta].map(v => v || '-').join(' | ')).join('\n'); try { await navigator.clipboard.writeText(t); toast('Daftar disalin'); } catch (_) { toast('Gagal menyalin', 'err'); } };
+  L.forEach(x => OFF.seen.add(x.id)); store.set('pkt-offline-seen', [...OFF.seen].slice(-500)); renderOff();
+}
+
 /* ---------- tab & event ---------- */
 CORE.tab = store.get('pkt-core-tab', 'task');
 function setTab(t) {
@@ -327,13 +359,16 @@ function setTab(t) {
   $('#coreTabs').hidden = CORE.team;
   if (CORE.tab === 'chk') renderChk();
 }
-window.renderCoreChk = () => { if ($('#v-core').hidden) return; setTab(CORE.tab); renderNext(); const n = $('#ctabN'); if (n) { const U = upcoming(); n.textContent = U.length; } };
+window.renderCoreChk = () => { if ($('#v-core').hidden) return; setTab(CORE.tab); renderNext(); renderOff(); const n = $('#ctabN'); if (n) { const U = upcoming(); n.textContent = U.length; } };
 document.addEventListener('click', e => {
   const tb = e.target.closest('#coreTabs [data-ctab]'); if (tb) return setTab(tb.dataset.ctab);
   const t = e.target.closest('[data-ck]'); if (!t || t.tagName === 'INPUT') return;
   const [a, v] = t.dataset.ck.split(/:(.*)/s);
   if (a === 'go') { CK.cid = v; CK.fase = ''; store.set('pkt-chk-cid', v); return setTab('chk'); }
   if (a === 'fase') { CK.fase = v; return renderChk(); }
+  if (a === 'offlms') return typeof lmsConnect === 'function' && lmsConnect(() => { OFF.list = null; renderOff(); renderChk(); });
+  if (a === 'offre') { OFF.list = OFF.list || null; return offFetch(true); }
+  if (a === 'offlihat') return offModal();
   if (a === 'lms') return typeof lmsConnect === 'function' && lmsConnect(() => renderChk());
   if (a === 'rem') return openRemKelas(v);
   if (a === 'tog') return toggle(v);
@@ -365,6 +400,10 @@ css.textContent = `
 .cn-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cn-chip{border:1px solid var(--line2);background:var(--bg2);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:600;color:var(--ink2);display:inline-flex;gap:6px;align-items:center}
 .cn-chip b{color:var(--blue-d);font-weight:800}
+.coreoff{margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-radius:16px;padding:9px 14px;font-size:12.5px;background:var(--ok-l);color:var(--ok);border:1px solid #BFE7CD}
+.coreoff.mute{background:var(--bg2);color:var(--ink3);border-color:var(--line)}
+.coreoff.hot{background:#FFF4E5;color:#9A4A00;border-color:#F6C77E;animation:offBlink 1.6s ease-in-out infinite}
+@keyframes offBlink{0%,100%{box-shadow:0 0 0 0 rgba(217,147,11,0)}50%{box-shadow:0 0 0 4px rgba(217,147,11,.35)}}
 .coretabs{margin-top:14px}.coretabs button b{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--line);font-size:11px;color:var(--ink2)}
 .coretabs button[aria-pressed="true"] b{background:var(--blue);color:#fff}
 .ck-head{margin-top:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-end}
