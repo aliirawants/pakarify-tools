@@ -791,6 +791,7 @@ body.sheetmax{overflow:hidden}
 .pksig b{display:block;font-weight:700;color:#0B1A33}
 .pksig .sp{height:96px;display:flex;align-items:center;justify-content:center}
 .pksig .sp img{height:92px;width:auto}
+.pkhl{background:#FFF200;color:inherit;padding:0 1px}
 .pksig u{font-weight:700;color:#0B1A33;text-underline-offset:3px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1514,7 +1515,7 @@ tr.kd-use td{padding-top:0;border-top:0}
   <div class="wrap">
     <div class="vhead">
       <div><h1>Dokumen <em>Narasumber</em></h1><p id="snLead">Sertifikat dan PKS narasumber dari satu tempat. Pilih kelas, data kelas, narasumber dan TOR terisi otomatis. Unduh sebagai PDF.</p></div>
-      <div class="acts"><button class="btn sec" id="pkDrive" hidden>Simpan PKS ke Drive</button><button class="btn pri" id="snPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh PDF</button></div>
+      <div class="acts"><button class="btn sec" id="pkDrive" hidden>Simpan Word ke Drive</button><button class="btn pri" id="pkWord" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh Word</button><button class="btn pri" id="snPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh PDF</button></div>
     </div>
     <div class="tabs2" role="tablist" id="snTabs">
       <button role="tab" data-snt="sert" aria-selected="true">Sertifikat</button>
@@ -7652,20 +7653,19 @@ function pkData(c) {
     tambahanList:String(f.tambahan || '').split('\n').map(x => x.replace(/^\s*(\d+[.)]|[-•*])\s*/, '').trim()).filter(Boolean)};
 }
 function pkBlocks(d) {
-  const B = [], v = x => x && String(x).trim() ? esc(x) : PK_DOTS, nm = esc(d.nama || 'Nama Narasumber');
-  const li = (n, h, sub) => B.push({h:`<div class="pkli${sub ? ' sub' : ''}"><em>${n}.</em><div>${h}</div></div>`});
-  const pasal = (no, judul) => B.push({keep:1, h:`<div class="pkpas"><i>Pasal ${no}</i><b>${judul}</b></div>`});
+  const B = [];
+  const li = (n, h, sub) => B.push({t:'li', n, h, sub:!!sub});
+  const pasal = (no, judul) => B.push({t:'pasal', keep:1, no, judul});
   const list = (arr, sub) => arr.forEach((x, i) => li(sub ? 'abcdefghij'[i] : i + 1, x, sub));
   const tree = arr => arr.forEach((x, i) => { if (Array.isArray(x)) { li(i + 1, x[0]); list(x[1], true); } else li(i + 1, x); });
-  B.push({keep:1, h:`<div class="pkhd"><b>PERJANJIAN KERJA SAMA</b><span>antara</span><b>PAKARIFY</b><span>dengan</span><b>${nm.toUpperCase()}</b><div class="no">Nomor: ${esc(d.nomor)}</div></div>`});
-  B.push({keep:1, h:`<p class="pkp">Perjanjian Kerja Sama selanjutnya disebut sebagai “<b>Perjanjian</b>” dibuat dan ditandatangani pada hari ${d.hari}, tanggal ${d.tglAngka} (${d.tglHuruf}) secara virtual antara:</p>`});
-  const pihak = (n, nama, kerja, alamat, sebut) => `<span class="n">${n}</span><span class="k">Nama</span><span>:</span><span>${nama}</span><span></span><span class="k">Pekerjaan</span><span>:</span><span>${kerja}</span><span></span><span class="k">Alamat</span><span>:</span><span>${alamat}</span><span></span><span class="ds">Dalam hal ini bertindak atas nama diri pribadi yang selanjutnya disebut <b>${sebut}</b></span>`;
-  B.push({h:`<div class="pkpt">${pihak(1, esc(PK_P1.nama), esc(PK_P1.kerja), esc(PK_P1.alamat), 'Pihak Pertama')}${pihak(2, nm, v(d.pekerjaan), v(d.alamat), 'Pihak Kedua')}</div>`});
-  B.push({keep:1, h:'<p class="pkp">Pihak Pertama dan Pihak Kedua untuk selanjutnya secara bersama-sama disebut sebagai <b>Para Pihak</b>, dan masing-masing sebagai <b>Pihak</b>. Para Pihak terlebih dahulu menerangkan sebagai berikut:</p>'});
+  B.push({t:'hd', keep:1});
+  B.push({t:'p', keep:1, h:`Perjanjian Kerja Sama selanjutnya disebut sebagai “<b>Perjanjian</b>” dibuat dan ditandatangani pada hari ${d.hari}, tanggal ${d.tglAngka} (${d.tglHuruf}) secara virtual antara:`});
+  B.push({t:'pihak'});
+  B.push({t:'p', keep:1, h:'Pihak Pertama dan Pihak Kedua untuk selanjutnya secara bersama-sama disebut sebagai <b>Para Pihak</b>, dan masing-masing sebagai <b>Pihak</b>. Para Pihak terlebih dahulu menerangkan sebagai berikut:'});
   list(['Bahwa Pihak Pertama selaku CEO Pakarify.', 'Bahwa Pihak Pertama membutuhkan pembicara untuk mengisi program kegiatan yang diselenggarakan Pakarify.',
     'Bahwa Pakarify merupakan platform hub adopsi AI yang menyediakan jasa Workshop dan Pelatihan praktis, mudah diakses, dan berdampak nyata untuk dunia kerja dan bisnis, didukung oleh fondasi metodologis dan standar kualitas dari Hcelerate sebagai Perusahaan Utama.',
     `Bahwa Pihak Kedua selaku Pembicara Acara dalam program “<b>${esc(d.judul || 'Judul Kelas')}</b>” yang diselenggarakan Pakarify.`, 'Para Pihak sepakat untuk menjalin kerja sama dalam Perjanjian ini.']);
-  B.push({h:'<p class="pkp">Berdasarkan hal-hal tersebut di atas, Para Pihak sepakat untuk membuat dan mengikatkan diri dalam Perjanjian ini dengan syarat dan ketentuan sebagai berikut.</p>'});
+  B.push({t:'p', h:'Berdasarkan hal-hal tersebut di atas, Para Pihak sepakat untuk membuat dan mengikatkan diri dalam Perjanjian ini dengan syarat dan ketentuan sebagai berikut.'});
   pasal(1, 'Definisi Umum');
   list(['Acara adalah program kegiatan yang diselenggarakan Pakarify.', 'Honorarium adalah imbalan finansial yang diberikan oleh Pihak Pertama kepada Pihak Kedua atas pelaksanaan tugas dan tanggung jawabnya sebagai pembicara dalam Acara sesuai dengan lingkup kerja sama yang disepakati.',
     'Hari Kalender adalah setiap hari dalam 1 (satu) tahun sesuai dengan kalender Gregorius (Masehi) termasuk hari Sabtu, Minggu, dan hari yang ditetapkan pemerintah sebagai bukan hari kerja dan hari libur nasional.',
@@ -7690,7 +7690,7 @@ function pkBlocks(d) {
   if (d.bonusOn && d.bonus > 0) p5.push(`Di samping Honorarium sebagaimana dimaksud pada Ayat (1), jika penjualan kelas tercapai, terdapat bonus progresif di luar Honorarium sebesar <b>${pkRp(d.bonus)} (${pkTB(d.bonus)} Rupiah)</b> untuk setiap kelipatan ${d.kelipatan} (${pkTb(d.kelipatan)}) peserta.`);
   p5.push('Pembayaran Honorarium sebagaimana Ayat (1) Pasal ini dilakukan dengan satu tahap, yaitu sebesar 100% (seratus persen) dari total honorarium dibayarkan setelah kegiatan selesai dilaksanakan.');
   list(p5);
-  li(p5.length + 1, `Pembayaran Honorarium dilakukan secara transfer ke rekening:<div class="pkrek"><span><b style="color:#2F6BFF">a.</b> Nama Bank</span><span>:</span><span>${v(d.bank)}</span><span><b style="color:#2F6BFF">b.</b> Nama Pemilik Rekening</span><span>:</span><span>${v(d.pemilik)}</span><span><b style="color:#2F6BFF">c.</b> Nomor Rekening</span><span>:</span><span>${v(d.rekening)}</span></div>`);
+  B.push({t:'rek', n:p5.length + 1});
   li(p5.length + 2, 'Apabila terdapat pajak atau biaya administrasi terkait pembayaran, maka hal tersebut akan ditanggung oleh Pihak Kedua.');
   pasal(6, 'Kerahasiaan');
   tree(['Para Pihak wajib menjaga kerahasiaan terhadap seluruh informasi rahasia milik Pihak lainnya.', 'Kewajiban menjaga kerahasiaan sebagaimana dimaksud dalam Ayat (1) Pasal ini berlaku dalam jangka waktu tidak terbatas dan tetap mengikat Para Pihak meskipun Perjanjian ini telah berakhir.',
@@ -7710,12 +7710,136 @@ function pkBlocks(d) {
     'Dalam hal terjadi perubahan peraturan perundang-undangan yang memengaruhi secara langsung pokok Perjanjian ini, Para Pihak harus melakukan musyawarah untuk menyesuaikan pokok Perjanjian yang hasilnya dituangkan dalam berita acara sebagai adendum.',
     'Musyawarah sebagaimana dimaksud dalam Ayat (2) dan (3) Pasal ini harus disepakati oleh Para Pihak dalam jangka waktu 30 (tiga puluh) Hari Kalender sejak dilaksanakannya musyawarah.', 'Adendum sebagaimana dimaksud dalam Pasal ini merupakan satu kesatuan yang tidak dapat dipisahkan dari Perjanjian ini.']);
   let np = 11;
-  if (d.tambahanList.length) { pasal(np++, 'Ketentuan Tambahan'); if (d.tambahanList.length === 1) B.push({h:`<p class="pkp">${esc(d.tambahanList[0])}</p>`}); else list(d.tambahanList.map(esc)); }
+  if (d.tambahanList.length) { pasal(np++, 'Ketentuan Tambahan'); if (d.tambahanList.length === 1) B.push({t:'p', h:`${esc(d.tambahanList[0])}`}); else list(d.tambahanList.map(esc)); }
   pasal(np, 'Penutup');
-  B.push({keep:1, h:'<p class="pkp">Demikian Perjanjian ini dibuat secara virtual, tiap Pihak berhak menyimpan dokumen ini dengan kesepakatan bersama, disusun dan ditandatangani pada hari dan tanggal sebagaimana telah dimuat dalam bagian awal, oleh Para Pihak.</p>'});
-  B.push({keep:1, h:`<p class="pkp" style="margin-top:16px">Yogyakarta, ${d.tglPanjang}</p>`});
-  B.push({h:`<div class="pksig"><div><b>Pihak Pertama</b><div class="sp"><img src="${PK_TTD}" alt=""></div><u>${esc(PK_P1.nama)}</u></div><div><b>Pihak Kedua</b><div class="sp"></div><u>${nm}</u></div></div>`});
+  B.push({t:'p', keep:1, h:'Demikian Perjanjian ini dibuat secara virtual, tiap Pihak berhak menyimpan dokumen ini dengan kesepakatan bersama, disusun dan ditandatangani pada hari dan tanggal sebagaimana telah dimuat dalam bagian awal, oleh Para Pihak.'});
+  B.push({t:'p', keep:1, mt:1, h:`Yogyakarta, ${d.tglPanjang}`});
+  B.push({t:'sig'});
   return B;
+}
+// nilai yang diisi narasumber: kosong = titik-titik; ditandai kuning (di preview, PDF, dan Word)
+const pkV = x => x && String(x).trim() ? esc(x) : PK_DOTS;
+const pkHl = h => `<mark class="pkhl">${h}</mark>`;
+function pkRekRows(d) { return [['a', 'Nama Bank', d.bank], ['b', 'Nama Pemilik Rekening', d.pemilik], ['c', 'Nomor Rekening', d.rekening]]; }
+function pkPihakRows(d) {
+  return [[1, PK_P1.nama, PK_P1.kerja, PK_P1.alamat, 'Pihak Pertama', false], [2, d.nama || '', d.pekerjaan, d.alamat, 'Pihak Kedua', true]];
+}
+function pkHtml(b, d) {
+  const nm = esc(d.nama || 'Nama Narasumber');
+  if (b.t === 'hd') return `<div class="pkhd"><b>PERJANJIAN KERJA SAMA</b><span>antara</span><b>PAKARIFY</b><span>dengan</span><b>${nm.toUpperCase()}</b><div class="no">Nomor: ${esc(d.nomor)}</div></div>`;
+  if (b.t === 'p') return `<p class="pkp"${b.mt ? ' style="margin-top:16px"' : ''}>${b.h}</p>`;
+  if (b.t === 'li') return `<div class="pkli${b.sub ? ' sub' : ''}"><em>${b.n}.</em><div>${b.h}</div></div>`;
+  if (b.t === 'pasal') return `<div class="pkpas"><i>Pasal ${b.no}</i><b>${b.judul}</b></div>`;
+  if (b.t === 'pihak') return `<div class="pkpt">${pkPihakRows(d).map(([n, nama, kerja, alamat, sebut, hl]) => { const f = x => hl ? pkHl(x) : x;
+    return `<span class="n">${n}</span>${[['Nama', nama ? esc(nama) : PK_DOTS], ['Pekerjaan', hl ? pkV(kerja) : esc(kerja)], ['Alamat', hl ? pkV(alamat) : esc(alamat)]].map(([k, val], i) => `${i ? '<span></span>' : ''}<span class="k">${f(k)}</span><span>${f(':')}</span><span>${f(val)}</span>`).join('')}<span></span><span class="ds">Dalam hal ini bertindak atas nama diri pribadi yang selanjutnya disebut <b>${sebut}</b></span>`; }).join('')}</div>`;
+  if (b.t === 'rek') return `<div class="pkli"><em>${b.n}.</em><div>${pkHl('Pembayaran Honorarium dilakukan secara transfer ke rekening:')}<div class="pkrek">${pkRekRows(d).map(([h, k, val]) => `<span>${pkHl(`<b style="color:#2F6BFF">${h}.</b> ${k}`)}</span><span>${pkHl(':')}</span><span>${pkHl(pkV(val))}</span>`).join('')}</div></div></div>`;
+  if (b.t === 'sig') return `<div class="pksig"><div><b>Pihak Pertama</b><div class="sp"><img src="${PK_TTD}" alt=""></div><u>${esc(PK_P1.nama)}</u></div><div><b>Pihak Kedua</b><div class="sp"></div><u>${nm}</u></div></div>`;
+  return '';
+}
+/* ---------- PKS → Word (.docx), dirakit langsung dari XML ---------- */
+const PKX = {
+  x:t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+  un:t => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'),
+  // potongan HTML sederhana (<b>, <i>, <mark>) → run Word
+  runs(h, base = {}) {
+    const st = {...base}, out = [];
+    String(h).split(/(<\/?(?:b|i|mark)(?:\s[^>]*)?>)/).forEach(tok => {
+      const m = tok.match(/^<(\/?)(b|i|mark)\b/); if (m) { st[m[2]] = !m[1]; return; }
+      if (tok) out.push(PKX.r(PKX.un(tok.replace(/<[^>]+>/g, '')), st));
+    });
+    return out.join('');
+  },
+  r(t, o = {}) {
+    const pr = `${o.b ? '<w:b/><w:bCs/>' : ''}${o.i ? '<w:i/><w:iCs/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ''}${o.u ? '<w:u w:val="single"/>' : ''}${o.mark ? '<w:highlight w:val="yellow"/>' : ''}`;
+    return String(t).split('\t').map((part, i) => `<w:r>${pr ? `<w:rPr>${pr}</w:rPr>` : ''}${i ? '<w:tab/>' : ''}${part ? `<w:t xml:space="preserve">${PKX.x(part)}</w:t>` : ''}</w:r>`).join('');
+  },
+  p(runs, o = {}) {
+    const ind = o.left != null ? `<w:ind w:left="${o.left}"${o.hang ? ` w:hanging="${o.hang}"` : ''}/>` : '';
+    const tabs = o.tabs ? `<w:tabs>${o.tabs.map(t => `<w:tab w:val="left" w:pos="${t}"/>`).join('')}</w:tabs>` : '';
+    return `<w:p><w:pPr>${o.keep ? '<w:keepNext/>' : ''}${tabs}<w:spacing w:before="${o.before || 0}" w:after="${o.after ?? 120}"/>${ind}<w:jc w:val="${o.jc || 'both'}"/></w:pPr>${runs}</w:p>`;
+  },
+  cell(w, inner, span) { return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span ? `<w:gridSpan w:val="${span}"/>` : ''}</w:tcPr>${inner || '<w:p/>'}</w:tc>`; },
+  tbl(widths, rows) {
+    const nb = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => `<w:${k} w:val="nil"/>`).join('');
+    return `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblBorders>${nb}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map(r => `<w:tr>${r}</w:tr>`).join('')}</w:tbl>`;
+  },
+  img(rid, id, cxMm, cyMm) {
+    const cx = Math.round(cxMm * 36000), cy = Math.round(cyMm * 36000);
+    return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Gambar ${id}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="Gambar ${id}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  }
+};
+const PK_BLUE = '2F6BFF', PK_W = 9070;   // lebar area teks (A4, margin kiri-kanan 2,5 cm) dalam twip
+function pkDocxBody(B, d) {
+  const {p, r, runs, tbl, cell} = PKX, out = [];
+  B.forEach(b => {
+    if (b.t === 'hd') {
+      const ln = (t, o, after = 40) => p(r(t, o), {jc:'center', keep:1, after});
+      out.push(ln('PERJANJIAN KERJA SAMA', {b:1, sz:26}), ln('antara', {color:'6B7A94'}), ln('PAKARIFY', {b:1, sz:22}), ln('dengan', {color:'6B7A94'}), ln((d.nama || 'Nama Narasumber').toUpperCase(), {b:1, sz:22}, 80), ln('Nomor: ' + d.nomor, {b:1, color:PK_BLUE}, 240));
+    } else if (b.t === 'p') out.push(p(runs(b.h), {keep:b.keep, before:b.mt ? 240 : 0}));
+    else if (b.t === 'li') { const L = b.sub ? 720 : 360; out.push(p(r(b.n + '.', {b:1, color:PK_BLUE}) + r('\t') + runs(b.h), {left:L, hang:360})); }
+    else if (b.t === 'pasal') out.push(p(r('Pasal ' + b.no, {b:1, color:PK_BLUE}), {jc:'center', keep:1, before:240, after:20}), p(r(b.judul, {b:1}), {jc:'center', keep:1, after:120}));
+    else if (b.t === 'pihak') {
+      const W = [420, 1500, 260, PK_W - 2180], rows = [];
+      pkPihakRows(d).forEach(([n, nama, kerja, alamat, sebut, hl]) => {
+        const o = hl ? {mark:1} : {};
+        [['Nama', nama || PK_DOTS], ['Pekerjaan', hl ? (kerja || PK_DOTS) : kerja], ['Alamat', hl ? (alamat || PK_DOTS) : alamat]].forEach(([k, v], i) => rows.push(
+          cell(W[0], p(i ? '' : r(String(n), {b:1, color:PK_BLUE}), {after:40, jc:'left'})) + cell(W[1], p(r(k, {b:1, ...o}), {after:40, jc:'left'})) + cell(W[2], p(r(':', o), {after:40, jc:'left'})) + cell(W[3], p(r(v, o), {after:40, jc:'left'}))));
+        rows.push(cell(W[0], p('', {after:0})) + cell(W[1] + W[2] + W[3], p(r('Dalam hal ini bertindak atas nama diri pribadi yang selanjutnya disebut ', {i:1}) + r(sebut, {i:1, b:1}), {after:160, jc:'left'}), 3));
+      });
+      out.push(tbl(W, rows), p('', {after:60}));
+    } else if (b.t === 'rek') {
+      out.push(p(r(b.n + '.', {b:1, color:PK_BLUE}) + r('\t') + r('Pembayaran Honorarium dilakukan secara transfer ke rekening:', {mark:1}), {left:360, hang:360, after:40}));
+      pkRekRows(d).forEach(([h, k, v]) => out.push(p(r(h + '.', {b:1, color:PK_BLUE, mark:1}) + r(' ' + k + '\t: ' + (v && String(v).trim() ? v : PK_DOTS), {mark:1}), {left:360, tabs:[3260], after:40, jc:'left'})));
+      out.push(p('', {after:40}));
+    } else if (b.t === 'sig') {
+      const half = Math.floor(PK_W / 2), c = (inner) => cell(half, inner);
+      out.push(tbl([half, PK_W - half], [
+        c(p(r('Pihak Pertama', {b:1}), {jc:'center', after:60})) + c(p(r('Pihak Kedua', {b:1}), {jc:'center', after:60})),
+        c(p(PKX.img('rIdTtd', 2, 34, 24.8), {jc:'center', after:60})) + c(p('', {after:60})),
+        c(p(r(PK_P1.nama, {b:1, u:1}), {jc:'center'})) + c(p(r(d.nama || 'Nama Narasumber', {b:1, u:1}), {jc:'center'}))]));
+    }
+  });
+  return out.join('');
+}
+async function pkDocx(d) {
+  const muat = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  await Promise.all([muat('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'), muat('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js')]); await document.fonts.ready;
+  const cov = $('#pkPages .pkcov'); await Promise.all([...cov.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const cv = await html2canvas(cov, {scale:2, useCORS:true, backgroundColor:'#2F6BFF', width:794, height:1123, windowWidth:1400});
+  const coverPng = await new Promise(r => cv.toBlob(r, 'image/png')), ttd = await fetch(PK_TTD).then(r => r.blob());
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  const sect1 = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
+  const sect2 = '<w:sectPr><w:footerReference w:type="default" r:id="rIdFoot"/><w:type w:val="nextPage"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1418" w:bottom="1134" w:left="1418" w:header="567" w:footer="510" w:gutter="0"/><w:pgNumType w:start="2"/></w:sectPr>';
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>`
+    + `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="left"/>${sect1}</w:pPr>${PKX.img('rIdCover', 1, 209.5, 296)}</w:p>`
+    + pkDocxBody(pkBlocks(d), d) + sect2 + '</w:body></w:document>';
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Poppins" w:hAnsi="Poppins" w:eastAsia="Poppins" w:cs="Poppins"/><w:color w:val="1F2A3D"/><w:sz w:val="19"/><w:szCs w:val="19"/><w:lang w:val="id-ID"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="336" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+  const foot = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${NS}><w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="0"/></w:pPr>${PKX.r('Perjanjian Kerja Sama · ' + d.nomor + '   ', {color:'8795AF', sz:14})}<w:r><w:rPr><w:color w:val="8795AF"/><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:color w:val="8795AF"/><w:sz w:val="14"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:color w:val="8795AF"/><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:color w:val="8795AF"/><w:sz w:val="14"/></w:rPr><w:t>2</w:t></w:r><w:r><w:rPr><w:color w:val="8795AF"/><w:sz w:val="14"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
+  const z = new window.JSZip();
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
+  z.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${PKX.x('Perjanjian Kerja Sama ' + d.nomor + ' ' + d.nama)}</dc:title><dc:creator>Pakarify</dc:creator></cp:coreProperties>`);
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdFoot" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rIdCover" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cover.png"/><Relationship Id="rIdTtd" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/ttd.png"/></Relationships>');
+  z.file('word/document.xml', doc); z.file('word/styles.xml', styles); z.file('word/footer1.xml', foot);
+  z.file('word/media/cover.png', coverPng); z.file('word/media/ttd.png', ttd);
+  return z.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+const pkFileName = (d, ext) => `PKS ${d.nomor.replace(/\//g, '-')} ${d.nama}`.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() + '.' + ext;
+function pkCek(d) {
+  if (!d) return false;
+  if (!d.nama.trim()) { toast('Isi nama narasumber dulu', 'err'); return false; }
+  if (!d.fee) { toast('Isi fee narasumber dulu', 'err'); return false; }
+  return true;
+}
+async function pkWord(upload) {
+  const d = PK.cur; if (!pkCek(d)) return;
+  const b = $(upload ? '#pkDrive' : '#pkWord'); b.disabled = true; toast('Menyiapkan file Word PKS…', 'info');
+  try {
+    const blob = await pkDocx(d), name = pkFileName(d, 'docx');
+    if (upload) { const id = $('#pkDb').value; await uploadDoc(id, 'PKS', new File([blob], name, {type:blob.type})); renderPks(); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('File Word PKS diunduh'); }
+  } catch (er) { toast('Gagal membuat file Word: ' + (er.message || er), 'err'); }
+  finally { b.disabled = false; }
 }
 function pkCover(d) {
   return `<div class="tpage tcover pkcov"><span class="ln"></span><span class="dia a"></span><span class="dia b"></span>
@@ -7735,7 +7859,7 @@ function pkFill(c, d) {
   $('#pkDb').innerHTML = '<option value="">— Pilih narasumber —</option>' + db.map(x => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.nama)}${x.pks ? ' · sudah ada PKS' : ''}</option>`).join('');
   const n = db.find(x => x.id === sel), miss = [];
   if (!d.nama) miss.push('nama narasumber'); if (!d.fee) miss.push('fee');
-  $('#pkSt').innerHTML = (miss.length ? `<span class="tbad">Lengkapi ${miss.join(' & ')}.</span> ` : '') + (n ? `Simpan ke Drive akan masuk ke folder <b>${esc(n.nama)}</b> dan mengisi kolom Link PKS${n.pks ? ' (menggantikan link lama)' : ''}.` : 'Narasumber ini belum ketemu di Database Narasumber. Pilih manual kalau namanya beda, atau cukup Unduh PDF.');
+  $('#pkSt').innerHTML = (miss.length ? `<span class="tbad">Lengkapi ${miss.join(' & ')}.</span> ` : '') + (n ? `Simpan ke Drive memasukkan file Word PKS ke folder <b>${esc(n.nama)}</b> dan mengisi kolom Link PKS${n.pks ? ' (menggantikan link lama)' : ''}.` : 'Narasumber ini belum ketemu di Database Narasumber. Pilih manual kalau namanya beda, atau cukup Unduh PDF.');
 }
 function renderPks() {
   const host = $('#pkPages'); if (!host || $('#v-sertnara').hidden) return;
@@ -7749,7 +7873,7 @@ function renderPks() {
   const newPage = () => { pg++; const p = document.createElement('div'); p.className = 'tpage pkpg'; p.innerHTML = `<div class="pkbody"></div><div class="pkfoot2"><span>Perjanjian Kerja Sama · ${esc(d.nomor)}</span><span>${pg}</span></div>`; host.appendChild(p); body = p.firstChild; };
   newPage();
   pkBlocks(d).forEach(b => {
-    const el = document.createElement('div'); el.className = 'tblk'; if (b.keep) el.dataset.keep = 1; el.innerHTML = b.h; body.appendChild(el);
+    const el = document.createElement('div'); el.className = 'tblk'; if (b.keep) el.dataset.keep = 1; el.innerHTML = pkHtml(b, d); body.appendChild(el);
     if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
       const mv = [el]; let prev = el.previousElementSibling;
       while (prev && prev.dataset.keep && body.children.length > mv.length + 1) { mv.unshift(prev); prev = prev.previousElementSibling; }
@@ -7760,12 +7884,11 @@ function renderPks() {
 function snTabUi() {
   const pks = SN.tab === 'pks';
   $$('#snTabs [data-snt]').forEach(b => b.setAttribute('aria-selected', b.dataset.snt === SN.tab));
-  $('#snPanSert').hidden = pks; $('#snPanPks').hidden = !pks; $('#pkDrive').hidden = !pks;
+  $('#snPanSert').hidden = pks; $('#snPanPks').hidden = !pks; $('#pkDrive').hidden = !pks; $('#pkWord').hidden = !pks;
+  $('#snPdf').classList.toggle('pri', !pks); $('#snPdf').classList.toggle('sec', pks);
 }
 async function pkMakePdf() {
-  const d = PK.cur; if (!d) return null;
-  if (!d.nama.trim()) { toast('Isi nama narasumber dulu', 'err'); return null; }
-  if (!d.fee) { toast('Isi fee narasumber dulu', 'err'); return null; }
+  const d = PK.cur; if (!pkCek(d)) return null;
   const muat = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   await Promise.all([muat('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), muat('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]); await document.fonts.ready;
   await Promise.all($$('#pkPages img').map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
@@ -7776,7 +7899,7 @@ async function pkMakePdf() {
     if (i) pdf.addPage('a4', 'portrait'); pdf.addImage(cv.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297); snLapisTulis(pdf, lap);
   }
   pdf.setProperties({title:`Perjanjian Kerja Sama ${d.nomor} ${d.nama}`, author:'Pakarify'});
-  return {pdf, name:`PKS ${d.nomor.replace(/\//g, '-')} ${d.nama}`.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() + '.pdf'};
+  return {pdf, name:pkFileName(d, 'pdf')};
 }
 async function pkPdf() {
   const b = $('#snPdf'); b.disabled = true; toast('Menyiapkan PDF PKS…', 'info');
@@ -7788,12 +7911,10 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('#snTabs [data-snt]');
   if (t) { SN.tab = t.dataset.snt; store.set('pkt-sn-tab', SN.tab); renderSertNara(); return; }
   if (e.target.closest('#pkReset')) { store.set('pkt-pks-' + SN.cid, null); renderPks(); toast('PKS diisi ulang dari data kelas'); return; }
+  if (e.target.closest('#pkWord')) return pkWord(false);
   if (!e.target.closest('#pkDrive')) return;
-  const id = $('#pkDb').value; if (!id) return toast('Pilih narasumbernya dulu di "Narasumber di Database"', 'err');
-  const b = $('#pkDrive'); b.disabled = true; toast('Menyiapkan PDF PKS…', 'info');
-  try { const r = await pkMakePdf(); if (r) await uploadDoc(id, 'PKS', new File([r.pdf.output('blob')], r.name, {type:'application/pdf'})); renderPks(); }
-  catch (er) { toast('Gagal: ' + (er.message || er), 'err'); }
-  finally { b.disabled = false; }
+  if (!$('#pkDb').value) return toast('Pilih narasumbernya dulu di "Narasumber di Database"', 'err');
+  pkWord(true);
 });
 const pkVal = el => el.type === 'checkbox' ? el.checked : (/^(fee|bonus)$/.test(el.dataset.pk) ? String(pkNum(el.value)) : el.value);
 document.addEventListener('input', e => {
