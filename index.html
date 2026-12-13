@@ -1601,7 +1601,7 @@ tr.kd-use td{padding-top:0;border-top:0}
       <p class="pkthint">Unduh untuk dikirim langsung, atau salin link Drive. Pastikan file di Drive sudah dibagikan (siapa saja yang memiliki link dapat melihat).</p>
       <div id="pktDocs" class="pktdocs"></div>
       <h3 class="pktsec">Form feedback narasumber</h3>
-      <p class="pkthint">Form singkat (±2 menit) khusus narasumber: koordinasi, persiapan, dukungan teknis, dan kesediaan kolaborasi Offline Workshop. Link-nya otomatis ikut di chat "7 · Terima kasih".</p>
+      <p class="pkthint">Satu form singkat (±2 menit) untuk semua narasumber: koordinasi, persiapan, dukungan teknis, dan kesediaan kolaborasi Offline Workshop. Narasumber menulis sendiri kelas yang dibawakan. Link-nya otomatis ikut di chat "7 · Terima kasih".</p>
       <div id="pktForm"></div>
       <h3 class="pktsec">Template chat narasumber</h3>
       <p class="pkthint">Teks terisi otomatis dari data kelas dan bisa diedit sebelum disalin. Centang kalau sudah dikirim.</p>
@@ -8077,13 +8077,14 @@ function renderPaket() {
       <div class="pkta"><button class="btn pri sm" data-pktsalin="${t.id}">Salin teks</button>${wa ? `<a class="btn sec sm" target="_blank" rel="noopener" data-pktwa="${t.id}" href="https://wa.me/${wa}?text=${encodeURIComponent(teks)}">Buka WhatsApp</a>` : ''}</div></div>`; }).join('');
 }
 /* ----- Form feedback narasumber (Google Form otomatis, data: Ops Aset Kelas ID "narsum:<id>") ----- */
-const pktFormRow = c => (S.opsAset || []).find(r => r.kelas === 'narsum:' + c.id && r.jenis === 'narsum' && r.link);
+// satu form untuk semua narasumber (Kelas ID "narsum:*"); narasumber menulis sendiri kelas yang dibawakan
+const pktFormRow = () => (S.opsAset || []).find(r => r.kelas === 'narsum:*' && r.jenis === 'narsum' && r.link);
 function pktFormRender(c) {
   const host = $('#pktForm'); if (!host) return;
   const r = pktFormRow(c), fid = r && /^form:/.test(r.catatan || '') ? r.catatan.slice(5) : '';
-  host.innerHTML = r ? `<div class="card pktdoc"><div><h3>✅ Form feedback narasumber siap</h3><p><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></p></div>
+  host.innerHTML = r ? `<div class="card pktdoc"><div><h3>✅ Form feedback narasumber siap (satu link untuk semua kelas)</h3><p><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></p></div>
       <div class="pktfiles"><button class="btn pri sm" data-pktf="salin">Salin link</button><a class="btn sec sm" href="${esc(r.link)}" target="_blank" rel="noopener">Buka form</a>${fid ? `<a class="btn sec sm" href="https://docs.google.com/forms/d/${esc(fid)}/edit" target="_blank" rel="noopener">Edit</a>` : ''}<button class="btn sec sm" data-pktf="respon">Lihat jawaban</button><button class="btn ghost sm" data-pktf="hapus">Hapus</button></div></div>`
-    : `<div class="card pktdoc"><div><h3>Belum ada form untuk kelas ini</h3><p>Dibuat dari template "Feedback Narasumber" (bisa diubah di LMS → Pengaturan → Template Google Form), disimpan di Drive Pakarify.</p></div><div class="pktfiles"><button class="btn pri sm" data-pktf="buat">⚡ Buat form otomatis</button></div></div>`;
+    : `<div class="card pktdoc"><div><h3>Belum ada form feedback narasumber</h3><p>Dibuat dari template "Feedback Narasumber" (bisa diubah di LMS → Pengaturan → Template Google Form), disimpan di Drive Pakarify.</p></div><div class="pktfiles"><button class="btn pri sm" data-pktf="buat">⚡ Buat form otomatis</button></div></div>`;
 }
 async function pktFormAksi(a) {
   const c = S.classes.find(x => x.id === SN.cid); if (!c) return;
@@ -8094,15 +8095,15 @@ async function pktFormAksi(a) {
     toast('Membuat Google Form…', 'info');
     try {
       const j = await lmsCall('adm_forms_buat', {id:c.id, jenis:'narsum'});
-      let row = (S.opsAset || []).find(x => x.kelas === 'narsum:' + c.id && x.jenis === 'narsum');
-      if (!row) { row = {id:uid('a'), kelas:'narsum:' + c.id, jenis:'narsum', dibuat:new Date().toISOString()}; S.opsAset.push(row); }
+      let row = (S.opsAset || []).find(x => x.kelas === 'narsum:*' && x.jenis === 'narsum');
+      if (!row) { row = {id:uid('a'), kelas:'narsum:*', jenis:'narsum', dibuat:new Date().toISOString()}; S.opsAset.push(row); }
       Object.assign(row, {link:j.link, status:'Ada', label:'Feedback Narasumber', catatan:'form:' + j.formId});
       renderPaket(); toast('Form feedback narasumber dibuat · link masuk ke chat "Terima kasih"');
     } catch (e) { toast(e.message, 'err'); }
     return;
   }
   if (a === 'hapus') {
-    if (!confirm(`Hapus form feedback narasumber untuk ${c.judul}? File dipindah ke Sampah Drive (bisa dipulihkan 30 hari).`)) return;
+    if (!confirm('Hapus form feedback narasumber (dipakai semua kelas)? File dipindah ke Sampah Drive (bisa dipulihkan 30 hari).')) return;
     try { await lmsCall('adm_forms_hapus', {id:c.id, jenis:'narsum'}); Object.assign(r, {link:'', status:'Belum ada', catatan:''}); renderPaket(); toast('Form dihapus', 'info'); } catch (e) { toast(e.message, 'err'); }
     return;
   }
@@ -8110,7 +8111,7 @@ async function pktFormAksi(a) {
     try {
       const j = await lmsCall('adm_forms_respon', {id:c.id, jenis:'narsum'});
       const list = j.respon || [];
-      openModal(`<div class="mh"><div><h3>Jawaban feedback narasumber</h3><p>${esc(c.judul)} · ${list.length} jawaban</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+      openModal(`<div class="mh"><div><h3>Jawaban feedback narasumber</h3><p>Semua kelas · ${list.length} jawaban</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
         <div class="mb">${list.length ? list.map(x => `<div class="card" style="padding:12px 14px;margin-bottom:8px"><small class="muted">${esc(x.waktu)}</small>${x.jawab.map(([t, v]) => `<div style="margin-top:6px;font-size:13px"><b>${esc(t)}</b><br>${esc(v) || '<span class="muted">—</span>'}</div>`).join('')}</div>`).join('') : '<p class="muted">Belum ada jawaban.</p>'}</div>`);
     } catch (e) { toast(e.message, 'err'); }
   }
