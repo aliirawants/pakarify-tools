@@ -41,42 +41,52 @@ const cprOf = c => S.cpr.filter(x => same(x.kelas, c.judul));
 const daftarOf = c => S.daftar.filter(d => d.kelasId === c.id || same(d.kelas, c.judul));
 const ok = (info, link) => ({ok:true, info, link});
 const no = info => ({ok:false, info});
+const warn = (info, link) => ({ok:false, warn:true, info, link});   // ada datanya, tapi belum benar-benar live/terverifikasi
+const isUrl = v => /^https?:\/\/\S+\.\S+/.test(String(v || '').trim());
+const daysAgo = v => { const d = typeof dOf === 'function' ? dOf(v) : null; return d ? dayDiff(today0(), d) : null; };
+const lmsOf = c => (typeof lmsSt === 'function' ? lmsSt(c.id) : '');
 function aset(k) {
   return c => {
     if (typeof asetVal !== 'function') return null;
     const v = asetVal(c.id, k);
-    if (v.state === 'ok') return ok(v.src === 'umum' ? 'Pakai link umum' : 'Link ada di Operasional', v.link);
     if (v.state === 'skip') return {na:true, info:'Ditandai "Tidak dipakai" di Operasional'};
-    return no('Belum diisi di Operasional');
+    if (v.state !== 'ok') return no('Belum diisi di Operasional');
+    if (!isUrl(v.link)) return warn(`Isi di Operasional bukan link yang valid ("${String(v.link).slice(0, 40)}")`);
+    if (k === 'feedback') return ok('Link rekap ada', v.link);
+    const st = lmsOf(c), src = v.src === 'umum' ? 'link umum' : 'link kelas';
+    if (!st) return warn(`Ada ${src}, tapi status LMS belum dicek (hubungkan LMS)`, v.link);
+    if (st !== 'Live') return warn(`Ada ${src}, tapi kelas masih ${st} di LMS: belum tampil ke peserta`, v.link);
+    return ok(`Tersedia · tampil di LMS (Live) · ${src}`, v.link);
   };
 }
 
 /* ---------- template bawaan (urut sesuai product flow) ----------
-   due: kapan harus beres, relatif ke fase Jadwal (gate H-28/H-21/H-7) */
+   Auto: ok = benar-benar tersedia/live · warn = ada tapi belum live/terverifikasi (⚠) · no = belum ada */
 const BASE = [
   // SEBELUM — Product
-  {k:'topik', f:'sebelum', l:'Topik kelas dipilih', r:'product', due:'reach', a:c => { const t = topikOf(c); return ok(t ? `Riset Topik: ${t.judul}${t.total ? ' · skor ' + t.total : ''}` : 'Sudah masuk Jadwal Kelas'); }},
-  {k:'narsum', f:'sebelum', l:'Narasumber ditentukan', r:'product', due:'reach', a:c => c.pembicara ? ok('Narasumber: ' + c.pembicara) : no('Kolom Pembicara di Jadwal Kelas masih kosong')},
-  {k:'reach', f:'sebelum', l:'Narasumber setuju (reachout)', r:'product', due:'reach', a:c => { const n = dbOf(c); if (!n) return no(c.pembicara ? 'Belum ada di Database Narasumber' : 'Narasumber belum ada'); return /setuju/i.test(n.reachout || '') ? ok(`${n.nama} · ${n.reachout}`) : no(`${n.nama} · ${n.reachout || 'belum dihubungi'}`); }},
-  {k:'tanggal', f:'sebelum', l:'Tanggal kelas fix', r:'product', due:'reach', a:c => { const d = startOf(c); if (!d) return no('Tanggal belum diisi'); return c.progress === 'Fix' ? ok(torTanggal(c)) : no(`${torTanggal(c)} · status masih ${c.progress || '-'}`); }},
-  {k:'tor', f:'sebelum', l:'TOR kelas dibuat', r:'product', due:'reach', a:c => (c.torData || c.tor || c.torUrl) ? ok(c.torData ? 'TOR tersimpan di tools' : 'Link TOR ada', c.torUrl || (/^https?:/.test(c.tor || '') ? c.tor : '')) : no('Buat di menu Product › TOR')},
+  {k:'topik', f:'sebelum', l:'Topik kelas dipilih', r:'product', due:'reach', a:c => { const t = topikOf(c); return t ? ok(`Riset Topik: ${t.judul}${t.total ? ' · skor ' + t.total : ''}${t.status ? ' · ' + t.status : ''}`) : warn('Ada di Jadwal Kelas, tapi tidak ditemukan di Riset Topik'); }},
+  {k:'narsum', f:'sebelum', l:'Narasumber ditentukan', r:'product', due:'reach', a:c => { if (!c.pembicara) return no('Kolom Pembicara di Jadwal Kelas masih kosong'); const n = dbOf(c); return n ? ok(`${n.nama}${n.jabatan ? ' · ' + n.jabatan : ''}`) : warn(`${c.pembicara} · belum ada di Database Narasumber`); }},
+  {k:'reach', f:'sebelum', l:'Narasumber setuju (reachout)', r:'product', due:'reach', a:c => { const n = dbOf(c); if (!n) return no(c.pembicara ? 'Belum ada di Database Narasumber' : 'Narasumber belum ada'); return /setuju/i.test(n.reachout || '') ? ok(`${n.nama} · Setuju`) : warn(`${n.nama} · status reachout: ${n.reachout || 'belum dihubungi'}`); }},
+  {k:'tanggal', f:'sebelum', l:'Tanggal kelas fix', r:'product', due:'reach', a:c => { const d = startOf(c); if (!d) return no('Tanggal belum diisi'); return c.progress === 'Fix' ? ok(torTanggal(c) + ' · Fix') : warn(`${torTanggal(c)} · status masih ${c.progress || '-'}`); }},
+  {k:'tor', f:'sebelum', l:'TOR kelas dibuat', r:'product', due:'reach', a:c => { const u = c.torUrl || (isUrl(c.tor) ? c.tor : ''); if (u) return ok('Dokumen TOR ada di Drive', u); return c.torData ? warn('TOR baru tersimpan di tools, belum ada link dokumen/PDF di kolom Link TOR') : no('Buat di menu Product › TOR'); }},
   {k:'tor_kirim', f:'sebelum', l:'TOR dikirim ke narasumber', r:'product', due:'reach'},
-  {k:'pks', f:'sebelum', l:'PKS narasumber dibuat', r:'product', due:'reach', a:c => { const n = dbOf(c); return n && n.pks ? ok('PKS tersimpan di Drive', n.pks) : no('Buat di Product › Dokumen Narasumber › PKS'); }},
+  {k:'pks', f:'sebelum', l:'PKS narasumber dibuat', r:'product', due:'reach', a:c => { const n = dbOf(c); if (!n) return no('Narasumber belum ada di Database Narasumber'); return isUrl(n.pks) ? ok('File PKS ada di Drive', n.pks) : no('Buat di Product › Dokumen Narasumber › PKS'); }},
   {k:'pks_kirim', f:'sebelum', l:'PKS dikirim & ditandatangani narasumber', r:'product', due:'mkt'},
-  {k:'finance', f:'sebelum', l:'Hitung finance & BEP kelas', r:'product', due:'reach', a:c => { const f = finOf(c); return f.length ? ok(`${f.length} skenario · BEP ${f[f.length - 1].bep || '-'} peserta`) : no('Belum ada skenario di Marketing › Finance'); }},
+  {k:'finance', f:'sebelum', l:'Hitung finance & BEP kelas', r:'product', due:'reach', a:c => { const f = finOf(c); if (!f.length) return no('Belum ada skenario di Marketing › Finance'); const l = f[f.length - 1]; return l.bep ? ok(`${f.length} skenario · BEP ${l.bep} peserta`) : warn('Skenario ada, tapi BEP belum terhitung'); }},
   // PERSIAPAN — Design, Marketing, Operasional
-  {k:'brief', f:'persiapan', l:'Brief halaman kelas / e-course', r:'product', due:'mkt', a:c => { const b = briefOf(c); return b.kelas || b.ecourse ? ok([b.kelas && 'Halaman kelas', b.ecourse && 'E-course'].filter(Boolean).join(' + ') + ' ✓') : no('Isi di menu Design'); }},
-  {k:'lp', f:'persiapan', l:'Halaman kelas tayang (link daftar aktif)', r:'lp', due:'mkt', a:c => { const lp = (briefOf(c).kelas || {}).lp || {}; return lp.url ? (lp.status === 'draft' ? no('Masih draft di WordPress') : ok('Tayang', lp.url)) : no('Belum dipublish dari Design › Halaman Kelas'); }},
-  {k:'hero', f:'persiapan', l:'Gambar hero / poster halaman kelas', r:'lp', due:'mkt', a:c => { const lp = (briefOf(c).kelas || {}).lp || {}; return lp.heroImg ? ok('Gambar hero ada', /^https?:/.test(lp.heroImg) ? lp.heroImg : '') : no('Gambar hero belum dipasang'); }},
+  {k:'brief', f:'persiapan', l:'Brief halaman kelas / e-course', r:'product', due:'mkt', a:c => { const b = briefOf(c); return b.kelas ? ok('Brief halaman kelas tersimpan' + (b.ecourse ? ' + e-course' : '')) : b.ecourse ? warn('Baru brief e-course, brief halaman kelas belum ada') : no('Isi di menu Design'); }},
+  {k:'lp', f:'persiapan', l:'Halaman kelas tayang (link daftar aktif)', r:'lp', due:'mkt', a:c => { const lp = (briefOf(c).kelas || {}).lp || {}; if (!lp.url) return no('Belum dipublish dari Design › Halaman Kelas'); return lp.status === 'publish' ? ok('Tayang (published) di WordPress', lp.url) : warn(`Status WordPress: ${lp.status || 'tidak diketahui'}, belum tayang untuk publik`, lp.url); }},
+  {k:'hero', f:'persiapan', l:'Gambar hero / poster halaman kelas', r:'lp', due:'mkt', a:c => { const lp = (briefOf(c).kelas || {}).lp || {}; if (!lp.heroImg) return no('Gambar hero belum dipasang'); return lp.status === 'publish' ? ok('Terpasang di halaman yang tayang', isUrl(lp.heroImg) ? lp.heroImg : '') : warn('Gambar ada, tapi halaman kelas belum tayang'); }},
   {k:'ig_strategi', f:'persiapan', l:'Strategi konten Instagram', r:'medsos', due:'mkt', a:c => typeof strat !== 'function' ? null : igStrat(c) ? ok('Strategi IG tersimpan') : no('Mulai di Design › Instagram')},
-  {k:'ig_konten', f:'persiapan', l:`Konten IG minimal ${IG_MIN.car} carousel + ${IG_MIN.reels} reels siap`, r:'medsos', due:'h14', a:c => {
+  {k:'ig_konten', f:'persiapan', l:`Konten IG minimal ${IG_MIN.car} carousel + ${IG_MIN.reels} reels terjadwal`, r:'medsos', due:'h14', a:c => {
     if (typeof postsOf !== 'function') return null;
-    const siap = igPosts(c).filter(p => /siap posting|terjadwal/i.test(p.status || '')), car = siap.filter(p => p.jenis !== 'Reels').length, rl = siap.filter(p => p.jenis === 'Reels').length;
-    const t = `Carousel ${car}/${IG_MIN.car} · Reels ${rl}/${IG_MIN.reels} · ${siap.filter(p => p.status === 'Terjadwal').length} terjadwal`;
-    return car >= IG_MIN.car && rl >= IG_MIN.reels ? ok(t) : no(t); }},
-  {k:'ig_poster', f:'persiapan', l:'Poster kelas + CTA (IG) siap', r:'medsos', due:'mkt', a:c => { if (typeof postRow !== 'function') return null; const p = postRow(c.id, 'c12'); return p && /siap posting|terjadwal/i.test(p.status || '') ? ok(p.status) : no(p ? 'Status: ' + p.status : 'Belum dibuat (katalog c12)'); }},
-  {k:'iklan', f:'persiapan', l:'Iklan Meta jalan & CPR dipantau', r:'marketing', due:'mkt', a:c => { const r = cprOf(c).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)))[0]; return r ? ok(`Update ${fmtD(r.tanggal)} · CPR ${r.last ? 'Rp' + Math.round(r.last).toLocaleString('id-ID') : '-'}`) : no('Belum ada log di Marketing › CPR'); }},
-  {k:'pendaftar', f:'persiapan', l:'Pendaftar masuk & tercatat', r:'marketing', due:'prep', a:c => { const d = daftarOf(c), lunas = d.filter(x => /sudah|lunas|paid/i.test(x.status || '')).length; return d.length ? ok(`${d.length} pendaftar · ${lunas} sudah bayar`) : no('Belum ada data di Marketing › Pendaftar'); }},
+    const P = igPosts(c), jd = P.filter(p => p.status === 'Terjadwal'), car = jd.filter(p => p.jenis !== 'Reels').length, rl = jd.filter(p => p.jenis === 'Reels').length, siap = P.filter(p => p.status === 'Siap posting').length;
+    const t = `Terjadwal: carousel ${car}/${IG_MIN.car} · reels ${rl}/${IG_MIN.reels}${siap ? ` · ${siap} siap tapi belum dijadwalkan` : ''}`;
+    if (car >= IG_MIN.car && rl >= IG_MIN.reels) return ok(t);
+    return car + rl + siap ? warn(t) : no('Belum ada konten siap'); }},
+  {k:'ig_poster', f:'persiapan', l:'Poster kelas + CTA (IG) terjadwal', r:'medsos', due:'mkt', a:c => { if (typeof postRow !== 'function') return null; const p = postRow(c.id, 'c12'); if (!p) return no('Belum dibuat (katalog c12)'); return p.status === 'Terjadwal' ? ok('Terjadwal' + (p.tanggal ? ' ' + fmtD(p.tanggal) : '')) : warn('Status: ' + p.status + ' · belum dijadwalkan posting'); }},
+  {k:'iklan', f:'persiapan', l:'Iklan Meta jalan & CPR dipantau', r:'marketing', due:'mkt', a:c => { const r = cprOf(c).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)))[0]; if (!r) return no('Belum ada log di Marketing › CPR'); const ag = daysAgo(r.tanggal), t = `Update ${fmtD(r.tanggal)} · CPR ${r.last ? 'Rp' + Math.round(r.last).toLocaleString('id-ID') : '-'}`; return ag != null && ag > 3 ? warn(`${t} · sudah ${ag} hari tidak diupdate`) : ok(t); }},
+  {k:'pendaftar', f:'persiapan', l:'Pendaftar masuk & sudah bayar', r:'marketing', due:'prep', a:c => { const d = daftarOf(c), lunas = d.filter(x => /sudah|lunas|paid/i.test(x.status || '')).length; if (!d.length) return no('Belum ada data di Marketing › Pendaftar'); return lunas ? ok(`${d.length} pendaftar · ${lunas} sudah bayar`) : warn(`${d.length} pendaftar · belum ada yang bayar`); }},
   {k:'grup', f:'persiapan', l:'Link Grup WhatsApp kelas', r:'product', due:'mkt', a:aset('grup')},
   {k:'zoom', f:'persiapan', l:'Link Zoom kelas', r:'product', due:'prep', a:aset('zoom')},
   {k:'materi', f:'persiapan', l:'Materi narasumber diterima', r:'product', due:'prepEnd', a:aset('materi')},
@@ -99,15 +109,15 @@ const BASE = [
   {k:'voucher', f:'setelah', l:'Voucher kelas berikutnya', r:'product', due:'after7', a:aset('voucher')},
   {k:'ecourse', f:'setelah', l:'Link e-course', r:'product', due:'after7', a:aset('ecourse')},
   {k:'bc_pasca', f:'setelah', l:'Broadcast benefit pasca kelas terkirim', r:'product', due:'after3'},
-  {k:'feedback', f:'setelah', l:'Rekap feedback peserta', r:'product', due:'after7', a:c => (c.feedback || c.feedbackUrl) ? ok('Feedback kelas ada', c.feedbackUrl || '') : aset('feedback')(c)},
-  {k:'review', f:'setelah', l:'Review kelas internal', r:'product', due:'after7', a:c => c.review ? ok(String(c.review).slice(0, 80)) : no('Isi Review Kelas di Jadwal Kelas')},
+  {k:'feedback', f:'setelah', l:'Rekap feedback peserta', r:'product', due:'after7', a:c => isUrl(c.feedbackUrl || c.feedback) ? ok('Link feedback kelas ada', c.feedbackUrl || c.feedback) : c.feedback ? warn('Kolom Feedback Kelas terisi tapi bukan link') : aset('feedback')(c)},
+  {k:'review', f:'setelah', l:'Review kelas internal', r:'product', due:'after7', a:c => c.review ? ok(String(c.review).slice(0, 90)) : no('Isi Review Kelas di Jadwal Kelas')},
   {k:'fee', f:'setelah', l:'Fee narasumber dibayar', r:'product', due:'after7'},
   {k:'sert', f:'setelah', l:'Sertifikat narasumber dikirim', r:'product', due:'after7'},
   {k:'laporan', f:'setelah', l:'Laporan finance aktual (laba/rugi)', r:'product', due:'after7'},
 ];
 
 /* ---------- state & penyimpanan ---------- */
-const CK = {cid:store.get('pkt-chk-cid', ''), arsipKelas:false, showArsip:{}};
+const CK = {cid:store.get('pkt-chk-cid', ''), fase:'', arsipKelas:false, showArsip:{}};
 const rowOf = cid => S.opsAset.find(r => r.kelas === 'chk:' + cid && r.jenis === 'Checklist Kelas');
 const tplRow = () => S.opsAset.find(r => r.kelas === 'chk:*' && r.jenis === 'Checklist Template');
 const tplData = () => Object.assign({extra:[], off:[]}, pj((tplRow() || {}).catatan, {}));
@@ -141,11 +151,11 @@ function items(c, d = dataOf(c.id)) {
     const na = !!(auto && auto.na), arsip = !!s.arsip || na;
     const done = !arsip && (!!s.m || !!(auto && auto.ok));
     const late = !done && !arsip && due && due < today0();
-    return {...x, s, auto, due, na, arsip, done, late, pic:s.pic || ROLE[x.r] || ROLE.product, isAuto:!!x.a && auto !== null};
+    return {...x, s, auto, due, na, arsip, done, late, warn:!done && !arsip && !!(auto && auto.warn), pic:s.pic || ROLE[x.r] || ROLE.product, isAuto:!!x.a && auto !== null};
   });
 }
-function stats(c, d) { const L = items(c, d).filter(x => !x.arsip); const done = L.filter(x => x.done).length; return {done, total:L.length, pct:L.length ? Math.round(done / L.length * 100) : 0, late:L.filter(x => x.late).length}; }
-const live = c => !/^(ide kelas|cancelled)$/i.test(c.progress || '');
+function stats(c, d) { const L = items(c, d).filter(x => !x.arsip); const done = L.filter(x => x.done).length; return {done, total:L.length, pct:L.length ? Math.round(done / L.length * 100) : 0, late:L.filter(x => x.late).length, warn:L.filter(x => x.warn).length}; }
+const live = c => /^fix$/i.test(String(c.progress || '').trim());   // hanya kelas berstatus Fix
 function chkClasses(withArsip) {
   const T = today0();
   return S.classes.filter(c => live(c) && (withArsip || !dataOf(c.id).arsip)).map(c => {
@@ -154,7 +164,7 @@ function chkClasses(withArsip) {
   }).sort((a, b) => { const g = x => !x.H ? 2 : x.past ? 1 : 0, ga = g(a), gb = g(b);
     return ga - gb || (ga === 0 ? a.H - b.H : ga === 1 ? b.H - a.H : 0); });
 }
-function upcoming() { return chkClasses(false).filter(x => x.H && !x.past && !/^done$/i.test(x.c.progress || '')); }
+function upcoming() { return chkClasses(false).filter(x => x.H && !x.past); }
 function hTxt(x) {
   if (!x.H) return 'Tanggal belum ada';
   if (x.run) return 'Sedang berjalan';
@@ -171,8 +181,8 @@ function reminderKelas(x) {
   const next = upcoming().filter(y => y.c.id !== c.id).slice(0, 3);
   const nm = typeof pName === 'function' ? pName : e => e;
   return `*⏰ Reminder Kelas Terdekat* · ${fmtL(today0())}\n\n` +
-    `📌 *${c.judul}*\n🗓 ${torTanggal(c)} · 19.00 WIB (${hTxt(x)})\n🎤 Narasumber: ${c.pembicara || 'belum ada'}\n✅ Checklist: ${st.done}/${st.total} (${st.pct}%)${st.late ? ` · 🔴 ${st.late} telat` : ''}\n\n` +
-    (by.size ? `*Yang belum beres:*\n` + [...by].map(([e, l]) => `*${nm(e)}*\n${l.map((i, n) => `${n + 1}. ${i.late ? '🔴 ' : ''}${i.l}${i.k === 'ig_konten' && i.auto ? ` (${i.auto.info})` : ''}${i.due ? ` · due ${fD(i.due)}` : ''}`).join('\n')}`).join('\n\n') : '*Semua checklist fase ini sudah beres* 🎉') +
+    `📌 *${c.judul}*\n🗓 ${torTanggal(c)} · 19.00 WIB (${hTxt(x)})\n🎤 Narasumber: ${c.pembicara || 'belum ada'}\n✅ Checklist: ${st.done}/${st.total} (${st.pct}%)${st.late ? ` · 🔴 ${st.late} telat` : ''}${st.warn ? ` · ⚠️ ${st.warn} belum live` : ''}\n\n` +
+    (by.size ? `*Yang belum beres:*\n` + [...by].map(([e, l]) => `*${nm(e)}*\n${l.map((i, n) => `${n + 1}. ${i.late ? '🔴 ' : i.warn ? '⚠️ ' : ''}${i.l}${i.warn || i.k === 'ig_konten' ? ` (${i.auto.info})` : ''}${i.due ? ` · due ${fD(i.due)}` : ''}`).join('\n')}`).join('\n\n') : '*Semua checklist fase ini sudah beres* 🎉') +
     (next.length ? `\n\n*Kelas berikutnya:* ${next.map(y => `${y.c.judul.replace(/^Masterclass\s*/i, '')} (${y.d === 0 ? 'hari ini' : 'H-' + y.d})`).join(' · ')}` : '') +
     `\n\nYuk dibereskan sesuai PIC-nya ya 🙏 Kalau sudah, kabari di grup biar dicentang di CORE HCE.`;
 }
@@ -180,9 +190,9 @@ function renderNext() {
   const host = $('#coreNext'); if (!host) return;
   if (CORE.team || !S.classes.length) { host.hidden = true; return; }
   const U = upcoming(); host.hidden = false;
-  if (!U.length) { host.innerHTML = `<div class="cn-l"><span class="cn-ic">📅</span><div><small>Kelas terdekat</small><b>Belum ada kelas terjadwal</b><p>Isi tanggal kelas Sementara/Fix di Jadwal Kelas.</p></div></div>`; return; }
+  if (!U.length) { host.innerHTML = `<div class="cn-l"><span class="cn-ic">📅</span><div><small>Kelas terdekat</small><b>Belum ada kelas terjadwal</b><p>Isi tanggal & ubah progress kelas ke Fix di Jadwal Kelas.</p></div></div>`; return; }
   const x = U[0], st = stats(x.c), hot = x.run || x.d <= 7;
-  host.innerHTML = `<div class="cn-l"><span class="cn-cd ${hot ? 'hot' : ''}">${x.run ? '<b>LIVE</b>' : `<b>${x.d}</b><i>hari lagi</i>`}</span><div><small>Kelas terdekat · ${esc(hTxt(x))}</small><b>${esc(x.c.judul)}</b><p>${esc(torTanggal(x.c))} · ${esc(x.c.pembicara || 'Narasumber belum ada')} · <span class="cn-pr"><i style="width:${st.pct}%"></i></span> ${st.done}/${st.total} checklist${st.late ? ` · <em>${st.late} telat</em>` : ''}</p></div></div>
+  host.innerHTML = `<div class="cn-l"><span class="cn-cd ${hot ? 'hot' : ''}">${x.run ? '<b>LIVE</b>' : `<b>${x.d}</b><i>hari lagi</i>`}</span><div><small>Kelas terdekat · ${esc(hTxt(x))}</small><b>${esc(x.c.judul)}</b><p>${esc(torTanggal(x.c))} · ${esc(x.c.pembicara || 'Narasumber belum ada')} · <span class="cn-pr"><i style="width:${st.pct}%"></i></span> ${st.done}/${st.total} checklist${st.late ? ` · <em>${st.late} telat</em>` : ''}${st.warn ? ` · <em style="color:var(--warn)">⚠ ${st.warn} belum live</em>` : ''}</p></div></div>
     <div class="cn-r">${U.slice(1, 4).map(y => `<button class="cn-chip" data-ck="go:${y.c.id}">${esc(y.c.judul.replace(/^Masterclass\s*/i, '').slice(0, 26))}<b>H-${y.d}</b></button>`).join('')}<button class="btn sec sm" data-ck="go:${x.c.id}">Lihat checklist</button><button class="btn pri sm" data-ck="rem:${x.c.id}">Salin reminder ke grup</button></div>`;
 }
 function openRemKelas(cid) {
@@ -194,38 +204,55 @@ function openRemKelas(cid) {
   $('#ckRemC').onclick = async () => { try { await navigator.clipboard.writeText($('#ckRemT').value); toast('Reminder disalin, tinggal tempel di grup WA'); } catch (_) { $('#ckRemT').select(); toast('Tekan Ctrl+C untuk menyalin', 'info'); } };
 }
 
-/* ---------- tampilan tab Checklist ---------- */
+/* ---------- tampilan tab Checklist: pilih kelas Fix → satu fase per layar ---------- */
+const curFase = x => !x || !x.H ? 'sebelum' : x.past ? 'setelah' : x.run || x.d <= 0 ? 'ongoing' : x.d <= 21 ? 'persiapan' : 'sebelum';
+const autoChip = i => {
+  if (!i.isAuto) return i.done ? `<span class="ck-st ok">✓ Dicentang manual</span>` : `<span class="ck-st man">Manual</span>`;
+  const lv = /^(lp|hero|ig_konten|ig_poster|grup|zoom|materi|modul|pretest|presensi|dokumentasi|youtube|benefit|qna|posttest|ebook|voucher|ecourse)$/.test(i.k);
+  if (i.auto.ok) return `<span class="ck-st ok">✓ ${lv ? 'Live' : 'Terverifikasi'}</span>`;
+  if (i.warn) return `<span class="ck-st warn">⚠ ${lv ? 'Belum live' : 'Perlu dicek'}</span>${i.s.m ? '<span class="ck-st ok" style="margin-top:4px">✓ Dicentang manual</span>' : ''}`;
+  return i.done ? `<span class="ck-st ok">✓ Dicentang manual</span>` : `<span class="ck-st no">✕ Belum ada</span>`;
+};
 function renderChk() {
   const host = $('#coreChkPane'); if (!host || host.hidden) return;
   const all = chkClasses(CK.arsipKelas);
-  if (!all.length) { host.innerHTML = `<div class="card empty"><h4>Belum ada kelas</h4><p>Checklist muncul otomatis untuk kelas Sementara/Fix di Jadwal Kelas.</p></div>`; return; }
-  if (!all.some(x => x.c.id === CK.cid)) CK.cid = (upcoming()[0] || all[0]).c.id;
-  const x = all.find(y => y.c.id === CK.cid), c = x.c, d = dataOf(c.id), L = items(c, d), st = stats(c, d), ph = phases(c);
+  if (!all.length) { host.innerHTML = `<div class="card empty" style="margin-top:14px"><h4>Belum ada kelas berstatus Fix</h4><p>Checklist hanya untuk kelas yang progress-nya <b>Fix</b> di Jadwal Kelas.</p></div>`; return; }
+  if (!all.some(x => x.c.id === CK.cid)) { CK.cid = (upcoming()[0] || all[0]).c.id; CK.fase = ''; }
+  const x = all.find(y => y.c.id === CK.cid), c = x.c, d = dataOf(c.id), L = items(c, d), st = stats(c, d), ph = phases(c), nowF = curFase(x);
+  if (!CK.fase) CK.fase = nowF;
+  // status LMS menentukan apakah link aset benar-benar tampil ke peserta
+  if (typeof LMSX !== 'undefined' && LMSX.pass && !LMSX.info[c.id] && !LMSX.busy[c.id]) lmsLoadKelas(c.id).then(() => renderChk());
+  const lms = lmsOf(c), lmsConn = typeof LMSX !== 'undefined' && !!LMSX.pass;
   const win = {sebelum:ph && `s/d ${fD(ph.reach[1])}`, persiapan:ph && `${fD(ph.mkt[0])} – ${fD(ph.prep[1])}`, ongoing:ph && torTanggal(c), setelah:ph && `s/d ${fD(addDays(ph.run[1], 7))}`};
-  const nowF = !x.H ? '' : x.past ? 'setelah' : x.run ? 'ongoing' : x.d <= 7 ? 'persiapan' : x.d <= 21 ? 'persiapan' : 'sebelum';
-  const row = i => `<li class="ck-it ${i.done ? 'done' : ''} ${i.late ? 'late' : ''}">
-      <button class="ck-box" data-ck="tog:${i.k}" ${i.auto && i.auto.ok ? 'disabled title="Tercentang otomatis dari data tools"' : 'title="Centang manual"'}>${i.done ? '✓' : ''}</button>
-      <div class="ck-tx"><b>${esc(i.l)}</b>${i.isAuto ? `<span class="ck-tag ${i.auto.ok ? 'ok' : ''}">${i.auto.ok ? 'auto ✓' : 'auto'}</span>` : ''}${i.own ? '<span class="ck-tag own">kelas ini</span>' : i.tpl ? '<span class="ck-tag own">template</span>' : ''}
-        ${i.auto && i.auto.info ? `<small>${esc(i.auto.info)}${i.auto.link ? ` · <a href="${esc(i.auto.link)}" target="_blank" rel="noopener">buka ↗</a>` : ''}</small>` : ''}
-        ${i.s.m && i.s.by ? `<small>Dicentang ${esc(pName(i.s.by))}${i.s.t ? ' · ' + fmtD(i.s.t) : ''}</small>` : ''}
-        ${i.s.note ? `<p class="ck-note">📝 ${esc(i.s.note)}</p>` : ''}
-        <span class="ck-meta">${avatar(i.pic)}${i.due ? `<span class="ck-due ${i.late ? 'late' : ''}">${i.late ? 'Telat · ' : 'Due '}${fD(i.due)}</span>` : ''}</span></div>
-      <div class="ck-act"><button class="icon-btn" data-ck="note:${i.k}" title="Catatan & PIC"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button><button class="icon-btn" data-ck="arc:${i.k}" title="Arsipkan (tidak dibutuhkan)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></button></div></li>`;
+  const fl = L.filter(i => i.f === CK.fase), act = fl.filter(i => !i.arsip), arc = fl.filter(i => i.arsip), fz = FASE.find(f => f.k === CK.fase);
+  const opt = (lbl, list) => list.length ? `<optgroup label="${lbl}">${list.map(y => `<option value="${y.c.id}" ${y.c.id === c.id ? 'selected' : ''}>${esc(y.c.judul.replace(/^Masterclass\s*/i, ''))} · ${esc(y.H ? torTanggal(y.c) : 'tanggal belum ada')}${dataOf(y.c.id).arsip ? ' · arsip' : ''}</option>`).join('')}</optgroup>` : '';
+  const row = i => `<tr class="${i.done ? 'done' : ''} ${i.late ? 'late' : ''} ${i.warn ? 'warn' : ''}">
+      <td><button class="ck-box" data-ck="tog:${i.k}" ${i.auto && i.auto.ok ? 'disabled title="Tercentang otomatis: sudah live/tersedia"' : 'title="Centang manual"'}>${i.done ? '✓' : ''}</button></td>
+      <td class="tk"><b>${esc(i.l)}</b>${i.isAuto ? '<span class="ck-tag ok">auto</span>' : ''}${i.own ? '<span class="ck-tag own">kelas ini</span>' : i.tpl ? '<span class="ck-tag own">template</span>' : ''}${i.s.m && i.s.by ? `<small>Dicentang ${esc(pName(i.s.by))}${i.s.t ? ' · ' + fmtD(i.s.t) : ''}</small>` : ''}</td>
+      <td>${autoChip(i)}</td>
+      <td class="ck-inf">${i.auto && i.auto.info ? esc(i.auto.info) : '<span class="muted">—</span>'}${i.auto && i.auto.link ? ` <a href="${esc(i.auto.link)}" target="_blank" rel="noopener">buka ↗</a>` : ''}</td>
+      <td>${avatar(i.pic)}</td>
+      <td><span class="due ${i.late ? 'late' : ''}">${fD(i.due)}${i.late ? '<em>LATE</em>' : ''}</span></td>
+      <td class="ck-nt">${i.s.note ? esc(i.s.note) : '<span class="muted">—</span>'}</td>
+      <td><div class="acts"><button class="btn ghost xs" data-ck="note:${i.k}">Catatan</button><button class="btn ghost xs" data-ck="arc:${i.k}">Arsip</button></div></td></tr>`;
   host.innerHTML = `
-    <div class="ck-strip">${all.map(y => { const s = stats(y.c); return `<button class="ck-cls ${y.c.id === CK.cid ? 'on' : ''} ${y.past ? 'past' : ''}" data-ck="sel:${y.c.id}"><small>${esc(hTxt(y))}${dataOf(y.c.id).arsip ? ' · arsip' : ''}</small><b>${esc(y.c.judul.replace(/^Masterclass\s*/i, ''))}</b><span class="cn-pr"><i style="width:${s.pct}%"></i></span><em>${s.done}/${s.total}${s.late ? ` · ${s.late} telat` : ''}</em></button>`; }).join('')}</div>
-    <div class="ck-tools"><label class="ck-sw"><input type="checkbox" data-ck="arsipkelas" ${CK.arsipKelas ? 'checked' : ''}> Tampilkan kelas yang diarsipkan</label><button class="btn ghost sm" data-ck="tpl">Kelola template</button></div>
     <div class="card ck-head">
-      <div><small>${esc(c.progress || '')} · ${esc(hTxt(x))}</small><h3>${esc(c.judul)}</h3><p>${esc(torTanggal(c))} · 🎤 ${esc(c.pembicara || 'Narasumber belum ada')}${c.pic ? ' · PIC ' + esc(c.pic) : ''}</p>
-        <div class="ck-bar"><i style="width:${st.pct}%"></i></div><p class="muted" style="font-size:12px;margin-top:4px">${st.done}/${st.total} selesai (${st.pct}%)${st.late ? ` · <b style="color:var(--bad)">${st.late} telat</b>` : ''} · item <b>auto</b> tercentang sendiri dari data tools</p></div>
-      <div class="ck-hb"><button class="btn sec sm" data-ck="cnote">📝 Catatan kelas</button><button class="btn sec sm" data-ck="karc">${d.arsip ? 'Buka arsip' : '🗄 Arsipkan checklist'}</button><button class="btn pri sm" data-ck="rem:${c.id}">Salin reminder ke grup</button></div>
+      <div class="ck-pick"><label for="ckSel">Kelas (status Fix)</label><select id="ckSel" class="sel">${opt('Akan datang / berjalan', all.filter(y => y.H && !y.past))}${opt('Sudah lewat', all.filter(y => y.past))}${opt('Tanggal belum ada', all.filter(y => !y.H))}</select></div>
+      <div class="ck-sum"><span class="cn-cd ${x.run || (x.d != null && x.d <= 7 && !x.past) ? 'hot' : ''}">${x.run ? '<b>LIVE</b>' : x.past ? '<b>✓</b><i>selesai</i>' : x.d != null ? `<b>${x.d}</b><i>hari lagi</i>` : '<b>?</b>'}</span>
+        <div><b>${esc(c.judul)}</b><p>${esc(torTanggal(c))} · 🎤 ${esc(c.pembicara || 'Narasumber belum ada')} · ${esc(hTxt(x))}</p>
+          <div class="ck-bar"><i style="width:${st.pct}%"></i></div><p class="muted" style="font-size:12px;margin-top:4px">${st.done}/${st.total} selesai (${st.pct}%)${st.late ? ` · <b style="color:var(--bad)">${st.late} telat</b>` : ''}${st.warn ? ` · <b style="color:var(--warn)">⚠ ${st.warn} perlu dicek / belum live</b>` : ''}</p></div></div>
+      <div class="ck-hb"><button class="btn sec sm" data-ck="cnote">Catatan kelas</button><button class="btn sec sm" data-ck="karc">${d.arsip ? 'Buka arsip' : 'Arsipkan'}</button><button class="btn ghost sm" data-ck="tpl">Template</button><button class="btn pri sm" data-ck="rem:${c.id}">Salin reminder ke grup</button></div>
       ${d.note ? `<div class="ck-cn">📝 ${esc(d.note)}</div>` : ''}
+      ${!lmsConn ? `<div class="ck-lms">⚠ Status LMS belum dicek, jadi link Operasional belum bisa dipastikan tampil ke peserta. <button class="btn soft xs" data-ck="lms">Hubungkan LMS</button></div>` : lms && lms !== 'Live' ? `<div class="ck-lms">⚠ Kelas ini masih <b>${esc(lms)}</b> di LMS: link Operasional belum tampil ke peserta.</div>` : ''}
     </div>
-    <div class="ck-grid">${FASE.map(f => { const fl = L.filter(i => i.f === f.k), act = fl.filter(i => !i.arsip), arc = fl.filter(i => i.arsip), dn = act.filter(i => i.done).length;
-      return `<section class="card ck-col ${nowF === f.k ? 'now' : ''}"><header><span>${f.ic}</span><div><h4>${f.l}${nowF === f.k ? ' <em>sekarang</em>' : ''}</h4><small>${f.sub}${win[f.k] ? ' · ' + esc(win[f.k]) : ''}</small></div><b>${dn}/${act.length}</b></header>
-        <ul>${act.map(row).join('') || '<li class="muted" style="font-size:12.5px;padding:8px">Tidak ada item.</li>'}</ul>
-        <button class="btn soft sm ck-add" data-ck="add:${f.k}">+ Tambah item</button>
-        ${arc.length ? `<details class="ck-arc" ${CK.showArsip[f.k] ? 'open' : ''} data-ckf="${f.k}"><summary>Diarsipkan (${arc.length})</summary>${arc.map(i => `<div class="ck-ar"><span>${esc(i.l)}${i.na ? ' · <small>tidak dipakai di Operasional</small>' : ''}</span>${i.na ? '' : `<button class="btn ghost xs" data-ck="unarc:${i.k}">Pulihkan</button>`}</div>`).join('')}</details>` : ''}
-      </section>`; }).join('')}</div>`;
+    <div class="ck-bar2">
+      <div class="seg ck-fase">${FASE.map(f => { const fa = L.filter(i => i.f === f.k && !i.arsip), dn = fa.filter(i => i.done).length, w = fa.filter(i => i.warn).length; return `<button data-ck="fase:${f.k}" aria-pressed="${CK.fase === f.k}" class="${nowF === f.k ? 'now' : ''}">${f.ic} ${f.l}<b>${dn}/${fa.length}</b>${w ? `<i class="w">⚠${w}</i>` : ''}${nowF === f.k ? '<span class="nowdot">sekarang</span>' : ''}</button>`; }).join('')}</div>
+      <label class="ck-sw"><input type="checkbox" data-ck="arsipkelas" ${CK.arsipKelas ? 'checked' : ''}> Tampilkan kelas diarsipkan</label>
+    </div>
+    <div class="ck-fh"><div><b>${fz.ic} ${fz.l}</b> · ${fz.sub}${win[CK.fase] ? ` · <span class="muted">${esc(win[CK.fase])}</span>` : ''}</div><button class="btn soft sm" data-ck="add:${CK.fase}">+ Tambah item</button></div>
+    <div class="card coretbl"><div class="xscroll"><table class="ct ck-t"><thead><tr><th></th><th>Item</th><th>Status</th><th>Detail / bukti</th><th>PIC</th><th>Due date</th><th>Catatan</th><th>Aksi</th></tr></thead>
+      <tbody>${act.map(row).join('') || '<tr><td colspan="8"><div class="empty"><h4>Tidak ada item</h4></div></td></tr>'}</tbody></table></div></div>
+    ${arc.length ? `<details class="ck-arc" ${CK.showArsip[CK.fase] ? 'open' : ''} data-ckf="${CK.fase}"><summary>Diarsipkan di fase ini (${arc.length})</summary>${arc.map(i => `<div class="ck-ar"><span>${esc(i.l)}${i.na ? ' · <small>tidak dipakai di Operasional</small>' : ''}</span>${i.na ? '' : `<button class="btn ghost xs" data-ck="unarc:${i.k}">Pulihkan</button>`}</div>`).join('')}</details>` : ''}`;
 }
 function curClass() { return S.classes.find(c => c.id === CK.cid); }
 function toggle(k) {
@@ -305,8 +332,9 @@ document.addEventListener('click', e => {
   const tb = e.target.closest('#coreTabs [data-ctab]'); if (tb) return setTab(tb.dataset.ctab);
   const t = e.target.closest('[data-ck]'); if (!t || t.tagName === 'INPUT') return;
   const [a, v] = t.dataset.ck.split(/:(.*)/s);
-  if (a === 'go') { CK.cid = v; store.set('pkt-chk-cid', v); return setTab('chk'); }
-  if (a === 'sel') { CK.cid = v; store.set('pkt-chk-cid', v); return renderChk(); }
+  if (a === 'go') { CK.cid = v; CK.fase = ''; store.set('pkt-chk-cid', v); return setTab('chk'); }
+  if (a === 'fase') { CK.fase = v; return renderChk(); }
+  if (a === 'lms') return typeof lmsConnect === 'function' && lmsConnect(() => renderChk());
   if (a === 'rem') return openRemKelas(v);
   if (a === 'tog') return toggle(v);
   if (a === 'note') return openNote(v);
@@ -317,7 +345,10 @@ document.addEventListener('click', e => {
   if (a === 'cnote') return openClassNote();
   if (a === 'karc') { const c = curClass(); if (!c) return; const d = dataOf(c.id); d.arsip = !d.arsip; if (d.arsip && !confirm(`Arsipkan checklist "${c.judul}"? Kelas ini disembunyikan dari daftar & reminder (bisa dibuka lagi).`)) return; saveClass(c, d, d.arsip ? 'Checklist kelas diarsipkan' : 'Checklist kelas dibuka lagi'); renderChk(); renderNext(); }
 });
-document.addEventListener('change', e => { if (e.target.matches('[data-ck="arsipkelas"]')) { CK.arsipKelas = e.target.checked; renderChk(); } });
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-ck="arsipkelas"]')) { CK.arsipKelas = e.target.checked; renderChk(); }
+  if (e.target.id === 'ckSel') { CK.cid = e.target.value; CK.fase = ''; store.set('pkt-chk-cid', CK.cid); renderChk(); }
+});
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-ckf]')) CK.showArsip[d.dataset.ckf] = d.open; }, true);
 
 /* ---------- gaya ---------- */
@@ -336,47 +367,43 @@ css.textContent = `
 .cn-chip b{color:var(--blue-d);font-weight:800}
 .coretabs{margin-top:14px}.coretabs button b{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--line);font-size:11px;color:var(--ink2)}
 .coretabs button[aria-pressed="true"] b{background:var(--blue);color:#fff}
-.ck-strip{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 6px}
-.ck-cls{flex:0 0 210px;text-align:left;border:1.5px solid var(--line2);background:#fff;border-radius:16px;padding:10px 12px;display:grid;gap:4px}
-.ck-cls small{font-size:10.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}.ck-cls b{font-size:13px;line-height:1.3;color:var(--ink)}
-.ck-cls em{font-style:normal;font-size:11.5px;color:var(--ink2)}.ck-cls .cn-pr{width:100%}
-.ck-cls.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}.ck-cls.past{opacity:.75}
-.ck-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap}
+.ck-head{margin-top:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-end}
+.ck-pick{flex:0 1 420px;min-width:240px}
+.ck-pick label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--blue-d);margin-bottom:6px}
+.ck-pick select{width:100%;border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;background:#fff;color:var(--ink)}
+.ck-sum{order:3;flex-basis:100%;display:flex;gap:14px;align-items:center;min-width:0;padding-top:12px;border-top:1px solid var(--line)}.ck-sum>div>b{font-size:16px;font-weight:800;line-height:1.3;display:block}.ck-sum p{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.ck-bar{height:8px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden;max-width:520px}.ck-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#34C17B);border-radius:9px}
+.ck-hb{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ck-cn,.ck-lms{order:4;flex-basis:100%;border-radius:12px;padding:10px 12px;font-size:12.5px}
+.ck-cn{background:var(--gold-l);color:#7A4E00;white-space:pre-wrap}
+.ck-lms{background:var(--warn-l);color:var(--warn);display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.ck-bar2{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0 10px}
+.ck-fase{display:flex;flex:1;min-width:320px}.ck-fase button{flex:1;position:relative;padding:10px 12px;font-size:13px}
+.ck-fase button b{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--line);font-size:11px;color:var(--ink2)}
+.ck-fase button[aria-pressed="true"] b{background:var(--blue);color:#fff}
+.ck-fase button i.w{font-style:normal;font-size:11px;font-weight:800;color:var(--warn);margin-left:5px}
+.ck-fase button.now{animation:ckBlink 1.6s ease-in-out infinite}
+.ck-fase .nowdot{position:absolute;top:-8px;right:10px;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--blue);color:#fff;border-radius:999px;padding:2px 7px}
+@keyframes ckBlink{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.0);background-color:rgba(37,99,235,.05)}50%{box-shadow:0 0 0 4px rgba(37,99,235,.28);background-color:rgba(37,99,235,.16)}}
+@media (prefers-reduced-motion:reduce){.ck-fase button.now{animation:none;box-shadow:0 0 0 2px var(--blue)}}
 .ck-sw{font-size:12.5px;color:var(--ink2);display:flex;gap:6px;align-items:center}
-.ck-head{padding:16px 18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.ck-head>div:first-child{flex:1;min-width:260px}.ck-head small{font-size:11px;font-weight:700;color:var(--blue-d);text-transform:uppercase;letter-spacing:.05em}
-.ck-head h3{font-size:18px;font-weight:800;margin-top:2px}.ck-head p{font-size:12.5px;color:var(--ink2);margin-top:2px}
-.ck-bar{height:8px;border-radius:9px;background:var(--line);margin-top:10px;overflow:hidden;max-width:520px}.ck-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#34C17B);border-radius:9px}
-.ck-hb{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
-.ck-cn{flex-basis:100%;background:var(--gold-l);color:#7A4E00;border-radius:12px;padding:10px 12px;font-size:12.5px;white-space:pre-wrap}
-.ck-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}
-@media (max-width:1280px){.ck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:720px){.ck-grid{grid-template-columns:1fr}}
-.ck-col{padding:12px}.ck-col.now{box-shadow:0 0 0 2px var(--blue),var(--shadow-s)}
-.ck-col header{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;border-bottom:1px solid var(--line)}
-.ck-col header>span{font-size:20px}.ck-col header div{flex:1}.ck-col h4{font-size:14px;font-weight:800}.ck-col h4 em{font-style:normal;font-size:10px;background:var(--blue);color:#fff;border-radius:999px;padding:2px 7px;vertical-align:middle;margin-left:4px}
-.ck-col header small{font-size:11px;color:var(--ink3)}.ck-col header b{font-size:13px;color:var(--blue-d);background:var(--blue-l);border-radius:999px;padding:3px 9px}
-.ck-col ul{list-style:none;margin:0;padding:0}
-.ck-it{display:flex;gap:9px;padding:10px 4px;border-bottom:1px dashed var(--line)}
-.ck-it:last-child{border-bottom:0}
-.ck-box{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:1.8px solid var(--line2);background:#fff;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;cursor:pointer;margin-top:1px}
+.ck-fh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 10px;font-size:13px;color:var(--ink2)}.ck-fh b{color:var(--ink)}
+.ck-t{min-width:1100px}.ck-t td:first-child{width:40px}
+.ck-t tr.done td{background:#FAFDFB}.ck-t tr.done .tk b{color:var(--ink3);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.ck-t tr.warn td{background:#FFFBF2}
+.ck-t .tk small{display:block}
+.ck-t .acts{display:flex;flex-direction:row;gap:4px;align-items:center}
+.ck-box{width:22px;height:22px;border-radius:7px;border:1.8px solid var(--line2);background:#fff;color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;cursor:pointer}
 .ck-box:hover{border-color:var(--blue)}.ck-box:disabled{cursor:default}
-.ck-it.done .ck-box{background:var(--ok);border-color:var(--ok)}
-.ck-it.done .ck-tx>b{color:var(--ink3);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
-.ck-tx{flex:1;min-width:0}.ck-tx>b{font-size:12.8px;font-weight:700;line-height:1.35;color:var(--ink)}
-.ck-tx small{display:block;font-size:11.2px;color:var(--ink2);margin-top:2px;word-break:break-word}
-.ck-tx small a{color:var(--blue-d);font-weight:600}
-.ck-tag{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:1px 5px;margin-left:5px;background:var(--bg3);color:var(--ink3);vertical-align:1px}
+tr.done .ck-box{background:var(--ok);border-color:var(--ok)}
+.ck-tag{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:1px 5px;margin-left:6px;background:var(--bg3);color:var(--ink3);vertical-align:1px}
 .ck-tag.ok{background:var(--ok-l);color:var(--ok)}.ck-tag.own{background:#EFE7FF;color:#5B2DB8}
-.ck-note{font-size:11.5px;background:var(--gold-l);color:#7A4E00;border-radius:8px;padding:5px 8px;margin-top:5px;white-space:pre-wrap}
-.ck-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.ck-meta .av{font-size:10.5px}.ck-meta .av i{width:17px;height:17px;font-size:9px}
-.ck-due{font-size:10.5px;font-weight:700;color:var(--ink3)}.ck-due.late{color:var(--bad)}
-.ck-it.late{background:linear-gradient(90deg,#FFF5F5,transparent)}
-.ck-act{display:flex;flex-direction:column;gap:3px;opacity:.45}.ck-it:hover .ck-act{opacity:1}
-.ck-act .icon-btn{width:26px;height:26px;font-size:12px}
-.ck-add{margin-top:8px;width:100%}
-.ck-arc{margin-top:8px;font-size:12px;color:var(--ink3)}.ck-arc summary{cursor:pointer;font-weight:700;padding:4px}
-.ck-ar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 4px;border-top:1px solid var(--line)}
+.ck-st{display:inline-block;white-space:nowrap;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px}
+.ck-st.ok{background:var(--ok-l);color:var(--ok)}.ck-st.warn{background:var(--warn-l);color:var(--warn)}.ck-st.no{background:var(--bad-l);color:var(--bad)}.ck-st.man{background:var(--bg3);color:var(--ink3)}
+.ck-inf{max-width:340px;font-size:12px;color:var(--ink2)}.ck-inf a{color:var(--blue-d);font-weight:700;white-space:nowrap}
+.ck-nt{max-width:220px;font-size:12px;color:#7A4E00;white-space:pre-wrap}
+.ck-arc{margin-top:10px;font-size:12.5px;color:var(--ink3);background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 12px}.ck-arc summary{cursor:pointer;font-weight:700;padding:4px}
+.ck-ar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-top:1px solid var(--line)}
 `;
 document.head.appendChild(css);
 if (!$('#v-core').hidden) window.renderCoreChk();

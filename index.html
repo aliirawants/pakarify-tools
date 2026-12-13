@@ -4864,7 +4864,7 @@ function coreBase() {
   const q = CORE.q.toLowerCase(), pe = CORE.person;
   return S.coreTask.filter(t => (!pe || involved(t, pe)) && (CORE.src === 'all' || (t.sumber || 'Task') === CORE.src) && (!q || [t.judul, t.deskripsi, t.kode, (momOf(t) || {}).judul].join(' ').toLowerCase().includes(q)));
 }
-const coreStMatch = (t, st) => st === 'all' || (st === 'overdue' ? isLate(t) : t.status === st);
+const coreStMatch = (t, st) => st === 'all' ? t.status !== 'Closed' : st === 'overdue' ? isLate(t) : t.status === st;   // All = semua yang belum Closed
 function coreSort(a, b) {
   const ca = a.status === 'Closed', cb = b.status === 'Closed'; if (ca !== cb) return ca - cb;
   if (ca) return String(b.closing || '').localeCompare(String(a.closing || ''));
