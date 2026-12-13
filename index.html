@@ -1605,6 +1605,9 @@ tr.kd-use td{padding-top:0;border-top:0}
       </div>
     </div>
     <div class="corewho" id="coreWho" hidden></div>
+    <div class="corenext" id="coreNext" hidden></div>
+    <div class="seg coretabs" id="coreTabs"><button data-ctab="task" aria-pressed="true">Task &amp; MoM</button><button data-ctab="chk" aria-pressed="false">Checklist Kelas<b id="ctabN">0</b></button></div>
+    <div id="coreTaskPane">
     <div class="corebar">
       <div class="seg" id="coreSt"></div>
       <div class="seg" id="coreSrc"></div>
@@ -1612,6 +1615,8 @@ tr.kd-use td{padding-top:0;border-top:0}
       <input class="coreq" id="coreQ" type="search" placeholder="Cari task…">
     </div>
     <div class="card coretbl"><div class="xscroll"><table class="ct" id="coreTable"></table></div></div>
+    </div>
+    <div id="coreChkPane" hidden></div>
   </div>
 </section>
 
@@ -4823,6 +4828,7 @@ const PEOPLE = [
   {email:'aisyahastri12@gmail.com', nama:'Aisyah', peran:'Designer LP', warna:'#DB2777'},
   {email:'muhammadiqbalpandega@gmail.com', nama:'Iqbal', peran:'CEO & Marketing', warna:'#D9930B'},
   {email:'hcelerate@gmail.com', nama:'Hcelerate', peran:'Akun Perusahaan', warna:'#0B1A33'},
+  {email:'claude@anthropic.com', nama:'Claude', peran:'AI Assistant (dicek Ali)', warna:'#D97757'},
 ];
 const APPROVER = 'aliirawant@gmail.com';
 const ST_LIST = ['Open', 'Ongoing', 'Menunggu Approval', 'Closed'];
@@ -4897,6 +4903,7 @@ function renderCore() {
       <td><div class="acts">${t.status !== 'Closed' ? `<button class="btn pri xs" data-cx="upd:${t.id}">${ICON.up}Update</button>` : `<button class="btn soft xs" data-cx="open:${t.id}">Riwayat</button>`}${team ? '' : `<span style="display:flex;gap:4px"><button class="btn ghost xs" data-cx="edit:${t.id}">Edit</button><button class="icon-btn" style="width:28px;height:28px" data-cx="del:${t.id}" title="Hapus task">${ICON.trash}</button></span>`}</div></td>
     </tr>`;
   };
+  if (window.renderCoreChk) window.renderCoreChk();
   $('#coreTable').innerHTML = `<thead><tr><th>Source</th><th>Task</th><th>${pe ? 'Role' : 'PIC'}</th><th>Collab</th><th>Due date</th><th>Status</th><th>Closing date</th><th>Aksi</th></tr></thead><tbody>${rows.length ? rows.map(cell).join('') : `<tr><td colspan="8"><div class="empty"><h4>${S.coreTask.length ? 'Tidak ada task yang cocok' : 'Belum ada task'}</h4><p>${team ? 'Task dari MoM dan tugas baru akan muncul di sini.' : 'Buat MoM setelah rapat atau tambahkan task baru.'}</p></div></td></tr>`}</tbody>`;
 }
 async function coreSave(t) { await api.save('coreTask', t); }
@@ -7999,5 +8006,6 @@ boot();
 </script>
 <script src="assets/ig-templates.js"></script>
 <script src="assets/ig-studio.js"></script>
+<script src="assets/core-checklist.js"></script>
 </body>
 </html>
