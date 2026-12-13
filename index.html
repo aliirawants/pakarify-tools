@@ -756,6 +756,21 @@ body.sheetmax{overflow:hidden}
   body.print-tor .tctl{display:none!important}
   body.print-tor [contenteditable]{background:none!important;box-shadow:none!important}
 }
+/* ---------- Paket narasumber ---------- */
+.pktsec{font-size:18px;font-weight:700;margin:22px 0 4px}
+.pkthint{font-size:13px;color:var(--ink3);margin:0 0 12px}
+.pktdocs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pktdoc{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.pktdoc h3{font-size:16px;margin:0 0 4px}.pktdoc p{font-size:13px;color:var(--ink2);margin:0}
+.pktfiles{display:flex;flex-direction:column;gap:8px}
+.pktf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pktf b{width:44px;font-size:12px;color:var(--ink3)}
+.pktlist{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:30px}
+.pktchat{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.pktchat.done{opacity:.6}
+.pkth{display:flex;justify-content:space-between;gap:10px;align-items:center}.pkth .chk{font-size:14px}.pkth .muted{font-size:12px;color:var(--ink3);text-align:right}
+.pktchat textarea{width:100%;border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;font-family:var(--f);font-size:13px;line-height:1.5;resize:vertical}
+.pkta{display:flex;gap:8px}
+@media (max-width:900px){.pktdocs,.pktlist{grid-template-columns:1fr}}
 /* ---------- PKS narasumber ---------- */
 .pkform{padding:16px 18px;margin-bottom:18px;display:grid;gap:12px}
 .pkrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
@@ -1514,12 +1529,13 @@ tr.kd-use td{padding-top:0;border-top:0}
 <section id="v-sertnara" data-view="sertnara" class="view view-band" hidden>
   <div class="wrap">
     <div class="vhead">
-      <div><h1>Dokumen <em>Narasumber</em></h1><p id="snLead">Sertifikat dan PKS narasumber dari satu tempat. Pilih kelas, data kelas, narasumber dan TOR terisi otomatis. Unduh sebagai PDF.</p></div>
+      <div><h1>Dokumen <em>Narasumber</em></h1><p id="snLead">Sertifikat, PKS, panduan, dan template chat narasumber dari satu tempat. Pilih kelas, data kelas, narasumber dan TOR terisi otomatis. Unduh sebagai PDF.</p></div>
       <div class="acts"><button class="btn sec" id="pkDrive" hidden>Simpan Word ke Drive</button><button class="btn pri" id="pkWord" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh Word</button><button class="btn pri" id="snPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh PDF</button></div>
     </div>
     <div class="tabs2" role="tablist" id="snTabs">
       <button role="tab" data-snt="sert" aria-selected="true">Sertifikat</button>
       <button role="tab" data-snt="pks" aria-selected="false">PKS (Perjanjian Kerja Sama)</button>
+      <button role="tab" data-snt="paket" aria-selected="false">Paket Narasumber</button>
     </div>
     <div id="snPanSert">
       <div class="torbar card">
@@ -1570,6 +1586,23 @@ tr.kd-use td{padding-top:0;border-top:0}
         <div class="pkrow"><button class="btn ghost sm" id="pkReset" type="button">Isi ulang dari data kelas</button></div>
       </div>
       <div class="torscroll pkscroll"><div class="torpages" id="pkPages"></div></div>
+    </div>
+    <div id="snPanPaket" hidden>
+      <div class="card pkform">
+        <div class="pkrow">
+          <div class="fld w2"><label for="pktKls">Kelas</label><select id="pktKls"></select></div>
+          <div class="fld"><label for="pkt-sapa">Sapaan</label><input id="pkt-sapa" placeholder="Bapak/Ibu"></div>
+          <div class="fld"><label for="pkt-dari">Nama pengirim</label><input id="pkt-dari" placeholder="Ali"></div>
+        </div>
+        <div class="pkrow"><div class="fld w4"><label for="pkt-zoom">Link Zoom kelas (untuk chat H-1 &amp; hari H)</label><input id="pkt-zoom" placeholder="https://us06web.zoom.us/j/…"></div></div>
+        <div class="torst" id="pktSt"></div>
+      </div>
+      <h3 class="pktsec">Dokumen untuk narasumber</h3>
+      <p class="pkthint">Unduh untuk dikirim langsung, atau salin link Drive. Pastikan file di Drive sudah dibagikan (siapa saja yang memiliki link dapat melihat).</p>
+      <div id="pktDocs" class="pktdocs"></div>
+      <h3 class="pktsec">Template chat narasumber</h3>
+      <p class="pkthint">Teks terisi otomatis dari data kelas dan bisa diedit sebelum disalin. Centang kalau sudah dikirim.</p>
+      <div id="pktBody" class="pktlist"></div>
     </div>
   </div>
 </section>
@@ -7580,7 +7613,7 @@ function snLapisTulis(pdf, d) {
   }
 function snSkala() { const w = $('#snPrev'); if (!w) return; const s = Math.min(1, (w.parentElement.clientWidth - 4) / 1123); $$('#snPrev .cert').forEach(el => { el.style.transform = `scale(${s})`; el.style.marginBottom = (18 - 794 * (1 - s)) + 'px'; }); }
 function renderSertNara() {
-  snTabUi(); if (SN.tab === 'pks') return renderPks();
+  snTabUi(); if (SN.tab === 'pks') return renderPks(); if (SN.tab === 'paket') return renderPaket();
   const host = $('#snPrev'); if (!host || $('#v-sertnara').hidden) return;
   const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')), nos = noMap();
   if (!list.find(c => c.id === SN.cid)) SN.cid = (list[0] || {}).id || '';
@@ -7616,7 +7649,7 @@ document.addEventListener('click', async e => {
   finally { b.disabled = false; }
 });
 /* ---------- PKS Narasumber (template PKS Pakarify, versi Okt 2026) ---------- */
-SN.tab = store.get('pkt-sn-tab', 'sert') === 'pks' ? 'pks' : 'sert';
+SN.tab = ['pks', 'paket'].includes(store.get('pkt-sn-tab', 'sert')) ? store.get('pkt-sn-tab', 'sert') : 'sert';
 const PK = {db:store.get('pkt-pks-db', {}), cur:null, t:0};
 const PK_TTD = 'assets/pks-ttd-hcelerate.png', PK_DOTS = '……………………………';
 const PK_P1 = {nama:'Muhammad Iqbal, S.Si., M.Sc', kerja:'CEO Pakarify', alamat:'Daerah Istimewa Yogyakarta, Indonesia'};
@@ -7889,9 +7922,9 @@ function renderPks() {
   });
 }
 function snTabUi() {
-  const pks = SN.tab === 'pks';
+  const pks = SN.tab === 'pks', paket = SN.tab === 'paket';
   $$('#snTabs [data-snt]').forEach(b => b.setAttribute('aria-selected', b.dataset.snt === SN.tab));
-  $('#snPanSert').hidden = pks; $('#snPanPks').hidden = !pks; $('#pkDrive').hidden = !pks; $('#pkWord').hidden = !pks;
+  $('#snPanSert').hidden = SN.tab !== 'sert'; $('#snPanPks').hidden = !pks; $('#snPanPaket').hidden = !paket; $('#pkDrive').hidden = !pks; $('#pkWord').hidden = !pks; $('#snPdf').hidden = paket;
   $('#snPdf').classList.toggle('pri', !pks); $('#snPdf').classList.toggle('sec', pks);
 }
 async function pkMakePdf() {
@@ -7932,6 +7965,120 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'pkDb') { PK.db[SN.cid] = el.value; store.set('pkt-pks-db', PK.db); return renderPks(); }
   if (el.dataset && el.dataset.pk) { pkSet(SN.cid, el.dataset.pk, pkVal(el)); renderPks(); }
+});
+
+/* ---------- Paket Narasumber: dokumen untuk narasumber + template chat ---------- */
+const PKT_DOCS = [
+  {id:'tot', judul:'Panduan Training of Trainer (ToT)', desk:'Panduan mengajar online untuk narasumber: format kelas, ritme 10:5, slide, Zoom, engagement, dan tanya jawab. ±15 menit baca.',
+    files:[{jenis:'PDF', file:'assets/docs/Panduan-ToT-Narasumber-Pakarify.pdf', drive:'https://drive.google.com/file/d/15KnD0HWRqzSnU8pG0hCYS7KT7kDqQQOv/view'},
+           {jenis:'PPTX', file:'assets/docs/Panduan-ToT-Narasumber-Pakarify.pptx', drive:'https://drive.google.com/file/d/1I07E7Ky4N_Ex1OHEZjphuCQwvGIw2EB8/view'}]},
+  {id:'tpl', judul:'Template Presentasi Pakarify', desk:'Template slide siap isi: perkenalan (CV), agenda, modul, demo, praktik, kuis, studi kasus, tanya jawab. Ada versi berwarna dan putih polos.',
+    files:[{jenis:'PPTX', file:'assets/docs/Template-Presentasi-Narasumber-Pakarify.pptx', drive:'https://drive.google.com/file/d/1bIgc7enLaEmBLAsCVhFvLJclN3EMAC-A/view'},
+           {jenis:'PDF', file:'assets/docs/Template-Presentasi-Narasumber-Pakarify.pdf', drive:'https://drive.google.com/file/d/1Lg4tjS3fY4Hpw-VfFpgnFy-WFJv6MZF1/view'}]}
+];
+const PKT = {set:store.get('pkt-paket-set', {sapa:'Bapak/Ibu', dari:'Ali', zoom:''}), done:store.get('pkt-paket-done', {})};
+const pktLink = f => (store.get('pkt-paket-drive', {})[f.file]) || f.drive;
+function pktTgl(d) { return d ? `${SN_HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}` : '[tanggal kelas]'; }
+function pktVars(c) {
+  const d = startOf(c), mund = n => d ? pktTgl(new Date(d.getFullYear(), d.getMonth(), d.getDate() - n)) : `[H-${n}]`;
+  const sesi = Math.max(1, +c.sesi || 1), tgl = sesi > 1 && d ? `${pktTgl(d)} (${sesi} sesi, berturut-turut)` : pktTgl(d);
+  const nama = (String(c.pembicara || '').split(/\s*(?:&|\/|;|\n|\bdan\b)\s*/i)[0] || '').trim() || '[Nama Narasumber]';
+  const docLine = id => { const doc = PKT_DOCS.find(x => x.id === id); return doc.files.map(f => `${f.jenis}: ${pktLink(f)}`).join('\n'); };
+  return {nama, sapa:PKT.set.sapa || 'Bapak/Ibu', dari:PKT.set.dari || 'Tim Pakarify', kelas:snBersih(c.judul || '[Judul Kelas]'), tgl, jam:'19.00–21.00 WIB',
+    h7:mund(7), h2:mund(2), h1:mund(1), zoom:PKT.set.zoom || '[link Zoom]', tot:docLine('tot'), tpl:docLine('tpl')};
+}
+const PKT_CHAT = [
+  {id:'pks', judul:'1 · Kirim PKS', kapan:'Setelah narasumber setuju', teks:v => `Halo ${v.sapa} ${v.nama}, perkenalkan saya ${v.dari} dari Tim Pakarify 🙏
+
+Terima kasih sudah bersedia menjadi narasumber kelas *${v.kelas}* pada ${v.tgl}, pukul ${v.jam}.
+
+Berikut kami lampirkan Perjanjian Kerja Sama (PKS). Mohon dicek dan dilengkapi bagian yang ditandai kuning (pekerjaan, alamat, dan data rekening), lalu dikirim kembali ke kami.
+
+Kalau ada yang ingin ditanyakan, silakan kabari kami ya. Terima kasih.`},
+  {id:'paket', judul:'2 · Kirim panduan & template', kapan:'Setelah PKS kembali', teks:v => `Halo ${v.sapa} ${v.nama}, terima kasih PKS-nya sudah kami terima 🙏
+
+Sebagai persiapan kelas *${v.kelas}*, berikut dua dokumen dari kami:
+
+*1. Panduan Training of Trainer* (±15 menit baca)
+${v.tot}
+
+*2. Template Presentasi Pakarify*
+${v.tpl}
+
+Slide perkenalan bisa diisi CV singkat ${v.sapa}. Untuk isi materi, demo, dan dataset silakan mengikuti TOR kelas yang sudah kami kirim.
+
+Tenggat persiapan:
+• ${v.h2}: bahan bacaan pra-kelas untuk peserta
+• ${v.h1}: slide final dan file latihan/dataset
+
+Terima kasih.`},
+  {id:'h7', judul:'3 · Konfirmasi H-7', kapan:v => v.h7, teks:v => `Halo ${v.sapa} ${v.nama} 🙏
+
+Kami ingin mengonfirmasi jadwal kelas *${v.kelas}*:
+📅 ${v.tgl}
+🕖 ${v.jam} via Zoom Meeting
+
+Apakah jadwal ini masih aman untuk ${v.sapa}? Mohon kabari juga kalau ada software atau persiapan khusus yang perlu diinstal peserta sebelum kelas. Terima kasih.`},
+  {id:'h2', judul:'4 · Pengingat bahan pra-kelas (H-2)', kapan:v => v.h2, teks:v => `Halo ${v.sapa} ${v.nama}, mengingatkan kelas *${v.kelas}* tinggal 2 hari lagi 🙏
+
+Mohon bantuannya mengirimkan bahan bacaan pra-kelas (artikel, ringkasan materi, atau referensi) hari ini, supaya bisa kami bagikan ke peserta sebelum kelas.
+
+Terima kasih.`},
+  {id:'h1', judul:'5 · Slide final & link Zoom (H-1)', kapan:v => v.h1, teks:v => `Halo ${v.sapa} ${v.nama} 🙏
+
+Besok kita bertemu di kelas *${v.kelas}*, pukul ${v.jam}. Mohon kirimkan slide final dan file latihan/dataset hari ini ya.
+
+Link Zoom untuk ${v.sapa}:
+${v.zoom}
+
+Mohon masuk pukul 18.45 WIB untuk cek audio, kamera, dan share screen bersama tim kami. Terima kasih.`},
+  {id:'hari', judul:'6 · Pengingat hari H', kapan:'Siang/sore hari kelas', teks:v => `Selamat siang ${v.sapa} ${v.nama} 🙏
+
+Mengingatkan nanti malam kelas *${v.kelas}* pukul ${v.jam}. Kami tunggu di Zoom mulai 18.45 WIB untuk cek teknis:
+${v.zoom}
+
+Sampai jumpa nanti malam!`},
+  {id:'thanks', judul:'7 · Terima kasih', kapan:'Setelah kelas', teks:v => `Halo ${v.sapa} ${v.nama}, terima kasih banyak atas waktu dan ilmunya di kelas *${v.kelas}* 🙏
+
+Peserta sangat terbantu dengan materi dan praktiknya. Sertifikat narasumber akan kami kirimkan menyusul, dan honorarium diproses sesuai PKS.
+
+Semoga bisa berkolaborasi lagi di kelas berikutnya!`}
+];
+function pktWa(c) {
+  const k = normNama(pktVars(c).nama), n = (S.db || []).find(x => k && normNama(x.nama) === k);
+  let no = String((n && n.kontak) || '').replace(/[^\d]/g, ''); if (no.startsWith('0')) no = '62' + no.slice(1); else if (no.startsWith('8')) no = '62' + no;
+  return no.length >= 10 ? no : '';
+}
+function renderPaket() {
+  const host = $('#pktBody'); if (!host || $('#v-sertnara').hidden) return;
+  const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')), nos = noMap();
+  if (!list.find(c => c.id === SN.cid)) SN.cid = (list[0] || {}).id || '';
+  $('#pktKls').innerHTML = list.map(c => `<option value="${esc(c.id)}" ${c.id === SN.cid ? 'selected' : ''}>${nos.get(c.id)}. ${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${c.pembicara ? ' · ' + esc(c.pembicara) : ''}</option>`).join('');
+  ['sapa', 'dari', 'zoom'].forEach(k => { const el = $('#pkt-' + k); if (el && document.activeElement !== el) el.value = PKT.set[k] || ''; });
+  $('#pktDocs').innerHTML = PKT_DOCS.map(doc => `<div class="card pktdoc"><div><h3>${esc(doc.judul)}</h3><p>${esc(doc.desk)}</p></div><div class="pktfiles">${doc.files.map(f => `<div class="pktf"><b>${f.jenis}</b><a class="btn soft sm" href="${f.file}" download>Unduh</a><button class="btn sec sm" data-pktcopy="${esc(pktLink(f))}">Salin link Drive</button><a class="btn ghost sm" href="${esc(pktLink(f))}" target="_blank" rel="noopener">Buka</a></div>`).join('')}</div></div>`).join('');
+  const c = S.classes.find(x => x.id === SN.cid);
+  if (!c) { host.innerHTML = '<div class="card empty"><h4>Belum ada kelas</h4></div>'; return; }
+  const v = pktVars(c), wa = pktWa(c), done = PKT.done[c.id] || {};
+  $('#pktSt').innerHTML = `Narasumber: <b>${esc(v.nama)}</b> · Kelas: <b>${esc(v.tgl)}</b>` + (wa ? ` · WhatsApp ditemukan di Database Narasumber` : ' · <span class="tbad">Nomor WhatsApp belum ada di Database Narasumber</span>, salin teksnya saja');
+  host.innerHTML = PKT_CHAT.map(t => { const kapan = typeof t.kapan === 'function' ? t.kapan(v) : t.kapan, teks = t.teks(v);
+    return `<div class="card pktchat${done[t.id] ? ' done' : ''}"><div class="pkth"><label class="chk"><input type="checkbox" data-pktdone="${t.id}" ${done[t.id] ? 'checked' : ''}> ${esc(t.judul)}</label><span class="muted">${esc(kapan)}</span></div>
+      <textarea data-pktteks="${t.id}" rows="${Math.min(14, teks.split('\n').length + 1)}">${esc(teks)}</textarea>
+      <div class="pkta"><button class="btn pri sm" data-pktsalin="${t.id}">Salin teks</button>${wa ? `<a class="btn sec sm" target="_blank" rel="noopener" data-pktwa="${t.id}" href="https://wa.me/${wa}?text=${encodeURIComponent(teks)}">Buka WhatsApp</a>` : ''}</div></div>`; }).join('');
+}
+async function pktCopy(txt, msg) { try { await navigator.clipboard.writeText(txt); toast(msg); } catch (_) { toast('Tidak bisa menyalin otomatis. Pilih teksnya lalu Ctrl/Cmd + C.', 'err'); } }
+document.addEventListener('click', e => {
+  const cp = e.target.closest('[data-pktcopy]'); if (cp) return pktCopy(cp.dataset.pktcopy, 'Link Drive disalin. Pastikan file di Drive sudah dibagikan ke narasumber.');
+  const sl = e.target.closest('[data-pktsalin]'); if (sl) { const t = $(`[data-pktteks="${sl.dataset.pktsalin}"]`); return pktCopy(t.value, 'Teks chat disalin'); }
+  const wa = e.target.closest('[data-pktwa]'); if (wa) { const t = $(`[data-pktteks="${wa.dataset.pktwa}"]`); wa.href = wa.href.replace(/text=.*$/, 'text=' + encodeURIComponent(t.value)); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'pktKls') { SN.cid = e.target.value; store.set('pkt-sn-cid', SN.cid); return renderPaket(); }
+  const d = e.target.dataset && e.target.dataset.pktdone;
+  if (d) { const o = PKT.done[SN.cid] = PKT.done[SN.cid] || {}; o[d] = e.target.checked; store.set('pkt-paket-done', PKT.done); e.target.closest('.pktchat').classList.toggle('done', e.target.checked); }
+});
+document.addEventListener('input', e => {
+  const m = (e.target.id || '').match(/^pkt-(sapa|dari|zoom)$/); if (!m) return;
+  PKT.set[m[1]] = e.target.value.trim(); store.set('pkt-paket-set', PKT.set); clearTimeout(PKT.t); PKT.t = setTimeout(renderPaket, 250);
 });
 
 /* =====================================================================
