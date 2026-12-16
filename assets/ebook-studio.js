@@ -142,6 +142,12 @@ ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[7
 .eb-tbl th{background:#10016f;color:#fff;text-align:left;padding:2mm 3mm;font-weight:700}
 .eb-tbl td{padding:2mm 3mm;border-bottom:.3mm solid #e6e4f2;vertical-align:top}
 .eb-tbl tr:nth-child(odd) td{background:#f8f7fc}
+/* daftar pustaka */
+.eb-pus .ttl{display:inline-block;background:#10016f;color:#fff;font-weight:700;font-size:14pt;padding:1.6mm 5mm;border-radius:1.5mm;margin-bottom:5mm}
+.eb-pus .it{position:relative;padding-left:9mm;margin:0 0 2.6mm;font-size:8.6pt;line-height:1.5;color:#3a3950}
+.eb-pus .it .n{position:absolute;left:0;top:0;font-weight:700;color:#10016f}
+.eb-pus .it .t{display:block;word-break:break-word}
+.eb-pus .it .t b{color:#10016f;font-weight:700}
 /* penutup */
 .eb-back .in{position:absolute;left:24mm;right:24mm;top:96mm;text-align:center}
 .eb-back .bl{width:72mm;margin:0 auto 12mm;display:block}
@@ -227,6 +233,7 @@ function base(c) {
     quote:{teks:'Tulis kutipan pembuka di sini, dengan **kata penting** ditebalkan.', nama:'Nama', peran:'Peran', img:''},
     pendahuluan:{label:'Pendahuluan', par:(tor && tor.pendahuluan && tor.pendahuluan.length ? tor.pendahuluan.slice(0, 3) : ['Tulis paragraf pendahuluan di sini.']), penutup:'Selamat belajar dan semoga bermanfaat!'},
     toc:true, bab,
+    pustaka:{judul:'Daftar Pustaka', items:['Tulis sumber gambar dan bacaan di sini, satu sumber per butir. Sertakan pembuat, judul, tautan, dan lisensinya.']},
     penutup:{judul:'Terima kasih sudah belajar bersama Pakarify', par:'Teruskan latihanmu dan terapkan di pekerjaanmu.', cta:'Ikuti kelas Pakarify lainnya di pakarify.com'}
   };
 }
@@ -264,6 +271,8 @@ function cleanDoc(o, keep) {
   if (o.pendahuluan) { const p = o.pendahuluan; d.pendahuluan = {label:s(p.label || 'Pendahuluan'), par:(Array.isArray(p.par) ? p.par : [p.par || p]).map(s).filter(x => x.trim()), penutup:s(p.penutup ?? 'Selamat belajar dan semoga bermanfaat!')}; }
   if (o.toc != null) d.toc = !!o.toc;
   if (Array.isArray(o.bab)) d.bab = o.bab.map(b => ({judul:s(b.judul), ringkas:s(b.ringkas), blok:(Array.isArray(b.blok) ? b.blok : []).map(cleanBlock)}));
+  if (o.pustaka === null) d.pustaka = null;
+  else if (o.pustaka) { const P = Array.isArray(o.pustaka) ? {items:o.pustaka} : o.pustaka; d.pustaka = {judul:s(P.judul || 'Daftar Pustaka'), items:(Array.isArray(P.items) ? P.items : s(P.items).split('\n')).map(s).filter(x => x.trim())}; }
   if (o.penutup === null) d.penutup = null;
   else if (o.penutup && typeof o.penutup === 'object') d.penutup = {judul:s(o.penutup.judul), par:s(o.penutup.par), cta:s(o.penutup.cta)};
   return d;
@@ -300,7 +309,7 @@ function pageIntro(d) {
     <span class="eb-pill eb-copy">Copyright ${esc(d.tahun)}</span></div>`;
 }
 function pageToc(d) {
-  return `<div class="ebp eb-toc"><div class="in"><span class="tag2">Daftar Isi</span><ol>${d.bab.map((b, i) => `<li><i>BAGIAN ${ROMAN[i] || i + 1}</i><span>${esc(plain(b.judul))}</span><b data-tocn="${i}"></b></li>`).join('')}</ol></div>
+  return `<div class="ebp eb-toc"><div class="in"><span class="tag2">Daftar Isi</span><ol>${d.bab.map((b, i) => `<li><i>BAGIAN ${ROMAN[i] || i + 1}</i><span>${esc(plain(b.judul))}</span><b data-tocn="${i}"></b></li>`).join('')}${d.pustaka ? `<li><i>LAMPIRAN</i><span>${esc(plain(d.pustaka.judul))}</span><b data-tocn="p"></b></li>` : ''}</ol></div>
     <div class="ebpctl">${btn('data-ebpg="notoc"', 'Hapus halaman', 'Sembunyikan daftar isi', 'del')}</div></div>`;
 }
 function pageDivider(b, i, n) {
@@ -310,6 +319,13 @@ function pageDivider(b, i, n) {
 }
 function pageContent(d, b, i) {
   return `<div class="ebp eb-con"><div class="hd"><span>Bagian ${ROMAN[i] || i + 1}</span><span>${esc(plain(b.judul))}</span></div><div class="bd"></div><div class="ft"><img src="${LOGO_L}" alt="Pakarify"><b data-pgn></b></div></div>`;
+}
+function pagePus(d) {
+  return `<div class="ebp eb-con eb-pus"><div class="hd"><span>Lampiran</span><span>${esc(plain(d.pustaka.judul))}</span></div><div class="bd"></div><div class="ft"><img src="${LOGO_L}" alt="Pakarify"><b data-pgn></b></div>
+    <div class="ebpctl">${btn('data-ebpg="nopus"', 'Hapus halaman', 'Sembunyikan daftar pustaka', 'del')}</div></div>`;
+}
+function pusItem(x, n, len) {
+  return `<div class="eb-blk it"><span class="n">${n + 1}.</span>${ed('pustaka.items.' + n, x, 'span', 't', {fmt:'md', li:1, ph:'Sumber'})}<div class="ebctl">${btn(`data-ebpus="add" data-i="${n}"`, '+', 'Tambah sumber di bawahnya')}${len > 1 ? btn(`data-ebpus="del" data-i="${n}"`, '×', 'Hapus sumber', 'del') : ''}</div></div>`;
 }
 function pageBack(d) {
   const p = d.penutup;
@@ -385,10 +401,22 @@ function renderEbook() {
       if (body.scrollHeight > body.clientHeight + 1) { page.classList.add('eb-over'); over.push(page); }
     });
   });
+  let pusStart = 0;
+  if (d.pustaka) {
+    pusStart = host.children.length + 1;
+    let page = add(pagePus(d)), body = page.querySelector('.bd');
+    body.innerHTML = `<span class="ttl" contenteditable="plaintext-only" spellcheck="false" data-ep="pustaka.judul" data-line="1">${esc(d.pustaka.judul)}</span>`;
+    const L = d.pustaka.items.length ? d.pustaka.items : [''];
+    L.forEach((x, n) => {
+      const t = document.createElement('template'); t.innerHTML = pusItem(x, n, L.length).trim(); const el = t.content.firstElementChild;
+      body.appendChild(el);
+      if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) { page = add(pagePus(d)); body = page.querySelector('.bd'); body.appendChild(el); }
+    });
+  }
   if (d.penutup) add(pageBack(d));
   const pages = [...host.children];
   pages.forEach((p, n) => { const b = p.querySelector('[data-pgn]'); if (b) b.textContent = 'Page ' + (n + 1); });
-  if (toc) d.bab.forEach((_, i) => { const b = toc.querySelector(`[data-tocn="${i}"]`); if (b) b.textContent = starts[i]; });
+  if (toc) { d.bab.forEach((_, i) => { const b = toc.querySelector(`[data-tocn="${i}"]`); if (b) b.textContent = starts[i]; }); const bp = toc.querySelector('[data-tocn="p"]'); if (bp) bp.textContent = pusStart; }
   // gambar: simpan rasio aslinya supaya tinggi halaman bisa dihitung tepat
   $$('img[data-ebimg]', host).forEach(im => { const fix = () => { const [i, j] = im.dataset.ebimg.split('.').map(Number), k = EB.d.bab[i] && EB.d.bab[i].blok[j]; if (!k || !im.naturalWidth) return; const ar = +(im.naturalWidth / im.naturalHeight).toFixed(3); if (Math.abs((+k.ar || 0) - ar) > .01) { k.ar = ar; draft(); queue(); } }; im.complete ? fix() : im.addEventListener('load', fix, {once:true}); });
   status(pages.length, over.map(p => pages.indexOf(p) + 1));
@@ -481,6 +509,7 @@ ATURAN ISI
 - Langkah praktik pakai blok ol. Perbandingan atau parameter pakai blok tbl (baris pertama = judul kolom).
 - Gambar cukup berupa slot: {"t":"img","cap":"Gambar X.Y ..."} dengan keterangan yang menjelaskan tangkapan layar apa yang perlu dipasang.
 - Jangan mengarang kutipan tokoh, statistik, nama orang, atau URL. Untuk kutipan pembuka, pakai pepatah umum (nama: "Pepatah") bila tidak yakin sumbernya.
+- Daftar pustaka hanya berisi sumber yang benar-benar ada dan kamu yakin tautannya benar. Kalau ragu, tulis judul dan penerbitnya saja tanpa tautan.
 - Angka hasil analisis atau ambang batas ditulis sebagai acuan atau indikatif, sebutkan sumbernya bila ada.
 
 FORMAT JAWABAN
@@ -502,6 +531,7 @@ Balas HANYA dengan satu blok kode berlabel pakarify-ebook berisi JSON valid:
       {"t": "img", "cap": "Gambar 1.1 ..."}
     ]}
   ],
+  "pustaka": {"judul": "Daftar Pustaka", "items": ["Pembuat. Judul. Penerbit atau situs, tahun. Tautan. Lisensi."]},
   "penutup": {"judul": "Terima kasih sudah belajar bersama Pakarify", "par": "pesan penutup", "cta": "Ikuti kelas Pakarify lainnya di pakarify.com"}
 }
 \`\`\``;
@@ -526,7 +556,7 @@ function parseEb(txt) {
 }
 function openPaste() {
   if (!EB) return toast('Pilih kelas dulu', 'err');
-  openModal(`<div class="mh"><div><h3>Tempel hasil · Ebook</h3><p>Tempel seluruh jawaban (blok pakarify-ebook). Kutipan, pendahuluan, isi bagian, dan penutup akan diganti; judul, cover, dan narasumber tetap.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+  openModal(`<div class="mh"><div><h3>Tempel hasil · Ebook</h3><p>Tempel seluruh jawaban (blok pakarify-ebook). Kutipan, pendahuluan, isi bagian, daftar pustaka, dan penutup akan diganti; judul, cover, dan narasumber tetap.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="fld"><label for="ebIn">Jawaban ChatGPT / Claude</label><textarea id="ebIn" style="min-height:220px" placeholder="Tempel di sini…"></textarea></div><div class="parse wait" id="ebOut">Menunggu teks…</div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="ebGo" disabled>Masukkan ke ebook</button></div>`);
   let o = null;
@@ -569,7 +599,7 @@ function openSettings() {
   const d = EB.d;
   openModal(`<div class="mh"><div><h3>Pengaturan ebook</h3><p>Teks di halaman bisa langsung diklik dan diedit. Di sini untuk bagian yang tidak terlihat di preview.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="fld"><label for="ebsN">Nama narasumber di cover (kosongkan untuk menyembunyikan)</label><input id="ebsN" value="${esc(d.narsum || '')}"></div>
-    <div class="ebchk"><label><input type="checkbox" id="ebsQ" ${d.quote ? 'checked' : ''}> Halaman kutipan pembuka</label><label><input type="checkbox" id="ebsI" ${d.pendahuluan ? 'checked' : ''}> Halaman pendahuluan</label><label><input type="checkbox" id="ebsT" ${d.toc ? 'checked' : ''}> Daftar isi otomatis</label><label><input type="checkbox" id="ebsB" ${d.penutup ? 'checked' : ''}> Halaman penutup</label></div></div>
+    <div class="ebchk"><label><input type="checkbox" id="ebsQ" ${d.quote ? 'checked' : ''}> Halaman kutipan pembuka</label><label><input type="checkbox" id="ebsI" ${d.pendahuluan ? 'checked' : ''}> Halaman pendahuluan</label><label><input type="checkbox" id="ebsT" ${d.toc ? 'checked' : ''}> Daftar isi otomatis</label><label><input type="checkbox" id="ebsP" ${d.pustaka ? 'checked' : ''}> Daftar pustaka</label><label><input type="checkbox" id="ebsB" ${d.penutup ? 'checked' : ''}> Halaman penutup</label></div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="ebsGo">Pakai</button></div>`);
   $('#ebsGo').onclick = () => {
     const b = base(null);
@@ -577,6 +607,7 @@ function openSettings() {
     d.quote = $('#ebsQ').checked ? (d.quote || EB._quote || b.quote) : (EB._quote = d.quote, null);
     d.pendahuluan = $('#ebsI').checked ? (d.pendahuluan || EB._intro || b.pendahuluan) : (EB._intro = d.pendahuluan, null);
     d.toc = $('#ebsT').checked;
+    d.pustaka = $('#ebsP').checked ? (d.pustaka || EB._pus || b.pustaka) : (EB._pus = d.pustaka, null);
     d.penutup = $('#ebsB').checked ? (d.penutup || EB._back || b.penutup) : (EB._back = d.penutup, null);
     closeModal(); draft(); renderEbook();
   };
@@ -607,7 +638,7 @@ function openKinds(i, j) {
 /* ---------------- event ---------------- */
 function focusPath(p) { setTimeout(() => { const el = $(`#ebPages [data-ep="${p}"]`); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }, 0); }
 document.addEventListener('click', e => {
-  const t = e.target.closest('#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpg],[data-ebkind],[data-ebcx]');
+  const t = e.target.closest('#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
   if (!t) return;
   switch (t.id) {
     case 'ebPromptBtn': return openPrompt();
@@ -627,6 +658,7 @@ document.addEventListener('click', e => {
   }
   if (t.dataset.ebkind) { const i = +t.dataset.i, j = +t.dataset.j; d.bab[i].blok.splice(j + 1, 0, tpl(t.dataset.ebkind)); closeModal(); draft(); renderEbook(); const k = d.bab[i].blok[j + 1]; if (k.t !== 'br' && k.t !== 'img') focusPath(`bab.${i}.blok.${j + 1}.${k.t === 'ul' || k.t === 'ol' ? 'items.0' : k.t === 'tbl' ? 'rows.0.0' : 'x'}`); return; }
   if (t.dataset.ebpar) { const i = +t.dataset.i, P = d.pendahuluan.par; if (t.dataset.ebpar === 'add') { P.splice(i + 1, 0, ''); draft(); renderEbook(); focusPath('pendahuluan.par.' + (i + 1)); } else { P.splice(i, 1); draft(); renderEbook(); } return; }
+  if (t.dataset.ebpus) { const i = +t.dataset.i, P = d.pustaka.items; if (t.dataset.ebpus === 'add') { P.splice(i + 1, 0, ''); draft(); renderEbook(); focusPath('pustaka.items.' + (i + 1)); } else { P.splice(i, 1); draft(); renderEbook(); } return; }
   if (t.dataset.ebpg) {
     const a = t.dataset.ebpg;
     if (a === 'cover') return openImage(d.cover, v => { d.cover = v; draft(); renderEbook(); }, 'Foto cover');
@@ -635,6 +667,7 @@ document.addEventListener('click', e => {
     if (a === 'noquote') { EB._quote = d.quote; d.quote = null; }
     if (a === 'notoc') d.toc = false;
     if (a === 'noback') { EB._back = d.penutup; d.penutup = null; }
+    if (a === 'nopus') { EB._pus = d.pustaka; d.pustaka = null; }
     draft(); renderEbook(); return toast('Halaman disembunyikan. Tampilkan lagi lewat Pengaturan.', 'info');
   }
   if (t.dataset.ebbab) {
