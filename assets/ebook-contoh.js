@@ -15,8 +15,9 @@ window.EBOOK_CONTOH = window.EBOOK_CONTOH || {};
       subjudul: 'Panduan teknis langkah demi langkah: dari daftar akun, Code Editor, hotspot VIIRS, hingga dNBR dan export ke QGIS',
       kicker: 'EBOOK PAKARIFY',
       tahun: '2026',
-      narsum: 'Kurniawan Aji Wicaksono',
-      cover: I('cover-gee.jpg'),
+      narsum: '',
+      cover: I('cover-satelit.jpg'),
+      coverMerek: true,
       quote: {
         teks: 'Kita harus melihat jauh ke depan dan menyadari bahwa **menyia-nyiakan dan merusak sumber daya alam**, menguras tanah alih-alih memakainya agar makin bermanfaat, kelak di masa anak-anak kita akan meruntuhkan kemakmuran yang semestinya kita **wariskan kepada mereka** dalam keadaan bertambah dan berkembang.',
         nama: 'Theodore Roosevelt',
@@ -365,7 +366,7 @@ print('Luas indikatif (ha):', ee.Number(luas.get('dNBR')).divide(10000));`},
           'Key, C. H. dan Benson, N. C. (2006). Landscape Assessment (LA): Sampling and Analysis Methods. Dalam FIREMON: Fire Effects Monitoring and Inventory System. USDA Forest Service, RMRS-GTR-164-CD. Sumber kelas acuan dNBR.',
           'Kutipan pembuka: Theodore Roosevelt (1907). Seventh Annual Message to Congress, 3 Desember 1907. The American Presidency Project, presidency.ucsb.edu. Domain publik, terjemahan bebas oleh Pakarify.',
           'Foto kutipan: Pach Brothers (1904). Theodore Roosevelt. Library of Congress, ppmsca.35645, restorasi Adam Cuerden. Wikimedia Commons, domain publik. Dipotong.',
-          'Latar cover: dari cover Ebook Pakarify Google Earth Engine Basic (2026).',
+          'Gambar cover: milik Pakarify (2026).',
           'Lisensi: Apache License 2.0, apache.org/licenses/LICENSE-2.0. Creative Commons Attribution-ShareAlike 4.0, creativecommons.org/licenses/by-sa/4.0. Gambar turunan berlisensi CC BY-SA dibagikan dengan lisensi yang sama.'
         ]
       },

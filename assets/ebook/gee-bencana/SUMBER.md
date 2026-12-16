@@ -40,4 +40,5 @@ Berisi data Copernicus Sentinel yang dimodifikasi, diproses oleh Sentinel Hub. G
 ## Milik Pakarify
 | File | Asal |
 |---|---|
+| cover-satelit.jpg | gambar cover ebook GEE Bencana (satelit di atas Bumi dengan titik api), diberikan Ali, sudah memuat label EBOOK PAKARIFY dan logo Pakarify. |
 | cover-gee.jpg | latar cover Ebook Pakarify Google Earth Engine Basic (2026), dari Drive Ali. Lisensi foto aslinya mengikuti sumber desain cover tersebut. |

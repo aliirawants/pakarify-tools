@@ -52,8 +52,15 @@ ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[7
 .eb-cover .kick{position:absolute;left:16mm;top:14mm;font-style:italic;font-weight:800;font-size:15pt;letter-spacing:.03em}
 .eb-cover .kick:after{content:'';display:block;width:16mm;height:1.2mm;background:#daab42;margin-top:2mm;border-radius:1mm}
 .eb-cover .logo{position:absolute;right:15mm;top:12mm;height:15mm}
-.eb-cover .tit{position:absolute;left:16mm;right:16mm;bottom:17mm}
+.eb-cover .tit{position:absolute;left:16mm;right:16mm;bottom:27mm}
+.eb-cover .copy{position:absolute;left:50%;bottom:13mm;transform:translateX(-50%);white-space:nowrap}
+.eb-cover.merek{background:#050b15}
+.eb-cover.merek .bg{bottom:auto;height:auto}
+.eb-cover.merek .bg>img{position:static;height:auto;object-fit:initial}
+.eb-cover.merek .shade{background:linear-gradient(180deg,rgba(5,11,21,0) 0%,rgba(5,11,21,0) 50%,rgba(5,11,21,.75) 61%,#050b15 68.6%,#050b15 100%)}
+.eb-cover.merek h1{font-size:34pt}
 .eb-cover h1{font-size:38pt;line-height:1.04;font-weight:800;text-transform:uppercase;margin:0 0 4mm;letter-spacing:-.01em}
+.eb-cover h1:after{content:'';display:block;width:22mm;height:1.3mm;background:#daab42;margin-top:4.5mm;border-radius:1mm}
 .eb-cover .sub{font-size:13.5pt;font-weight:500;line-height:1.4;margin:0 0 6mm;max-width:165mm;color:rgba(255,255,255,.93)}
 .eb-cover .by{font-size:10pt;color:#daab42;font-weight:600;margin-bottom:7mm}
 .eb-cover .by b{color:#fff;font-weight:700}
@@ -85,7 +92,7 @@ ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[7
 .eb-intro .par p b{color:#daab42;font-weight:700}
 .eb-intro .close{margin-top:9mm;font-size:12pt;text-transform:none;letter-spacing:0}
 .eb-intro .logo,.eb-back .logo{position:absolute;right:16mm;top:13mm;height:11mm}
-.eb-copy{position:absolute;left:20mm;bottom:15mm}
+.eb-copy{position:absolute;left:50%;bottom:15mm;transform:translateX(-50%);white-space:nowrap}
 .eb-deco{position:absolute;right:-30mm;bottom:-30mm;width:120mm;height:120mm;border-radius:50%;border:1.2mm solid rgba(218,171,66,.35)}
 .eb-deco:after{content:'';position:absolute;inset:12mm;border-radius:50%;border:.6mm solid rgba(255,255,255,.14)}
 /* daftar isi */
@@ -159,7 +166,6 @@ ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[7
 .eb-back h2{font-size:22pt;line-height:1.25;font-weight:800;margin:0 0 6mm}
 .eb-back p{font-size:11.5pt;line-height:1.7;color:rgba(255,255,255,.88)}
 .eb-back .cta{margin-top:9mm}
-.eb-back .eb-copy{left:50%;transform:translateX(-50%)}
 /* modal kecil */
 .ebkinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ebkinds button{text-align:left;border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer}
@@ -270,7 +276,9 @@ function cleanBlock(b) {
 }
 function cleanDoc(o, keep) {
   const d = keep ? clone(keep) : base(null), s = v => String(v ?? '');
-  ['judul', 'subjudul', 'kicker', 'tahun', 'narsum', 'cover'].forEach(k => { if (o[k] != null && s(o[k]).trim()) d[k] = s(o[k]); });
+  ['judul', 'subjudul', 'kicker', 'tahun', 'cover'].forEach(k => { if (o[k] != null && s(o[k]).trim()) d[k] = s(o[k]); });
+  if (o.narsum != null) d.narsum = s(o.narsum).trim();
+  if (o.coverMerek != null) d.coverMerek = !!o.coverMerek;
   if (o.quote === null) d.quote = null;
   else if (o.quote && typeof o.quote === 'object') d.quote = {teks:s(o.quote.teks), nama:s(o.quote.nama), peran:s(o.quote.peran), img:s(o.quote.img || (d.quote && d.quote.img) || '')};
   if (o.pendahuluan) { const p = o.pendahuluan; d.pendahuluan = {label:s(p.label || 'Pendahuluan'), par:(Array.isArray(p.par) ? p.par : [p.par || p]).map(s).filter(x => x.trim()), penutup:s(p.penutup ?? 'Selamat belajar dan semoga bermanfaat!')}; }
@@ -293,10 +301,11 @@ function coverArt() {   // ilustrasi bawaan bila belum ada foto cover
 }
 function pageCover(d) {
   const src = imgSrc(d.cover);
-  return `<div class="ebp eb-cover"><div class="bg">${src ? `<img src="${esc(src)}" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(window.ebCoverArt()))">` : coverArt()}</div><div class="shade"></div>
-    ${ed('kicker', d.kicker, 'div', 'kick', {line:1, ph:'EBOOK PAKARIFY'})}<img class="logo" src="${LOGO_W}" alt="Pakarify">
+  const mk = !!(src && d.coverMerek);
+  return `<div class="ebp eb-cover${mk ? ' merek' : ''}"><div class="bg">${src ? `<img src="${esc(src)}" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(window.ebCoverArt()))">` : coverArt()}</div><div class="shade"></div>
+    ${mk ? '' : `${ed('kicker', d.kicker, 'div', 'kick', {line:1, ph:'EBOOK PAKARIFY'})}<img class="logo" src="${LOGO_W}" alt="Pakarify">`}
     <div class="tit">${ed('judul', d.judul, 'h1', '', {line:1, ph:'Judul ebook'})}${ed('subjudul', d.subjudul, 'p', 'sub', {ph:'Subjudul ebook'})}
-    ${d.narsum ? `<div class="by">Bersama ${ed('narsum', d.narsum, 'b', '', {line:1})}</div>` : ''}<span class="eb-pill">Copyright ${ed('tahun', d.tahun, 'span', '', {line:1})}</span></div>
+    ${d.narsum ? `<div class="by">Bersama ${ed('narsum', d.narsum, 'b', '', {line:1})}</div>` : ''}</div><span class="eb-pill copy">Copyright ${ed('tahun', d.tahun, 'span', '', {line:1})}</span>
     <div class="ebpctl">${btn('data-ebpg="cover"', 'Gambar cover', 'Ganti foto cover')}${btn('data-ebpg="set"', 'Pengaturan', 'Pengaturan ebook')}</div></div>`;
 }
 function pageQuote(d) {
@@ -587,9 +596,9 @@ function openPaste() {
     out.className = 'parse ok'; out.textContent = `Terbaca: ${o.bab.length} bagian · ${nb} blok${o.pendahuluan ? ' · pendahuluan' : ''}${o.quote ? ' · kutipan' : ''}.`; $('#ebGo').disabled = false;
   });
   $('#ebGo').onclick = () => {
-    const keep = {judul:EB.d.judul, kicker:EB.d.kicker, tahun:EB.d.tahun, narsum:EB.d.narsum, cover:EB.d.cover, qimg:EB.d.quote && EB.d.quote.img};
+    const keep = {judul:EB.d.judul, kicker:EB.d.kicker, tahun:EB.d.tahun, narsum:EB.d.narsum, cover:EB.d.cover, coverMerek:EB.d.coverMerek, qimg:EB.d.quote && EB.d.quote.img};
     const next = cleanDoc({...o, judul:undefined, kicker:undefined, tahun:undefined, narsum:undefined, cover:undefined}, EB.d);
-    Object.assign(next, {judul:keep.judul, kicker:keep.kicker, tahun:keep.tahun, narsum:keep.narsum, cover:keep.cover}); if (next.quote && keep.qimg && !next.quote.img) next.quote.img = keep.qimg;
+    Object.assign(next, {judul:keep.judul, kicker:keep.kicker, tahun:keep.tahun, narsum:keep.narsum, cover:keep.cover, coverMerek:keep.coverMerek}); if (next.quote && keep.qimg && !next.quote.img) next.quote.img = keep.qimg;
     EB.d = next; EB.contoh = false; closeModal(); draft(); renderEbook(); toast('Isi ebook masuk. Cek dan edit langsung di preview.');
   };
 }
@@ -619,11 +628,12 @@ function openSettings() {
   const d = EB.d;
   openModal(`<div class="mh"><div><h3>Pengaturan ebook</h3><p>Teks di halaman bisa langsung diklik dan diedit. Di sini untuk bagian yang tidak terlihat di preview.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="fld"><label for="ebsN">Nama narasumber di cover (kosongkan untuk menyembunyikan)</label><input id="ebsN" value="${esc(d.narsum || '')}"></div>
+    <div class="ebchk"><label><input type="checkbox" id="ebsM" ${d.coverMerek ? 'checked' : ''}> Gambar cover sudah memuat label dan logo Pakarify (gambar tampil utuh di atas, tanpa label dan logo tambahan)</label></div>
     <div class="ebchk"><label><input type="checkbox" id="ebsQ" ${d.quote ? 'checked' : ''}> Halaman kutipan pembuka</label><label><input type="checkbox" id="ebsI" ${d.pendahuluan ? 'checked' : ''}> Halaman pendahuluan</label><label><input type="checkbox" id="ebsT" ${d.toc ? 'checked' : ''}> Daftar isi otomatis</label><label><input type="checkbox" id="ebsP" ${d.pustaka ? 'checked' : ''}> Daftar pustaka</label><label><input type="checkbox" id="ebsB" ${d.penutup ? 'checked' : ''}> Halaman penutup</label></div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="ebsGo">Pakai</button></div>`);
   $('#ebsGo').onclick = () => {
     const b = base(null);
-    d.narsum = $('#ebsN').value.trim();
+    d.narsum = $('#ebsN').value.trim(); d.coverMerek = $('#ebsM').checked;
     d.quote = $('#ebsQ').checked ? (d.quote || EB._quote || b.quote) : (EB._quote = d.quote, null);
     d.pendahuluan = $('#ebsI').checked ? (d.pendahuluan || EB._intro || b.pendahuluan) : (EB._intro = d.pendahuluan, null);
     d.toc = $('#ebsT').checked;
