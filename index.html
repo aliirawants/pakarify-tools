@@ -101,8 +101,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pgrp[aria-expanded="true"] svg{transform:rotate(180deg)}
 .pgrp.cur{background:var(--blue-l);color:var(--blue-d)}
 .psub{display:flex;gap:2px;max-width:0;overflow:hidden;opacity:0;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.pill.prod-on #prodSub{max-width:380px;opacity:1;background:var(--bg3);border-radius:999px}
+.pill.prod-on #prodSub{max-width:420px;opacity:1;background:var(--bg3);border-radius:999px}
 .pill:not(.prod-on) #prodSub{visibility:hidden}
+#prodSub a{padding:8px 9px}
 .right{display:flex;gap:8px;align-items:center}
 .status{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;box-shadow:var(--shadow-s);border:0;color:var(--ink2)}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
@@ -1334,7 +1335,7 @@ tr.kd-use td{padding-top:0;border-top:0}
     <nav class="pill" id="pill" aria-label="Menu utama">
       <a href="#home" data-v="home">Beranda</a>
       <button type="button" class="pgrp" id="prodBtn" aria-expanded="false" aria-controls="prodSub">Product<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
-      <span class="psub" id="prodSub"><a href="#narasumber" data-v="narasumber">Narasumber</a><a href="#topik" data-v="topik">Topik</a><a href="#tor" data-v="tor">TOR</a><a href="#sertnara" data-v="sertnara">Dokumen Narasumber</a></span>
+      <span class="psub" id="prodSub"><a href="#narasumber" data-v="narasumber">Narasumber</a><a href="#topik" data-v="topik">Topik</a><a href="#tor" data-v="tor">TOR</a><a href="#ebook" data-v="ebook">Ebook</a><a href="#sertnara" data-v="sertnara">Dokumen Narasumber</a></span>
       <a href="#jadwal" data-v="jadwal">Jadwal</a>
       <a href="#brief" data-v="brief">Design</a>
       <a href="#core" data-v="core">CORE HCE</a>
@@ -1522,6 +1523,22 @@ tr.kd-use td{padding-top:0;border-top:0}
       <div class="torst" id="torSt"></div>
     </div>
     <div class="torscroll"><div class="torpages" id="torPages"></div></div>
+  </div>
+</section>
+
+<!-- ======================== EBOOK KELAS ======================== -->
+<section id="v-ebook" data-view="ebook" class="view view-band" hidden>
+  <div class="wrap">
+    <div class="vhead">
+      <div><h1>Ebook <em>Kelas</em></h1><p>Ebook pendamping kelas dengan gaya Ebook Pakarify. Pilih kelas, salin prompt ke ChatGPT atau Claude, tempel hasilnya, atau pakai contoh. Semua teks di halaman bisa diklik dan diedit; arahkan kursor ke blok untuk menambah, memindah, atau menghapus.</p></div>
+      <div class="acts"><button class="btn sec" id="ebPromptBtn" data-need><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Salin prompt</button><button class="btn sec" id="ebPasteBtn" data-need><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Tempel hasil</button><button class="btn soft" id="ebSaveBtn" data-need>Simpan</button><button class="btn pri" id="ebPdfBtn" data-need><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh PDF</button></div>
+    </div>
+    <div class="ebbar card">
+      <div class="fld"><label for="ebCls">Ebook untuk kelas</label><select id="ebCls"></select></div>
+      <div class="ebtools"><button class="btn sec sm" id="ebContohBtn" data-need>Pakai contoh</button><button class="btn sec sm" id="ebSetBtn" data-need>Pengaturan</button><button class="btn ghost sm" id="ebJsonOut" data-need>Unduh JSON</button><button class="btn ghost sm" id="ebJsonIn" data-need>Buka JSON</button></div>
+      <div class="ebst" id="ebSt"></div>
+    </div>
+    <div class="ebscroll"><div class="ebpages" id="ebPages"></div></div>
   </div>
 </section>
 
@@ -5175,7 +5192,7 @@ const OPS = {cid:store.get('pkt-ops-cid', ''), sel:store.get('pkt-ops-sel', 'pre
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').slice(0, 30);
 const asetRow = (cid, k) => S.opsAset.find(r => r.kelas === cid && r.jenis === k);
 function jenisFor(cid) {   // jenis bawaan + jenis tambahan milik kelas ini / link umum
-  const extra = S.opsAset.filter(r => (r.kelas === cid || r.kelas === '*') && !/^IG /.test(r.jenis || '') && !ASET_JENIS.some(j => j.k === r.jenis));
+  const extra = S.opsAset.filter(r => (r.kelas === cid || r.kelas === '*') && !/^IG /.test(r.jenis || '') && r.jenis !== 'Ebook Data' && !ASET_JENIS.some(j => j.k === r.jenis));
   return [...ASET_JENIS, ...[...new Map(extra.map(r => [r.jenis, {k:r.jenis, l:r.label || r.jenis, g:'Benefit Tambahan'}])).values()]];
 }
 function asetVal(cid, k) {
@@ -8136,11 +8153,11 @@ document.addEventListener('input', e => {
 /* =====================================================================
    ROUTER & BOOT
    ===================================================================== */
-const VIEWS = ['home','narasumber','topik','jadwal','cpr','daftar','finance','tor','sertnara','brief','core','ops','lms'];
+const VIEWS = ['home','narasumber','topik','jadwal','cpr','daftar','finance','tor','ebook','sertnara','brief','core','ops','lms'];
 const OPS_VIEWS = ['ops','lms'];
 function setOpsNav(on) { $('#pill').classList.toggle('ops-on', on); $('#opsBtn').setAttribute('aria-expanded', on); }
 $('#opsBtn').addEventListener('click', () => { const on = !$('#pill').classList.contains('ops-on'); setOpsNav(on); if (on) { setProd(false); setMkt(false); } });
-const PROD_VIEWS = ['narasumber','topik','tor','sertnara'];
+const PROD_VIEWS = ['narasumber','topik','tor','ebook','sertnara'];
 function setProd(on) { $('#pill').classList.toggle('prod-on', on); $('#prodBtn').setAttribute('aria-expanded', on); }
 $('#prodBtn').addEventListener('click', () => setProd(!$('#pill').classList.contains('prod-on')));
 function teamChrome(on) { document.body.classList.toggle('teammode', on); $('#pill').hidden = on; $('#setBtn').hidden = on; $('#statusBtn').hidden = on; $('#sheetBtn').hidden = on || !CONFIG.SHEET_URL; }
@@ -8170,6 +8187,7 @@ function route() {
   if (v === 'daftar') renderDaftar();
   if (v === 'finance') renderFinance();
   if (v === 'tor') renderTor();
+  if (v === 'ebook' && window.renderEbook) window.renderEbook();
   if (v === 'brief') { if (BF && !BF.edit) BF = null; renderBrief(); }
 }
 async function renderTeam() {
@@ -8206,5 +8224,7 @@ boot();
 <script src="assets/ig-templates.js"></script>
 <script src="assets/ig-studio.js"></script>
 <script src="assets/core-checklist.js"></script>
+<script src="assets/ebook-contoh.js"></script>
+<script src="assets/ebook-studio.js"></script>
 </body>
 </html>
