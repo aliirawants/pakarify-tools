@@ -28,3 +28,16 @@ Berisi data Copernicus Sentinel yang dimodifikasi, diproses oleh Sentinel Hub. G
 | area-terbakar.jpg | sentinel-2/burned_area_ms/fig/fig1.jpg | Monja Šebela | diperkecil |
 | scl.jpg | sentinel-2/scene-classification/fig/fig1.png | Sentinel Hub | diperkecil |
 | nbr.jpg | sentinel-2/nbr/fig/fig1.png | Sentinel Hub | diperkecil |
+| api-siberia.jpg | sentinel-2/markuse_fire/fig/2020-06-28-Sibiria_fires.jpg | Pierre Markuse | dipotong tipis di atas, diperkecil |
+| api-split.jpg | sentinel-2/markuse_fire/fig/fig1.png | Pierre Markuse | diperkecil |
+| burnt-multitemporal.jpg | sentinel-2/burned_area/fig/fig1.png | FC Basson, diperbaiki Pierre Markuse | tidak diubah selain format |
+
+## Domain publik
+| File | Asal | Perubahan |
+|---|---|---|
+| foto-roosevelt.jpg | Pach Brothers (1904), Theodore Roosevelt. Library of Congress ppmsca.35645, restorasi Adam Cuerden, Wikimedia Commons (File:Theodore Roosevelt by the Pach Bros.jpg). Domain publik di AS karena terbit sebelum 1931. | diambil dari pratinjau halaman berkas, dipotong 80:118 |
+
+## Milik Pakarify
+| File | Asal |
+|---|---|
+| cover-gee.jpg | latar cover Ebook Pakarify Google Earth Engine Basic (2026), dari Drive Ali. Lisensi foto aslinya mengikuti sumber desain cover tersebut. |

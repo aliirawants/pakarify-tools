@@ -68,7 +68,12 @@ ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[7
 .eb-quote .who{position:absolute;left:0;bottom:30mm;background:#10016f;padding:7mm 14mm 7mm 20mm;min-width:100mm;max-width:130mm;border-radius:0 3mm 3mm 0}
 .eb-quote .who b{display:block;font-size:14pt;font-weight:700;line-height:1.3}
 .eb-quote .who span{display:block;font-size:10pt;color:#daab42;margin-top:1mm}
-.eb-quote .ph{position:absolute;right:0;bottom:0;width:80mm;height:118mm;object-fit:cover}
+.eb-quote .qph{position:absolute;right:0;bottom:0;width:80mm;height:118mm;object-fit:cover}
+.eb-quote.has-ph .qph{top:42mm;bottom:auto;width:82mm;height:121mm;object-position:50% 20%;box-shadow:0 2mm 8mm rgba(0,0,0,.35)}
+.eb-quote.has-ph .q{right:96mm}
+.eb-quote.has-ph .qt{font-size:19pt}
+.eb-quote.long .qt{font-size:17pt;line-height:1.45}
+.eb-quote.has-ph.long .qt{font-size:16pt}
 .eb-quote .wm{position:absolute;right:16mm;bottom:16mm;height:11mm;opacity:.9}
 /* pendahuluan & halaman navy */
 .eb-navy{background:#10016f;color:#fff}
@@ -144,7 +149,7 @@ ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[7
 .eb-tbl tr:nth-child(odd) td{background:#f8f7fc}
 /* daftar pustaka */
 .eb-pus .ttl{display:inline-block;background:#10016f;color:#fff;font-weight:700;font-size:14pt;padding:1.6mm 5mm;border-radius:1.5mm;margin-bottom:5mm}
-.eb-pus .it{position:relative;padding-left:9mm;margin:0 0 2.6mm;font-size:8.6pt;line-height:1.5;color:#3a3950}
+.eb-pus .it{position:relative;padding-left:9mm;margin:0 0 2.2mm;font-size:8.2pt;line-height:1.45;color:#3a3950}
 .eb-pus .it .n{position:absolute;left:0;top:0;font-weight:700;color:#10016f}
 .eb-pus .it .t{display:block;word-break:break-word}
 .eb-pus .it .t b{color:#10016f;font-weight:700}
@@ -296,7 +301,8 @@ function pageCover(d) {
 }
 function pageQuote(d) {
   const q = d.quote, src = imgSrc(q.img);
-  return `<div class="ebp eb-quote">${src ? `<img class="ph" src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : `<img class="wm" src="${LOGO_W}" alt="">`}
+  const cls = (src ? ' has-ph' : '') + (plain(q.teks).length > 200 ? ' long' : '');
+  return `<div class="ebp eb-quote${cls}">${src ? `<img class="qph" src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : `<img class="wm" src="${LOGO_W}" alt="">`}
     <div class="q"><span class="qm">“</span>${ed('quote.teks', q.teks, 'p', 'qt', {fmt:'md', ph:'Tulis kutipan'})}<span class="qm end">”</span></div>
     <div class="who">${ed('quote.nama', q.nama, 'b', '', {line:1, ph:'Nama'})}${ed('quote.peran', q.peran, 'span', '', {line:1, ph:'Peran'})}</div>
     <div class="ebpctl">${btn('data-ebpg="qimg"', 'Foto', 'Foto di kanan bawah')}${btn('data-ebpg="noquote"', 'Hapus halaman', 'Sembunyikan halaman kutipan', 'del')}</div></div>`;
@@ -393,6 +399,7 @@ function renderEbook() {
       const t = document.createElement('template'); t.innerHTML = blockHTML(k, i, j).trim(); const el = t.content.firstElementChild;
       body.appendChild(el);
       if (k.t === 'br') { if (j < b.blok.length - 1) newPage(); return; }
+      if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) fitImage(body, el);
       if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
         const mv = [el]; let prev = el.previousElementSibling;
         while (prev && prev.dataset.keep && body.children.length > mv.length + 1) { mv.unshift(prev); prev = prev.previousElementSibling; }
@@ -414,15 +421,27 @@ function renderEbook() {
     });
   }
   if (d.penutup) add(pageBack(d));
-  const pages = [...host.children];
+  const pages = [...host.children], sparse = [];
   pages.forEach((p, n) => { const b = p.querySelector('[data-pgn]'); if (b) b.textContent = 'Page ' + (n + 1); });
+  // halaman yang bawahnya masih banyak kosong
+  pages.forEach((p, n) => { const bd = p.querySelector('.bd'); if (!bd || !bd.children.length) return; const r = bd.getBoundingClientRect(); if (!r.height) return; let bot = r.top; [...bd.children].forEach(c => { bot = Math.max(bot, c.getBoundingClientRect().bottom); }); const f = (bot - r.top) / r.height; p.dataset.fill = f.toFixed(2); if (f < .72) sparse.push(n + 1); });
   if (toc) { d.bab.forEach((_, i) => { const b = toc.querySelector(`[data-tocn="${i}"]`); if (b) b.textContent = starts[i]; }); const bp = toc.querySelector('[data-tocn="p"]'); if (bp) bp.textContent = pusStart; }
   // gambar: simpan rasio aslinya supaya tinggi halaman bisa dihitung tepat
   $$('img[data-ebimg]', host).forEach(im => { const fix = () => { const [i, j] = im.dataset.ebimg.split('.').map(Number), k = EB.d.bab[i] && EB.d.bab[i].blok[j]; if (!k || !im.naturalWidth) return; const ar = +(im.naturalWidth / im.naturalHeight).toFixed(3); if (Math.abs((+k.ar || 0) - ar) > .01) { k.ar = ar; draft(); queue(); } }; im.complete ? fix() : im.addEventListener('load', fix, {once:true}); });
-  status(pages.length, over.map(p => pages.indexOf(p) + 1));
+  status(pages.length, over.map(p => pages.indexOf(p) + 1), sparse);
 }
 let qT = 0; function queue() { clearTimeout(qT); qT = setTimeout(() => { const a = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.ep; if (a) return queue(); renderEbook(); }, 120); }
-function status(nPages, over) {
+// Kalau blok tidak muat, kecilkan gambar (blok itu sendiri atau gambar tepat di atasnya) sampai 60% supaya halaman tidak bolong.
+function fitImage(body, el) {
+  let fig = el.classList.contains('k-img') ? el : null;
+  if (!fig) { let p = el.previousElementSibling; while (p && p.dataset.keep) p = p.previousElementSibling; if (p && p.classList.contains('k-img')) fig = p; }
+  const box = fig && fig.querySelector('.box'); if (!box) return;
+  const ex = body.scrollHeight - body.clientHeight + 3, h = box.offsetHeight, w = box.offsetWidth;
+  if (!h || h - ex < h * .6) return;
+  const old = box.style.width; box.style.width = (w * (h - ex) / h).toFixed(1) + 'px';
+  if (body.scrollHeight > body.clientHeight + 1) box.style.width = old;
+}
+function status(nPages, over, sparse) {
   const st = $('#ebSt'); if (!st || !EB) return;
   const c = EB.cid ? S.classes.find(x => x.id === EB.cid) : null, row = EB.cid ? rowOfClass(EB.cid) : rows().find(r => r.id === EB.id);
   const size = JSON.stringify(EB.d).length;
@@ -430,6 +449,7 @@ function status(nPages, over) {
   if (EB.contoh) parts.push('Ini isi contoh. Cek dulu bersama narasumber sebelum dibagikan.');
   parts.push(EB.fromDraft ? 'Ada perubahan yang baru tersimpan di browser ini. Tekan "Simpan" supaya tersimpan ke Sheet.' : row ? (isLive() ? 'Sudah tersimpan di Sheet (Ops Aset).' : 'Tersimpan di browser ini (mode contoh, belum terhubung ke Sheet).') : 'Belum disimpan.');
   if (size > MAXCELL * .85) parts.push(`Ukuran data ${size.toLocaleString('id')} karakter, mendekati batas satu sel Sheet (±${MAXCELL.toLocaleString('id')}).`);
+  if (sparse && sparse.length) parts.push(`<span style="color:#9a6b00">Halaman ${sparse.join(', ')} masih menyisakan ruang kosong di bawah. Tambah gambar atau penjelasan, atau perbesar gambarnya.</span>`);
   if (over && over.length) parts.push(`<span style="color:#c0262d">Ada blok yang terlalu panjang untuk satu halaman (halaman ${over.join(', ')}). Pecah jadi dua blok.</span>`);
   if (c && !c.torData && !EB.contoh && !row) parts.push('Kelas ini belum punya TOR Data, jadi kerangka masih umum.');
   st.innerHTML = parts.join(' · ');

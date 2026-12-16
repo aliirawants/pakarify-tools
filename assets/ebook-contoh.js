@@ -16,12 +16,12 @@ window.EBOOK_CONTOH = window.EBOOK_CONTOH || {};
       kicker: 'EBOOK PAKARIFY',
       tahun: '2026',
       narsum: 'Kurniawan Aji Wicaksono',
-      cover: '',
+      cover: I('cover-gee.jpg'),
       quote: {
-        teks: 'Lihat lagi **titik** itu. Itulah di sini. Itulah **rumah**. Itulah kita.',
-        nama: 'Carl Sagan',
-        peran: 'Astronom, dalam Pale Blue Dot (1994)',
-        img: ''
+        teks: 'Kita harus melihat jauh ke depan dan menyadari bahwa **menyia-nyiakan dan merusak sumber daya alam**, menguras tanah alih-alih memakainya agar makin bermanfaat, kelak di masa anak-anak kita akan meruntuhkan kemakmuran yang semestinya kita **wariskan kepada mereka** dalam keadaan bertambah dan berkembang.',
+        nama: 'Theodore Roosevelt',
+        peran: 'Presiden ke-26 Amerika Serikat, Pesan Tahunan kepada Kongres, 1907',
+        img: I('foto-roosevelt.jpg')
       },
       pendahuluan: {
         label: 'Pendahuluan',
@@ -50,7 +50,8 @@ window.EBOOK_CONTOH = window.EBOOK_CONTOH || {};
             ]},
             {t: 'call', k: 'Perhatian', x: '**Titik panas bukan batas area terbakar.** Satu titik VIIRS mewakili piksel sekitar 375 m, dan satu titik FIRMS sekitar 1 km. Satu titik juga belum tentu satu kebakaran. Batas area terbakar dibaca dari citra Sentinel-2 dengan NBR dan dNBR.'},
             {t: 'label', x: 'Alur kerja di ebook ini'},
-            {t: 'ol', items: ['Daftar dan masuk ke GEE.', 'Kenali tata letak Code Editor.', 'Jalankan script pertama dan simpan.', 'Tentukan AOI dan periode.', 'Tampilkan titik panas VIIRS dan FIRMS.', 'Siapkan citra Sentinel-2 pra dan pasca kebakaran.', 'Hitung NBR, dNBR, dan luas indikatif.', 'Export ke Google Drive lalu buka di QGIS.']}
+            {t: 'ol', items: ['Daftar dan masuk ke GEE.', 'Kenali tata letak Code Editor.', 'Jalankan script pertama dan simpan.', 'Tentukan AOI dan periode.', 'Tampilkan titik panas VIIRS dan FIRMS.', 'Siapkan citra Sentinel-2 pra dan pasca kebakaran.', 'Hitung NBR, dNBR, dan luas indikatif.', 'Export ke Google Drive lalu buka di QGIS.']},
+            {t: 'img', src: I('api-siberia.jpg'), cap: 'Gambar 1.2 Titik api aktif (oranye) dan asap kebakaran hutan di Siberia, Rusia, 28 Juni 2020, dilihat Sentinel-2. ' + SH('Pierre Markuse'), ar: 1.98}
           ]
         },
         {
@@ -104,7 +105,15 @@ window.EBOOK_CONTOH = window.EBOOK_CONTOH || {};
             {t: 'label', x: 'Panel kiri'},
             {t: 'ul', items: ['**Scripts**: menyimpan script pribadi, script yang dibagikan, dan contoh resmi dari Google.', '**Docs**: dokumentasi lengkap semua fungsi JavaScript GEE yang bisa dicari.', '**Assets**: mengunggah dan mengelola data milikmu sendiri, mis. shapefile batas desa.']},
             {t: 'label', x: 'Panel kanan'},
-            {t: 'ul', items: ['**Inspector**: klik peta untuk melihat koordinat dan nilai setiap layer di titik itu.', '**Console**: tempat hasil print() dan pesan error muncul. Objek yang dicetak bisa dibuka satu per satu.', '**Tasks**: daftar tugas panjang seperti export dan impor. Tugas export baru berjalan setelah kamu klik Run di sini.']}
+            {t: 'ul', items: ['**Inspector**: klik peta untuk melihat koordinat dan nilai setiap layer di titik itu.', '**Console**: tempat hasil print() dan pesan error muncul. Objek yang dicetak bisa dibuka satu per satu.', '**Tasks**: daftar tugas panjang seperti export dan impor. Tugas export baru berjalan setelah kamu klik Run di sini.']},
+            {t: 'label', x: 'Pintasan yang berguna'},
+            {t: 'tbl', rows: [
+              ['Pintasan', 'Fungsinya'],
+              ['Ctrl+Alt+Enter, atau Alt + klik Run', 'Menjalankan script sambil menampilkan profiler'],
+              ['Ctrl (⌘ di Mac) + klik Run pada tugas export', 'Mengirim export tanpa jendela pengaturan'],
+              ['Tombol Help (tanda tanya) di kanan atas', 'Membuka daftar lengkap pintasan keyboard']
+            ]},
+            {t: 'img', src: I('new-layer.jpg'), cap: 'Gambar 3.2 Klik + new layer (kotak merah) di Geometry Imports bila butuh lebih dari satu geometri, mis. AOI dan titik cek lapangan. ' + GEC, w: 60, ar: 1.498}
           ]
         },
         {
@@ -136,7 +145,16 @@ Map.addLayer(citra, {bands: ['B4', 'B3', 'B2'], min: 0, max: 3000}, 'True color'
               ['Collection query aborted after accumulating over 5000 elements', 'print() pada koleksi yang terlalu besar', 'Print jumlahnya saja dengan .size()'],
               ['User memory limit exceeded', 'Data yang dihitung terlalu besar', 'Perkecil AOI atau periode, atau perbesar scale']
             ]},
-            {t: 'call', k: 'Tips', x: 'Baca pesan error dari **baris pertamanya**. Pesan itu hampir selalu menyebut nama variabel, band, atau fungsi yang bermasalah.'}
+            {t: 'call', k: 'Tips', x: 'Baca pesan error dari **baris pertamanya**. Pesan itu hampir selalu menyebut nama variabel, band, atau fungsi yang bermasalah.'},
+            {t: 'label', x: 'Latihan: ubah satu hal setiap kali'},
+            {t: 'code', cap: 'Lihat informasi citra dan coba false color', x: `// Tambahkan di bawah script pertama
+print('Tanggal:', ee.Date(citra.get('system:time_start')).format('YYYY-MM-dd'));
+print('Awan (%):', citra.get('CLOUDY_PIXEL_PERCENTAGE'));
+print('Nama band:', citra.bandNames());
+
+// Vegetasi sehat tampak merah terang
+Map.addLayer(citra, {bands: ['B8', 'B4', 'B3'], min: 0, max: 4000}, 'False color');`},
+            {t: 'ol', items: ['Klik **Run**, lalu cocokkan tanggal di Console dengan rentang filterDate.', 'Nyalakan dan matikan layer True color dan False color di Layer Manager untuk membandingkan.', 'Ganti koordinat di Map.setCenter ke kabupatenmu sendiri, lalu Run lagi.', 'Simpan sebagai script baru, mis. **02-latihan**, supaya script pertama tetap utuh.']}
           ]
         },
         {
@@ -167,7 +185,10 @@ Map.addLayer(aoi, {color: 'yellow'}, 'AOI');`},
               ['Pasca-kebakaran', 'Bekas terbakar', '15 Oktober sampai 30 November 2023'],
               ['Catatan', 'Awan sering menutup citra', 'Perpanjang rentang tanggal bila citra sedikit']
             ]},
-            ]
+            {t: 'label', x: 'Cek AOI sebelum lanjut'},
+            {t: 'code', cap: 'Luas AOI dalam hektare', x: `print('Luas AOI (ha):', region.area(1).divide(10000));`},
+            {t: 'ul', items: ['Layer **AOI** tampil dan batasnya sesuai wilayah yang kamu maksud.', 'Luas di Console masuk akal. Satu kabupaten biasanya ratusan ribu hektare.', 'Simpan script dengan nama baru, mis. **03-aoi**, sebelum menambah analisis.']}
+          ]
         },
         {
           judul: 'Menampilkan Titik Panas VIIRS dan FIRMS',
@@ -206,7 +227,8 @@ Map.addLayer(jumlahHari, {min: 1, max: 10,
               ['Band suhu', 'Bright_ti4, Bright_ti5', 'T21'],
               ['Confidence', '0 rendah, 1 nominal, 2 tinggi', 'Persen (0 sampai 100)']
             ]},
-            {t: 'call', k: 'Tips', x: 'Pakai Inspector untuk mengklik satu piksel hotspot. Kamu bisa melihat suhu, nilai confidence, dan tanggal deteksinya sebelum menyimpulkan apa pun.'}
+            {t: 'call', k: 'Tips', x: 'Pakai Inspector untuk mengklik satu piksel hotspot. Kamu bisa melihat suhu, nilai confidence, dan tanggal deteksinya sebelum menyimpulkan apa pun.'},
+            {t: 'img', src: I('api-split.jpg'), cap: 'Gambar 6.2 Kebakaran di timur Split, Kroasia, 17 Juli 2017. Api aktif tampak oranye pada citra Sentinel-2, cara cepat mengecek titik panas secara visual. ' + SH('Pierre Markuse'), w: 62, ar: 2.167}
           ]
         },
         {
@@ -255,7 +277,9 @@ Map.addLayer(pasca, visSWIR, 'Pasca (SWIR)');`},
               ['SWIR', 'B12, B8, B4', 'Bekas terbakar gelap kecokelatan, api aktif terang']
             ]},
             {t: 'img', src: I('area-terbakar.jpg'), cap: 'Gambar 7.3 Sebelum dan sesudah: bekas terbakar (merah, kanan) saat kebakaran Australia, Januari 2019. ' + SH('Monja Šebela'), ar: 2.302},
-            {t: 'call', k: 'Perhatian', x: 'Beda musim, lahan yang baru dibuka, dan sisa awan bisa tampak mirip bekas terbakar. Selalu bandingkan dengan citra true color dan sebaran titik panas sebelum menarik kesimpulan.'}
+            {t: 'call', k: 'Perhatian', x: 'Beda musim, lahan yang baru dibuka, dan sisa awan bisa tampak mirip bekas terbakar. Selalu bandingkan dengan citra true color dan sebaran titik panas sebelum menarik kesimpulan.'},
+            {t: 'p', x: 'Cara yang sama berlaku di lokasi mana pun: ambil satu komposit sebelum dan satu sesudah kejadian, lalu bandingkan perubahannya. Bab berikutnya mengubah perbandingan ini menjadi angka dengan **NBR** dan **dNBR**.'},
+            {t: 'img', src: I('burnt-multitemporal.jpg'), cap: 'Gambar 7.4 Analisis area terbakar dari dua tanggal (contoh periode Mei sampai Juni 2017) di pesisir Afrika Selatan. ' + SH('FC Basson dan Pierre Markuse'), w: 70, ar: 1.703}
           ]
         },
         {
@@ -303,7 +327,7 @@ print('Luas indikatif (ha):', ee.Number(luas.get('dNBR')).divide(10000));`},
           blok: [
             {t: 'label', x: 'Membaca overlay hotspot dan dNBR'},
             {t: 'p', x: 'Tampilkan layer **dNBR** di bawah dan **Hotspot VIIRS** di atasnya. Titik panas yang jatuh di area dNBR tinggi memperkuat dugaan kebakaran. Area dNBR tinggi tanpa titik panas perlu dicek lagi, karena bisa saja pembukaan lahan atau perbedaan musim.'},
-            {t: 'img', src: I('progres-api.jpg'), cap: 'Gambar 9.1 Peta perambatan api hasil gabungan Sentinel-2 dan Sentinel-1, perbatasan Paraguay dan Bolivia, September 2019. ' + SH('Max Kampen'), w: 46, ar: 1},
+            {t: 'img', src: I('progres-api.jpg'), cap: 'Gambar 9.1 Peta perambatan api hasil gabungan Sentinel-2 dan Sentinel-1, perbatasan Paraguay dan Bolivia, September 2019. ' + SH('Max Kampen'), w: 60, ar: 1},
             {t: 'label', x: 'Menulis insight'},
             {t: 'ul', items: ['Tulis **minimal tiga insight**, mis. lokasi kluster titik panas, perkiraan luas, dan pola penyebarannya.', 'Tulis **minimal satu batas interpretasi**, mis. citra pasca masih berawan atau ambang dNBR belum divalidasi.', 'Sebutkan sumber data, periode, dan ambang yang dipakai di setiap peta.']},
             {t: 'label', x: 'Export GeoTIFF ke Google Drive'},
@@ -326,18 +350,22 @@ print('Luas indikatif (ha):', ee.Number(luas.get('dNBR')).divide(10000));`},
         judul: 'Daftar Pustaka',
         items: [
           '**Gambar 1.1.** Pierre Markuse. Battleship Fire, Canada, 10 September 2022. Sentinel Hub Custom Scripts: Wildfire visualization. github.com/sentinel-hub/custom-scripts (sentinel-2/markuse_fire). Lisensi CC BY-SA 4.0. Berisi data Copernicus Sentinel 2022 yang dimodifikasi, diproses oleh Sentinel Hub. Diperkecil.',
+          '**Gambar 1.2, 6.2.** Pierre Markuse. Fires in Siberia, Russia, 28 Juni 2020, dan wildfire di timur Split, Kroasia, 17 Juli 2017. Sentinel Hub Custom Scripts: Wildfire visualization (sentinel-2/markuse_fire). Lisensi CC BY-SA 4.0. Berisi data Copernicus Sentinel yang dimodifikasi. Diperkecil.',
           '**Gambar 2.1.** spatialthoughts. Introduction to the Satellite Embedding Dataset. Google Earth Engine Community, 2025. github.com/google/earthengine-community (tutorials/satellite-embedding-01-introduction). Lisensi Apache 2.0.',
-          '**Gambar 3.1, 5.1, 5.2.** spatialthoughts. Supervised Classification with Satellite Embedding Dataset. Google Earth Engine Community, 2025. github.com/google/earthengine-community (tutorials/satellite-embedding-03-supervised-classification). Lisensi Apache 2.0. Gambar 3.1 diberi nomor penanda oleh Pakarify.',
+          '**Gambar 3.1, 5.1, 5.2.** spatialthoughts. Supervised Classification with Satellite Embedding Dataset. Google Earth Engine Community, 2025. github.com/google/earthengine-community (tutorials/satellite-embedding-03-supervised-classification). Lisensi Apache 2.0. Gambar 3.1 diberi nomor penanda oleh Pakarify. Gambar 3.2 dari tutorial yang sama.',
           '**Gambar 6.1, 7.1, 9.1.** Max Kampen. Mapping forest fire progression with Sentinel-2 and Sentinel-1. Sentinel Hub Custom Scripts. github.com/sentinel-hub/custom-scripts (data-fusion/s2_s1_forest_fire_progression). Lisensi CC BY-SA 4.0. Berisi data Copernicus Sentinel 2019 yang dimodifikasi. Gambar 6.1 dan 7.1 dipotong dari satu gambar.',
           '**Gambar 7.2.** Sentinel Hub. Sentinel-2 L2A Scene Classification Map. Sentinel Hub Custom Scripts (sentinel-2/scene-classification). Lisensi CC BY-SA 4.0. Berisi data Copernicus Sentinel yang dimodifikasi.',
           '**Gambar 7.3.** Monja Šebela. Burned Area Visualization. Sentinel Hub Custom Scripts (sentinel-2/burned_area_ms). Lisensi CC BY-SA 4.0. Berisi data Copernicus Sentinel 2019 yang dimodifikasi.',
+          '**Gambar 7.4.** FC Basson, diperbaiki Pierre Markuse. Multitemporal burnt area analysis. Sentinel Hub Custom Scripts (sentinel-2/burned_area). Lisensi CC BY-SA 4.0. Berisi data Copernicus Sentinel 2017 yang dimodifikasi.',
           '**Gambar 8.1.** Sentinel Hub. NBR-RAW (Normalized Burn Ratio). Sentinel Hub Custom Scripts (sentinel-2/nbr). Lisensi CC BY-SA 4.0. Berisi data Copernicus Sentinel yang dimodifikasi.',
           '**Gambar 9.2.** spatialthoughts. Introduction to Dynamic World (Part 1). Google Earth Engine Community, 2022. github.com/google/earthengine-community (tutorials/introduction-to-dynamic-world-pt-1). Lisensi Apache 2.0.',
           'Google. Earth Engine access. Dokumentasi Google Earth Engine. developers.google.com/earth-engine/guides/access',
           'Google. Earth Engine Code Editor. Dokumentasi Google Earth Engine. developers.google.com/earth-engine/guides/playground',
           'Google. Katalog data Earth Engine: NASA/LANCE/SNPP_VIIRS/C2, FIRMS, dan COPERNICUS/S2_SR_HARMONIZED. developers.google.com/earth-engine/datasets',
           'Key, C. H. dan Benson, N. C. (2006). Landscape Assessment (LA): Sampling and Analysis Methods. Dalam FIREMON: Fire Effects Monitoring and Inventory System. USDA Forest Service, RMRS-GTR-164-CD. Sumber kelas acuan dNBR.',
-          'Kutipan pembuka: Carl Sagan (1994). Pale Blue Dot: A Vision of the Human Future in Space. Random House. Terjemahan bebas oleh Pakarify.',
+          'Kutipan pembuka: Theodore Roosevelt (1907). Seventh Annual Message to Congress, 3 Desember 1907. The American Presidency Project, presidency.ucsb.edu. Domain publik, terjemahan bebas oleh Pakarify.',
+          'Foto kutipan: Pach Brothers (1904). Theodore Roosevelt. Library of Congress, ppmsca.35645, restorasi Adam Cuerden. Wikimedia Commons, domain publik. Dipotong.',
+          'Latar cover: dari cover Ebook Pakarify Google Earth Engine Basic (2026).',
           'Lisensi: Apache License 2.0, apache.org/licenses/LICENSE-2.0. Creative Commons Attribution-ShareAlike 4.0, creativecommons.org/licenses/by-sa/4.0. Gambar turunan berlisensi CC BY-SA dibagikan dengan lisensi yang sama.'
         ]
       },
