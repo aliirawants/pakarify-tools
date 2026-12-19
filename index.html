@@ -1039,6 +1039,10 @@ select.ua{padding:4px 22px 4px 8px;min-width:0}
 .pvif{width:390px;height:762px;border:0;transform:scale(.62);transform-origin:0 0;display:block;background:#fff}
 .pvb{display:flex;gap:6px;justify-content:center;margin-top:10px}
 .modal .box.wide{width:min(1280px,100%)}
+.modal .mb>*,.modal .g2>*{min-width:0}.modal .box{overflow-x:hidden}.modal select,.modal input{max-width:100%}.modal .fld select{width:100%;text-overflow:ellipsis}
+.aspk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.aspc{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;display:grid;gap:3px;cursor:pointer;transition:.15s}.aspc b{font-size:13.5px}.aspc small{font-size:11.5px;color:var(--ink2);line-height:1.35}.aspc[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}.aspc.professional[aria-pressed="true"]{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.14)}.aspc.exclusive b{color:#a16207}.aspc.exclusive[aria-pressed="true"]{border-color:#d4a017;background:#fffbeb;box-shadow:0 0 0 3px rgba(212,160,23,.18)}
+@media(max-width:640px){.aspk{grid-template-columns:1fr}}
+
 .pvbig{width:100%;height:calc(100vh - 170px);border:0;border-radius:14px;background:#F6F4FF}
 .pvbar{display:flex;gap:4px;margin-bottom:10px}.pvbar i{width:6px;height:6px;border-radius:50%;background:var(--line2)}
 .pvk{display:flex;gap:10px;align-items:center;border:1px solid #E9E4FF;border-radius:12px;padding:10px}.pvk b{display:block;font-size:12.5px;line-height:1.3}
@@ -5921,21 +5925,39 @@ function lmsUsers(host) {
       <td>${u.email ? `<a class="ulink" href="mailto:${esc(u.email)}">${bi('mail', 'sm')}${esc(u.email)}</a>` : '<span class="muted">–</span>'}</td>
       <td>${u.hp ? `<a class="ulink wa" href="${waUrl(u.hp)}" target="_blank" rel="noopener">${bi('wa', 'sm')}${esc(u.hp.replace(/^62/, '0'))}</a>` : '<span class="muted">–</span>'}</td>
       <td><div class="uks">${u.kelas.length ? u.kelas.map((k, j) => chip(k, i, j)).join('') : '<i class="muted" style="font-size:12px">Belum ada kelas</i>'}</div></td>
-      <td style="text-align:right;white-space:nowrap"><button class="btn pri xs" data-uassign="${i}">+ Assign</button> <button class="btn sec xs uedit" data-uedit="${esc(u.email)}" data-unama="${esc(u.nama || '')}" title="Edit profil">${PENSIL} Edit</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">Tidak ada user yang cocok.</td></tr>'}
+      <td style="text-align:right;white-space:nowrap"><button class="btn pri xs" data-uassign="${i}">+ Assign</button> <button class="btn sec xs uedit" data-uedit="${esc(u.email || u.hp)}" data-unama="${esc(u.nama || '')}" title="Edit profil">${PENSIL} Edit</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">Tidak ada user yang cocok.</td></tr>'}
     </tbody></table></div>${list.length > LMSX.ulim ? `<div style="text-align:center;margin-top:12px"><button class="btn sec sm" data-lmsx="umore">Tampilkan lebih banyak (${list.length - LMSX.ulim} lagi)</button></div>` : ''}</div>`;
+}
+const PAKET_INFO = {
+  Reguler:['Reguler', 'Akses dasar: kelas live, materi, grup WA, sertifikat. Benefit paket lain terkunci.'],
+  Professional:['Professional', 'Semua isi Reguler + benefit yang ditandai Professional di kelas ini.'],
+  Exclusive:['Exclusive', 'Semua isi Professional + benefit khusus Exclusive & bonus e-course (jika diatur di kelas).']
+};
+/* No. WA: +62 851-9065-4750 → 085190654750 */
+const hpLokal = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('62')) d = '0' + d.slice(2); else if (d.startsWith('8')) d = '0' + d; return d; };
+/* Pilihan kelas dikelompokkan per kategori, seperti pemilih kelas di Operasional */
+function kelasOptsGrup(sel) {
+  const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')), g = new Map();
+  list.forEach(c => { const n = kelasKat(c); if (!g.has(n)) g.set(n, []); g.get(n).push(c); });
+  return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([n, ks]) => `<optgroup label="${esc(n)}">${ks.map(c => { const st = kelasStatus(c)[0]; return `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${st === 'Completed' ? ' · selesai' : st === 'Berlangsung' ? ' · berlangsung' : ''}</option>`; }).join('')}</optgroup>`).join('');
 }
 function lmsAssign(i) {
   const u = i === '' ? null : LMSX.users[+i];
-  openModal(`<div class="mh"><div><h3>${u ? 'Assign kelas · ' + esc(u.nama || u.email) : 'Tambah user / beri akses'}</h3><p>Peserta langsung bisa membuka kelas ini di LMS memakai email/WA-nya.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
-    <div class="mb">${u ? '' : `<div class="fld"><label>Nama</label><input id="asN"></div><div class="g2"><div class="fld"><label>Email</label><input id="asE" type="email"></div><div class="fld"><label>No. WhatsApp</label><input id="asH" placeholder="0812…"></div></div>`}
-      <div class="fld"><label>Kelas</label><select id="asK">${kelasOpts(OPS.cid)}</select></div>
-      <div class="fld"><label>Paket</label><div class="seg" id="asP">${['Reguler', 'Professional', 'Exclusive'].map((p, n) => `<button type="button" data-asp="${p}" aria-pressed="${n === 0}">${p}</button>`).join('')}</div><small class="muted">Paket menentukan benefit yang terbuka (mis. link khusus Exclusive).</small></div></div>
+  openModal(`<div class="mh"><div><h3>${u ? 'Assign kelas · ' + esc(u.nama || u.email || hpLokal(u.hp)) : 'Tambah user / beri akses'}</h3><p>${u ? 'Tambahkan kelas untuk user ini.' : 'Cukup email <b>atau</b> nomor WhatsApp. Nama & profil diisi peserta sendiri setelah login.'}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb asm">${u ? '' : `<div class="g2"><div class="fld"><label>Email</label><input id="asE" type="email" placeholder="nama@email.com" autocomplete="off"></div><div class="fld"><label>No. WhatsApp</label><input id="asH" inputmode="tel" placeholder="0812… atau +62 812-…" autocomplete="off"></div></div>
+      <div class="fld"><label>Nama <span class="muted" style="font-weight:500">(opsional)</span></label><input id="asN" placeholder="Boleh dikosongkan"></div>`}
+      <div class="fld"><label>Kelas</label><select id="asK">${kelasOptsGrup(OPS.cid)}</select></div>
+      <div class="fld"><label>Paket</label><div class="aspk" id="asP">${Object.keys(PAKET_INFO).map((p, n) => `<button type="button" class="aspc ${p.toLowerCase()}" data-asp="${p}" aria-pressed="${n === 0}"><b>${p}</b><small>${PAKET_INFO[p][1]}</small></button>`).join('')}</div></div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="asGo">Assign</button></div>`);
   $$('[data-asp]').forEach(b => b.onclick = () => $$('[data-asp]').forEach(x => x.setAttribute('aria-pressed', x === b)));
+  const h = $('#asH'); if (h) { const fix = () => { h.value = hpLokal(h.value); }; h.addEventListener('blur', fix); h.addEventListener('paste', () => setTimeout(fix, 0)); }
   $('#asGo').onclick = async () => {
     const paket = ($('[data-asp][aria-pressed="true"]') || {}).dataset.asp || '';
-    const row = {'Kelas ID':$('#asK').value, 'Paket':paket === 'Reguler' ? '' : paket, 'Sumber':'Manual', 'Status':'Aktif', 'Nama':u ? u.nama : $('#asN').value.trim(), 'Email':u ? u.email : $('#asE').value.trim(), 'HP':u ? u.hp : $('#asH').value.trim()};
-    if (!row.Email && !row.HP) return toast('Isi email atau WhatsApp', 'err');
+    const email = u ? u.email : $('#asE').value.trim().toLowerCase(), hp = u ? u.hp : hpLokal($('#asH').value);
+    if (!email && !hp) return toast('Isi email atau nomor WhatsApp', 'err');
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Format email belum benar', 'err');
+    if (!u && hp && !/^08\d{7,12}$/.test(hp)) return toast('Nomor WhatsApp belum benar (contoh 0812…)', 'err');
+    const row = {'Kelas ID':$('#asK').value, 'Paket':paket === 'Reguler' ? '' : paket, 'Sumber':'Manual', 'Status':'Aktif', 'Nama':u ? (u.nama || '') : $('#asN').value.trim(), 'Email':email || '', 'HP':hp || ''};
     $('#asGo').disabled = true;
     try { await lmsCall('adm_simpan', {tab:'LMS Akses', row}); closeModal(); toast('Kelas di-assign'); LMSX.info = {}; lmsMuatUsers(true); } catch (e) { $('#asGo').disabled = false; toast(e.message, 'err'); }
   };
@@ -5944,7 +5966,7 @@ function lmsAssign(i) {
 const PENSIL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
 const pwAcak = () => { const a = 'abcdefghjkmnpqrstuvwxyz', b = '23456789'; const r = n => Array.from(crypto.getRandomValues(new Uint32Array(n))); return r(5).map(x => a[x % a.length]).join('').replace(/^./, m => m.toUpperCase()) + r(3).map(x => b[x % b.length]).join(''); };
 async function lmsUserEdit(email, nama) {
-  if (!email) return toast('User ini belum punya email', 'err');
+  if (!email) return toast('User ini belum punya email atau WA', 'err');
   openModal(`<div class="mh"><div><h3>${PENSIL} Edit profil · ${esc(nama || email)}</h3><p>${esc(email)}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div><div class="mb" id="ueB"><p class="muted">Memuat profil…</p></div>`);
   let j; try { j = await lmsCall('adm_user_get', {email}); } catch (e) { $('#ueB').innerHTML = `<p class="tbad">${esc(e.message)}</p>`; return; }
   if (!j.akun) { $('#ueB').innerHTML = `<div class="auto">${bi('users', 'md')}<div><b>Akun belum dibuat</b><p>Peserta ini sudah punya akses kelas, tapi belum pernah masuk LMS. Profil & password dibuat sendiri oleh peserta saat pertama kali masuk lewat "Sudah membeli kelas".</p></div></div>`; return; }
@@ -5991,7 +6013,7 @@ function lmsPeserta(host) {
     <div class="obdash"><div><small>Peserta aktif</small><b>${rk ? rk.peserta : '…'}</b></div><div><small>Sudah login</small><b>${rk ? rk.login : '…'}</b></div><div><small>Klik grup WA</small><b>${rk ? rk.grup || 0 : '…'}</b></div><div><small>Presensi · Sertifikat</small><b>${rk ? rk.presensi + ' · ' + rk.sertifikat : '…'}</b></div></div></div>
     <div class="card opsc"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><h3>Peserta kelas ini</h3><div style="display:flex;gap:8px"><input class="lmsq" id="lmsPq" type="search" placeholder="Cari nama, email, HP…" value="${esc(LMSX.pq)}"><button class="btn sec sm" data-lmsx="salin">Salin daftar</button></div></div>
     ${inf && inf.err ? `<p class="tbad" style="margin-top:12px">${esc(inf.err)}</p>` : !rows ? '<p class="muted" style="margin-top:12px">Memuat…</p>' : !rows.length ? '<p class="muted" style="margin-top:12px">Belum ada peserta di kelas ini.</p>' : `<div style="overflow:auto;margin-top:12px"><table class="jt"><thead><tr><th>Peserta</th><th>Kontak</th><th>Paket</th><th>Akses</th><th>Login</th><th>Grup WA</th><th>Progres</th><th>Presensi</th><th>Sertifikat</th><th></th></tr></thead><tbody>${rows.map((p, i) => `<tr class="${/dicabut/i.test(p.status) ? 'off' : ''}"><td><b>${esc(p.nama || '—')}</b></td><td><div class="ucon">${p.email ? `<a class="ulink" href="mailto:${esc(p.email)}" title="${esc(p.email)}">${bi('mail', 'sm')}</a>` : ''}${p.hp ? `<a class="ulink wa" href="${waUrl(p.hp)}" target="_blank" rel="noopener">${bi('wa', 'sm')}${esc(p.hp.replace(/^62/, '0'))}</a>` : ''}<small class="muted">${esc(p.email)}</small></div></td><td>${esc(p.paket || '—')}</td><td><span class="chip ${/dicabut/i.test(p.status) ? 'bad' : 'ok'}">${esc(p.status)}</span></td><td>${yes(p.login)}</td><td>${yes(p.grup)}</td><td>${p.progres}%</td><td>${yes(p.presensi)}</td><td style="font-family:ui-monospace,Menlo,monospace;font-size:11px">${esc(p.sertifikat || '–')}</td>
-      <td style="white-space:nowrap"><button class="btn sec xs uedit" data-uedit="${esc(p.email)}" data-unama="${esc(p.nama || '')}" title="Edit profil">${PENSIL}</button> <select class="sel" data-pact="${i}" aria-label="Aksi"><option value="">Aksi…</option><option value="cabut">${/dicabut/i.test(p.status) ? 'Aktifkan lagi' : 'Cabut akses'}</option>${p.akun ? '<option value="sesi">Keluarkan semua perangkat</option><option value="pw">Reset password</option>' : ''}</select></td></tr>`).join('')}</tbody></table></div>`}</div>`;
+      <td style="white-space:nowrap"><button class="btn sec xs uedit" data-uedit="${esc(p.email || p.hp)}" data-unama="${esc(p.nama || '')}" title="Edit profil">${PENSIL}</button> <select class="sel" data-pact="${i}" aria-label="Aksi"><option value="">Aksi…</option><option value="cabut">${/dicabut/i.test(p.status) ? 'Aktifkan lagi' : 'Cabut akses'}</option>${p.akun ? '<option value="sesi">Keluarkan semua perangkat</option><option value="pw">Reset password</option>' : ''}</select></td></tr>`).join('')}</tbody></table></div>`}</div>`;
   LMSX.rows = rows;
 }
 
