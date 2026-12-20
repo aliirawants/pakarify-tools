@@ -1040,6 +1040,17 @@ select.ua{padding:4px 22px 4px 8px;min-width:0}
 .pvif{width:390px;height:762px;border:0;transform:scale(.62);transform-origin:0 0;display:block;background:#fff}
 .pvb{display:flex;gap:6px;justify-content:center;margin-top:10px}
 .modal .box.wide{width:min(1280px,100%)}
+.oest button[data-asst="Pakai"][aria-pressed="true"]{background:#16a34a;color:#fff}.oest button[data-asst="Tidak dipakai"][aria-pressed="true"]{background:#dc2626;color:#fff}
+.oelogo{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(16,1,111,.08)}
+.lpchip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;padding:9px 12px;border-radius:12px;background:#eef6ff;font-size:12.5px}.lpchip b{color:#1e3a8a}.lpchip span{color:var(--ink2);flex:1;min-width:220px}.lpchip.off{background:#fff4e5}.lpchip.off b{color:#9a3412}.lpchip.on{background:#ecfdf5}.lpchip.on b{color:#065f46}
+.bcc .bh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bcc.bcskip{opacity:.5}
+.pakarf{display:grid;grid-template-columns:120px 1fr;gap:14px;margin-top:10px}.pkfoto{display:grid;gap:6px;justify-items:center;align-content:start}.pkfoto img,.pkfoto span{width:110px;height:110px;border-radius:50%;object-fit:cover;background:var(--bg3);display:grid;place-items:center;color:var(--ink2);font-size:12px}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.vstat{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.vstat div{background:var(--bg3);border-radius:12px;padding:8px 10px}.vstat small{display:block;font-size:11px;color:var(--ink2)}.vstat b{font-size:16px}
+details.dd{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}details.dd summary{cursor:pointer;font-weight:600;font-size:13.5px}details.dd>div{display:grid;gap:6px;margin-top:8px}details.dd label{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.dokgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}.dokgrid figure{margin:0;position:relative;background:#fff;border-radius:12px;padding:6px;box-shadow:0 2px 10px rgba(16,1,111,.08)}.dokgrid img,.dokpdf{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--bg3);display:grid;place-items:center;font-weight:800;color:#b91c1c}.dokgrid figcaption{font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dokgrid button{position:absolute;top:8px;right:8px;background:#fff}
+.exlist{display:grid;gap:6px;max-height:240px;overflow:auto;border:1.5px solid var(--line);border-radius:12px;padding:10px}.exlist label{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.rep h2{margin:2px 0}.reph{display:flex;justify-content:space-between;gap:10px;border-bottom:3px solid #10016f;padding-bottom:10px;margin:12px 0}.reph small{color:#b8860b;font-weight:700;letter-spacing:.08em}.repg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.repk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}.repk small{display:block;font-size:11px;color:var(--ink2)}.repk b{font-size:18px;color:#10016f}.repk span{display:block;font-size:11px;color:var(--ink2)}.rep h3{margin:16px 0 6px;font-size:14px;color:#10016f}.rep blockquote{margin:6px 0;padding:8px 12px;background:#f3f1fb;border-left:3px solid #daab42;border-radius:8px}.rep cite{display:block;font-style:normal;font-weight:600;font-size:12px;margin-top:4px}.repl{margin:0;padding-left:18px;font-size:13px}
+@media(max-width:760px){.vgrid,.repg{grid-template-columns:repeat(2,1fr)}.vstat{grid-template-columns:repeat(2,1fr)}.pakarf{grid-template-columns:1fr}}
 .modal .mb>*,.modal .g2>*{min-width:0}.modal .box{overflow-x:hidden}.modal select,.modal input{max-width:100%}.modal .fld select{width:100%;text-overflow:ellipsis}
 .aspk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.aspc{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;display:grid;gap:3px;cursor:pointer;transition:.15s}.aspc b{font-size:13.5px}.aspc small{font-size:11.5px;color:var(--ink2);line-height:1.35}.aspc[aria-pressed="true"]{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}.aspc.professional[aria-pressed="true"]{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.14)}.aspc.exclusive b{color:#a16207}.aspc.exclusive[aria-pressed="true"]{border-color:#d4a017;background:#fffbeb;box-shadow:0 0 0 3px rgba(212,160,23,.18)}
 @media(max-width:640px){.aspk{grid-template-columns:1fr}}
@@ -1538,7 +1549,7 @@ tr.kd-use td{padding-top:0;border-top:0}
       <div class="acts"><button class="btn sec" id="ebPromptBtn" data-need><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Salin prompt</button><button class="btn sec" id="ebPasteBtn" data-need><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Tempel hasil</button><button class="btn soft" id="ebSaveBtn" data-need>Simpan</button><button class="btn pri" id="ebPdfBtn" data-need><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Unduh PDF</button></div>
     </div>
     <div class="ebbar card">
-      <div class="fld"><label for="ebCls">Ebook untuk kelas</label><select id="ebCls"></select></div>
+      <div class="fld"><label for="ebCls">Kelas</label><select id="ebCls"></select><div class="seg" id="ebMode" role="group" style="margin-top:8px"></div></div>
       <div class="ebtools"><button class="btn sec sm" id="ebContohBtn" data-need>Pakai contoh</button><button class="btn sec sm" id="ebSetBtn" data-need>Pengaturan</button><button class="btn ghost sm" id="ebJsonOut" data-need>Unduh JSON</button><button class="btn ghost sm" id="ebJsonIn" data-need>Buka JSON</button></div>
       <div class="ebst" id="ebSt"></div>
     </div>
@@ -3894,6 +3905,14 @@ function lpRuntime(root, CFG, preview) {
   const rp = s => { const t = String(s || '').toLowerCase().replace(/\s/g, ''), m = t.match(/(\d+(?:[.,]\d+)*)/); if (!m) return 0; if (/rb|ribu|k$/.test(t)) return Math.round(parseFloat(m[1].replace(',', '.')) * 1000); return +m[1].replace(/[.,]/g, ''); };
   const fmt = n => n % 1000 ? 'Rp' + n.toLocaleString('id-ID') : 'Rp' + n / 1000 + 'rb';
   const ebOver = () => eb && Date.now() > eb.getTime();
+  // Kelas sudah berjalan: tutup pendaftaran otomatis (status dari LMS; bisa dibuka lagi dari Tools → Operasional)
+  if (!preview && CFG.api && CFG.kelasId) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'lms_lp_status', kelasId: CFG.kelasId})}).then(r => r.json()).then(j => {
+    if (!j || !j.selesai) return;
+    const box = $('#daftar .pk-ct');
+    if (box) box.innerHTML = `<div class="pk-kick">Pendaftaran ditutup</div><h2 class="pk-h2">Kelas ini sudah berjalan</h2><p style="max-width:60ch;margin:10px 0 18px">Kelas live ${j.tanggal ? 'pada ' + j.tanggal + ' ' : ''}sudah terlaksana, jadi pendaftaran ditutup. Lihat jadwal kelas Pakarify berikutnya atau tanya admin untuk akses rekamannya.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pk-btn y lg" href="https://pakarify.com/kelas/">Lihat kelas lainnya</a><a class="pk-btn o lg" href="https://wa.me/6285190654750?text=${encodeURIComponent('Halo admin Pakarify, saya tertarik dengan kelas ' + (CFG.judul || '') + '. Apakah ada rekaman/e-course-nya?')}" target="_blank" rel="noopener">Hubungi Kami</a></div>`;
+    $$('a[href="#daftar"]').forEach(x => { x.textContent = 'Kelas sudah berjalan'; });
+    const mb = $('.pk-mbar'); if (mb) mb.style.display = 'none';
+  }).catch(() => {});
   const harga = p => ebOver() && rp(p.coret) > rp(p.harga) ? p.coret : p.harga;
   let sel = Math.max(0, P.findIndex(p => p.rek));
   function paint() {
@@ -5173,30 +5192,41 @@ const ASET_JENIS = [
   {k:'pretest', l:'Pretest', g:'Pra Kelas', opt:1},
   {k:'zoom', l:'Live Zoom Kelas', g:'Saat Kelas'},
   {k:'materi', l:'Materi Narasumber', g:'Saat Kelas'},
-  {k:'modul', l:'Modul & Data Latihan', g:'Saat Kelas'},
+  {k:'modul', l:'Modul Dasar & Data Latihan', g:'Saat Kelas'},
   {k:'youtube', l:'Akses Recording YouTube', g:'Pasca Kelas'},
-  {k:'presensi', l:'Link Presensi & Feedback', g:'Pasca Kelas'},
+  {k:'presensi', l:'Presensi & Feedback', g:'Pasca Kelas', opt:1},
   {k:'posttest', l:'Posttest & Feedback', g:'Pasca Kelas', opt:1},
-  {k:'qna', l:'QnA Sepekan', g:'Pasca Kelas'},
-  {k:'benefit', l:'Benefit Materi, Notulensi & E-Certificate', g:'Pasca Kelas'},
+  {k:'notulensi', l:'Notulensi & Catatan Kegiatan', g:'Pasca Kelas', opt:1},
+  {k:'pakar', l:'Bertanya kepada Pakar', g:'Pasca Kelas', opt:1},
   {k:'ebook', l:'E-book', g:'Benefit Tambahan'},
   {k:'voucher', l:'Voucher Kelas Berikutnya', g:'Benefit Tambahan'},
   {k:'dokumentasi', l:'Dokumentasi Kelas', g:'Benefit Tambahan', opt:1},
-  {k:'ecourse', l:'Link E-course', g:'Benefit Tambahan'},
-  {k:'feedback', l:'Rekap Feedback Peserta', g:'Recap Kelas', nolms:1},
+  {k:'exclusive_akses', l:'Akses Tambahan Exclusive', g:'Benefit Tambahan', opt:1},
+  {k:'report', l:'Report Kelas', g:'Recap Kelas', nolms:1, opt:1},
 ];
+// item pendukung yang diedit di dalam item lain (tidak tampil sebagai item sendiri)
+const ASET_SEMBUNYI = ['youtube2', 'youtube3', 'tambahan', 'qna', 'benefit', 'ecourse', 'feedback'];
+// item yang isinya bukan satu link (diatur lewat panel khusus)
+const ASET_TANPA_LINK = ['pakar', 'voucher', 'dokumentasi', 'exclusive_akses', 'report', 'ebook'];
 const OPS_GRUP = ['Pra Kelas', 'Saat Kelas', 'Pasca Kelas', 'Benefit Tambahan', 'Recap Kelas'];
 const OPS_BUILTIN = {kelas:'Judul kelas', narasumber:'Nama narasumber', tanggal:'Tanggal kelas', nama_peserta:'Nama peserta (diisi manual)'};
 const DEFAULT_TPL = [
-  {id:'tpl-presensi', nama:'BC Presensi', fase:'Pasca kelas', urutan:1, isi:`Selamat dan terima kasih atas partisipasi \nBapak, Ibu dan kakak-kakak semua dalam kelas {kelas}✨\n\nBerikut link presensi sekaligus feedback untuk mendapatkan \nnotulensi kelas dan keperluan sertifikat☺️🙏\n\n{presensi}\n\nJangan ragu untuk memberikan kritik dan saran agar \nkami bisa berusaha untuk berkontribusi lebih luas lagi \nbagi dunia kerja di Indonesia✨\n\nTerkait benefit paket professional dan exclusive \nakan kami bagikan secara berkala setelah kelas.\n\nSemoga informasi ini dapat membantu, \nsemoga ilmu yang telah disampaikan dan fasilitas \nyang kami berikan dapat bermanfaat untuk bapak ibu kakak semua.\n\nTerima kasih,\nTim Pakarify`},
-  {id:'tpl-profesional', nama:'BC Benefit Pasca · Profesional', fase:'Pasca kelas', urutan:2, isi:`Selamat malam, Bapak/Ibu {nama_peserta}✨\n\nTerima kasih telah berpartisipasi dalam kelas {kelas}\nbersama {narasumber}\nSesuai poster, peserta Profesional akan mendapatkan beberapa benefit tambahan, meliputi:\n\n📚 Benefit Materi, Notulensi dan E-Certificate\n{benefit}\n\n❓QNA SEPEKAN\n{qna}\n\n⚠ TAUTAN TIDAK UNTUK DISEBARLUASKAN ⚠\n\nKami mengharap feedback dari Bapak/Ibu dengan mengisi tautan berikut:\n{presensi}\n\nSekali lagi, terima kasih atas partisipasi aktif Bapak/Ibu. Sampai jumpa di kesempatan berikutnya.\n\nSalam,\nTim Pakarify`},
-  {id:'tpl-exclusive', nama:'BC Benefit Pasca · Exclusive', fase:'Pasca kelas', urutan:3, isi:`Selamat malam, Bapak/Ibu {nama_peserta}✨\n\nTerima kasih telah berpartisipasi dalam kelas {kelas}\nbersama {narasumber}\nSesuai poster, peserta Exclusive akan mendapatkan beberapa benefit tambahan, meliputi:\n\n🎥 Playlist Rekaman Kelas\n{youtube}\n\n📚 Benefit Materi, Notulensi dan E-Certificate\n{benefit}\n\n❓QNA SEPEKAN\n{qna}\n\n📂 Free E-Book\n{ebook}\n\n💳 Voucher 10% Pakar kelas (dapat digunakan untuk kelas Pakar berikutnya)\n{voucher}\n\nCara pakai: masukkan kode "KUPON10" di kode discount saat mengisi formulir kelas selanjutnya.\n\n⚠ TAUTAN TIDAK UNTUK DISEBARLUASKAN ⚠\n\nKami mengharap feedback dari Bapak/Ibu dengan mengisi tautan berikut:\n{presensi}\n\nSekali lagi, terima kasih atas partisipasi aktif Bapak/Ibu. Sampai jumpa di kesempatan berikutnya.\n\nSalam,\nTim Pakarify`},
+  {id:'tpl-grup', jenis:'grup', nama:'Ajakan gabung grup WhatsApp', urutan:1, isi:`Selamat bergabung di kelas {kelas} bersama {narasumber} ✨\n\nSilakan bergabung ke grup WhatsApp kelas melalui link di bawah ini. Info jadwal, materi, dan link Zoom akan dibagikan di sana.\n\n{grup}\n\nSampai jumpa di kelas! 🙌`},
+  {id:'tpl-pretest', jenis:'pretest', nama:'Pretest sebelum kelas', urutan:2, isi:`Halo, sebelum kelas {kelas} dimulai, yuk isi pretest singkat (±5 menit) di link berikut:\n\n{pretest}\n\nGunakan email dan nomor WhatsApp yang sama dengan akun LMS Pakarify, supaya nilainya tercatat otomatis. Terima kasih! 🙏`},
+  {id:'tpl-zoom364', jenis:'zoom', nama:'Permintaan Zoom ke Tim 364', urutan:3, isi:`Dear Tim 364,\n\nMohon bantuan menyiapkan Zoom Meeting dan playlist YouTube untuk kelas "{kelas}".\n\nAgenda: {kelas}\n📅 Tanggal: {tanggal}\n⏰ Waktu: {jam}\n👥 Kuota: {kuota} peserta\n\nTerima kasih banyak 🙏`},
+  {id:'tpl-zoom', jenis:'zoom', nama:'Reminder kelas + link Zoom', urutan:4, isi:`Reminder kelas {kelas} 📢\n\n📅 {tanggal}\n⏰ {jam}\n🔗 Link Zoom: {zoom}\n\nLink Zoom juga ada di LMS Pakarify. Sampai jumpa di kelas!`},
+  {id:'tpl-youtube', jenis:'youtube', nama:'Rekaman kelas', urutan:5, isi:`Terima kasih sudah mengikuti kelas {kelas} 🙏\n\nRekaman kelas bisa ditonton ulang di sini:\n{youtube}\n\nRekaman dan materi juga tersedia di LMS Pakarify.`},
+  {id:'tpl-presensi', jenis:'presensi', nama:'Presensi & feedback', urutan:6, isi:`Terima kasih atas partisipasi Bapak, Ibu, dan kakak-kakak di kelas {kelas} ✨\n\nBerikut link presensi sekaligus feedback untuk keperluan sertifikat:\n\n{presensi}\n\nGunakan email dan nomor WhatsApp yang sama dengan akun LMS Pakarify. 🙏`},
+  {id:'tpl-posttest', jenis:'posttest', nama:'Posttest & feedback (syarat sertifikat)', urutan:7, isi:`Terima kasih atas partisipasinya di kelas {kelas} bersama {narasumber} ✨\n\nSatu langkah lagi untuk sertifikat: isi posttest & feedback di link berikut (±5 menit):\n\n{posttest}\n\nGunakan email dan nomor WhatsApp yang sama dengan akun LMS. Setelah itu tandai selesai semua materi di LMS Pakarify, lalu unduh sertifikatmu sendiri di sana. 🎓`},
+  {id:'tpl-ebook', jenis:'ebook', nama:'Ebook pendamping', urutan:8, isi:`📘 Ebook pendamping kelas {kelas} sudah bisa dibaca di LMS Pakarify:\n{ebook}`},
+  {id:'tpl-voucher', jenis:'voucher', nama:'Voucher kelas berikutnya', urutan:9, isi:`🎁 Spesial untuk peserta {kelas}: pakai kode *{voucher_kode}* untuk potongan di kelas Pakarify berikutnya{voucher_sampai}.\n\nLihat kelas lainnya di pakarify.com`},
+  {id:'tpl-dokumentasi', jenis:'dokumentasi', nama:'Dokumentasi kelas', urutan:10, isi:`📸 Dokumentasi kelas {kelas} sudah bisa diunduh di LMS Pakarify (menu Dokumentasi Kelas). Terima kasih sudah hadir!`},
 ];
 const OPS = {cid:store.get('pkt-ops-cid', ''), sel:store.get('pkt-ops-sel', 'presensi'), semua:false, hid:false, tutup:store.get('pkt-ops-tutup', {})};
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').slice(0, 30);
 const asetRow = (cid, k) => S.opsAset.find(r => r.kelas === cid && r.jenis === k);
 function jenisFor(cid) {   // jenis bawaan + jenis tambahan milik kelas ini / link umum
-  const extra = S.opsAset.filter(r => (r.kelas === cid || r.kelas === '*') && !/^IG /.test(r.jenis || '') && r.jenis !== 'Ebook Data' && !ASET_JENIS.some(j => j.k === r.jenis));
+  const extra = S.opsAset.filter(r => (r.kelas === cid || r.kelas === '*') && !/^IG /.test(r.jenis || '') && !/ Data$/.test(r.jenis || '') && r.jenis !== 'Checklist Kelas' && r.jenis !== 'narsum' && !ASET_SEMBUNYI.includes(r.jenis) && !ASET_JENIS.some(j => j.k === r.jenis));
   return [...ASET_JENIS, ...[...new Map(extra.map(r => [r.jenis, {k:r.jenis, l:r.label || r.jenis, g:'Benefit Tambahan'}])).values()]];
 }
 function asetVal(cid, k) {
@@ -5209,7 +5239,8 @@ function asetVal(cid, k) {
 const opsMissing = c => jenisFor(c.id).filter(j => !j.opt && asetVal(c.id, j.k).state === 'missing');
 function opsTemplates() {
   const saved = new Map(S.opsTpl.map(t => [t.id, t]));
-  return [...DEFAULT_TPL.map(t => ({...t, ...(saved.get(t.id) || {})})), ...S.opsTpl.filter(t => !DEFAULT_TPL.some(d => d.id === t.id))].sort((a, b) => (+a.urutan || 99) - (+b.urutan || 99));
+  const lama = ['tpl-profesional', 'tpl-exclusive'];
+  return [...DEFAULT_TPL.map(t => ({...t, ...(saved.get(t.id) || {}), jenis:t.jenis})), ...S.opsTpl.filter(t => !DEFAULT_TPL.some(d => d.id === t.id) && !lama.includes(t.id))].sort((a, b) => (+a.urutan || 99) - (+b.urutan || 99));
 }
 function bcFill(tpl, c) {
   const miss = [];
@@ -5218,6 +5249,9 @@ function bcFill(tpl, c) {
     if (key === 'narasumber') return c.pembicara || (miss.push('Narasumber'), '❗[BELUM ADA: Narasumber]');
     if (key === 'tanggal') return torTanggal(c);
     if (key === 'nama_peserta') return 'Nama Peserta';
+    if (key === 'jam') return opsJam(c) || (miss.push('Jam kelas (isi di Jadwal: "19.00 – 21.00 WIB")'), '❗[BELUM ADA: Jam kelas]');
+    if (key === 'kuota') { const at = ((LMSX.info[c.id] || {}).kelas || {}).atur || {}; return String(at.kuota_zoom || 100); }
+    if (key === 'voucher_kode' || key === 'voucher_sampai') { const vr = asetRow(c.id, 'voucher'), vd = opsJson(vr && vr.catatan); if (key === 'voucher_kode') return vd.kode || (miss.push('Kode voucher'), '❗[BELUM ADA: Kode voucher]'); return vd.sampai ? ', berlaku sampai ' + fmtTglId(vd.sampai) : ''; }
     const j = jenisFor(c.id).find(x => x.k === key); if (!j) return all;
     const v = asetVal(c.id, key);
     if (v.state === 'ok') return v.link;
@@ -5330,6 +5364,7 @@ function opsBar(c, list, nos) {
       <div><small>Link kelas</small><b class="${miss ? 'tbad' : 'tok'}">${js.length - miss}/${js.length}${miss ? ' · ' + miss + ' belum' : ' ✓'}</b></div>
       <div class="obp" ${LMSX.pass ? 'data-golms' : 'data-lmsconn'} title="Buka database peserta"><small>Peserta LMS</small><b>${rk ? rk.peserta : (LMSX.pass ? (inf && inf.err ? '!' : '…') : '—')}</b>${rk ? `<span>${rk.login} login · ${rk.presensi} presensi · ${rk.sertifikat} sertifikat</span>` : ''}</div>
     </div>
+    ${opsLpChip(c)}
     <div class="obfoot"><label><input type="checkbox" id="opsSemua" ${OPS.semua ? 'checked' : ''}> Ide &amp; Cancelled</label><span></span><button class="lnk" data-oitem="_kur">Kurikulum &amp; tampilan LMS</button><button class="lnk" data-opsumum>Link umum</button></div>
   </div>`;
 }
@@ -5347,7 +5382,7 @@ function opsSide(c, js) {
     const need = items.filter(j => !j.opt && asetVal(c.id, j.k).state !== 'skip'), ok = need.filter(j => asetVal(c.id, j.k).state === 'ok').length;
     const open = !OPS.tutup[g];
     return `<div class="og${open ? ' on' : ''}"><button class="ogh" data-ogrp="${esc(g)}" aria-expanded="${open}">${OPS_SVG.chev}<span>${esc(g)}</span><em class="${ok < need.length ? 'n' : 'y'}">${ok}/${need.length}</em></button>
-      <div class="ogb">${vis.map(j => { const v = asetVal(c.id, j.k), r = asetRow(c.id, j.k); return `<button class="oi" data-oitem="${esc(j.k)}" aria-current="${OPS.sel === j.k}">${opsIc(v)}${bi(brandLink(v.link, j.k), 'sm')}<span>${esc((r && r.label) || j.l)}</span>${r && r.paket ? `<em>${esc(r.paket)}</em>` : ''}</button>`; }).join('')}${hid ? `<button class="oi more" data-ohid>+ ${hid} tidak dipakai</button>` : ''}</div></div>`;
+      <div class="ogb">${vis.map(j => { const v = asetVal(c.id, j.k), r = asetRow(c.id, j.k); return `<button class="oi" data-oitem="${esc(j.k)}" aria-current="${OPS.sel === j.k}">${j.k === 'report' ? '<i class="oc sk">·</i>' : opsIc(v)}${bi(opsLogo(j.k, v.link), 'sm')}<span>${esc(j.l)}</span>${j.k === 'voucher' && r && r.paket ? `<em>${esc(r.paket)}</em>` : ''}</button>`; }).join('')}${hid ? `<button class="oi more" data-ohid>+ ${hid} tidak dipakai</button>` : ''}</div></div>`;
   }).join('');
   const kur = LMSX.info[c.id] && LMSX.info[c.id].kelas;
   return `<div class="card opsside"><div class="og on"><div class="ogh" style="cursor:default"><span>Isi kelas di LMS</span></div><div class="ogb"><button class="oi" data-oitem="_kur" aria-current="${OPS.sel === '_kur'}">${kur && kur.kurikulum ? '<i class="oc ok">✓</i>' : '<i class="oc no">!</i>'}${bi('book', 'sm')}<span>Kurikulum & tampilan</span></button></div></div>${groups}<button class="oi add" data-opsadd="${c.id}">+ Tambah item</button>${OPS.hid ? '<button class="oi more" data-ohid>Sembunyikan yang tidak dipakai</button>' : ''}</div>`;
@@ -5363,19 +5398,31 @@ function opsPreview(c, j, r, v) {
 }
 function opsEditor(c, j) {
   const r = asetRow(c.id, j.k), v = asetVal(c.id, j.k), g = asetRow('*', j.k), skip = v.state === 'skip';
-  const ket = j.nolms ? 'Hanya untuk tim (tidak tampil di LMS).' : 'Tampil di LMS peserta di bagian ' + j.g + '.';
+  const ket = j.nolms ? 'Hanya untuk tim, tidak tampil di LMS.' : 'Tampil di LMS peserta di bagian ' + j.g + '.';
+  const bcKey = DEFAULT_TPL.some(t => t.jenis === j.k) ? ` Teks broadcast ada di bawah.` : '';
   const auto = FORM_J[j.k] && !skip ? opsFormBlock(c, j, r) : '';
-  const extra = skip ? '' : j.k === 'zoom' ? opsZoomRek(c, r) : j.k === 'ebook' ? opsEbookBlock(c, r) : j.k === 'voucher' ? opsVoucherBlock(c, r) : '';
-  const grup = j.k === 'grup' && !skip ? (() => { const rk = LMSX.info[c.id] && LMSX.info[c.id].ringkas; return `<div class="auto">${bi('wa', 'md')}<div><b>${rk ? `${rk.grup || 0} dari ${rk.peserta} peserta sudah klik "Gabung grup"` : 'Pelacakan grup WhatsApp'}</b><p>Dihitung dari klik tombol gabung di LMS (lihat daftar di LMS → Per Kelas). WhatsApp tidak mengizinkan grup dibuat atau anggotanya dibaca otomatis tanpa WhatsApp Business API berbayar.</p></div><div class="autoa"><button class="btn sec sm" data-golms>Lihat peserta</button></div></div>`; })() : '';
-  const sid = v.state === 'ok' && !/s\.id\//.test(v.link) && v.src === 'kelas' ? `<button class="btn ghost sm" data-fsid="${j.k}" title="Singkat ke s.id">${bi('sid', 'sm')} Singkat ke s.id</button>` : '';
+  const blok = skip ? '' : ({zoom:opsZoomInfo, ebook:opsEbookBlock, voucher:opsVoucherBlock, materi:opsUploadBlock, modul:opsUploadBlock, notulensi:opsUploadBlock, youtube:opsYoutubeBlock,
+    pakar:opsPakarBlock, dokumentasi:opsDokBlock, exclusive_akses:opsExclusiveBlock, report:opsReportBlock}[j.k] || (() => ''))(c, r, j);
+  const grup = j.k === 'grup' && !skip ? (() => { const rk = LMSX.info[c.id] && LMSX.info[c.id].ringkas; return `<div class="auto">${bi('wa', 'md')}<div><b>${rk ? `${rk.grup || 0} dari ${rk.peserta} peserta sudah klik "Sudah gabung grup"` : 'Pelacakan grup WhatsApp'}</b><p>Satu akun dihitung satu kali, walau tombolnya diklik berulang. WhatsApp tidak mengizinkan grup dibuat otomatis, jadi buat grupnya manual lalu tempel link undangannya di sini.</p></div></div>`; })() : '';
+  const sid = v.state === 'ok' && !/s\.id\//.test(v.link) && v.src === 'kelas' && !ASET_TANPA_LINK.includes(j.k) ? `<button class="btn ghost sm" data-fsid="${j.k}" title="Singkat ke s.id (opsional)">${bi('sid', 'sm')} Singkat ke s.id</button>` : '';
+  const pakaiLink = !skip && !ASET_TANPA_LINK.includes(j.k) && !FORM_J[j.k];
+  const linkFld = pakaiLink ? `<div class="fld"><label for="oeL">${j.k === 'youtube' ? 'Recording Sesi 1 (wajib)' : 'Link'}</label><div class="oelink"><input id="oeL" type="url" data-keep="link" data-aset="${c.id}|${esc(j.k)}" value="${esc(r ? r.link : '')}" placeholder="${g && g.link ? 'Kosong = pakai link umum · ' + esc(g.link) : {grup:'https://chat.whatsapp.com/…', zoom:'https://us06web.zoom.us/j/…', youtube:'https://youtu.be/… atau playlist'}[j.k] || 'Tempel link (Drive, YouTube, s.id…) atau upload file di bawah'}">${v.state === 'ok' ? `<a class="btn sec sm" href="${esc(v.link)}" target="_blank" rel="noopener">Buka ${ICON.ext}</a>` : ''}${sid}</div></div>` : '';
+  const formLink = !skip && FORM_J[j.k] && r && r.link ? `<div class="fld"><label>Link form untuk peserta</label><div class="oelink"><input value="${esc(r.link)}" readonly><a class="btn sec sm" href="${esc(r.link)}" target="_blank" rel="noopener">Buka ${ICON.ext}</a>${sid || (/s\.id\//.test(r.link) ? '' : `<button class="btn ghost sm" data-fsid="${j.k}">${bi('sid', 'sm')} Singkat ke s.id</button>`)}</div><small class="muted">Opsional: singkat ke s.id. Link baru dipasang setelah terbukti mengarah ke form ini.</small></div>` : '';
   return `<div class="card opsed"><div class="${oegCls()}"><div class="oem">
-    <div class="oeh"><div style="display:flex;gap:12px;align-items:flex-start">${bi(brandLink(v.link, j.k), 'lg')}<div><span class="chip">${esc(j.g)}</span><h3>${esc((r && r.label) || j.l)}</h3><p class="sub">${ket} Isian broadcast: <code>{${esc(j.k)}}</code></p></div></div>${opsIc(v)}</div>
-    <div class="seg oest" role="group"><button data-asst="Pakai" aria-pressed="${!skip}">Dipakai</button><button data-asst="Tidak dipakai" aria-pressed="${skip}">Tidak dipakai</button></div>
-    ${skip ? '<p class="muted" style="font-size:13px">Kelas ini tidak punya item ini. Tidak ditanyakan di broadcast dan tidak tampil di LMS.</p>' : `
-    <div class="fld"><label for="oeL">Link</label><div class="oelink"><input id="oeL" type="url" data-keep="link" data-aset="${c.id}|${esc(j.k)}" value="${esc(r ? r.link : '')}" placeholder="${g && g.link ? 'Kosong = pakai link umum · ' + esc(g.link) : 'Tempel link (YouTube, Drive, s.id, Zoom…)'}">${v.state === 'ok' ? `<a class="btn sec sm" href="${esc(v.link)}" target="_blank" rel="noopener">Buka ${ICON.ext}</a>` : ''}${sid}</div>${v.src === 'umum' ? '<small class="tok">Memakai link umum.</small>' : ''}</div>
-    <div class="g2"><div class="fld"><label for="oeN">Nama di LMS</label><input id="oeN" data-keep="nama" data-alabel="${c.id}|${esc(j.k)}" value="${esc((r && r.label) || j.l)}"></div>
-    <div class="fld"><label for="oeP">Khusus paket</label><input id="oeP" data-keep="paket" data-apaket="${c.id}|${esc(j.k)}" value="${esc(r && r.paket || '')}" placeholder="Kosong = semua paket · mis. Exclusive"></div></div>`}
-    ${extra}${auto}${grup}</div>${opsPvSlot()}</div></div>`;
+    <div class="oeh"><div style="display:flex;gap:12px;align-items:flex-start"><span class="oelogo">${bi(opsLogo(j.k, v.link), 'lg')}</span><div><span class="chip">${esc(j.g)}</span><h3>${esc(j.l)}</h3><p class="sub">${ket}${bcKey}</p></div></div>${opsIc(v)}</div>
+    ${j.k === 'report' ? '' : `<div class="seg oest" role="group"><button data-asst="Pakai" aria-pressed="${!skip}">Dipakai</button><button data-asst="Tidak dipakai" aria-pressed="${skip}">Tidak dipakai</button></div>`}
+    ${skip ? '<p class="muted" style="font-size:13px">Kelas ini tidak memakai item ini. Tidak muncul di broadcast dan tidak tampil di LMS.</p>' : linkFld + formLink}
+    ${blok}${auto}${grup}</div>${j.k === 'report' ? '' : opsPvSlot()}</div></div>`;
+}
+const opsJson = v => { try { const o = JSON.parse(v || ''); return o && typeof o === 'object' ? o : {}; } catch (_) { return {}; } };
+const fmtTglId = v => { const d = new Date(String(v).slice(0, 10) + 'T00:00:00'); return isNaN(d) ? String(v) : `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`; };
+function opsJam(c) {   // jam dari kolom "Tanggal Kelas FIX" di Jadwal, mis. "19.00 – 21.00 WIB"
+  const t = String(c.tanggalTeks || ''), jam = [...t.matchAll(/(\d{1,2}[.:]\d{2})\s*[–-]\s*(\d{1,2}[.:]\d{2})\s*(WIB|WITA|WIT)?/g)].map(m => `${m[1].replace(':', '.')} – ${m[2].replace(':', '.')} ${m[3] || 'WIB'}`);
+  const u = [...new Set(jam)]; if (!u.length) return '';
+  return u.length === 1 ? u[0] : jam.map((x, i) => `Sesi ${i + 1}: ${x}`).join(' · ');
+}
+function opsLogo(jenis, link) {
+  return {grup:'wa', zoom:'zoom', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', materi:'drive', modul:'drive', notulensi:'drive', pakar:'li', ebook:'book', voucher:'gift', dokumentasi:'photo', exclusive_akses:'crown', report:'db'}[jenis] || brandLink(link, jenis);
 }
 function opsKurikulum(c) {
   const inf = LMSX.info[c.id], k = inf && inf.kelas;
@@ -5384,16 +5431,22 @@ function opsKurikulum(c) {
   if (!OPS.kur || OPS.kur.id !== c.id) OPS.kur = {id:c.id, modul:JSON.parse(JSON.stringify((k.kurikulum && k.kurikulum.modul) || [])), tujuan:(k.kurikulum && k.kurikulum.tujuan) || [], ubah:false};
   const K = OPS.kur, sumber = {manual:'Diedit manual', TOR:'Otomatis dari TOR', 'Brief LP':'Otomatis dari Brief LP'}[k.kurSumber] || 'Belum ada';
   return `<div class="card opsed"><div class="${oegCls()}"><div class="oem"><div class="oeh"><div style="display:flex;gap:12px;align-items:flex-start">${bi('book', 'lg')}<div><span class="chip">Isi kelas di LMS</span><h3>Kurikulum & tampilan</h3><p class="sub">Yang dilihat peserta di halaman kelas. Tanggal tampil dengan hari: <b>${esc(k.tanggal)}</b></p></div></div><span class="chip ${k.kurSumber === 'manual' ? 'warn' : k.kurSumber ? 'ok' : 'bad'}">${esc(sumber)}</span></div>
-    <div class="g2"><div class="fld"><label>Judul di LMS</label><input id="kuJ" placeholder="${esc(k.judul)}" value=""></div><div class="fld"><label>Syarat sertifikat</label><div class="seg" id="kuS">${['presensi', 'presensi+posttest', 'tanpa syarat'].map(o => `<button type="button" data-sv="${o}" aria-pressed="${(k.syarat || 'presensi') === o}">${o}</button>`).join('')}</div></div></div>
+    <div class="g2"><div class="fld"><label>Judul di LMS</label><input id="kuJ" placeholder="${esc(k.judul)}" value=""></div><div class="fld"><label>Syarat sertifikat <small class="muted">(+ semua materi ditandai selesai)</small></label><div class="seg" id="kuS">${['posttest', 'presensi', 'presensi+posttest', 'tanpa syarat'].map(o => `<button type="button" data-sv="${o}" aria-pressed="${(k.syarat || 'posttest') === o}">${o}</button>`).join('')}</div></div></div>
     <div class="fld"><label>Deskripsi singkat</label><textarea id="kuD" style="min-height:70px">${esc(k.deskripsi || '')}</textarea></div>
     <div class="fld"><label>Banner (URL gambar, opsional)</label><input id="kuB" value="${esc(k.banner || '')}"></div>
     <div class="kuh"><b>Kurikulum</b><span>${K.modul.length} modul · ${K.modul.reduce((n, m) => n + (m.sub || []).length, 0)} sub-topik</span><span style="flex:1"></span><button class="btn soft sm" data-kur="tor">↻ Ambil dari TOR</button><button class="btn ghost sm" data-kur="add">+ Modul</button></div>
     <div class="kum">${K.modul.map((m, i) => `<div class="kmod"><div class="kmh"><i>${i + 1}</i><input data-km="${i}" value="${esc(m.judul)}" placeholder="Judul modul"><button class="btn ghost xs" data-kur="del:${i}" title="Hapus modul">✕</button></div><textarea data-ks="${i}" placeholder="Satu sub-topik per baris">${esc((m.sub || []).map(x => x.judul).join('\n'))}</textarea></div>`).join('') || '<p class="muted">Belum ada kurikulum. Isi TOR kelas ini di menu TOR, lalu klik "Ambil dari TOR".</p>'}</div>
     <div class="kuf">${k.manual ? '<button class="btn ghost sm" data-kur="reset">Kembali otomatis dari TOR</button>' : ''}<span style="flex:1"></span><button class="btn pri" data-kur="save">Simpan ke LMS</button></div></div>${opsPvSlot()}</div></div>`;
 }
+OPS.bcAll = store.get('pkt-ops-bcall', false);
 function opsBcCard(c) {
-  return `<div class="card opsc opsbc"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Broadcast</h3><p class="sub">Terisi otomatis dari link kelas ini. Tanda ❗ = link belum ada.</p></div><button class="btn sec sm" data-tpledit="">+ Template</button></div>
-    <div class="bcgrid">${opsTemplates().map(t => { const f = bcFill(t, c); return `<div class="bcc"><div class="bh"><b>${esc(t.nama)}</b>${f.miss.length ? `<span class="okc n">❗ ${f.miss.length}</span>` : '<span class="okc y">✓</span>'}<button class="btn ghost xs" data-tpledit="${t.id}">Edit</button><button class="btn pri xs" data-bccopy="${t.id}">Salin</button></div><pre>${esc(f.text).replace(/❗\[BELUM ADA: ([^\]]+)\]/g, '<mark>❗ belum ada: $1</mark>')}</pre></div>`; }).join('')}</div></div>`;
+  const semua = opsTemplates(), j = jenisFor(c.id).find(x => x.k === OPS.sel);
+  const milik = t => !t.jenis || t.jenis === OPS.sel, list = OPS.bcAll ? semua : semua.filter(t => t.jenis === OPS.sel);
+  const skip = t => t.jenis && asetVal(c.id, t.jenis).state === 'skip';
+  return `<div class="card opsc opsbc"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>Broadcast</h3><p class="sub">Terisi otomatis dari data kelas ini. Tanda ❗ = data belum ada.</p></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg" role="group"><button data-bcall="0" aria-pressed="${!OPS.bcAll}">${esc(j ? j.l : 'Bagian ini')}</button><button data-bcall="1" aria-pressed="${OPS.bcAll}">Semua (${semua.length})</button></div><button class="btn sec sm" data-tpledit="">+ Template</button></div></div>
+    ${list.length ? `<div class="bcgrid">${list.map(t => { const f = bcFill(t, c), jj = jenisFor(c.id).find(x => x.k === t.jenis); return `<div class="bcc${skip(t) ? ' bcskip' : ''}"><div class="bh">${t.jenis ? bi(opsLogo(t.jenis), 'sm') : ''}<b>${esc(t.nama)}</b>${OPS.bcAll && jj ? `<small class="muted">${esc(jj.l)}</small>` : ''}${f.miss.length ? `<span class="okc n">❗ ${f.miss.length}</span>` : '<span class="okc y">✓</span>'}<button class="btn ghost xs" data-tpledit="${t.id}">Edit</button><button class="btn pri xs" data-bccopy="${t.id}">Salin</button></div><pre>${esc(f.text).replace(/❗\[BELUM ADA: ([^\]]+)\]/g, '<mark>❗ $1 belum ada</mark>')}</pre></div>`; }).join('')}</div>`
+      : `<p class="muted" style="font-size:13px;margin-top:10px">${j && j.k === 'materi' || j && j.k === 'modul' || j && j.k === 'notulensi' ? 'Bagian ini tidak perlu broadcast. Peserta diarahkan ke LMS Pakarify lewat broadcast posttest & feedback.' : 'Belum ada template untuk bagian ini.'} <button class="lnk" data-bcall="1">Lihat semua broadcast</button></p>`}</div>`;
 }
 function asetInput(cid, j) {
   const r = asetRow(cid, j.k), v = asetVal(cid, j.k);
@@ -5445,9 +5498,11 @@ function openTplForm(id) {
 }
 const liveGuard = (cid, lamaLink) => !(cid !== '*' && lamaLink && lmsSt(cid) === 'Live') || confirm('Kelas ini LIVE di LMS.\n\nLink lama akan langsung diganti untuk semua peserta. Lanjutkan?');
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-ogrp],[data-oitem],[data-ohid],[data-opsadd],[data-tpledit],[data-bccopy],[data-lmsst],[data-lmsconn],[data-golms],[data-opsumum],[data-lmstampil],#opsBody [data-asst]'); if (!t) return;
+  const t = e.target.closest('[data-ogrp],[data-oitem],[data-ohid],[data-opsadd],[data-tpledit],[data-bccopy],[data-lmsst],[data-lmsconn],[data-golms],[data-opsumum],[data-lmstampil],[data-bcall],[data-lpbuka],#opsBody [data-asst]'); if (!t) return;
   const d = t.dataset;
   if (d.ogrp) { OPS.tutup[d.ogrp] = !OPS.tutup[d.ogrp]; store.set('pkt-ops-tutup', OPS.tutup); return renderOps(); }
+  if (d.bcall) { OPS.bcAll = d.bcall === '1'; store.set('pkt-ops-bcall', OPS.bcAll); return renderOps(); }
+  if (d.lpbuka) return opsLpBuka(d.lpbuka === '1');
   if (d.oitem) { OPS.sel = d.oitem; store.set('pkt-ops-sel', OPS.sel); return renderOps(); }
   if ('ohid' in d) { OPS.hid = !OPS.hid; return renderOps(); }
   if ('lmsconn' in d) return lmsConnect(() => { renderOps(); renderLms(); });
@@ -5468,6 +5523,10 @@ document.addEventListener('change', e => {
   if (t.dataset.apaket) { const [cid, k] = t.dataset.apaket.split('|'); return saveAset(cid, k, {paket:t.value.trim()}); }
   if (t.dataset.arek) { const [cid, k] = t.dataset.arek.split('|'), v = t.value.trim(), r = asetRow(cid, k); if ((r && r.rekaman || '') === v) return; return saveAset(cid, k, {rekaman:v}); }
   if (t.id === 'ebSel') return opsEbookPilih(t.value);
+  if (t.dataset.upl) { const f = [...t.files]; t.value = ''; return t.dataset.upl === 'dokumentasi' ? opsDokUpload(f) : opsUploadJalan(t.dataset.upl, f); }
+  if (t.dataset.aset2) { const [cid, k] = t.dataset.aset2.split('|'), link = t.value.trim(), r = asetRow(cid, k); if ((r && r.link || '') === link) return; const l = {youtube2:'Recording Kelas · Sesi 2', youtube3:'Recording Kelas · Sesi 3', tambahan:'Materi Tambahan'}[k] || k; return saveAset(cid, k, {link, status:link ? 'Ada' : 'Tidak dipakai', label:l}); }
+  if (t.dataset.katur) { const v = t.value.trim(); return opsKelasAtur(OPS.cid, {[t.dataset.katur]:v ? +v || v : null}); }
+  if (t.dataset.pakarfoto !== undefined && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; return (async () => { try { toast('Mengunggah foto…', 'info'); const h = await opsUpload(OPS.cid, 'Pakar', [f]); await opsPakarSimpan({foto:'https://drive.google.com/thumbnail?id=' + h[0].id + '&sz=w400'}); } catch (e) { toast(e.message, 'err'); } })(); }
   if (t.id === 'ebUp') { const f = t.files[0]; t.value = ''; return opsEbookUpload(f); }
 });
 
@@ -5528,19 +5587,218 @@ function opsKurAmbil() { const K = OPS.kur; if (!K) return; $$('[data-km]').forE
 async function opsSidFlow(cid, jenis, link) {
   const c = S.classes.find(x => x.id === cid);
   const saran = ((jenis === 'presensi' ? 'presensi-' : jenis + '-') + slug((c ? c.judul.replace(/^Masterclass\s*/i, '') : '')).split('_').slice(0, 3).join('-')).slice(0, 40);
+  if (!link) { const v = asetVal(cid, jenis); link = v.link; }
   openModal(`<div class="mh"><div><h3>${bi('sid', 'sm')} Singkat ke s.id</h3><p>Pastikan isi form/link sudah benar sebelum disingkat. Link s.id akan menggantikan link di LMS dan broadcast.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="fld"><label>Link asli</label><div class="oelink"><input value="${esc(link)}" readonly><a class="btn sec sm" target="_blank" rel="noopener" href="${esc(link)}">Cek dulu ${ICON.ext}</a></div></div>
     <div class="fld"><label>Nama link s.id</label><div class="oelink"><span class="sidp">s.id/</span><input id="sidS" value="${esc(saran)}"></div></div><p class="muted" id="sidO" style="font-size:12.5px"></p></div>
     <div class="mf"><button class="btn sec" data-mclose>Nanti saja</button><button class="btn pri" id="sidGo">Sudah yakin, singkat</button></div>`);
   $('#sidGo').onclick = async () => {
     $('#sidGo').disabled = true; $('#sidO').textContent = 'Menghubungi s.id…';
-    try { const j = await lmsCall('adm_sid', {url:link, slug:$('#sidS').value.trim(), id:cid, jenis}); const r = asetRow(cid, jenis); if (r) r.link = j.link; closeModal(); toast('Link s.id: ' + j.link); renderOps(); }
+    try { const j = await lmsCall('adm_sid', {url:link, slug:$('#sidS').value.trim(), id:cid, jenis}); const r = asetRow(cid, jenis); if (r) r.link = j.link; closeModal(); toast('Link s.id sudah dicek mengarah ke link asli: ' + j.link, 'ok'); renderOps(); }
     catch (e) { $('#sidGo').disabled = false; $('#sidO').innerHTML = esc(e.message) + (/kunci|key/i.test(e.message) ? ' <a href="#lms" onclick="LMSX.tab=\'atur\'">Hubungkan s.id</a>' : ''); }
   };
 }
 /* ----- blok khusus per item ----- */
-function opsZoomRek(c, r) {
-  return `<div class="fld"><label for="oeR">${bi('zoom', 'sm')} Link rekaman Zoom <small class="muted">(muncul otomatis di LMS setelah kelas selesai, menggantikan link live)</small></label><div class="oelink"><input id="oeR" type="url" data-keep="rek" data-arek="${c.id}|zoom" value="${esc(r && r.rekaman || '')}" placeholder="https://us06web.zoom.us/rec/share/…">${r && r.rekaman ? `<a class="btn sec sm" href="${esc(r.rekaman)}" target="_blank" rel="noopener">Buka ${ICON.ext}</a>` : ''}</div></div>`;
+function opsZoomInfo(c, r) {
+  return `<div class="auto">${bi('zoom', 'md')}<div><b>Setelah kelas selesai</b><p>Mulai pukul 22.00 di hari sesi terakhir, LMS otomatis menampilkan <i>"Kelas sudah selesai. Recording bisa diakses melalui Akses Recording YouTube."</i> Link Zoom tidak ditampilkan lagi. Link Zoom terbuka di LMS mulai H-1.</p></div></div>
+    <div class="fld" style="max-width:260px"><label for="oeKuota">Kuota Zoom (untuk broadcast Tim 364)</label><input id="oeKuota" type="number" min="1" data-katur="kuota_zoom" value="${esc((((LMSX.info[c.id] || {}).kelas || {}).atur || {}).kuota_zoom || 100)}"></div>`;
+}
+// Status landing page kelas: tutup otomatis setelah hari sesi terakhir
+function opsLpChip(c) {
+  const k = (LMSX.info[c.id] || {}).kelas; if (!LMSX.pass || !k) return '';
+  const buka = !!(k.atur && k.atur.lp_buka), tutup = k.tutup ? new Date(k.tutup) : null, lewat = tutup && Date.now() > +tutup;
+  const tgl = tutup ? `${tutup.getDate()} ${BULAN[tutup.getMonth()]} ${tutup.getFullYear()}` : '';
+  if (!tutup) return `<div class="lpchip"><b>Halaman kelas</b><span>Tanggal kelas belum ada di Jadwal, jadi pendaftaran belum ditutup otomatis.</span></div>`;
+  if (buka) return `<div class="lpchip on"><b>Halaman kelas: pendaftaran dibuka manual</b><span>Penutupan otomatis dimatikan.</span><button class="btn sec xs" data-lpbuka="0">Kembalikan tutup otomatis</button></div>`;
+  return `<div class="lpchip ${lewat ? 'off' : ''}"><b>${lewat ? 'Halaman kelas: pendaftaran ditutup otomatis' : 'Halaman kelas: tutup otomatis ' + tgl}</b><span>${lewat ? 'Pengunjung melihat "Kelas ini sudah berjalan". Pembeli yang masuk setelah kelas selesai dihitung e-course (tanpa dokumentasi).' : 'Setelah hari sesi terakhir, tombol daftar diganti "Kelas ini sudah berjalan". Ubah tanggal di Jadwal kalau jadwal kelas bergeser.'}</span>${lewat ? '<button class="btn sec xs" data-lpbuka="1">Buka pendaftaran lagi</button>' : ''}</div>`;
+}
+async function opsKelasAtur(cid, data) {
+  const inf = LMSX.info[cid]; if (inf && inf.kelas) inf.kelas.atur = {...(inf.kelas.atur || {}), ...data};
+  try { await lmsCall('adm_kelas_atur', {id:cid, data}); toast('Tersimpan', 'ok'); } catch (e) { toast(e.message, 'err'); }
+  renderOps();
+}
+async function opsLpBuka(buka) {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
+  if (buka && !confirm(`Buka lagi pendaftaran halaman kelas "${c.judul}"?\n\nPakai ini kalau tanggal kelas sebenarnya belum lewat (lupa ubah tanggal) atau kelas dijual lagi.`)) return;
+  return opsKelasAtur(c.id, {lp_buka: buka ? true : null});
+}
+
+/* ----- upload file ke Drive (lewat Apps Script, dipotong 4 MB; file tidak disimpan di Tools) ----- */
+const UP_POTONG = 4 * 1024 * 1024;
+const b64Of = blob => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = no; fr.readAsDataURL(blob); });
+async function opsUpload(cid, folder, files, info) {
+  const hasil = [];
+  for (const [n, f] of [...files].entries()) {
+    const label = `${files.length > 1 ? `(${n + 1}/${files.length}) ` : ''}${f.name}`;
+    const m = await lmsCall('adm_upload_mulai', {kelasId:cid, folder, nama:f.name, mime:f.type || 'application/octet-stream', ukuran:f.size});
+    let j = null;
+    for (let mulai = 0; mulai < f.size; mulai += UP_POTONG) {
+      if (info) info(`Mengunggah ${label} · ${Math.min(100, Math.round(mulai * 100 / f.size))}%`);
+      j = await lmsCall('adm_upload_potong', {up:m.up, mulai, b64:await b64Of(f.slice(mulai, mulai + UP_POTONG))});
+    }
+    if (!j || !j.selesai) throw new Error('Upload ' + f.name + ' belum selesai. Coba lagi.');
+    hasil.push(j);
+  }
+  if (info) info('');
+  return hasil;
+}
+const UP_FOLDER = {materi:'Materi', modul:'Modul', notulensi:'Notulensi', dokumentasi:'Dokumentasi', pakar:'Pakar'};
+function opsUploadBlock(c, r, j) {
+  const modul = j.k === 'modul';
+  return `<div class="auto">${bi('drive', 'md')}<div><b>Upload file ke Drive</b><p>PPTX, PDF, ZIP, atau file apa pun. File langsung masuk ke Drive Pakarify (folder kelas ini, "siapa saja yang punya link, hanya lihat") dan link-nya terpasang otomatis. Lebih dari satu file → yang dipasang link foldernya.</p>
+    <div class="autoa" style="margin-top:8px"><label class="btn pri sm" style="cursor:pointer">${bi('drive', 'sm')} Pilih file<input type="file" data-upl="${j.k}" multiple hidden></label>${modul ? `<a class="btn sec sm" href="#ebook" data-ebmode="modul">✨ Buat Modul Dasar otomatis</a>` : ''}</div><p class="muted upinfo" id="upInfo-${j.k}" style="font-size:12.5px;margin-top:6px"></p></div></div>`;
+}
+async function opsUploadJalan(k, files) {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c || !files.length) return;
+  if (!LMSX.pass) return lmsConnect(renderOps);
+  const r0 = asetRow(c.id, k); if (!liveGuard(c.id, r0 && r0.link)) return;
+  const info = t => { const o = $('#upInfo-' + k); if (o) o.textContent = t; };
+  try {
+    const h = await opsUpload(c.id, UP_FOLDER[k] || 'Materi', files, info);
+    const link = h.length > 1 || (r0 && /drive\.google\.com\/drive\/folders/.test(r0.link || '')) ? h[0].folderUrl : h[0].url;
+    await saveAset(c.id, k, {link, status:'Ada'});
+    toast(`${h.length} file terunggah ke Drive · link terpasang`, 'ok');
+  } catch (e) { info(e.message); toast(e.message, 'err'); }
+}
+
+/* ----- recording YouTube: sesi 1 wajib, sesi 2-3 + materi tambahan opsional ----- */
+function opsYoutubeBlock(c, r) {
+  const f = (k, l, ph) => { const x = asetRow(c.id, k); return `<div class="fld"><label>${l} <small class="muted">(opsional)</small></label><div class="oelink"><input type="url" data-keep="${k}" data-aset2="${c.id}|${k}" value="${esc(x ? x.link : '')}" placeholder="${ph}">${x && x.link ? `<a class="btn sec sm" href="${esc(x.link)}" target="_blank" rel="noopener">Buka ${ICON.ext}</a>` : ''}</div></div>`; };
+  return f('youtube2', 'Recording Sesi 2', 'https://youtu.be/…') + (+c.sesi > 2 || asetRow(c.id, 'youtube3') ? f('youtube3', 'Recording Sesi 3', 'https://youtu.be/…') : '') + f('tambahan', 'Materi Tambahan', 'Link Drive/YouTube materi tambahan');
+}
+
+/* ----- Bertanya kepada Pakar (opsional, atas izin narasumber) ----- */
+function opsPakarBlock(c, r) {
+  const d = opsJson(r && r.catatan), db = S.db.find(x => x.nama && c.pembicara && x.nama.toLowerCase().includes(String(c.pembicara).toLowerCase().split(',')[0].trim().split(' ').slice(0, 2).join(' ')));
+  const v = (k, x) => esc(d[k] != null ? d[k] : x || '');
+  return `<div class="auto">${bi('users', 'md')}<div><b>Kontak pakar untuk peserta</b><p>Tampil di LMS sebagai kartu "Bertanya kepada Pakar". Isi hanya kalau narasumber bersedia dihubungi peserta. Kontak yang dikosongkan tidak ditampilkan.</p>${db ? `<button class="btn soft sm" data-pakardb style="margin-top:6px">Ambil dari Database Narasumber · ${esc(db.nama)}</button>` : ''}</div></div>
+    <div class="pakarf"><div class="pkfoto">${d.foto ? `<img src="${esc(d.foto)}" alt="">` : '<span>Foto</span>'}<label class="btn sec xs" style="cursor:pointer">Upload foto<input type="file" accept="image/*" data-pakarfoto hidden></label></div>
+    <div><div class="g2"><div class="fld"><label>Nama</label><input data-pakar="nama" value="${v('nama', c.pembicara)}"></div><div class="fld"><label>Email</label><input data-pakar="email" type="email" value="${v('email')}"></div></div>
+    <div class="g2"><div class="fld"><label>${bi('wa', 'sm')} WhatsApp</label><input data-pakar="wa" inputmode="tel" value="${v('wa')}" placeholder="0812…"></div><div class="fld"><label>${bi('li', 'sm')} LinkedIn</label><input data-pakar="linkedin" type="url" value="${v('linkedin')}" placeholder="https://www.linkedin.com/in/…"></div></div>
+    <div class="fld"><label>Profil singkat</label><textarea data-pakar="profil" style="min-height:70px" placeholder="Jabatan, instansi, keahlian (2–3 kalimat)">${v('profil')}</textarea></div>
+    <div class="fld"><label>Link foto (opsional)</label><input data-pakar="foto" type="url" value="${v('foto')}"></div>
+    <button class="btn pri sm" data-pakarsave>Simpan kartu pakar</button></div></div>`;
+}
+async function opsPakarSimpan(extra) {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
+  const d = {...opsJson((asetRow(c.id, 'pakar') || {}).catatan)};
+  $$('[data-pakar]').forEach(i => d[i.dataset.pakar] = i.value.trim());
+  Object.assign(d, extra || {});
+  if (d.wa) d.wa = hpLokal(d.wa);
+  const ada = d.email || d.wa || d.linkedin;
+  await saveAset(c.id, 'pakar', {catatan:JSON.stringify(d), link:d.linkedin || (d.wa ? 'https://wa.me/62' + d.wa.replace(/^0/, '') : ''), status:ada ? 'Ada' : 'Belum ada'});
+  if (!ada) toast('Isi minimal satu kontak (email, WhatsApp, atau LinkedIn).', 'info');
+}
+
+/* ----- Voucher kelas berikutnya: kode diskon Midtrans (bukan Lynk) ----- */
+const PAKET_PILIH = ['Starter', 'Professional', 'Exclusive'];
+function opsVoucherBlock(c, r) {
+  const d = opsJson(r && r.catatan), kode = d.kode || '', st = (LMSX.kode || []).find(x => x.kode === kode);
+  if (LMSX.pass && !LMSX.kode && !LMSX.kodeMuat) { LMSX.kodeMuat = 1; lmsCall('adm_kode_list').then(j => { LMSX.kode = j.kode; renderOps(); }, () => {}).finally(() => { LMSX.kodeMuat = 0; }); }
+  const sel = String(r && r.paket || '').split(',').map(x => x.trim()).filter(Boolean);
+  const k0 = (LMSX.info[c.id] || {}).kelas || {}, sampai0 = d.sampai || (k0.tutup ? new Date(k0.tutup + 30 * 864e5).toISOString().slice(0, 10) : '');
+  const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+  const harga = 149000, jenis = st ? st.jenis : (d.jenis || 'Persen'), nilai = st ? st.nilai : (d.nilai || 10), kuota = st ? st.kuota : (d.kuota || 50);
+  const perOrang = /persen/i.test(jenis) ? Math.min(harga * nilai / 100, (st && st.maks) || Infinity) : nilai;
+  return `<div class="auto">${bi('gift', 'md')}<div><b>Voucher kelas berikutnya</b><p>Kode diskon untuk pembayaran Midtrans di halaman kelas mana pun. Peserta melihat kode ini di LMS setelah kelas.</p></div></div>
+    <div class="vgrid"><div class="fld"><label>Kode voucher</label><input id="vKode" value="${esc(kode || ('NEXT' + (k0.kode || 'KELAS')).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14))}" ${st && st.terpakai ? 'readonly title="Sudah dipakai, tidak bisa diganti"' : ''}></div>
+      <div class="fld"><label>Jenis</label><select id="vJenis" class="sel">${['Persen', 'Nominal'].map(x => `<option ${x === jenis ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div class="fld"><label>Nilai</label><input id="vNilai" type="number" min="1" value="${esc(nilai)}"></div>
+      <div class="fld"><label>Maks potongan (Rp)</label><input id="vMaks" type="number" min="0" value="${esc(st ? st.maks || '' : d.maks || '')}" placeholder="opsional"></div>
+      <div class="fld"><label>Kuota</label><input id="vKuota" type="number" min="1" value="${esc(kuota)}"></div>
+      <div class="fld"><label>Berlaku sampai</label><input id="vSampai" type="date" value="${esc(st ? st.sampai || sampai0 : sampai0)}"></div></div>
+    <div class="fld"><label>Tampil untuk peserta paket</label><details class="dd"><summary>${sel.length ? esc(sel.join(', ')) : 'Semua paket'}</summary><div>${PAKET_PILIH.map(p => `<label><input type="checkbox" data-vpk="${p}" ${sel.includes(p) ? 'checked' : ''}> ${p}</label>`).join('')}<small class="muted">Kosong semua = tampil untuk semua paket.</small></div></details></div>
+    <button class="btn pri sm" data-vsimpan>${kode ? 'Simpan perubahan voucher' : 'Buat voucher'}</button>
+    ${kode ? `<div class="vstat"><div><small>Kuota</small><b>${st ? st.kuota || '∞' : '…'}</b></div><div><small>Terpakai</small><b>${st ? st.terpakai : '…'}</b></div><div><small>Sisa</small><b>${st && st.kuota ? Math.max(0, st.kuota - st.terpakai) : '–'}</b></div><div><small>Pengeluaran (potongan terpakai)</small><b>${st ? rp(st.potongan) : '…'}</b></div><div><small>Estimasi maksimal (kuota habis)</small><b>±${rp(perOrang * (kuota || 0))}</b><small class="muted">asumsi harga ${rp(harga)}</small></div></div>` : ''}`;
+}
+async function opsVoucherSimpan() {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
+  if (!LMSX.pass) return lmsConnect(renderOps);
+  const r = asetRow(c.id, 'voucher'), d0 = opsJson(r && r.catatan);
+  const data = {kode:$('#vKode').value.trim().toUpperCase(), jenis:$('#vJenis').value, nilai:+$('#vNilai').value, maks:+$('#vMaks').value || 0, kuota:+$('#vKuota').value || 0, sampai:$('#vSampai').value, gabung:false, aktif:true, catatan:'Voucher kelas berikutnya · ' + c.judul.slice(0, 80)};
+  const paket = $$('[data-vpk]').filter(i => i.checked).map(i => i.dataset.vpk).join(', ');
+  try {
+    await lmsCall('adm_kode_simpan', {data, lama:d0.kode || ''});
+    await saveAset(c.id, 'voucher', {catatan:JSON.stringify({kode:data.kode, sampai:data.sampai, jenis:data.jenis, nilai:data.nilai, kuota:data.kuota}), link:'https://pakarify.com/', status:'Ada', paket, label:'Voucher Kelas Berikutnya'});
+    LMSX.kode = null; toast('Voucher ' + data.kode + ' tersimpan', 'ok'); renderOps();
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ----- Dokumentasi kelas: foto/PDF ke Drive, tampil sebagai galeri di LMS ----- */
+function opsDokBlock(c, r) {
+  const d = opsJson(r && r.catatan), files = d.files || [];
+  return `<div class="auto">${bi('photo', 'md')}<div><b>Galeri dokumentasi</b><p>Upload JPG, PNG, atau PDF. Tersimpan di Drive (folder kelas ini) dan tampil di LMS sebagai galeri berbingkai yang bisa diunduh peserta. Hanya untuk peserta live; pembeli e-course tidak melihat bagian ini.</p>
+    <div class="autoa" style="margin-top:8px"><label class="btn pri sm" style="cursor:pointer">${bi('photo', 'sm')} Upload foto / PDF<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-upl="dokumentasi" multiple hidden></label>${d.folder ? `<a class="btn sec sm" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${esc(d.folder)}">Buka folder Drive ${ICON.ext}</a>` : ''}</div><p class="muted upinfo" id="upInfo-dokumentasi" style="font-size:12.5px;margin-top:6px"></p></div></div>
+    ${files.length ? `<div class="dokgrid">${files.map((f, i) => `<figure>${/pdf/.test(f.mime) ? '<div class="dokpdf">PDF</div>' : `<img loading="lazy" src="https://drive.google.com/thumbnail?id=${esc(f.id)}&sz=w400" alt="">`}<figcaption>${esc(f.nama)}</figcaption><button class="btn ghost xs" data-dokdel="${i}" title="Hapus">✕</button></figure>`).join('')}</div>` : ''}`;
+}
+async function opsDokUpload(files) {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c || !files.length) return;
+  if (!LMSX.pass) return lmsConnect(renderOps);
+  const info = t => { const o = $('#upInfo-dokumentasi'); if (o) o.textContent = t; };
+  try {
+    const h = await opsUpload(c.id, 'Dokumentasi', files, info), r = asetRow(c.id, 'dokumentasi'), d = opsJson(r && r.catatan);
+    d.folder = h[0].folder; d.files = [...(d.files || []), ...h.map(x => ({id:x.id, nama:x.nama, mime:x.mime}))];
+    await saveAset(c.id, 'dokumentasi', {catatan:JSON.stringify(d), link:'https://drive.google.com/drive/folders/' + d.folder, status:'Ada'});
+    toast(`${h.length} file dokumentasi terunggah`, 'ok');
+  } catch (e) { info(e.message); toast(e.message, 'err'); }
+}
+async function opsDokHapus(i) {
+  const c = S.classes.find(x => x.id === OPS.cid), r = asetRow(c.id, 'dokumentasi'), d = opsJson(r && r.catatan), f = (d.files || [])[i]; if (!f) return;
+  if (!confirm(`Hapus "${f.nama}" dari dokumentasi? File dipindah ke Sampah Drive.`)) return;
+  d.files.splice(i, 1);
+  try { await lmsCall('adm_upload_hapus', {id:f.id}); } catch (_) {}
+  await saveAset(c.id, 'dokumentasi', {catatan:JSON.stringify(d), status:d.files.length ? 'Ada' : 'Belum ada', link:d.files.length ? r.link : ''});
+}
+
+/* ----- Akses tambahan Exclusive: pembeli Exclusive kelas ini otomatis dapat akses ke kelas lain yang dipilih ----- */
+function opsExclusiveBlock(c, r) {
+  const d = opsJson(r && r.catatan), pilih = (d.kelas || []).map(String), inf = LMSX.info[c.id] || {};
+  const exc = (inf.peserta || []).filter(p => /exclusive/i.test(p.paket || '') && !/dicabut/i.test(p.status || ''));
+  const list = ordered().filter(k => k.id !== c.id && !/^(ide kelas|cancelled)$/i.test(k.progress || ''));
+  return `<div class="auto">${bi('crown', 'md')}<div><b>Bonus akses untuk paket Exclusive</b><p>Semua pembeli paket Exclusive di kelas ini otomatis bisa membuka kelas yang kamu centang di bawah, tanpa input manual. Tambahkan orang lain secara manual bila perlu.</p><p style="margin-top:4px"><b>${exc.length}</b> pembeli Exclusive saat ini${exc.length ? ': ' + esc(exc.slice(0, 6).map(p => p.nama || p.email || p.hp).join(', ')) + (exc.length > 6 ? ', …' : '') : ''}</p></div></div>
+    <div class="fld"><label>Kelas yang dibuka</label><div class="exlist">${list.map(k => `<label><input type="checkbox" data-exk="${esc(k.id)}" ${pilih.includes(k.id) ? 'checked' : ''}> ${esc(k.judul.replace(/^Masterclass\s*/i, ''))} <small class="muted">· ${esc(kelasKat(k))}</small></label>`).join('')}</div></div>
+    <div class="fld"><label>Tambahan manual (satu email atau nomor WA per baris)</label><textarea id="exMan" style="min-height:70px" placeholder="nama@email.com&#10;081234567890">${esc((d.manual || []).join('\n'))}</textarea></div>
+    <button class="btn pri sm" data-exsave>Simpan akses tambahan</button>`;
+}
+async function opsExclusiveSimpan() {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
+  const kelas = $$('[data-exk]').filter(i => i.checked).map(i => i.dataset.exk);
+  const manual = $('#exMan').value.split(/\n|,/).map(x => x.trim()).filter(Boolean).map(x => /@/.test(x) ? x.toLowerCase() : hpLokal(x));
+  await saveAset(c.id, 'exclusive_akses', {catatan:JSON.stringify({kelas, manual}), link:kelas.length ? '#' : '', status:kelas.length ? 'Ada' : 'Belum ada', label:'Akses Tambahan Exclusive'});
+}
+
+/* ----- Report kelas (internal) ----- */
+OPS.rep = {};
+function opsReportBlock(c) {
+  if (!LMSX.pass) return '<button class="btn pri sm" data-lmsconn>Hubungkan LMS</button>';
+  const j = OPS.rep[c.id];
+  if (!j && !OPS.repBusy) { OPS.repBusy = 1; lmsCall('adm_report', {id:c.id}).then(x => { OPS.rep[c.id] = x; }, e => { OPS.rep[c.id] = {err:e.message}; }).finally(() => { OPS.repBusy = 0; renderOps(); }); }
+  if (!j) return '<p class="muted">Menyusun report kelas…</p>';
+  if (j.err) return `<p class="tbad">${esc(j.err)}</p>`;
+  return `<div class="autoa"><button class="btn pri sm" data-repcetak>⬇ Unduh PDF</button><button class="btn sec sm" data-repulang>↻ Perbarui</button></div><div id="repBox">${repHtml(j)}</div>`;
+}
+function repHtml(j) {
+  const r = j.ringkas || {}, n = j.nilai || {}, fb = j.feedback || {}, rp = x => 'Rp' + Math.round(x || 0).toLocaleString('id-ID');
+  const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '–';
+  const kartu = (l, v, s2) => `<div class="repk"><small>${l}</small><b>${v}</b>${s2 ? `<span>${s2}</span>` : ''}</div>`;
+  const skala = Object.entries(fb.skala || {}), teks = Object.entries(fb.teks || {}).filter(([t]) => !/jabatan|jumlah peserta|nama instansi/i.test(t));
+  return `<div class="rep"><div class="reph"><div><small>REPORT KELAS · PAKARIFY</small><h2>${esc(j.kelas.judul)}</h2><p>${esc(j.kelas.pembicara || '')} · ${esc(j.kelas.tanggal || '')}</p></div><small>Dibuat ${esc(j.dibuat)}</small></div>
+    <div class="repg">${kartu('Peserta', r.peserta || 0, Object.entries(j.paket || {}).map(([k, v]) => `${k} ${v}`).join(' · '))}${kartu('Login LMS', r.login || 0, pct(r.login, r.peserta))}${kartu('Gabung grup WA', r.grup || 0, pct(r.grup, r.peserta))}${kartu('Sertifikat', r.sertifikat || 0, pct(r.sertifikat, r.peserta))}
+      ${kartu('Rata-rata pretest', n.pre ?? '–', n.nPre + ' peserta')}${kartu('Rata-rata posttest', n.post ?? '–', n.nPost + ' peserta')}${kartu('Kenaikan nilai', n.naik != null ? (n.naik > 0 ? '+' : '') + n.naik : '–', 'poin rata-rata')}${kartu('Responden feedback', fb.responden || 0, '')}
+      ${kartu('Penjualan (Midtrans)', rp(j.jual.omzet), j.jual.order + ' order · ' + j.jual.peserta + ' kursi')}${kartu('Diskon diberikan', rp(j.jual.diskon), '')}${j.voucher ? kartu('Voucher ' + esc(j.voucher.kode), j.voucher.terpakai + '/' + (j.voucher.kuota || '∞'), 'potongan ' + rp(j.voucher.potongan)) : ''}</div>
+    ${skala.length ? `<h3>Kepuasan (skala)</h3><table class="jt"><tbody>${skala.map(([t, o]) => `<tr><td>${esc(t)}</td><td style="white-space:nowrap"><b>${o.rata}</b> <small class="muted">(${o.n})</small></td></tr>`).join('')}</tbody></table>` : ''}
+    ${(fb.testimoni || []).length ? `<h3>Testimoni (boleh ditampilkan)</h3>${fb.testimoni.map(t => `<blockquote>"${esc(t.isi)}"<cite>${esc(t.nama || '')}${t.instansi ? ' · ' + esc(t.instansi) : ''}</cite></blockquote>`).join('')}` : ''}
+    ${teks.map(([t, a]) => `<h3>${esc(t)}</h3><ul class="repl">${a.slice(0, 30).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`;
+}
+function repCetak(c) {
+  const j = OPS.rep[c.id]; if (!j || j.err) return;
+  const w = window.open('', '_blank'); if (!w) return toast('Izinkan pop-up untuk mengunduh PDF', 'err');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Report Kelas - ${esc(j.kelas.judul)}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
+    body{font-family:Poppins,system-ui,sans-serif;color:#16133A;margin:28px;font-size:12px}.reph{display:flex;justify-content:space-between;border-bottom:3px solid #10016f;padding-bottom:10px;margin-bottom:14px}.reph small{color:#daab42;font-weight:700;letter-spacing:.1em}.reph h2{margin:2px 0;font-size:20px;color:#10016f}.reph p{margin:0;color:#555}
+    .repg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.repk{border:1px solid #e5e3f3;border-radius:10px;padding:8px 10px}.repk small{display:block;color:#666;font-size:10px}.repk b{font-size:18px;color:#10016f}.repk span{display:block;font-size:10px;color:#777}
+    h3{color:#10016f;font-size:13px;margin:16px 0 6px}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #eee;padding:4px 6px;vertical-align:top}blockquote{margin:6px 0;padding:8px 12px;background:#f3f1fb;border-left:3px solid #daab42;border-radius:6px}cite{display:block;font-style:normal;font-weight:600;margin-top:4px;font-size:11px}.repl{margin:0;padding-left:18px}.repl li{margin:2px 0}.muted{color:#888}@page{size:A4;margin:14mm}
+  </style></head><body>${repHtml(j)}<script>setTimeout(()=>print(),600)<\/script></body></html>`);
+  w.document.close();
 }
 const EB_URL = id => LMS_URL + '#/ebook/' + encodeURIComponent(id);
 function opsEbookBlock(c, r) {
@@ -5549,7 +5807,7 @@ function opsEbookBlock(c, r) {
   const rows = t ? t.rows.filter(x => x['Judul']) : [], cur = r && r.link || '';
   return `<div class="auto">${bi('book', 'md')}<div><b>Ebook dari database LMS</b><p>Pilih ebook yang sudah ada. Peserta membacanya langsung di LMS (Mode Buku), tanpa link Drive publik.</p>
     <select class="sel" id="ebSel" style="margin-top:8px;width:100%"><option value="">${!LMSX.pass ? 'Hubungkan LMS dulu' : t ? '— Pilih ebook (' + rows.length + ') —' : 'Memuat ebook…'}</option>${rows.map(x => `<option value="${esc(x['Ebook ID'])}" ${cur === EB_URL(x['Ebook ID']) ? 'selected' : ''}>${esc(x['Judul'])}${x['Kategori'] ? ' · ' + esc(x['Kategori']) : ''}</option>`).join('')}</select></div>
-    <div class="autoa"><label class="btn sec sm" style="cursor:pointer">${bi('drive', 'sm')} Upload PDF ke Drive<input type="file" id="ebUp" accept="application/pdf" hidden></label></div></div><p class="muted" id="ebO" style="font-size:12.5px"></p>`;
+    <div class="autoa"><label class="btn sec sm" style="cursor:pointer">${bi('drive', 'sm')} Upload PDF ke Drive<input type="file" id="ebUp" accept="application/pdf" hidden></label><a class="btn pri sm" href="#ebook" data-ebmode="ebook">✨ Buat ebook di Ebook Studio</a></div></div><p class="muted" id="ebO" style="font-size:12.5px"></p>`;
 }
 async function opsEbookPilih(id) {
   const c = S.classes.find(x => x.id === OPS.cid), t = LMSX.tbl['LMS Ebook']; if (!c || !t || !id) return;
@@ -5576,15 +5834,6 @@ async function opsEbookUpload(file) {
     toast('Ebook diunggah & tersambung ke kelas ini');
   } catch (er) { if (o) o.textContent = er.message; toast(er.message, 'err'); }
 }
-const VOUCHER_UMUM = {link:'https://s.id/VoucherPakarClass', kode:'KUPON10'};
-function opsVoucherBlock(c, r) {
-  const t = LMSX.tbl['LMS Katalog'];
-  if (LMSX.pass && !t && !LMSX.kvMuat) { LMSX.kvMuat = 1; lmsTbl('LMS Katalog').then(renderOps, () => {}).finally(() => { LMSX.kvMuat = 0; }); }
-  const vs = t ? t.rows.filter(x => /voucher|promo/i.test(x['Jenis'] || '') && x['Link']) : [];
-  return `<div class="auto">${bi('lynk', 'md')}<div><b>Voucher kelas berikutnya (Lynk)</b><p>Sambungkan ke voucher di lynk.id. Kode diskon ditampilkan ke peserta bersama tombolnya.</p>
-    <div class="autoa" style="margin-top:8px"><button class="btn pri sm" data-vou="umum">${bi('gift', 'sm')} Voucher umum · ${VOUCHER_UMUM.kode}</button>${vs.map((x, i) => `<button class="btn sec sm" data-vou="${i}">${esc(x['Judul'] || 'Voucher')}${x['Kode Voucher'] ? ' · ' + esc(x['Kode Voucher']) : ''}</button>`).join('')}</div></div></div>`;
-}
-
 /* ----- Google Form pretest/posttest: soal dari ChatGPT (JSON) ----- */
 function soalPrompt(c) {
   const k = (LMSX.info[c.id] || {}).kelas || {}, mod = (k.kurikulum && k.kurikulum.modul) || [];
@@ -5653,8 +5902,9 @@ function opsFormBlock(c, j, r) {
   if (!terhubung) {
     const langkahSoal = kuis ? `<div class="fstep ${ns ? 'done' : ''}"><i>1</i><div><b>Soal dari ChatGPT</b><small>${ns ? `${ns} soal ${FORM_J[j.k].toLowerCase()} siap` : 'Wajib diisi dulu: salin prompt → ChatGPT → tempel JSON'}</small></div><button class="btn ${ns ? 'sec' : 'pri'} sm" data-fsoal="${j.k}">${ns ? 'Ganti soal' : '✨ Isi soal (JSON)'}</button></div>` : '';
     const siap = !kuis || ns > 0;
-    return `<div class="auto fblk">${bi('bolt', 'md')}<div><b>Otomasi Google Form</b><p>${kuis ? (j.k === 'pretest' ? 'Halaman 1: email, nama lengkap, ikut lewat Live Class (tanggal) atau E-course LMS (agar sertifikat tidak dobel). Halaman 2: 10 soal. Halaman 3: 2–3 pertanyaan harapan singkat. Setelah kirim: Ebook Gratis.' : 'Halaman 1: email & nama. Halaman 2: 10 soal (sama dengan pretest). Lalu feedback narasumber, evaluasi keseluruhan, dan pertanyaan Pelatihan Offline (jawaban Ya muncul sebagai notifikasi di CORE HCE). Penutup + Ebook Gratis.') : 'Buat form dari template terkunci, simpan di Drive Pakarify, link langsung terpasang di LMS & broadcast.'}</p></div></div>
-      <div class="fsteps">${langkahSoal}<div class="fstep"><i>${kuis ? 2 : 1}</i><div><b>Buat Google Form + banner</b><small>Disimpan di Drive Pakarify, link otomatis terpasang di LMS</small></div><button class="btn pri sm" data-fauto="${j.k}" ${siap ? '' : 'disabled title="Isi soal dulu"'}>⚡ Buat otomatis</button></div></div>`;
+    const pasangan = kuis ? (j.k === 'pretest' ? 'posttest' : 'pretest') : '', rp = pasangan ? asetRow(c.id, pasangan) : null, pasTerhubung = rp && /^form:/.test(rp.catatan || '');
+    return `<div class="auto fblk">${bi('bolt', 'md')}<div><b>Otomasi Google Form</b><p>${kuis ? 'Satu klik membuat <b>Pretest</b> dan <b>Posttest &amp; Feedback</b> sekaligus dengan 10 soal yang sama (urutan soal tidak diacak). Halaman 1 berisi email, nomor WhatsApp (0812… atau +62), dan nama. Posttest dilanjutkan feedback dengan keterangan di tiap pertanyaan. Jawaban otomatis tercatat di LMS tiap 10 menit, dan peserta boleh mengisi ulang kalau salah isi.' : 'Buat form dari template terkunci, simpan di Drive Pakarify, link langsung terpasang di LMS & broadcast.'}</p></div></div>
+      <div class="fsteps">${langkahSoal}<div class="fstep"><i>${kuis ? 2 : 1}</i><div><b>${kuis ? (pasTerhubung ? 'Buat Google Form ' + FORM_J[j.k] : 'Buat Pretest + Posttest sekaligus') : 'Buat Google Form + banner'}</b><small>Disimpan di Drive Pakarify, link otomatis terpasang di LMS</small></div><button class="btn pri sm" data-fauto="${kuis && !pasTerhubung ? 'kuis' : j.k}" ${siap ? '' : 'disabled title="Isi soal dulu"'}>⚡ Buat otomatis</button></div></div>`;
   }
   const fid = r.catatan.slice(5), tutup = OPS.ftutup[j.k], key = c.id + '|' + j.k, d = OPS.respData[key];
   if (!tutup && !d && !OPS.respBusy) setTimeout(() => opsFormRespon(j.k), 0);
@@ -5675,7 +5925,29 @@ async function opsFormHapus(jenis) {
   try { await lmsCall('adm_forms_hapus', {id:c.id, jenis}); Object.assign(r, {link:'', status:'Belum ada', catatan:''}); delete OPS.respData[c.id + '|' + jenis]; await lmsSegarAset(); renderOps(); setTimeout(opsPvUlang, 400); toast('Form dihapus · link di LMS dikosongkan', 'info'); }
   catch (e) { toast(e.message, 'err'); }
 }
+async function opsFormAutoKuis() {
+  const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
+  if (!LMSX.pass) return lmsConnect(() => opsFormAutoKuis());
+  if (!confirm(`Buat Google Form Pretest dan Posttest & Feedback untuk\n${c.judul}?\n\nKeduanya memakai 10 soal yang sama dan langsung terpasang di LMS.`)) return;
+  const hasil = [];
+  for (const jenis of ['pretest', 'posttest']) {
+    const r0 = asetRow(c.id, jenis); if (r0 && /^form:/.test(r0.catatan || '')) continue;
+    toast('Membuat form ' + FORM_J[jenis] + '…', 'info');
+    try {
+      const j = await lmsCall('adm_forms_buat', {id:c.id, jenis});
+      let r = asetRow(c.id, jenis); if (!r) { r = {id:uid('a'), kelas:c.id, jenis, label:FORM_J[jenis], dibuat:new Date().toISOString()}; S.opsAset.push(r); }
+      Object.assign(r, {link:j.link, status:'Ada', catatan:'form:' + j.formId, label:FORM_J[jenis]});
+      hasil.push({jenis, ...j});
+    } catch (e) { toast(FORM_J[jenis] + ': ' + e.message, 'err'); }
+  }
+  renderOps(); setTimeout(opsPvUlang, 400);
+  if (!hasil.length) return;
+  openModal(`<div class="mh"><div><h3>${bi('form', 'sm')} Form sudah dibuat</h3><p>Link sudah terpasang di LMS dan broadcast. Singkat ke s.id itu opsional.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb">${hasil.map(h => `<div class="fld"><label>${esc(FORM_J[h.jenis])}</label><div class="oelink"><input value="${esc(h.link)}" readonly><a class="btn sec sm" target="_blank" rel="noopener" href="${esc(h.link)}">Buka ${ICON.ext}</a><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(h.edit)}">Edit</a><button class="btn ghost sm" data-fsid="${h.jenis}">${bi('sid', 'sm')} s.id</button></div></div>`).join('')}</div>
+    <div class="mf"><button class="btn pri" data-mclose>Selesai</button></div>`);
+}
 async function opsFormAuto(jenis) {
+  if (jenis === 'kuis') return opsFormAutoKuis();
   const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
   if (!LMSX.pass) return lmsConnect(() => opsFormAuto(jenis));
   const r0 = asetRow(c.id, jenis);
@@ -5691,6 +5963,7 @@ async function opsFormAuto(jenis) {
       <a class="btn ghost sm" style="justify-self:start" target="_blank" rel="noopener" href="${esc(j.edit)}">${bi('form', 'sm')} Edit form (tambah soal, dll)</a></div>
       <div class="mf"><button class="btn sec" data-mclose>Selesai</button><button class="btn pri" id="fSid">${bi('sid', 'sm')} Sudah yakin, singkat ke s.id</button></div>`);
     $('#fSid').onclick = () => opsSidFlow(c.id, jenis, j.link);
+    setTimeout(opsPvUlang, 400);
   } catch (e) { toast(/FormApp|izin|permission|authoriz/i.test(e.message) ? 'Apps Script butuh izin Google Forms sekali. Minta admin menjalankan "lmsSetup" di editor Apps Script lalu klik Izinkan.' : e.message, 'err'); }
 }
 async function opsFormRespon(jenis) {
@@ -5706,13 +5979,19 @@ async function opsFormRespon(jenis) {
   if (OPS.cid + '|' + OPS.sel === key) renderOps();
 }
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-fauto],[data-frespon],[data-fsid],[data-fdet],[data-kur],[data-fsoal],[data-fhapus],[data-ftog],[data-vou],#opsBody [data-sv]'); if (!t) return;
+  const t = e.target.closest('[data-fauto],[data-frespon],[data-fsid],[data-fdet],[data-kur],[data-fsoal],[data-fhapus],[data-ftog],[data-pakarsave],[data-pakardb],[data-vsimpan],[data-dokdel],[data-exsave],[data-repcetak],[data-repulang],#opsBody [data-sv]'); if (!t) return;
   const d = t.dataset;
   if (d.fsoal) return LMSX.pass ? opsSoalModal(d.fsoal) : lmsConnect(renderOps);
   if (d.fhapus) return opsFormHapus(d.fhapus);
   if (d.ftog) { OPS.ftutup[d.ftog] = !OPS.ftutup[d.ftog]; store.set('pkt-ops-ftutup', OPS.ftutup); renderOps(); return setTimeout(opsPvPos, 40); }
-  if (d.vou) { const r = asetRow(OPS.cid, 'voucher'); if (!liveGuard(OPS.cid, r && r.link)) return; const t2 = LMSX.tbl['LMS Katalog'], v = d.vou === 'umum' ? {link:VOUCHER_UMUM.link, kode:VOUCHER_UMUM.kode} : (x => ({link:x['Link'], kode:x['Kode Voucher']}))(t2.rows.filter(x => /voucher|promo/i.test(x['Jenis'] || '') && x['Link'])[+d.vou]); return saveAset(OPS.cid, 'voucher', {link:v.link, status:'Ada', label:'Voucher Kelas Berikutnya' + (v.kode ? ' · Kode ' + v.kode : '')}); }
   if (d.fauto) return opsFormAuto(d.fauto);
+  if ('pakarsave' in d) return opsPakarSimpan();
+  if ('pakardb' in d) { const c = S.classes.find(x => x.id === OPS.cid), db = S.db.find(x => x.nama && c.pembicara && x.nama.toLowerCase().includes(String(c.pembicara).toLowerCase().split(',')[0].trim().split(' ').slice(0, 2).join(' '))); if (!db) return; const set = (k, v) => { const i = $(`[data-pakar="${k}"]`); if (i && v) i.value = v; }; const kt = String(db.kontak || ''); set('nama', db.nama); set('linkedin', db.linkedin); set('email', (kt.match(/[^\s,;]+@[^\s,;]+/) || [])[0]); set('wa', (kt.match(/(\+?62|0)8[\d\s-]{7,14}/) || [])[0]); set('profil', [db.jabatan, db.perusahaan].filter(Boolean).join(' · ')); return toast('Data diambil dari Database Narasumber. Cek lalu klik Simpan.', 'info'); }
+  if ('vsimpan' in d) return opsVoucherSimpan();
+  if (d.dokdel) return opsDokHapus(+d.dokdel);
+  if ('exsave' in d) return opsExclusiveSimpan();
+  if ('repcetak' in d) return repCetak(S.classes.find(x => x.id === OPS.cid));
+  if ('repulang' in d) { delete OPS.rep[OPS.cid]; return renderOps(); }
   if (d.frespon) { delete OPS.respData[OPS.cid + '|' + d.frespon]; return opsFormRespon(d.frespon); }
   if (d.fsid) { if (!LMSX.pass) return lmsConnect(renderOps); const v = asetVal(OPS.cid, d.fsid); return opsSidFlow(OPS.cid, d.fsid, v.link); }
   if (d.fdet) { const x = OPS.resp[+d.fdet]; return openModal(`<div class="mh"><div><h3>${esc(x.nama || 'Jawaban')}</h3><p>${esc(x.waktu)}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div><div class="mb">${x.jawab.map(([q, a]) => `<div class="fld"><span class="l">${esc(q)}</span><div>${esc(a) || '<span class="muted">–</span>'}</div></div>`).join('')}</div>`); }
@@ -5725,7 +6004,7 @@ document.addEventListener('click', async e => {
     if (d.kur === 'tor') { try { const j = await lmsCall('adm_kurikulum_tor', {id:OPS.cid}); K.modul = j.kurikulum.modul; K.tujuan = j.kurikulum.tujuan; toast('Kurikulum diambil dari TOR. Klik Simpan agar tampil di LMS.', 'info'); renderOps(); } catch (er) { toast(er.message, 'err'); } return; }
     const row = {'Kelas ID':c.id};
     if (d.kur === 'reset') { if (!confirm('Hapus kurikulum manual dan kembali otomatis mengikuti TOR?')) return; row['Kurikulum'] = ''; }
-    else { row['Kurikulum'] = JSON.stringify({modul:K.modul.filter(m => m.judul), tujuan:K.tujuan || []}); row['Judul Tampil'] = $('#kuJ').value.trim(); row['Deskripsi'] = $('#kuD').value.trim(); row['Banner URL'] = $('#kuB').value.trim(); row['Syarat Sertifikat'] = ($('#kuS [aria-pressed="true"]') || {}).dataset?.sv || 'presensi'; if (!row['Judul Tampil']) delete row['Judul Tampil']; }
+    else { row['Kurikulum'] = JSON.stringify({modul:K.modul.filter(m => m.judul), tujuan:K.tujuan || []}); row['Judul Tampil'] = $('#kuJ').value.trim(); row['Deskripsi'] = $('#kuD').value.trim(); row['Banner URL'] = $('#kuB').value.trim(); row['Syarat Sertifikat'] = ($('#kuS [aria-pressed="true"]') || {}).dataset?.sv || 'posttest'; if (!row['Judul Tampil']) delete row['Judul Tampil']; }
     t.disabled = true;
     try { if (k._r) delete row['Kelas ID']; await lmsCall('adm_simpan', {tab:'LMS Kelas', row, _r:k._r || undefined, _kunci:k._r ? c.id : undefined}); toast(lmsSt(c.id) === 'Live' ? 'Tersimpan · langsung tampil di LMS' : 'Tersimpan'); OPS.kur = null; lmsLoadKelas(c.id, true); } catch (er) { t.disabled = false; toast(er.message, 'err'); }
   }
@@ -5743,6 +6022,9 @@ const BRAND = {
   book:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#F59E0B"/><path fill="#fff" d="M6 6h5a2 2 0 0 1 1 .3A2 2 0 0 1 13 6h5v11h-5a1 1 0 0 0-1 1 1 1 0 0 0-1-1H6z"/></svg>',
   gift:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#EC4899"/><path fill="#fff" d="M5 10h14v3H5zm1 4h12v5H6zm5-4h2v9h-2zM9 6.5C9 5 11 5 12 8c1-3 3-3 3-1.5S13 9 12 9 9 8 9 6.5z"/></svg>',
   file:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#6366F1"/><path fill="#fff" d="M8 5h6l3 3v11H8z"/></svg>',
+  li:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0A66C2"/><path fill="#fff" d="M6.2 9.4h2.6V18H6.2zM7.5 5.3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM10.4 9.4h2.5v1.2c.4-.7 1.3-1.4 2.6-1.4 2.7 0 3.2 1.8 3.2 4.1V18h-2.6v-4.1c0-1 0-2.2-1.4-2.2s-1.6 1-1.6 2.1V18h-2.7z"/></svg>',
+  photo:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#F97316"/><rect x="5" y="7" width="14" height="11" rx="2" fill="#fff"/><circle cx="12" cy="12.5" r="2.8" fill="#F97316"/><rect x="9" y="5" width="6" height="3" rx="1" fill="#fff"/></svg>',
+  crown:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#B8860B"/><path fill="#FFE08A" d="M5 17h14l1-9-4.5 3.5L12 6l-3.5 5.5L4 8z"/></svg>',
   link:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#64748B"/><path d="M10.5 13.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.8.8M13.5 10.5a3 3 0 0 0-4.2 0L7 12.8a3 3 0 0 0 4.2 4.2l.8-.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
   bolt:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#7C3AED"/><path fill="#FCD34D" d="M13 3 6 13h5l-1 8 7-10h-5z"/></svg>',
   users:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#0EA5E9"/><circle cx="9" cy="9" r="3" fill="#fff"/><circle cx="16" cy="10" r="2.4" fill="#fff" opacity=".8"/><path fill="#fff" d="M3.5 18c.7-3 3-4.5 5.5-4.5s4.8 1.5 5.5 4.5zm11.5 0c-.2-1.5-.8-2.7-1.7-3.5 2.4-.6 4.6.6 5.2 3.5z"/></svg>',
@@ -5758,7 +6040,7 @@ function brandLink(url, jenis) {
   const u = String(url || '').toLowerCase();
   if (/youtu/.test(u)) return 'yt'; if (/chat\.whatsapp|wa\.me|whatsapp/.test(u)) return 'wa'; if (/zoom\.us/.test(u)) return 'zoom';
   if (/forms\.gle|docs\.google\.com\/forms/.test(u)) return 'form'; if (/drive\.google|docs\.google/.test(u)) return 'drive'; if (/s\.id\//.test(u)) return 'sid'; if (/lynk\.id/.test(u)) return 'lynk';
-  return {grup:'wa', zoom:'zoom', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', feedback:'form', qna:'form', materi:'drive', modul:'drive', benefit:'drive', ebook:'book', voucher:'gift', ecourse:'yt', dokumentasi:'drive'}[jenis] || 'link';
+  return {grup:'wa', zoom:'zoom', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', materi:'drive', modul:'drive', notulensi:'drive', pakar:'li', ebook:'book', voucher:'gift', dokumentasi:'photo', exclusive_akses:'crown', report:'db'}[jenis] || 'link';
 }
 const waUrl = hp => 'https://wa.me/' + String(hp || '').replace(/\D/g, '').replace(/^0/, '62');
 const LMS_INFO = {

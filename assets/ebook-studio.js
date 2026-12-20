@@ -9,10 +9,13 @@
 'use strict';
 if (typeof S === 'undefined' || typeof $ === 'undefined') return;
 
-const JENIS = 'Ebook Data';
+// Dua jenis dokumen: Ebook lengkap (30–40 halaman) dan Modul Dasar pra-kelas (8–12 halaman, langkah teknis persiapan)
+let MODE = (typeof store !== 'undefined' && store.get('pkt-ebook-mode', 'ebook')) || 'ebook';
+const JENIS_MODE = {ebook:'Ebook Data', modul:'Modul Data'};
+const jenisNow = () => JENIS_MODE[MODE] || 'Ebook Data';
 const MAXCELL = 48000;
 const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
-const DRAFT = k => 'pkt-ebook-' + k;
+const DRAFT = k => (MODE === 'modul' ? 'pkt-modul-' : 'pkt-ebook-') + k;
 const clone = o => JSON.parse(JSON.stringify(o));
 let EB = null;          // {id, cid, d, fromDraft, contoh}
 
@@ -220,7 +223,7 @@ const imgSrc = u => { const s = driveImg(u); return /^(https?:|data:image\/|asse
 function slug(s) { return plain(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'ebook'; }
 
 /* ---------------- data ---------------- */
-const rows = () => (S.opsAset || []).filter(r => r.jenis === JENIS);
+const rows = () => (S.opsAset || []).filter(r => r.jenis === jenisNow());
 const rowOfClass = cid => rows().find(r => r.kelas === cid);
 const parse = s => { try { const o = JSON.parse(s || ''); return o && typeof o === 'object' ? o : null; } catch (_) { return null; } };
 function splitJudul(j) {
@@ -235,6 +238,18 @@ function base(c) {
   const [j, s] = splitJudul(c ? c.judul : 'Judul Ebook');
   const tor = c && typeof torOfClass === 'function' ? torOfClass(c) : null;
   const mod = tor && Array.isArray(tor.modul) && tor.modul.length ? tor.modul : null;
+  if (MODE === 'modul') {
+    const tools = String(c ? c.judul : '').replace(/^Masterclass\s*/i, '').split(/[:\-–]/)[0].trim() || 'tools kelas';
+    const kb = [['Kenali ' + tools + ' sebelum kelas', 'Apa yang akan kamu pakai dan kenapa.'], ['Instal dan daftar akun', 'Langkah instal atau daftar akun sampai berhasil masuk.'],
+      ['Kenali tampilan utama', 'Bagian layar yang dipakai selama praktik.'], ['Siapkan file latihan', 'Unduh dan buka data latihan kelas.'],
+      ['Cek kesiapan sebelum kelas', 'Daftar periksa supaya praktik lancar.'], ['Kalau ada kendala', 'Masalah yang paling sering muncul dan solusinya.']];
+    return {judul:j || 'Modul Dasar', subjudul:'Panduan persiapan sebelum kelas: instal, akun, dan file latihan', kicker:'MODUL DASAR PAKARIFY', tahun:String(new Date().getFullYear()),
+      narsum:(c && c.pembicara) || '', cover:'', quote:null,
+      pendahuluan:{label:'Sebelum kelas dimulai', par:['Modul ini membantumu menyiapkan semua yang dibutuhkan sebelum kelas live, supaya waktu di kelas dipakai untuk praktik, bukan untuk instal.'], penutup:'Sampai jumpa di kelas!'},
+      toc:true, bab:kb.map(([jj, rr]) => ({judul:jj, ringkas:rr, blok:[{t:'label', x:'Langkah'}, {t:'ol', items:['Tulis langkah pertama di sini.']}]})),
+      pustaka:{judul:'Sumber', items:['Tulis dokumentasi resmi yang dipakai, satu sumber per butir.']},
+      penutup:{judul:'Kamu siap ikut kelas!', par:'Kalau masih ada kendala, tanyakan di grup WhatsApp kelas sebelum kelas dimulai.', cta:'Materi lengkap ada di LMS Pakarify'}};
+  }
   const bab = mod ? mod.map(m => ({judul:m.judul || 'Judul bagian', ringkas:'', blok:[].concat(...(m.sub || []).map(x => [
       {t:'label', x:x.judul || 'Sub-topik'}, {t:'p', x:x.isi || 'Tulis penjelasan di sini.'}, ...(x.output ? [{t:'call', k:'Output', x:x.output}] : [])]))}))
     : [1, 2, 3].map(n => ({judul:'Judul bagian ' + n, ringkas:'', blok:[{t:'label', x:'Label topik'}, {t:'p', x:'Tulis penjelasan di sini. Pakai **dua bintang** untuk menebalkan kata.'}]}));
@@ -387,6 +402,8 @@ function renderEbook() {
     + (EB && !EB.cid && !general.some(r => r.id === EB.id) ? `<option value="r:${EB.id}">${esc(plain(EB.d.judul))} (belum disimpan)</option>` : '')
     + '<option value="new">+ Ebook baru tanpa kelas</option>';
   sel.value = cur;
+  const mb = $('#ebMode'); if (mb) mb.innerHTML = [['ebook', 'Ebook lengkap · 30–40 hal'], ['modul', 'Modul Dasar · 8–12 hal']].map(([k, l]) => `<button type="button" data-ebmode2="${k}" aria-pressed="${MODE === k}">${l}</button>`).join('');
+  const h1 = $('#v-ebook .vhead h1'); if (h1) h1.innerHTML = MODE === 'modul' ? 'Modul Dasar <em>Kelas</em>' : 'Ebook <em>Kelas</em>';
   $$('#v-ebook [data-need]').forEach(b => b.disabled = !EB);
   if (!EB) { host.innerHTML = `<div class="card empty" style="width:220mm;max-width:100%"><h4>Pilih kelas dulu</h4><p>Ebook terhubung ke kelasnya, jadi bisa dibuka dan diedit lagi kapan saja. Kerangka awal diambil dari modul TOR kelas itu kalau sudah ada.</p></div>`; $('#ebSt').innerHTML = ''; return; }
   const d = EB.d, frag = [];
@@ -478,6 +495,7 @@ function openEbook(val) {
   const row = rowOfClass(cid), dr = store.get(DRAFT(cid), null), saved = parse(row && row.catatan);
   if (dr && dr.d) EB = {id:(row && row.id) || dr.id || 'eb-' + cid, cid, d:cleanDoc(dr.d, base(c)), fromDraft:true, contoh:!!dr.contoh};
   else if (saved) EB = {id:row.id, cid, d:cleanDoc(saved, base(c)), fromDraft:false};
+  else if (MODE === 'modul') EB = {id:'md-' + cid, cid, d:base(c), fromDraft:false};
   else { const cx = contohFor(c); EB = {id:'eb-' + cid, cid, d:cx ? cleanDoc(clone(cx.d), base(c)) : base(c), fromDraft:false, contoh:!!cx}; }
   renderEbook();
 }
@@ -492,7 +510,7 @@ async function saveEbook() {
   const cat = JSON.stringify(d);
   if (cat.length > MAXCELL) return toast(`Ebook terlalu besar untuk satu sel Sheet (${cat.length.toLocaleString('id')} karakter, batas ±${MAXCELL.toLocaleString('id')}). Unduh JSON sebagai cadangan, atau ringkas beberapa blok.`, 'err');
   const old = rows().find(r => r.id === EB.id);
-  const row = {id:EB.id, kelas:EB.cid || '', jenis:JENIS, label:plain([d.judul, d.subjudul].filter(Boolean).join(': ')).slice(0, 140), link:(old && old.link) || '', status:(old && old.status) || 'Draft', catatan:cat, paket:'', rekaman:'', dibuat:(old && old.dibuat) || new Date().toISOString()};
+  const row = {id:EB.id, kelas:EB.cid || '', jenis:jenisNow(), label:plain([d.judul, d.subjudul].filter(Boolean).join(': ')).slice(0, 140), link:(old && old.link) || '', status:(old && old.status) || 'Draft', catatan:cat, paket:'', rekaman:'', dibuat:(old && old.dibuat) || new Date().toISOString()};
   const i = S.opsAset.findIndex(r => r.id === row.id); if (i < 0) S.opsAset.push(row); else S.opsAset[i] = row;
   try {
     await api.save('opsAset', row);
@@ -514,7 +532,36 @@ function pdfEbook() {
 }
 
 /* ---------------- prompt ChatGPT / Claude ---------------- */
+function promptModul() {
+  const c = EB.cid ? S.classes.find(x => x.id === EB.cid) : null, d = EB.d;
+  const tor = c && typeof torOfClass === 'function' ? torOfClass(c) : null;
+  const mod = tor && Array.isArray(tor.modul) && tor.modul.length ? tor.modul.map((m, i) => `${i + 1}. ${m.judul}`).join('\n') : '';
+  return `Kamu menyusun MODUL DASAR PRA-KELAS untuk kelas online Pakarify. Modul ini BUKAN ebook lengkap: isinya hanya langkah teknis persiapan supaya peserta siap praktik saat kelas live (instal tools, daftar akun, kenal tampilan, siapkan file latihan, cek kesiapan, solusi kendala umum). Panjang target 8 sampai 12 halaman.
+
+DATA KELAS
+- Judul: ${plain(d.judul)}
+${c ? `- Narasumber: ${c.pembicara || '-'}\n- Jumlah sesi: ${c.sesi || 1}\n` : ''}${mod ? `- Modul TOR (untuk konteks tools yang dipakai):\n${mod}\n` : ''}- Kerangka bagian:
+${d.bab.map((b, i) => `${i + 1}. ${plain(b.judul)}`).join('\n')}
+
+ATURAN
+- Bahasa Indonesia bersahabat, kalimat pendek, sapa pembaca dengan "kamu". Tanpa emoji. Hanya **dua bintang** untuk tebal.
+- 4 sampai 7 bagian, tiap bagian 3 sampai 6 blok. Utamakan blok ol (langkah bernomor) dan call (k: "Tips", "Perhatian", atau "Catatan Pakarify").
+- Cek ke dokumentasi resmi: link unduhan, versi, syarat sistem (Windows/Mac), dan alur daftar akun. Tandai yang perlu dicek narasumber.
+- Gambar cukup slot {"t":"img","cap":"Gambar X.Y Tangkapan layar ..."}.
+- Bagian terakhir berisi masalah umum + solusinya dalam tabel (tbl).
+- Jangan mengarang URL, statistik, atau kutipan.
+
+FORMAT JAWABAN
+Balas HANYA dengan satu blok kode berlabel pakarify-ebook berisi JSON valid:
+\`\`\`pakarify-ebook
+{"subjudul":"...","pendahuluan":{"label":"Sebelum kelas dimulai","par":["paragraf 1","paragraf 2"],"penutup":"Sampai jumpa di kelas!"},
+ "bab":[{"judul":"...","ringkas":"1 kalimat","blok":[{"t":"label","x":"..."},{"t":"ol","items":["..."]},{"t":"call","k":"Tips","x":"..."},{"t":"img","cap":"Gambar 1.1 ..."},{"t":"tbl","rows":[["Masalah","Solusi"],["...","..."]]}]}],
+ "pustaka":{"judul":"Sumber","items":["Pembuat. Judul. Situs, tahun. Tautan."]},
+ "penutup":{"judul":"Kamu siap ikut kelas!","par":"...","cta":"Materi lengkap ada di LMS Pakarify"}}
+\`\`\``;
+}
 function promptEbook() {
+  if (MODE === 'modul') return promptModul();
   const c = EB.cid ? S.classes.find(x => x.id === EB.cid) : null, d = EB.d;
   const tor = c && typeof torOfClass === 'function' ? torOfClass(c) : null;
   const mod = tor && Array.isArray(tor.modul) && tor.modul.length ? tor.modul.map((m, i) => `${i + 1}. ${m.judul}${(m.sub || []).length ? '\n' + m.sub.map(s => `   - ${s.judul}`).join('\n') : ''}`).join('\n') : '';
@@ -725,6 +772,17 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('change', e => { if (e.target.id === 'ebCls') openEbook(e.target.value); });
+function setMode(m, cid) {
+  MODE = m === 'modul' ? 'modul' : 'ebook'; store.set('pkt-ebook-mode', MODE);
+  const keep = cid || (EB && EB.cid); EB = null;
+  if (keep) openEbook('c:' + keep); else renderEbook();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ebmode2],[data-ebmode]'); if (!b) return;
+  if (b.dataset.ebmode2) return setMode(b.dataset.ebmode2);
+  // dari Operasional Kelas: buka studio untuk kelas yang sedang dipilih
+  const cid = typeof OPS !== 'undefined' ? OPS.cid : ''; setTimeout(() => setMode(b.dataset.ebmode, cid), 60);
+});
 document.addEventListener('focusin', e => {
   const t = e.target; if (!EB || !t.dataset || !t.dataset.ep || !t.dataset.fmt || !t.closest('#ebPages')) return;
   const v = getP(t.dataset.ep); if (t.textContent !== String(v ?? '')) t.textContent = String(v ?? '');
