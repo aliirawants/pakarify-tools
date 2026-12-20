@@ -523,7 +523,21 @@ details.fold[open] summary{margin-bottom:12px}
 .rno{font-style:normal;font-size:11px;font-weight:800;color:var(--ink3);font-variant-numeric:tabular-nums}
 #kList .c-st{display:flex;flex-direction:column;align-items:center;gap:3px}
 #dList{max-height:72vh}
-#dList .drow{grid-template-columns:44px minmax(220px,1.3fr) 110px minmax(150px,.9fr) minmax(260px,1.4fr) minmax(240px,1.5fr) minmax(220px,1.1fr);min-width:1380px;gap:0}
+#dList .drow{grid-template-columns:44px minmax(230px,1.3fr) 168px 110px minmax(150px,.9fr) minmax(240px,1.3fr) minmax(240px,1.4fr);min-width:1380px;gap:0}
+#dList .c-dc.docs{grid-template-columns:1fr;gap:5px}#dList .c-dc .doc{min-height:0;padding:5px 9px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:2px 6px}
+#dList .c-dc .doc b{font-size:10px}#dList .c-dc .doc .doclink{font-size:10.5px}
+.ns-av{width:34px;height:34px;border-radius:50%;object-fit:cover;float:left;margin:0 10px 4px 0;background:var(--bg2)}
+.nsfoto{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.nsfoto figure{margin:0;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--bg2);border:2px solid transparent}
+.nsfoto figure.utama{border-color:var(--blue)}.nsfoto img{width:100%;height:100%;object-fit:cover;display:block}
+.nsfoto figcaption{position:absolute;inset:auto 0 0 0;display:flex;gap:4px;justify-content:center;padding:5px;background:linear-gradient(transparent,rgba(0,0,0,.6));opacity:0;transition:opacity .15s}
+.nsfoto figure:hover figcaption,.nsfoto figure:focus-within figcaption{opacity:1}
+.nsfoto figcaption button{border:0;border-radius:7px;font-size:10.5px;font-weight:700;padding:3px 6px;background:#fff;color:#0B1A33;cursor:pointer}
+.nsfoto .tag{position:absolute;top:5px;left:5px;background:var(--blue);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px}
+.nsfoto .add{display:grid;place-items:center;text-align:center;border:1.5px dashed var(--line2);border-radius:12px;aspect-ratio:1;font-size:12px;font-weight:700;color:var(--blue-d);cursor:pointer;padding:6px}
+.fpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.fpick button{border:2px solid transparent;border-radius:12px;padding:0;overflow:hidden;aspect-ratio:1;background:var(--bg2);cursor:pointer}
+.fpick button:hover,.fpick button:focus-visible{border-color:var(--blue)}.fpick img{width:100%;height:100%;object-fit:cover;display:block}
 #dList .drow>*{padding-right:14px}
 #dList .drow.head{position:sticky;top:0;z-index:3}
 #dList .drow>.c-no,#dList .drow>.c-who{position:sticky;background:inherit;z-index:1}
@@ -1325,6 +1339,9 @@ tr.kd-use td{padding-top:0;border-top:0}
 .bf-back{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #DDD6F5;background:#fff;color:#26006F;border-radius:100px;padding:2px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .bf-back[hidden]{display:none}
 .bf-back:hover{border-color:#5C39DC;color:#5C39DC}
+.kkls{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:8px}.kkg{display:grid;gap:3px}.kkg>b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.kkls label,.kpk label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}.kkls small{color:var(--ink3);margin-left:auto}.kpk{display:flex;gap:16px;flex-wrap:wrap}
+.bf-kat{margin:6px 0 -4px;font-size:14px;font-weight:700;color:#26006F}.bf-kat span{font-weight:500;color:#8E89A0;font-size:12.5px;margin-left:6px}
 .bf-pick{display:grid;gap:14px}.bf-pick h3{font-size:16px;color:#26006F;margin:0}
 .bf-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .bf-card{display:grid;gap:8px;text-align:left;background:#fff;border:1.5px solid #E8E5F0;border-radius:14px;padding:14px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
@@ -1553,7 +1570,7 @@ tr.kd-use td{padding-top:0;border-top:0}
     </div>
     <div class="ebbar card">
       <div class="fld"><label for="ebCls">Kelas</label><select id="ebCls"></select><div class="seg" id="ebMode" role="group" style="margin-top:8px"></div></div>
-      <div class="ebtools"><button class="btn pri sm" id="ebCoverBtn" data-need>Tempel cover</button><button class="btn sec sm" id="ebContohBtn" data-need>Pakai contoh</button><button class="btn sec sm" id="ebSetBtn" data-need>Pengaturan</button><button class="btn ghost sm" id="ebJsonOut" data-need>Unduh JSON</button><button class="btn ghost sm" id="ebJsonIn" data-need>Buka JSON</button></div>
+      <div class="ebtools"><button class="btn pri sm" id="ebTerbitBtn" data-need>Terbitkan ke LMS</button><button class="btn sec sm" id="ebCoverBtn" data-need>Tempel cover</button><button class="btn sec sm" id="ebContohBtn" data-need>Pakai contoh</button><button class="btn sec sm" id="ebSetBtn" data-need>Pengaturan</button><button class="btn ghost sm" id="ebJsonOut" data-need>Unduh JSON</button><button class="btn ghost sm" id="ebJsonIn" data-need>Buka JSON</button></div>
       <div class="ebst" id="ebSt"></div>
     </div>
     <div class="ebscroll"><div class="ebpages" id="ebPages"></div></div>
@@ -1602,6 +1619,7 @@ tr.kd-use td{padding-top:0;border-top:0}
           <div class="fld"><label for="pkKel">Per kelipatan peserta</label><input id="pkKel" data-pk="kelipatan" type="number" min="1"></div>
           <div class="fld"></div>
         </div>
+        <div class="pkup" id="pkUp"></div>
         <div class="fld"><label for="pkTambah">Ketentuan tambahan (kalau ada)</label><textarea id="pkTambah" data-pk="tambahan" rows="3" placeholder="Satu baris = satu ayat. Contoh: Pihak Kedua bersedia membagikan poster kelas di media sosialnya."></textarea><span class="hint">Kalau diisi, jadi Pasal 11 "Ketentuan Tambahan" dan Penutup bergeser ke Pasal 12. Kosongkan kalau tidak ada.</span></div>
         <details class="pkmore"><summary>Data Pihak Kedua &amp; rekening (opsional, kosong = titik-titik untuk diisi narasumber)</summary>
           <div class="pkrow">
@@ -1649,12 +1667,12 @@ tr.kd-use td{padding-top:0;border-top:0}
 <section id="v-brief" data-view="brief" class="view view-band" hidden>
   <div class="wrap">
     <div class="vhead bf-edit">
-      <div><h1>Design <em>Landing Page &amp; Instagram</em></h1><p>Brief halaman E-course, Halaman Kelas, dan katalog konten Instagram untuk tim web, desain &amp; sosmed. Data diambil dari Jadwal Kelas, TOR &amp; Database Narasumber. Hanya kelas Sementara/Fix yang ditampilkan.</p></div>
+      <div><h1>Design <em>Landing Page &amp; Instagram</em></h1><p>Brief halaman E-course, Halaman Kelas, dan katalog konten Instagram untuk tim web, desain &amp; sosmed. Halaman Kelas dan E-course dibuat otomatis lalu dipublish ke pakarify.com. Data diambil dari Jadwal Kelas, TOR &amp; Database Narasumber. Kelas Sementara, Fix, dan Done ditampilkan per kategori.</p></div>
       <div class="acts"><button class="btn sec" id="bfPromptBtn">Salin prompt ChatGPT</button><button class="btn sec" id="bfPasteBtn">Tempel hasil</button><button class="btn soft" id="bfSaveBtn">Simpan</button><button class="btn sec" id="bfShareBtn">Link untuk tim</button><button class="btn pri" id="bfDlBtn">Unduh HTML</button></div>
     </div>
     <div class="vhead bf-ro" hidden><div><div class="eyebrow">Brief untuk tim · hanya baca</div><h1 id="bfRoTitle" style="font-size:clamp(22px,3vw,30px)">Brief Landing Page</h1></div><div class="acts"><button class="btn pri" id="bfDlBtn2">Unduh HTML</button></div></div>
     <div class="torbar card bf-edit">
-      <div class="fld"><div class="bf-lrow"><label for="bfCls">Kelas (Sementara / Fix)</label><button type="button" class="bf-back" id="bfBack" hidden title="Kembali ke daftar pilihan kelas">← Pilihan kelas</button></div><select id="bfCls"></select></div>
+      <div class="fld"><div class="bf-lrow"><label for="bfCls">Kelas (Sementara / Fix / Done)</label><button type="button" class="bf-back" id="bfBack" hidden title="Kembali ke daftar pilihan kelas">← Pilihan kelas</button></div><select id="bfCls"></select></div>
       <div class="fld"><span class="l">Jenis halaman</span><div class="seg" id="bfType"><button data-bt2="ecourse" aria-pressed="true">E-course</button><button data-bt2="kelas" aria-pressed="false">Halaman Kelas</button><button data-bt2="ig" aria-pressed="false">Instagram</button><button data-bt2="cal" aria-pressed="false">Kalender</button></div></div>
       <div class="torst" id="bfSt"></div>
     </div>
@@ -1922,7 +1940,7 @@ function toast(msg, kind = 'ok', action) {
 /* ---------------- sheet mapping ---------------- */
 const TABS = {
   kandidat: {sheet:'Kandidat Narasumber', cols:{id:'ID', nama:'Nama', jabatan:'Jabatan', perusahaan:'Perusahaan', tahun:'Tahun Pengalaman', tahunPerusahaan:'Lama di Perusahaan (thn)', pendidikan:'Pendidikan', dosen:'Dosen', pembicara:'Pernah Jadi Pembicara', berbagi:'Aktif Berbagi', buktiBerbagi:'Bukti Berbagi', profilJelas:'Profil Jelas', magang:'Hanya Magang', linkedin:'LinkedIn', bidang:'Bidang', alasan:'Alasan Cocok', risiko:'Risiko', indikasiFee:'Indikasi Fee', sumber:'Sumber', tipe:'Tipe', status:'Status', catatan:'Catatan', batch:'Batch', dibuat:'Dibuat'}},
-  db: {sheet:'Database Narasumber', cols:{nama:'Nama Lengkap Narasumber', perusahaan:'Perusahaan / Afiliasi Pekerjaan', kontak:'Kontak Narasumber', reachout:'Reachout', keterangan:'Keterangan', id:'ID', jabatan:'Jabatan', level:'Level', tipe:'Tipe', linkedin:'LinkedIn', bidang:'Bidang', rekom:'Rekomendasi Kelas', pks:'Link PKS', dokumen:'Link Dokumen', folder:'Folder Drive'}},
+  db: {sheet:'Database Narasumber', cols:{nama:'Nama Lengkap Narasumber', perusahaan:'Perusahaan / Afiliasi Pekerjaan', kontak:'Kontak Narasumber', reachout:'Reachout', keterangan:'Keterangan', id:'ID', jabatan:'Jabatan', level:'Level', tipe:'Tipe', linkedin:'LinkedIn', bidang:'Bidang', rekom:'Rekomendasi Kelas', pks:'Link PKS', dokumen:'Link Dokumen', folder:'Folder Drive', foto:'Foto'}},
   types: {sheet:'Tipe Narasumber', cols:{id:'ID', nama:'Tipe', kunci:'Kata Kunci'}},
   topics: {sheet:'Riset Topik', cols:{id:'ID', judul:'Judul', tool:'Tool', alternatif:'Alternatif Berbayar', kategori:'Kategori', pembeli:'Target Pembeli', targetAds:'Target Ads', output:'Output Peserta', skor:'Skor (JSON)', total:'Skor Total', status:'Status', pilih:'Dipilih', terbaik:'Terbaik', alasan:'Alasan Laku', risiko:'Risiko Tidak Laku', kompetitor:'Kompetitor', lanjutan:'Kelas Lanjutan', momen:'Momen', masukKelas:'Masuk Database Kelas', batch:'Batch', dibuat:'Dibuat'}},
   classes: {sheet:'Jadwal Kelas', cols:{judul:'Judul Kelas', kategori:'Category', pic:'PIC', pembicara:'Pembicara', sesi:'Jumlah Sesi', tanggalTeks:'Tanggal Kelas FIX', progress:'Progress', peserta:'Jml Peserta Aktual', propose:'Link Propose', tor:'Link TOR', brief:'Brief LP & Poster', feedback:'Feedback Kelas', review:'Review Kelas', id:'ID', mulai:'Tanggal Mulai', urutan:'Urutan', fase:'Fase Custom', torData:'TOR Data', briefData:'Brief Data',
@@ -2446,19 +2464,73 @@ function renderDB() {
   $('#dFilters').innerHTML = `<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dq" placeholder="Cari narasumber" value="${esc(f.q)}"></label><select class="sel" id="dType"><option value="">Semua tipe</option>${S.types.map(t => `<option ${f.type === t.nama ? 'selected' : ''}>${esc(t.nama)}</option>`).join('')}</select><span class="muted" style="font-size:12.5px;margin-left:auto">Upload PKS/dokumen langsung masuk ke folder Drive narasumber</span>`;
   const rows = S.db.filter(n => (!f.type || (n.tipe || []).includes(f.type)) && (!q || [n.nama, n.jabatan, n.bidang, n.keterangan].join(' ').toLowerCase().includes(q)));
   if (!rows.length) { $('#dList').innerHTML = `<div class="empty"><h4>Database masih kosong</h4><p>Centang kandidat lalu tekan "Masukkan ke Database".</p></div>`; return; }
-  $('#dList').innerHTML = `<div class="drow head"><span class="c-no">No</span><span class="c-who">Narasumber</span><span>Level</span><span>Tipe</span><span>Pernah jadi narasumber</span><span>Rekomendasi kelas</span><span>Link PKS · Dokumen</span></div>` + rows.map((n, i) => {
+  $('#dList').innerHTML = `<div class="drow head"><span class="c-no">No</span><span class="c-who">Narasumber</span><span>PKS · Dokumen · Foto</span><span>Level</span><span>Tipe</span><span>Pernah jadi narasumber</span><span>Rekomendasi kelas</span></div>` + rows.map((n, i) => {
     const rk = rekomFor(n), hc = classesOf(n), pes = hc.reduce((s, c) => s + (+c.peserta || 0), 0);
     const hist = hc.length ? `<span class="hist"><span class="hs">${hc.length} kelas${pes ? ' · ' + pes + ' peserta' : ''}</span>${hc.map(c => { const d = startOf(c); return `<span class="hc" style="background:${colorOf(c.progress, 'var(--bg2)')}" title="${esc(c.judul)} · ${esc(c.progress || '')}"><span>${esc(c.judul.replace(/^Masterclass\s*/i, ''))}</span><i>${d ? BLN[d.getMonth()] + ' ' + d.getFullYear() : ''}${c.peserta ? ' · ' + esc(c.peserta) + ' org' : ''}${/cancel/i.test(c.progress) ? ' · batal' : ''}</i></span>`; }).join('')}</span>` : '<span class="muted" style="font-size:12.5px">Belum pernah</span>';
     return `<div class="drow" data-did="${n.id}" style="animation-delay:${Math.min(i, 12) * 25}ms">
       <span class="c-no rno">${i + 1}</span>
-      <span class="c-who who"><b>${esc(n.nama)}${dupBadge(S.db.filter(x => x.id !== n.id && ((normNama(x.nama) && normNama(x.nama) === normNama(n.nama)) || (liSlug(n.linkedin) && liSlug(x.linkedin) === liSlug(n.linkedin)))).map(x => ({where:'Database Narasumber', by:'nama/LinkedIn sama', nama:x.nama})))}</b><span>${esc(n.jabatan || '')}</span><span style="color:var(--ink3)">${esc(n.keterangan || '')}</span></span>
+      <span class="c-who who">${fotoList(n)[0] ? `<img class="ns-av" src="${esc(fotoList(n)[0])}" alt="" referrerpolicy="no-referrer">` : ''}<b>${esc(n.nama)}${dupBadge(S.db.filter(x => x.id !== n.id && ((normNama(x.nama) && normNama(x.nama) === normNama(n.nama)) || (liSlug(n.linkedin) && liSlug(x.linkedin) === liSlug(n.linkedin)))).map(x => ({where:'Database Narasumber', by:'nama/LinkedIn sama', nama:x.nama})))}</b><span>${esc(n.jabatan || '')}</span><span style="color:var(--ink3)">${esc(n.keterangan || '')}</span></span>
+      <span class="c-dc docs" data-stop>${docSlot(n, 'PKS')}${docSlot(n, 'Dokumen')}${fotoSlot(n)}</span>
       <span class="c-lv">${lvlBadge(+n.level || 0)}</span>
       <span class="c-tp typecell">${(n.tipe || []).map(t => `<span class="chip blue">${esc(t)}</span>`).join('') || '<span class="chip">–</span>'}</span>
       <span class="c-hs">${hist}</span>
       <span class="c-rk rekom">${rk.length ? rk.map((r, j) => `<span class="rk" title="${esc(r.why)}"><b>${j + 1}</b><span>${esc(r.judul.replace(/^Masterclass\s*/i, ''))}</span></span>`).join('') : '<span class="muted" style="font-size:12.5px">Belum ada kelas yang cocok</span>'}</span>
-      <span class="c-dc docs" data-stop>${docSlot(n, 'PKS')}${docSlot(n, 'Dokumen')}</span>
     </div>`;
   }).join('');
+}
+/* ---------- Foto narasumber: banyak foto per narasumber (kolom Foto, satu link per baris), dipilih di Halaman Kelas, E-course, Ebook, Pakar ---------- */
+const fotoList = n => String((n && n.foto) || '').split(/\s*[\n|]\s*/).map(x => x.trim()).filter(x => /^https?:\/\//.test(x));
+function narsumCari(nama) {
+  const k = normNama(nama || ''); if (!k) return null;
+  return S.db.find(x => normNama(x.nama) === k) || S.db.find(x => { const a = normNama(x.nama); return a && (a.startsWith(k) || k.startsWith(a)); }) || null;
+}
+function fotoSlot(n) {
+  const f = fotoList(n);
+  return `<label class="doc ${f.length ? 'has' : ''}"><b>Foto</b>${f.length ? `<span style="font-weight:700">${f.length} foto</span>` : `<span class="up">${ICON.up.replace('<svg', '<svg width="13" height="13" style="vertical-align:-2px"')} Upload foto</span>`}<input type="file" class="sr" accept="image/jpeg,image/png,image/webp" multiple data-nsfoto="${n.id}"></label>`;
+}
+function fotoKecil(file, max = 1400) {   // perkecil sebelum upload supaya cepat (JPEG)
+  return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const r = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * r); cv.height = Math.round(img.height * r);
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+      cv.toBlob(b => b ? ok(new File([b], file.name.replace(/\.[a-z0-9]+$/i, '') + '.jpg', {type:'image/jpeg'})) : no(new Error('Gambar tidak bisa dibaca')), 'image/jpeg', 0.88); };
+    img.onerror = () => no(new Error(file.name + ' bukan gambar')); img.src = u; });
+}
+async function uploadFoto(id, files) {
+  const n = S.db.find(x => x.id === id); files = [...(files || [])].filter(f => /^image\//.test(f.type)); if (!n || !files.length) return [];
+  const baru = [];
+  for (let i = 0; i < files.length; i++) {
+    toast(`Mengunggah foto ${i + 1}/${files.length}…`, 'info');
+    try {
+      const f = await fotoKecil(files[i]);
+      const r = await api.upload(f, {nama:n.nama, id:n.id, kind:'Foto'});
+      const url = r.demo ? URL.createObjectURL(f) : r.url;
+      n.foto = r.foto != null ? r.foto : fotoList(n).concat(url).join('\n'); baru.push(url);
+      if (r.folderUrl) n.folder = r.folderUrl;
+    } catch (e) { toast('Upload foto gagal: ' + e.message, 'err'); }
+  }
+  if (baru.length) { if (!isLive()) await api.save('db', n); toast(`${baru.length} foto masuk ke Drive dan Database Narasumber`); renderDB(); if ($('#drawer').classList.contains('on') && $('#drawer [data-nsgal="' + id + '"]')) openDB(id); }
+  return baru;
+}
+function fotoGaleri(n) {
+  const f = fotoList(n);
+  return `<div class="nsfoto" data-nsgal="${n.id}">${f.map((u, i) => `<figure class="${i ? '' : 'utama'}">${i ? '' : '<span class="tag">Utama</span>'}<img src="${esc(u)}" alt="Foto ${i + 1}" referrerpolicy="no-referrer" loading="lazy"><figcaption>${i ? `<button type="button" data-nsutama="${i}">Jadikan utama</button>` : ''}<a href="${esc(u)}" target="_blank" rel="noopener"><button type="button">Lihat</button></a><button type="button" data-nshapus="${i}">Hapus</button></figcaption></figure>`).join('')}
+    <label class="add">+ Upload foto<br><small style="font-weight:500;color:var(--ink3)">bisa pilih beberapa</small><input type="file" class="sr" accept="image/jpeg,image/png,image/webp" multiple data-nsfoto="${n.id}"></label></div>`;
+}
+// Pemilih foto narasumber untuk halaman/ebook/pakar. onPick(url) · onUpload() opsional (upload dari perangkat langsung).
+function pilihFoto(nama, onPick, onUpload) {
+  let n = narsumCari(nama);
+  const isi = () => { const f = fotoList(n);
+    return `${n ? `<p style="font-size:13px;margin:0">Foto <b>${esc(n.nama)}</b> di Database Narasumber (${f.length}). Klik untuk memakai.</p>` : `<p style="font-size:13px;margin:0">Narasumber "${esc(nama || '-')}" belum ditemukan di Database Narasumber. Pilih narasumbernya:</p>`}
+      <div class="fld" style="margin-top:8px"><select id="fpN"><option value="">Pilih narasumber…</option>${S.db.slice().sort((a, b) => a.nama.localeCompare(b.nama)).map(x => `<option value="${esc(x.id)}" ${n && n.id === x.id ? 'selected' : ''}>${esc(x.nama)} (${fotoList(x).length} foto)</option>`).join('')}</select></div>
+      ${f.length ? `<div class="fpick">${f.map(u => `<button type="button" data-fpu="${esc(u)}" title="Pakai foto ini"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer" loading="lazy"></button>`).join('')}</div>` : n ? '<p class="muted" style="font-size:12.5px;margin-top:10px">Belum ada foto. Upload di bawah, nanti tersimpan untuk dipakai lagi di halaman lain.</p>' : ''}`; };
+  openModal(`<div class="mh"><div><h3>Pilih foto narasumber</h3><p>Satu galeri dipakai bersama: Halaman Kelas, E-course, Ebook, dan Bertanya kepada Pakar.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb" id="fpBody">${isi()}</div>
+    <div class="mf"><label class="btn sec" style="cursor:pointer;margin-right:auto">Upload ke galeri<input type="file" class="sr" accept="image/jpeg,image/png,image/webp" multiple id="fpUp"></label>${onUpload ? '<button class="btn ghost" id="fpDev">Upload sekali pakai</button>' : ''}<button class="btn sec" data-mclose>Batal</button></div>`);
+  const body = $('#fpBody');
+  body.addEventListener('change', e => { if (e.target.id === 'fpN') { n = S.db.find(x => x.id === e.target.value) || null; body.innerHTML = isi(); } });
+  body.addEventListener('click', e => { const b = e.target.closest('[data-fpu]'); if (b) { closeModal(); onPick(b.dataset.fpu); } });
+  $('#fpUp').onchange = async e => { if (!n) return toast('Pilih narasumbernya dulu', 'err'); const fs = [...e.target.files]; e.target.value = ''; await uploadFoto(n.id, fs); if ($('#fpBody')) $('#fpBody').innerHTML = isi(); };
+  const dv = $('#fpDev'); if (dv) dv.onclick = () => { closeModal(); onUpload(); };
 }
 function docSlot(n, kind) {
   const url = kind === 'PKS' ? n.pks : n.dokumen;
@@ -2489,6 +2561,7 @@ function openDB(id) {
       <div class="fld"><label for="dbBidang">Bidang / tool yang dikuasai</label><input id="dbBidang" value="${esc(n.bidang || '')}" placeholder="QGIS, Google Earth Engine, …"></div>
       <div class="blk"><h5>Tipe narasumber</h5>${typePicker(n.tipe || [], 'd:' + n.id)}</div>
       <div class="fld"><label for="dbKet">Keterangan</label><textarea id="dbKet" style="font-family:var(--f);min-height:80px">${esc(n.keterangan || '')}</textarea></div>
+      <div class="blk"><h5>Foto narasumber <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0">· dipakai di Halaman Kelas, E-course, Ebook, Pakar</span></h5>${fotoGaleri(n)}</div>
       <div class="blk"><h5>Dokumen di Drive</h5><div class="docs">${docSlot(n, 'PKS')}${docSlot(n, 'Dokumen')}</div>${n.folder ? `<p style="margin-top:8px;font-size:12.5px"><a href="${esc(n.folder)}" target="_blank" rel="noopener">Buka folder narasumber ↗</a></p>` : ''}<p class="muted" style="font-size:12px;margin-top:6px">File masuk ke Drive: Database Narasumber / ${esc(n.nama)}. Maksimal ±20 MB per file.</p></div>
     </div>
     <div class="dr-f"><button class="btn ghost" data-dbdel="${n.id}">${ICON.trash} Hapus dari database</button><button class="btn pri" data-close>Selesai</button></div>`);
@@ -2529,7 +2602,7 @@ async function uploadDoc(id, kind, file) {
     n.folder = r.folderUrl || n.folder;
     if (!isLive()) await api.save('db', n);
     toast(r.demo ? `Mode contoh: ${file.name} tercatat (belum ke Drive)` : `${file.name} masuk ke Drive`);
-    renderDB(); if ($('#drawer').classList.contains('on')) openDB(id);
+    renderDB(); if ($('#drawer').classList.contains('on')) openDB(id); pkUpRender();
   } catch (e) { toast('Upload gagal: ' + e.message, 'err'); }
 }
 
@@ -3133,7 +3206,7 @@ function bfBase(c, type) {
     benefit:ec ? [`${nSub || 5} topik video + video QnA`, 'Dataset latihan & template', 'Slide & notulensi narasumber', 'Grup diskusi WhatsApp', 'E-certificate setelah tugas akhir'] : [`Live ${Math.max(1, +c.sesi || 1)} malam via Zoom`, 'Rekaman kelas', 'Dataset latihan & slide', 'Grup diskusi WhatsApp', 'E-certificate'],
     cta:ec ? 'Beli e-course' : 'Daftar sekarang', videoLink:'',
     outputs:Array.from({length:5}, (_, k) => ({judul:'Output ' + (k + 1), deskripsi:'', visual:'', img:''})), cocok:['', '', '', ''], kurang:['', '', ''], materi:mat,
-    narsum:{nama:n ? n.nama : (c.pembicara || ''), jabatan:n ? [n.jabatan, n.perusahaan && !/lengkapi/.test(n.perusahaan) ? n.perusahaan : ''].filter(Boolean).join(', ') : '', bullets:n && n.bidang ? ['Praktisi ' + n.bidang] : [''], profil:'', foto:''},
+    narsum:{nama:n ? n.nama : (c.pembicara || ''), jabatan:n ? [n.jabatan, n.perusahaan && !/lengkapi/.test(n.perusahaan) ? n.perusahaan : ''].filter(Boolean).join(', ') : '', bullets:n && n.bidang ? ['Praktisi ' + n.bidang] : [''], profil:'', foto:(n && fotoList(n)[0]) || ''},
     faq:(ec ? FAQ_EC : FAQ_KL).map(x => ({...x}))};
   if (ec) b.setelah = {mode:'soon', soon:{judul:'Materi lanjutan segera hadir', deskripsi:'Kami sedang menyiapkan kelas lanjutan dari topik ini. Gabung waitlist supaya kamu dikabari duluan.', cta:'Gabung waitlist'}, kartu:[]};
   else b.paket = [{nama:'Individual', harga:'Rp149rb', coret:'Rp199rb', fitur:[`Live ${Math.max(1, +c.sesi || 1)} malam via Zoom`, 'Rekaman kelas', 'Dataset & slide', 'E-certificate'], cta:'Pilih paket'}, {nama:'Kelas + E-course', harga:'Rp199rb', coret:'Rp278rb', fitur:['Semua isi paket Individual', 'Akses e-course terkait', 'Grup diskusi WhatsApp'], cta:'Pilih paket'}];
@@ -3177,7 +3250,7 @@ TEKNIS
 function renderBrief() {
   const host = $('#bfPrev'); if (!host || $('#v-brief').hidden) return;
   $$('.bf-edit').forEach(e => e.hidden = !(BF ? BF.edit : true)); $$('.bf-ro').forEach(e => e.hidden = !(BF && !BF.edit));
-  if (!BF || BF.edit) $('#bfCls').innerHTML = '<option value="">Pilih kelas dari Database Kelas…</option>' + ordered().filter(c => ACTIVE(c) || (BF && BF.cid === c.id)).map((c, i) => `<option value="${c.id}" ${BF && BF.cid === c.id ? 'selected' : ''}>${i + 1}. ${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${c.briefData ? '  ✓ Brief' : ''}</option>`).join('');
+  if (!BF || BF.edit) $('#bfCls').innerHTML = '<option value="">Pilih kelas dari Database Kelas…</option>' + bfKelasGrup(BF && BF.cid);
   const bfTy = BF ? BF.type : (window.BF_PEND || 'ecourse');
   $$('#bfType button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bt2 === bfTy));
   $$('.vhead.bf-edit .acts').forEach(e => e.hidden = bfTy === 'ig' || bfTy === 'cal' || !BF);
@@ -3189,7 +3262,7 @@ function renderBrief() {
   const d = BF.d;
   if (!d) { host.innerHTML = `<div class="card empty"><h4>Brief ${TYPE_LBL[BF.type]} belum dibuat</h4><p>Minta Product Owner membuat dan menyimpan brief ini dulu.</p></div>`; return; }
   if (BF.type === 'ig') { host.innerHTML = renderIg(d); return bfStatus(); }
-  if (BF.type === 'kelas') { const sc = $('#lpFrame') ? $('#lpFrame').scrollTop : 0; host.innerHTML = lpEditor(); lpAfter(); if (sc) $('#lpFrame').scrollTop = sc; return bfStatus(); }
+  if ((BF.type === 'kelas' || BF.type === 'ecourse')) { const sc = $('#lpFrame') ? $('#lpFrame').scrollTop : 0; host.innerHTML = lpEditor(); lpAfter(); if (sc) $('#lpFrame').scrollTop = sc; return bfStatus(); }
   const ec = BF.type === 'ecourse', nMalam = Math.max(1, ...d.materi.map(m => +(String(m.menit).match(/Malam (\d+)/) || [0, 1])[1]));
   let h = `<div class="bpage" id="bfPage"><div class="bhead"><span>Brief ${ec ? 'Landing Page E-course' : 'Halaman Kelas'} · Pakarify</span><span>${esc(BF.judul)}</span></div>
     <div class="bhero"><div><div class="bchips"><span class="bbadge">${bEd('badge', d.badge)}</span>${d.chip || BF.edit ? `<span class="bchip">${bEd('chip', d.chip)}</span>` : ''}</div>${bEd('judul', d.judul, 'h1')}${bEd('subjudul', d.subjudul, 'p', 'blead')}${bEd('deskripsi', d.deskripsi, 'p', 'bdesc')}</div>
@@ -3262,19 +3335,19 @@ async function bfEnsureTor(c) {
 }
 async function openBriefPrompt(jenis) {
   const c = bfC(); if (!c) return toast('Pilih kelas dulu', 'err');
-  if (BF.type === 'kelas' && jenis === 'gambar') return openLpGbPrompt();
+  if ((BF.type === 'kelas' || BF.type === 'ecourse') && jenis === 'gambar') return openLpGbPrompt();
   await bfEnsureTor(c);
   openModal(`<div class="mh"><div><h3>Prompt ChatGPT · Brief ${TYPE_LBL[BF.type]}</h3><p>Salin, lalu tempel di ChatGPT dengan web search aktif. ${torOfClass(c) ? 'Modul TOR ikut dikirim.' : 'Kelas ini belum punya TOR, jadi daftar materi masih kosong.'}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
-    <div class="mb">${BF.type === 'kelas' ? lpGbSeg('teks', 'prompt') : ''}<div class="promptbox" id="pBox">${esc(promptBrief(c))}</div></div>
+    <div class="mb">${(BF.type === 'kelas' || BF.type === 'ecourse') ? lpGbSeg('teks', 'prompt') : ''}<div class="promptbox" id="pBox">${esc(promptBrief(c))}</div></div>
     <div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn sec" id="bpPaste">Sudah, tempel hasil</button><button class="btn pri" id="pCopy">Salin prompt</button></div>`);
   $('#bpPaste').onclick = () => { closeModal(); setTimeout(openBriefPaste, 10); };
   $('#pCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#pBox').textContent); toast('Prompt disalin. Tempel di ChatGPT.'); } catch (_) { const r = document.createRange(); r.selectNodeContents($('#pBox')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Teks sudah dipilih. Tekan Ctrl/Cmd + C.', 'info'); } };
 }
 function openBriefPaste(jenis) {
   if (!bfC()) return toast('Pilih kelas dulu', 'err');
-  if (BF.type === 'kelas' && jenis === 'gambar') return openLpGbPaste();
+  if ((BF.type === 'kelas' || BF.type === 'ecourse') && jenis === 'gambar') return openLpGbPaste();
   openModal(`<div class="mh"><div><h3>Tempel hasil ChatGPT · Brief</h3><p>Tempel seluruh jawaban (blok pakarify-brief). Semua teks ikut terisi. Harga, harga coret, jadwal, link, dan foto tidak diubah.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
-    <div class="mb">${BF.type === 'kelas' ? lpGbSeg('teks', 'paste') : ''}<div class="fld"><label for="pasteIn">Jawaban ChatGPT</label><textarea id="pasteIn" style="min-height:220px" placeholder="Tempel di sini…"></textarea></div><div class="parse wait" id="pasteOut">Menunggu teks…</div></div>
+    <div class="mb">${(BF.type === 'kelas' || BF.type === 'ecourse') ? lpGbSeg('teks', 'paste') : ''}<div class="fld"><label for="pasteIn">Jawaban ChatGPT</label><textarea id="pasteIn" style="min-height:220px" placeholder="Tempel di sini…"></textarea></div><div class="parse wait" id="pasteOut">Menunggu teks…</div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="pasteSave" disabled>Masukkan ke brief</button></div>`);
   let o = null;
   $('#pasteIn').addEventListener('input', e => { o = parseTor(e.target.value); const out = $('#pasteOut');
@@ -3320,7 +3393,7 @@ function bfShare() {
 }
 function bfDownload() {
   if (!BF || !BF.d) return toast('Belum ada brief', 'err');
-  if (BF.type === 'kelas') { document.activeElement?.blur?.(); return lpDownload(); }
+  if ((BF.type === 'kelas' || BF.type === 'ecourse')) { document.activeElement?.blur?.(); return lpDownload(); }
   document.activeElement?.blur?.();
   const node = $('#bfPage').cloneNode(true);
   node.querySelectorAll('[contenteditable]').forEach(e => { e.removeAttribute('contenteditable'); e.removeAttribute('data-bp'); e.removeAttribute('spellcheck'); });
@@ -3332,13 +3405,23 @@ function bfDownload() {
   toast('File HTML brief diunduh');
 }
 // daftar pilihan kelas (layar awal Design, dan tujuan tombol "← Pilihan kelas")
+// Kelas untuk Design: Sementara/Fix (kelas live) + Done (bisa dibuat e-course / dibuka lagi), dikelompokkan per kategori
+const BF_ST = c => ACTIVE(c) || c.progress === 'Done';
+function bfKatList() { const g = new Map(); ordered().filter(BF_ST).forEach(c => { const n = kelasKat(c); if (!g.has(n)) g.set(n, []); g.get(n).push(c); }); return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])); }
+function bfTayang(c) { const bd = String(c.briefData || ''); return {kelas:/"url":"https?:\/\/[^"]*\/kelas\/(?![^"]*-ecourse)/.test(bd), ecourse:/"url":"https?:\/\/[^"]*-ecourse/.test(bd)}; }
+function bfKelasGrup(sel) {
+  const ks = bfKatList(); if (sel && !ks.some(([, l]) => l.some(c => c.id === sel))) { const c = S.classes.find(x => x.id === sel); if (c) ks.push(['Lainnya', [c]]); }
+  return ks.map(([n, l]) => `<optgroup label="${esc(n)}">${l.map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.judul.replace(/^Masterclass\s*/i, ''))} · ${esc(c.progress || '')}${c.briefData ? '  ✓' : ''}</option>`).join('')}</optgroup>`).join('');
+}
 function bfPilihan(ty) {
-  const L = ordered().filter(ACTIVE), lbl = {ecourse:'LP E-course', kelas:'Halaman Kelas', ig:'Instagram'}[ty] || 'brief';
-  if (!L.length) return `<div class="card empty"><h4>Belum ada kelas Sementara / Fix</h4><p>Ubah status kelas di Jadwal Kelas, lalu kembali ke sini.</p></div>`;
-  return `<div class="card bf-pick"><div><h3>Pilihan kelas</h3><p class="muted" style="font-size:13px;margin-top:2px">Pilih kelas untuk membuka ${esc(lbl)}. Brief tersimpan per kelas di Database Kelas dan bisa dibagikan ke tim lewat link.</p></div>
-    <div class="bf-cards">${L.map((c, i) => { const bd = String(c.briefData || ''), tayang = /"url":"https?:\/\/[^"]*\/kelas\//.test(bd);
-      return `<button class="bf-card" data-bfpick="${esc(c.id)}"><small>${i + 1} · ${esc(typeof torTanggal === 'function' ? torTanggal(c) || 'Jadwal menyusul' : '')}</small><b>${esc(c.judul.replace(/^Masterclass\s*/i, ''))}</b>
-        <span class="bf-tags"><span class="${c.progress === 'Fix' ? 'ok' : 'wr'}">${esc(c.progress)}</span>${bd ? '<span>Brief ✓</span>' : '<span class="wr">Brief belum ada</span>'}${tayang ? '<span class="ok">Halaman tayang</span>' : ''}</span></button>`; }).join('')}</div></div>`;
+  const kat = store.get('pkt-bf-kat', ''), semua = bfKatList(), L = semua.filter(([n]) => !kat || n === kat).flatMap(([, l]) => l), lbl = {ecourse:'LP E-course', kelas:'Halaman Kelas', ig:'Instagram'}[ty] || 'brief';
+  if (!semua.length) return `<div class="card empty"><h4>Belum ada kelas Sementara / Fix / Done</h4><p>Ubah status kelas di Jadwal Kelas, lalu kembali ke sini.</p></div>`;
+  const kartu = c => { const bd = String(c.briefData || ''), ty2 = bfTayang(c);
+      return `<button class="bf-card" data-bfpick="${esc(c.id)}"><small>${esc(typeof torTanggal === 'function' ? torTanggal(c) || 'Jadwal menyusul' : '')}</small><b>${esc(c.judul.replace(/^Masterclass\s*/i, ''))}</b>
+        <span class="bf-tags"><span class="${c.progress === 'Fix' ? 'ok' : c.progress === 'Done' ? '' : 'wr'}">${esc(c.progress)}</span>${bd ? '<span>Brief ✓</span>' : '<span class="wr">Brief belum ada</span>'}${ty2.kelas ? '<span class="ok">Halaman kelas tayang</span>' : ''}${ty2.ecourse ? '<span class="ok">E-course tayang</span>' : ''}</span></button>`; };
+  return `<div class="card bf-pick"><div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>Pilihan kelas</h3><p class="muted" style="font-size:13px;margin-top:2px">Pilih kelas untuk membuka ${esc(lbl)}. Kelas Sementara, Fix, dan Done, dikelompokkan per kategori. ${ty === 'ecourse' ? 'Kelas Done paling cocok dijadikan e-course.' : ''}</p></div>
+      <div class="fld" style="min-width:220px;margin:0"><label for="bfKat">Kategori</label><select id="bfKat"><option value="">Semua kategori (${semua.reduce((x, [, l]) => x + l.length, 0)})</option>${semua.map(([n, l]) => `<option value="${esc(n)}" ${n === kat ? 'selected' : ''}>${esc(n)} (${l.length})</option>`).join('')}</select></div></div>
+    ${semua.filter(([n]) => !kat || n === kat).map(([n, l]) => `<h4 class="bf-kat">${esc(n)} <span>${l.length} kelas</span></h4><div class="bf-cards">${l.map(kartu).join('')}</div>`).join('')}</div>`;
 }
 document.addEventListener('click', e => {
   const k = e.target.closest('[data-bfpick]'); if (k) return bfOpen(k.dataset.bfpick, window.BF_PEND === 'cal' ? 'kelas' : (window.BF_PEND || 'ecourse'));
@@ -3361,7 +3444,8 @@ document.addEventListener('focusout', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && e.target.dataset?.bp && !['P', 'DIV'].includes(e.target.tagName)) { e.preventDefault(); e.target.blur(); } });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.id === 'bfCls') { if (t.value) bfOpen(t.value, BF ? BF.type : (window.BF_PEND || 'ecourse')); else { BF = null; renderBrief(); } return; }
+  const t = e.target; if (t.id === 'bfKat') { store.set('pkt-bf-kat', t.value); return renderBrief(); }
+  if (t.id === 'bfCls') { if (t.value) bfOpen(t.value, BF ? BF.type : (window.BF_PEND || 'ecourse')); else { BF = null; renderBrief(); } return; }
   if (!BF || !BF.d) return;
   if (t.id === 'bfVid') { BF.d.videoLink = t.value.trim(); bfDraft(); renderBrief(); }
   if (t.dataset.igwarna != null) { BF.d.posts[+t.dataset.igwarna].warna = t.value; bfDraft(); renderBrief(); }
@@ -3746,11 +3830,16 @@ const lpPaket = d => (d.paket || []).filter(p => String(p.nama || '').trim()).co
 
 // lengkapi data brief "kelas" lama dengan field yang dibutuhkan halaman tayang
 function lpNorm(d, c) {
+  // mode e-course: dipakai saat jenis halaman = E-course (rekaman kelas, beli kapan saja, tidak tutup otomatis)
+  const ec = !!((d.lp && d.lp.ec) || (typeof BF !== 'undefined' && BF && BF.d === d && BF.type === 'ecourse'));
   const kat = (typeof catToType === 'function' && catToType(c && c.kategori)) || (c && c.kategori) || '';
   if (!d.lp && /:/.test(d.judul || '')) d.judul = d.judul.split(':').slice(1).join(':').trim();
   d.lp = Object.assign({slug:lpSlug(d.judul || (c && c.judul)), label:c && /:/.test(c.judul || '') ? c.judul.split(':')[0].trim() : (c && /^masterclass/i.test(c.judul) ? 'Masterclass' : 'Kelas live'), tool:'', jam:'19.00–21.00 WIB', format:'Live Zoom', earlyBird:'', kategori:kat,
     persiapan:[{t:'Laptop & internet stabil', s:'Spesifikasi menyesuaikan tool di kelas.'}, {t:'Tool sudah terpasang', s:'Panduan instalasi ada di ruang kelas, tahap Sebelum Kelas.'}, {t:'WhatsApp aktif', s:'Untuk grup kelas dan pengingat sebelum sesi dimulai.'}],
-    testimoni:LP_TESTI.map(x => ({...x})), pageId:0, url:'', publishedAt:'', heroImgId:0}, d.lp || {});
+    testimoni:LP_TESTI.map(x => ({...x})), pageId:0, url:'', publishedAt:'', heroImgId:0}, ec ? {slug:lpSlug(d.judul || (c && c.judul)) + '-ecourse', label:'E-course', format:'Video rekaman', jam:'Kapan saja',
+      persiapan:[{t:'Laptop & internet stabil', s:'Spesifikasi menyesuaikan tool di e-course.'}, {t:'Tool sudah terpasang', s:'Panduan instalasi ada di ruang kelas, tahap Sebelum Kelas.'}, {t:'Waktu belajar fleksibel', s:'Tonton per modul, ulangi bagian yang belum paham.'}]} : {}, d.lp || {});
+  if (ec) { d.lp.ec = true; d.lp.ex = Object.assign({}, d.lp.ex || {}, {aktif:false});
+    if (!Array.isArray(d.paket) || !d.paket.length) d.paket = [{nama:'E-course', untuk:'Akses rekaman seumur hidup', harga:d.harga || 'Rp89rb', coret:d.coret || '', fitur:(d.benefit || []).filter(Boolean).length ? d.benefit.slice() : ['Rekaman lengkap semua sesi', 'Dataset & slide', 'E-certificate'], cta:d.cta || 'Beli e-course', rek:true}]; }
   d.lp.ex = Object.assign({aktif:false, nama:'Exclusive', untuk:'Kelas + e-course gratis untuk belajar lanjut', harga:'Rp229rb', coret:'', fitur:['Semua isi Professional', 'Akses e-course seumur hidup'], cta:'Pilih Exclusive', bonusId:'', bonusJudul:''}, d.lp.ex || {});
   if (!Array.isArray(d.lp.ex.fitur) || !d.lp.ex.fitur.length) d.lp.ex.fitur = [''];
   if (!d.lp.faqPlus) { d.faq = (d.faq || []).concat(LP_FAQ_PLUS.filter(f => !(d.faq || []).some(x => x.q === f.q)).map(x => ({...x}))); d.lp.faqPlus = 1; }
@@ -3782,7 +3871,7 @@ function lpHTML(d, X, ed) {
   const has = v => ed || String(v ?? '').trim() !== '';
   const L = (key, arr, li = 'li', extra = '') => (arr || []).map((x, i) => has(x) ? `<${li}${extra}>${E(key + '.' + i, x)}${C(key + '.' + i, arr.length > 1 ? key + '.' + i : '')}</${li}>` : '').join('');
   const IMG = (path, url, alt, ph) => ed ? `<div class="lp-up" data-lpimg="${path}" title="Klik untuk upload gambar">${url ? `<img src="${lpEsc(url)}" alt="">` : ph}<span class="lp-upb">${url ? 'Ganti gambar' : 'Upload gambar'}</span></div>` : (url ? `<img src="${lpEsc(url)}" alt="${lpEsc(alt)}" loading="lazy">` : ph);
-  const lp = d.lp, t = X.tgl, P = (d.paket || []).filter(p => has(p.nama)).concat(lpEx(d)), rec = Math.max(0, P.findIndex(p => p.rek)), ex = lp.ex || {};
+  const lp = d.lp, ec = !!lp.ec, t = ec ? [] : X.tgl, P = (d.paket || []).filter(p => has(p.nama)).concat(ec ? [] : lpEx(d)), rec = Math.max(0, P.findIndex(p => p.rek)), ex = lp.ex || {};
   const save = p => { const a = lpRp(p.harga), b = lpRp(p.coret); return b > a ? `<span class="pk-save" data-pksave>${lpI('tag')}Hemat ${lpFmt(b - a)}</span>` : ''; };
   const p0 = P[rec] || {}, n0 = lpRp(p0.harga), c0 = lpRp(p0.coret), outs = (d.outputs || []).filter(o => ed || o.judul);
   const tglTxt = lpTglRange(t), hari = lpHari(t), eb = lp.earlyBird ? new Date(lp.earlyBird + 'T23:59:59+07:00') : null, ebTxt = eb ? `${eb.getDate()} ${LP_BLN[eb.getMonth()]}` : '';
@@ -3796,13 +3885,14 @@ function lpHTML(d, X, ed) {
 <nav class="pk-nav"><a href="#hasil">Hasil</a><a href="#kurikulum">Kurikulum</a><a href="#narasumber">Narasumber</a><a href="#paket">Paket</a><a href="#faq">FAQ</a></nav>
 <div class="pk-hr"><a class="pk-lgn" href="https://pakarify.com/course/">Sudah beli? Masuk kelas →</a><a class="pk-btn p sm" href="#daftar">Daftar</a></div></div></header>
 <section class="pk-hero"><div class="pk-ct"><div>
-<div class="pk-crumb">Kelas / ${lpEsc(lp.kategori || 'Pakarify')}</div>
+<div class="pk-crumb">${ec ? 'E-course' : 'Kelas'} / ${lpEsc(lp.kategori || 'Pakarify')}</div>
 <div class="pk-tags"><span class="pk-pill y">${E('badge', d.badge)}</span>${has(d.chip) ? `<span class="pk-pill r">${E('chip', d.chip)}</span>` : ''}</div>
 <h1 class="pk-h1">${E('lp.label', lp.label, 'span', 'pk-tl')}${E('judul', d.judul)}</h1>
 ${has(d.subjudul) ? `<div class="pk-prom"><i>${lpI('target')}</i>${E('subjudul', d.subjudul)}</div>` : ''}
 ${has(d.deskripsi) ? E('deskripsi', d.deskripsi, 'p', 'pk-rk') : ''}
-<div class="pk-facts"><div class="pk-fact"><span class="pk-fi">${lpI('cal')}</span><b>${lpEsc(hari ? hari + ', ' : '')}${lpEsc(tglTxt)}</b>${E('lp.jam', lp.jam)}</div>
-<div class="pk-fact"><span class="pk-fi">${lpI('video')}</span><b>${E('lp.format', lp.format)}</b>${t.length || 1} sesi praktik</div>
+<div class="pk-facts">${ec ? `<div class="pk-fact"><span class="pk-fi">${lpI('play')}</span><b>Akses seumur hidup</b>Tonton kapan saja</div>
+<div class="pk-fact"><span class="pk-fi">${lpI('video')}</span><b>${E('lp.format', lp.format)}</b>${nights.filter(Boolean).length || 1} sesi · ${(d.materi || []).length} modul</div>` : `<div class="pk-fact"><span class="pk-fi">${lpI('cal')}</span><b>${lpEsc(hari ? hari + ', ' : '')}${lpEsc(tglTxt)}</b>${E('lp.jam', lp.jam)}</div>
+<div class="pk-fact"><span class="pk-fi">${lpI('video')}</span><b>${E('lp.format', lp.format)}</b>${t.length || 1} sesi praktik</div>`}
 <div class="pk-fact"><span class="pk-fi">${lpI('tool')}</span><b>${E('lp.tool', lp.tool || 'Tool kelas')}</b>Dipraktikkan langsung</div>
 <div class="pk-fact"><span class="pk-fi">${lpI('award')}</span><b>Sertifikat terverifikasi</b>QR verifikasi publik</div></div>
 ${lp.heroImg || (outs[0] && (outs[0].img || ed)) ? `<div class="pk-hv">${lp.heroImg ? IMG('lp.heroImg', lp.heroImg, (outs[0] || {}).judul || d.judul, '') : IMG('outputs.0.img', outs[0].img, outs[0].judul, '<div class="lp-ph">Gambar utama = output 1</div>')}${lp.heroImg || outs[0].img ? `<div class="pk-cap"><span>Contoh hasil: ${lpEsc((outs[0] || {}).judul || '')}</span></div>` : ''}</div>` : ''}
@@ -3816,16 +3906,16 @@ ${P.length > 1 ? `<div class="pk-seg" data-pkseg>${P.map((p, i) => `<button type
 <a class="pk-btn p lg full" href="#daftar" data-pkbcta>Daftar ${lpEsc(p0.nama || '')} · ${lpEsc(p0.harga || '')}</a>
 <div class="pk-pays">${(X.pay ? ['QRIS', 'GoPay', 'VA BNI · BRI · Mandiri'] : ['QRIS', 'VA Bank', 'GoPay', 'OVO', 'DANA']).map(x => `<span>${x}</span>`).join('')}</div>
 <p class="pk-fine" style="text-align:center;margin-top:-6px">Pembayaran aman diproses oleh <b style="color:var(--deep)">${X.pay ? 'Midtrans' : 'Lynk.id'}</b></p>
-<div class="pk-trust"><div><i>${lpI('bolt')}</i><span>Akses ruang kelas di <b>pakarify.com/course</b> terbuka setelah pembayaran terkonfirmasi.</span></div><div><i>${lpI('refresh')}</i><span>Jadwal berubah? Pindah batch atau refund penuh.</span></div></div>
+<div class="pk-trust"><div><i>${lpI('bolt')}</i><span>Akses ruang kelas di <b>pakarify.com/course</b> terbuka setelah pembayaran terkonfirmasi.</span></div><div><i>${lpI('refresh')}</i><span>${ec ? 'Tonton ulang kapan saja, tanpa batas waktu.' : 'Jadwal berubah? Pindah batch atau refund penuh.'}</span></div></div>
 </div></aside></div></section>`;
-  if (outs.length) h += `<section class="pk-sec pk-g" id="hasil"><div class="pk-ct"><div class="pk-kick">Yang kamu bawa pulang</div><h2 class="pk-h2">${outs.length} hasil kerja, dikerjakan sendiri saat kelas</h2>
+  if (outs.length) h += `<section class="pk-sec pk-g" id="hasil"><div class="pk-ct"><div class="pk-kick">Yang kamu bawa pulang</div><h2 class="pk-h2">${outs.length} hasil kerja, ${ec ? 'bisa kamu buat sambil menonton' : 'dikerjakan sendiri saat kelas'}</h2>
 <div class="pk-outs">${(d.outputs || []).map((o, i) => has(o.judul) ? `<div class="pk-ou"><div class="pk-m"><span class="pk-n">${i + 1}</span>${IMG(`outputs.${i}.img`, o.img, o.judul, `<span class="pk-ph">${lpI('image')}</span>`)}</div><div class="pk-ot">${E(`outputs.${i}.judul`, o.judul)}${has(o.deskripsi) ? E(`outputs.${i}.deskripsi`, o.deskripsi, 'span', 'pk-od') : ''}${C('outputs.' + i, d.outputs.length > 1 ? 'outputs.' + i : '')}</div></div>` : '').join('')}</div></div></section>`;
   const cy = (d.cocok || []).filter(has), ck = (d.kurang || []).filter(has);
-  if (cy.length || ck.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Untuk siapa</div><h2 class="pk-h2">Kelas ini cocok kalau kamu…</h2>
+  if (cy.length || ck.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Untuk siapa</div><h2 class="pk-h2">${ec ? 'E-course' : 'Kelas'} ini cocok kalau kamu…</h2>
 <div class="pk-fit"><div class="pk-yes"><h3>Cocok untuk kamu yang</h3><ul>${L('cocok', d.cocok)}</ul></div>${ck.length ? `<div class="pk-no"><h3>Kurang cocok kalau kamu</h3><ul>${L('kurang', d.kurang)}</ul></div>` : ''}</div></div></section>`;
-  if ((d.materi || []).length) h += `<section class="pk-sec pk-g" id="kurikulum"><div class="pk-ct"><div class="pk-kick">Kurikulum</div><h2 class="pk-h2">${nights.filter(Boolean).length} malam, ${d.materi.length} modul, ${d.materi.reduce((s, m) => s + (m.sub || []).length, 0)} materi</h2>
+  if ((d.materi || []).length) h += `<section class="pk-sec pk-g" id="kurikulum"><div class="pk-ct"><div class="pk-kick">Kurikulum</div><h2 class="pk-h2">${nights.filter(Boolean).length} ${ec ? 'sesi rekaman' : 'malam'}, ${d.materi.length} modul, ${d.materi.reduce((s, m) => s + (m.sub || []).length, 0)} materi</h2>
 <p class="pk-lead">Setiap modul ditutup dengan titik cek hasil, supaya tidak ada yang tertinggal sebelum lanjut.</p>
-<div class="pk-nights">${nights.map((ix, k) => { if (!ix) return ''; const dt = t[k]; return `<div class="pk-night"><div class="pk-nh"><div><small>${dt ? LP_HARI[dt.getDay()] + ', ' + dt.getDate() + ' ' + LP_BLN[dt.getMonth()] : 'Jadwal menyusul'}</small><b>Malam ${k + 1}</b></div><span class="pk-t">${lpEsc(lp.jam)}</span></div>` +
+<div class="pk-nights">${nights.map((ix, k) => { if (!ix) return ''; const dt = t[k]; return `<div class="pk-night"><div class="pk-nh"><div><small>${ec ? 'Rekaman' : dt ? LP_HARI[dt.getDay()] + ', ' + dt.getDate() + ' ' + LP_BLN[dt.getMonth()] : 'Jadwal menyusul'}</small><b>${ec ? 'Sesi' : 'Malam'} ${k + 1}</b></div><span class="pk-t">${ec ? 'Video' : lpEsc(lp.jam)}</span></div>` +
     ix.map(i => { const m = d.materi[i]; mn++; return `<div class="pk-mod"><h4><em>MODUL ${mn}</em>${E(`materi.${i}.judul`, m.judul)}${C('materi.' + i, d.materi.length > 1 ? 'materi.' + i : '')}</h4><ol>${(m.sub || []).map((s, j) => `<li><span>${String(++no).padStart(2, '0')}</span>${E(`materi.${i}.sub.${j}.judul`, s.judul)}${C(`materi.${i}.sub.${j}`, m.sub.length > 1 ? `materi.${i}.sub.${j}` : '')}</li>`).join('')}</ol>${has(m.cek) ? `<div class="pk-chk"><i>${lpI('check')}</i><span><b>Titik cek hasil:</b> ${E(`materi.${i}.cek`, m.cek)}</span></div>` : ''}</div>`; }).join('') + '</div>'; }).join('')}</div>
 <div class="pk-prep">${(lp.persiapan || []).map((p, i) => `<div><i>${lpI(['laptop', 'key', 'chat'][i % 3])}</i><span>${E(`lp.persiapan.${i}.t`, p.t, 'b')}${E(`lp.persiapan.${i}.s`, p.s)}</span></div>`).join('')}</div></div></section>`;
   if (has(nm.nama)) h += `<section class="pk-sec" id="narasumber"><div class="pk-ct"><div class="pk-kick">Narasumber</div><h2 class="pk-h2">Belajar dari praktisi yang memakainya setiap hari</h2>
@@ -3851,7 +3941,7 @@ ${eb ? `<div class="pk-ebn" data-pkebbar>${lpI('clock')}<span>Harga <b>early bir
 ${X.pay ? `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih paket, sendiri atau kolektif</b><p>Masuk dengan Google atau isi email dan WhatsApp. Daftar bareng tim atau kantor? Pilih Daftar kolektif: isi data PIC lalu daftar semua peserta, ada promonya.</p></div></li>
 <li><span class="pk-sn">2</span><div><b>Bayar di halaman ini</b><p>QRIS, GoPay, atau virtual account lewat Midtrans. QRIS berlaku 10 menit, virtual account 30 menit.</p></div></li>
 <li><span class="pk-sn">3</span><div><b>Langsung masuk ruang kelas</b><p>Akun aktif otomatis setelah lunas. Invoice dan cara masuk dikirim ke email.</p></div></li></ol>
-<form class="pk-form" data-pkform data-pkpay novalidate><h3>Amankan kursimu</h3>
+<form class="pk-form" data-pkform data-pkpay novalidate><h3>${ec ? 'Mulai belajar sekarang' : 'Amankan kursimu'}</h3>
 <div class="pk-mode" data-pkmode><button type="button" aria-pressed="true" data-m="sendiri">Daftar sendiri</button><button type="button" aria-pressed="false" data-m="kolektif">Daftar kolektif<small>tim · kantor · instansi</small></button></div>
 <div><span class="pk-lbl">Paket</span><div class="pk-opts">${P.map((p, i) => `<label class="pk-opt${p.ex ? ' pk-oex' : ''}"><input type="radio" name="pk" value="${i}" ${i === rec ? 'checked' : ''}><span><b>${lpEsc(p.nama)}</b><small>${lpEsc(p.ex && p.bonusJudul ? 'Bonus e-course: ' + p.bonusJudul : p.untuk || '')}</small></span><span class="pk-pr" data-pkoph="${i}">${lpEsc(p.harga)}${lpRp(p.coret) > lpRp(p.harga) ? `<s>${lpEsc(p.coret)}</s>` : ''}</span></label>`).join('')}</div></div>
 <div data-pkgwrap class="pk-hide"><div class="pk-gbox" data-pkgbox><div class="pk-gface"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Lanjutkan dengan Google</span></div><div class="pk-g-btn" data-pkgbtn></div></div><div class="pk-who2 pk-hide" data-pkgwho></div><div class="pk-or" style="margin-top:12px">atau isi manual</div></div>
@@ -3867,7 +3957,7 @@ ${X.pay ? `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih pa
 <p class="pk-fine" style="margin:0 0 8px">PIC tidak otomatis terdaftar. Kalau PIC ikut kelas, masukkan juga sebagai peserta.</p>
 <div class="pk-ps" data-pkps></div><button type="button" class="pk-btn o sm" data-pkadd>+ Tambah peserta</button></div>
 <div class="pk-promo" data-pkpromo></div>
-<label class="pk-ck"><input type="checkbox" data-pktempo><span><b>Bayar tempo</b> paling lambat H+14 setelah kelas. Harga normal tanpa promo atau kode diskon, perlu persetujuan admin lewat chat.</span></label></div>
+${ec ? '' : `<label class="pk-ck"><input type="checkbox" data-pktempo><span><b>Bayar tempo</b> paling lambat H+14 setelah kelas. Harga normal tanpa promo atau kode diskon, perlu persetujuan admin lewat chat.</span></label>`}</div>
 <div class="pk-kode" data-pkkodew><button type="button" class="pk-kt" data-pkkodet>${lpI('tag')}Punya kode diskon?</button><div class="pk-kb pk-hide" data-pkkodeb><input class="pk-in" id="pk-kd" placeholder="Masukkan kode" autocomplete="off" spellcheck="false"><button type="button" class="pk-btn o sm" data-pkkode>Pakai</button></div><div class="pk-km" data-pkkmsg></div></div>
 <div class="pk-sum" data-pksum></div>
 <div class="pk-err pk-hide" data-pkerr></div>
@@ -3876,7 +3966,7 @@ ${X.pay ? `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih pa
 <p class="pk-have">Sudah bayar? <a href="https://pakarify.com/course/">Masuk ruang kelas</a> · Butuh faktur atau kuitansi? <a href="https://wa.me/${X.waF || X.wa}?text=${encodeURIComponent('Halo Admin Pakarify, saya butuh faktur/kuitansi untuk kelas ' + (d.judul || ''))}" target="_blank" rel="noopener">Chat admin</a></p></form>` : `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih paket & isi nomor WhatsApp</b><p>Nomor ini dipakai untuk grup kelas dan pengingat sebelum sesi.</p></div></li>
 <li><span class="pk-sn">2</span><div><b>Bayar di Lynk.id</b><p>Isi nama & email sekali, lalu bayar dengan QRIS, virtual account, atau e-wallet.</p></div></li>
 <li><span class="pk-sn">3</span><div><b>Masuk ruang kelas</b><p>Buka pakarify.com/course → "Sudah membeli kelas? Akses di sini", pakai email atau WA yang sama.</p></div></li></ol>
-<form class="pk-form" data-pkform novalidate><h3>Amankan kursimu</h3>
+<form class="pk-form" data-pkform novalidate><h3>${ec ? 'Mulai belajar sekarang' : 'Amankan kursimu'}</h3>
 <div data-pkgwrap class="pk-hide"><div class="pk-gbox" data-pkgbox><div class="pk-gface"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Lanjutkan dengan Google</span></div><div class="pk-g-btn" data-pkgbtn></div></div><div class="pk-who2 pk-hide" data-pkgwho></div><div class="pk-or" style="margin-top:12px">atau isi nomor WhatsApp saja</div></div>
 <div><span class="pk-lbl">Paket</span><div class="pk-opts">${P.map((p, i) => `<label class="pk-opt"><input type="radio" name="pk" value="${i}" ${i === rec ? 'checked' : ''}><span><b>${lpEsc(p.nama)}</b><small>${lpEsc(p.untuk || '')}</small></span><span class="pk-pr" data-pkoph="${i}">${lpEsc(p.harga)}${lpRp(p.coret) > lpRp(p.harga) ? `<s>${lpEsc(p.coret)}</s>` : ''}</span></label>`).join('')}</div></div>
 <div><label class="pk-lbl" for="pk-wa">Nomor WhatsApp aktif</label><div class="pk-wa"><span>+62</span><input id="pk-wa" name="wa" inputmode="tel" autocomplete="tel" placeholder="812 3456 7890"></div><div class="pk-err pk-hide" data-pkerr>Isi nomor WhatsApp yang aktif, contoh 812 3456 7890.</div></div>
@@ -3884,13 +3974,13 @@ ${X.pay ? `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih pa
 <div class="pk-note"><i>${lpI('lock')}</i><span>Di Lynk.id pakai email yang aktif. Email & WA yang sama dipakai untuk masuk ruang kelas dan mengunduh sertifikat.</span></div>
 <p class="pk-have">Sudah bayar? <a href="https://pakarify.com/course/">Masuk ruang kelas</a> · Ada kendala? <a href="https://wa.me/${X.wa}" target="_blank" rel="noopener">Chat admin</a></p></form>`}</div></div></section>`;
   const d1 = t[0];
-  h += `<section class="pk-sec pk-g"><div class="pk-ct"><div class="pk-kick">Setelah daftar</div><h2 class="pk-h2">Semuanya ada di satu ruang kelas</h2><p class="pk-lead">Persiapan, link Zoom, rekaman, ebook, sampai sertifikat terverifikasi tersusun per tahap di pakarify.com/course.</p>
-<div class="pk-after"><ul class="pk-tl">${[['Saat lunas', 'Akses ruang kelas terbuka', X.pay ? 'Masuk dengan Google, atau email/WA yang kamu daftarkan. Lengkapi profil sekali untuk sertifikat.' : 'Masuk dengan email atau WA yang dipakai di Lynk.id. Lengkapi profil sekali untuk sertifikat.'], ['Sebelum kelas', 'Siapkan tool & pretest', 'Panduan instalasi ' + (lp.tool || 'tool kelas') + ' dan pretest singkat ada di tahap Sebelum Kelas.'], [d1 ? `${d1.getDate()} ${LP_BLN[d1.getMonth()]}` : 'Hari H', 'Kelas live', `${t.length || 1} malam praktik, ${lp.jam}. Link Zoom ada di ruang kelas.`], ['Setelah kelas', 'Rekaman, posttest, sertifikat', 'Sertifikat terverifikasi dengan QR, bisa diunduh sendiri sebagai PDF.']].map(x => `<li><span class="pk-w">${lpEsc(x[0])}</span><div><b>${lpEsc(x[1])}</b><p>${lpEsc(x[2])}</p></div></li>`).join('')}</ul>
+  h += `<section class="pk-sec pk-g"><div class="pk-ct"><div class="pk-kick">Setelah daftar</div><h2 class="pk-h2">Semuanya ada di satu ruang kelas</h2><p class="pk-lead">${ec ? 'Rekaman, materi, ebook, sampai sertifikat terverifikasi tersusun per tahap di pakarify.com/course.' : 'Persiapan, link Zoom, rekaman, ebook, sampai sertifikat terverifikasi tersusun per tahap di pakarify.com/course.'}</p>
+<div class="pk-after"><ul class="pk-tl">${(ec ? [['Saat lunas', 'Akses ruang kelas terbuka', 'Masuk dengan Google, atau email/WA yang kamu daftarkan. Lengkapi profil sekali untuk sertifikat.'], ['Mulai belajar', 'Siapkan tool & pretest', 'Panduan instalasi ' + (lp.tool || 'tool kelas') + ' dan pretest singkat ada di tahap Sebelum Kelas.'], ['Kapan saja', 'Tonton rekaman', 'Rekaman lengkap semua sesi, bisa diulang tanpa batas waktu.'], ['Setelah menonton', 'Posttest & sertifikat', 'Sertifikat terverifikasi dengan QR, bisa diunduh sendiri sebagai PDF.']] : [['Saat lunas', 'Akses ruang kelas terbuka', X.pay ? 'Masuk dengan Google, atau email/WA yang kamu daftarkan. Lengkapi profil sekali untuk sertifikat.' : 'Masuk dengan email atau WA yang dipakai di Lynk.id. Lengkapi profil sekali untuk sertifikat.'], ['Sebelum kelas', 'Siapkan tool & pretest', 'Panduan instalasi ' + (lp.tool || 'tool kelas') + ' dan pretest singkat ada di tahap Sebelum Kelas.'], [d1 ? `${d1.getDate()} ${LP_BLN[d1.getMonth()]}` : 'Hari H', 'Kelas live', `${t.length || 1} malam praktik, ${lp.jam}. Link Zoom ada di ruang kelas.`], ['Setelah kelas', 'Rekaman, posttest, sertifikat', 'Sertifikat terverifikasi dengan QR, bisa diunduh sendiri sebagai PDF.']]).map(x => `<li><span class="pk-w">${lpEsc(x[0])}</span><div><b>${lpEsc(x[1])}</b><p>${lpEsc(x[2])}</p></div></li>`).join('')}</ul>
 <div class="pk-phone"><div class="pk-scr"><div class="pk-top"><small>RUANG KELAS · PAKARIFY</small><b>${lpEsc(d.judul)}</b></div><div class="pk-tabs" data-pkptabs><span class="on" data-pkt="0">Sebelum</span><span data-pkt="1">Saat</span><span data-pkt="2">Setelah</span><span data-pkt="3">Bonus</span></div><div class="pk-its" data-pkpits></div></div></div></div></div></section>`;
   const tq = (lp.testimoni || []).filter(x => ed || x.q);
   if (tq.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Kata peserta</div><h2 class="pk-h2">Apa kata peserta Pakarify</h2><div class="pk-tq">${(lp.testimoni || []).map((x, i) => has(x.q) ? `<div class="pk-tc"><div><div class="pk-stars">★★★★★</div><p>"${E(`lp.testimoni.${i}.q`, x.q)}"</p></div><div class="pk-tw"><div class="pk-av">${lpEsc(String(x.n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</div><div>${E(`lp.testimoni.${i}.n`, x.n, 'b')}${E(`lp.testimoni.${i}.r`, x.r)}</div>${C('lp.testimoni.' + i, lp.testimoni.length > 1 ? 'lp.testimoni.' + i : '')}</div></div>` : '').join('')}</div></div></section>`;
   h += `<section class="pk-sec pk-g" id="faq"><div class="pk-ct"><div class="pk-kick">FAQ</div><h2 class="pk-h2">Sebelum mendaftar</h2><div class="pk-faq">${(d.faq || []).map((f, i) => has(f.q) ? (ed ? `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${E(`faq.${i}.q`, f.q, 'b')}${C('faq.' + i, d.faq.length > 1 ? 'faq.' + i : '')}${E(`faq.${i}.a`, f.a, 'p')}</div>` : `<details${i === 0 ? ' open' : ''}><summary>${lpEsc(f.q)}</summary><p>${lpEsc(X.pay && LP_FAQ_PAY[f.a] ? LP_FAQ_PAY[f.a] : f.a)}</p></details>`) : '').join('')}</div></div></section>
-<section class="pk-sec" style="padding-bottom:0"><div class="pk-ct"><div class="pk-cta"><div><h2>${lpEsc(d.judul)}</h2><p>${lpEsc((hari ? hari + ', ' : '') + tglTxt + ' · ' + lp.jam)}${p0.harga ? ' · mulai ' + lpEsc((P.slice().sort((a, b) => lpRp(a.harga) - lpRp(b.harga))[0] || p0).harga) : ''}</p></div><div class="pk-ctab"><a class="pk-btn y lg" href="#daftar">${eb ? 'Amankan harga early bird' : 'Daftar sekarang'}</a><a class="pk-btn w lg" href="https://wa.me/${X.waF || X.wa}?text=${encodeURIComponent('Halo Admin Pakarify, saya mau tanya tentang kelas ' + (d.judul || ''))}" target="_blank" rel="noopener">${lpI('chat')}Hubungi Kami</a></div></div></div></section>
+<section class="pk-sec" style="padding-bottom:0"><div class="pk-ct"><div class="pk-cta"><div><h2>${lpEsc(d.judul)}</h2><p>${lpEsc(ec ? 'E-course · akses seumur hidup' : (hari ? hari + ', ' : '') + tglTxt + ' · ' + lp.jam)}${p0.harga ? ' · mulai ' + lpEsc((P.slice().sort((a, b) => lpRp(a.harga) - lpRp(b.harga))[0] || p0).harga) : ''}</p></div><div class="pk-ctab"><a class="pk-btn y lg" href="#daftar">${eb ? 'Amankan harga early bird' : ec ? 'Beli e-course' : 'Daftar sekarang'}</a><a class="pk-btn w lg" href="https://wa.me/${X.waF || X.wa}?text=${encodeURIComponent('Halo Admin Pakarify, saya mau tanya tentang kelas ' + (d.judul || ''))}" target="_blank" rel="noopener">${lpI('chat')}Hubungi Kami</a></div></div></div></section>
 <footer class="pk-ft"><div class="pk-ct"><div><img src="${LP_LOGO}" alt="Pakarify" style="height:34px;width:auto"><p style="margin-top:10px;max-width:32ch">Kelas live berbasis tool, langsung dari praktisi. Pulang membawa hasil kerja nyata.</p></div>
 <div><h5>Menu</h5><ul><li><a href="https://pakarify.com/kelas/">Jadwal kelas</a></li><li><a href="https://pakarify.com/e-courses/">E-Course</a></li><li><a href="https://pakarify.com/course/">Ruang kelas</a></li></ul></div>
 <div><h5>Ikuti</h5><ul><li><a href="https://www.instagram.com/pakarify/" target="_blank" rel="noopener">Instagram</a></li>${X.pay ? '' : '<li><a href="https://lynk.id/pakarify" target="_blank" rel="noopener">Lynk.id/pakarify</a></li>'}</ul></div>
@@ -3909,7 +3999,7 @@ function lpRuntime(root, CFG, preview) {
   const fmt = n => n % 1000 ? 'Rp' + n.toLocaleString('id-ID') : 'Rp' + n / 1000 + 'rb';
   const ebOver = () => eb && Date.now() > eb.getTime();
   // Kelas sudah berjalan: tutup pendaftaran otomatis (status dari LMS; bisa dibuka lagi dari Tools → Operasional)
-  if (!preview && CFG.api && CFG.kelasId) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'lms_lp_status', kelasId: CFG.kelasId})}).then(r => r.json()).then(j => {
+  if (!preview && !CFG.ec && CFG.api && CFG.kelasId) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'lms_lp_status', kelasId: CFG.kelasId})}).then(r => r.json()).then(j => {
     if (!j || !j.selesai) return;
     const box = $('#daftar .pk-ct');
     if (box) box.innerHTML = `<div class="pk-kick">Pendaftaran ditutup</div><h2 class="pk-h2">Kelas ini sudah berjalan</h2><p style="max-width:60ch;margin:10px 0 18px">Kelas live ${j.tanggal ? 'pada ' + j.tanggal + ' ' : ''}sudah terlaksana, jadi pendaftaran ditutup. Lihat jadwal kelas Pakarify berikutnya atau tanya admin untuk akses rekamannya.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pk-btn y lg" href="https://pakarify.com/kelas/">Lihat kelas lainnya</a><a class="pk-btn o lg" href="https://wa.me/6285190654750?text=${encodeURIComponent('Halo admin Pakarify, saya tertarik dengan kelas ' + (CFG.judul || '') + '. Apakah ada rekaman/e-course-nya?')}" target="_blank" rel="noopener">Hubungi Kami</a></div>`;
@@ -4117,7 +4207,7 @@ function lpRuntime(root, CFG, preview) {
 
 function lpCfg(d, X) {
   const P = lpPaket(d);
-  return {kelasId:X.kelasId, judul:d.judul, earlyBird:d.lp.earlyBird || '', jam:d.lp.jam, api:X.api, gcid:X.gcid, pay:X.pay || '', waF:X.waF || X.wa, course:'https://pakarify.com/course/',
+  return {kelasId:X.kelasId, ec:!!d.lp.ec, judul:d.judul, earlyBird:d.lp.earlyBird || '', jam:d.lp.jam, api:X.api, gcid:X.gcid, pay:X.pay || '', waF:X.waF || X.wa, course:'https://pakarify.com/course/',
     paket:P.map(p => ({nama:p.nama, harga:p.harga, coret:p.coret, fitur:(p.fitur || []).filter(Boolean).concat(p.ex && p.bonusJudul ? ['Gratis e-course: ' + p.bonusJudul] : []), lynk:p.lynk, rek:!!p.rek, ex:!!p.ex})),
     ico:Object.fromEntries(['key', 'pen', 'chat', 'video', 'check', 'file', 'play', 'award', 'book', 'ticket'].map(k => [k, lpI(k)]))};
 }
@@ -4174,19 +4264,20 @@ document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
 
 async function lpLoadCfg(force) {
   if ((LPX.cfgLoaded && !force) || typeof LMSX === 'undefined' || !LMSX.pass || !settings.url) return;
-  try { const j = await lmsCall('adm_lp_cfg'); LPX.cfg = {googleClientId:j.googleClientId || '', wpReady:!!j.wpReady, parent:j.parent || 'kelas', payUrl:j.payUrl || '', waFaktur:j.waFaktur || ''}; LPX.cfgLoaded = true; if (BF && BF.type === 'kelas') renderBrief(); } catch (_) {}
+  try { const j = await lmsCall('adm_lp_cfg'); LPX.cfg = {googleClientId:j.googleClientId || '', wpReady:!!j.wpReady, parent:j.parent || 'kelas', payUrl:j.payUrl || '', waFaktur:j.waFaktur || ''}; LPX.cfgLoaded = true; if (BF && (BF.type === 'kelas' || BF.type === 'ecourse')) renderBrief(); } catch (_) {}
 }
 function lpCheck(d, X, c) {
   const e = [], w = [], ok = [], P = lpPaket(d), today = new Date(); today.setHours(0, 0, 0, 0);
   if (!c) e.push('Kelas tidak ditemukan di Database Kelas.');
   if (!d.lp.slug) e.push('Alamat halaman (slug) masih kosong.');
   if (!String(d.judul || '').trim()) e.push('Judul halaman masih kosong.');
-  if (!X.tgl.length) e.push('Tanggal kelas belum ada di Database Kelas (kolom Tanggal Mulai / Tanggal Kelas FIX).');
+  if (d.lp.ec) ok.push('Halaman e-course: bisa dibeli kapan saja, tidak tutup otomatis. Pembeli masuk LMS kelas yang sama sebagai peserta e-course.');
+  else if (!X.tgl.length) e.push('Tanggal kelas belum ada di Database Kelas (kolom Tanggal Mulai / Tanggal Kelas FIX).');
   else if (X.tgl[0] < today) w.push('Tanggal kelas sudah lewat: pengunjung otomatis melihat "Kelas ini sudah berjalan" dan tidak bisa mendaftar (bisa dibuka lagi dari Operasional → Halaman kelas).');
   if (!P.length) e.push('Belum ada paket.');
   P.forEach(p => { if (!lpRp(p.harga)) e.push(`Paket "${p.nama}": harga belum diisi.`); if (!X.pay && !p.ex && !/^https:\/\/(www\.)?lynk\.id\/\S+/.test(p.lynk || '')) e.push(`Paket "${p.nama}": link produk Lynk.id belum diisi.`); if (lpRp(p.coret) && lpRp(p.coret) <= lpRp(p.harga)) w.push(`Paket "${p.nama}": harga coret tidak lebih tinggi dari harga.`); });
   const ex = d.lp.ex || {};
-  if (ex.aktif) { if (!X.pay) e.push('Paket Exclusive hanya bisa dibayar lewat Midtrans. Aktifkan PAY_AKTIF atau nonaktifkan Exclusive.'); if (!ex.bonusId) w.push('Paket Exclusive belum memilih e-course bonus.'); else ok.push('Exclusive aktif, bonus e-course: ' + ex.bonusJudul + '. Akses e-course dibuka otomatis setelah lunas.'); }
+  if (ex.aktif && !d.lp.ec) { if (!X.pay) e.push('Paket Exclusive hanya bisa dibayar lewat Midtrans. Aktifkan PAY_AKTIF atau nonaktifkan Exclusive.'); if (!ex.bonusId) w.push('Paket Exclusive belum memilih e-course bonus.'); else ok.push('Exclusive aktif, bonus e-course: ' + ex.bonusJudul + '. Akses e-course dibuka otomatis setelah lunas.'); }
   if (LPX.cfg.wpReady === false) e.push('WordPress belum terhubung: isi WP_USER & WP_APP_PASSWORD di Sheet tab LMS Pengaturan.');
   if (String(d.judul || '').length > 90) w.push(`Judul ${d.judul.length} karakter (saran ≤ 90) supaya tidak terlalu panjang di HP.`);
   if (String(d.subjudul || '').length > 140) w.push(`Janji hasil ${d.subjudul.length} karakter (saran ≤ 140).`);
@@ -4236,7 +4327,7 @@ document.addEventListener('click', e => {
   if (h.startsWith('#')) { const el = $('#pklPrev').querySelector(`[id="${h.slice(1)}"]`); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
 }, true);
 document.addEventListener('click', async e => {
-  if (!BF || BF.type !== 'kelas') return;
+  if (!BF || !(BF.type === 'kelas' || BF.type === 'ecourse')) return;
   const dv = e.target.closest('[data-lpdev]'); if (dv) { LPX.dev = dv.dataset.lpdev; store.set('pkt-lp-dev', LPX.dev); return renderBrief(); }
   if (e.target.closest('#lpConn')) return lmsConnect(() => lpLoadCfg(true));
   if (e.target.closest('#lpPubBtn')) return lpPublishOpen();
@@ -4244,7 +4335,7 @@ document.addEventListener('click', async e => {
   const xb = BF.edit && e.target.closest('#pklPrev [data-lpex]'); if (xb) { BF.d.lp.ex.aktif = xb.dataset.lpex === '1'; bfDraft(); renderBrief(); toast(BF.d.lp.ex.aktif ? 'Exclusive ditambahkan. Isi harga dan pilih e-course bonusnya.' : 'Exclusive disembunyikan dari halaman'); }
 });
 document.addEventListener('change', e => {
-  const t = e.target; if (!BF || BF.type !== 'kelas' || !BF.d) return;
+  const t = e.target; if (!BF || !(BF.type === 'kelas' || BF.type === 'ecourse') || !BF.d) return;
   if (t.dataset.lpf) { const [o, k] = bfPath(t.dataset.lpf); let v = t.value.trim(); if (t.dataset.lpf === 'lp.slug') v = lpSlug(v) || lpSlug(BF.d.judul); o[k] = v;
     if (t.dataset.lpf === 'lp.ex.bonusId') { const bc = S.classes.find(x => x.id === v); BF.d.lp.ex.bonusJudul = bc ? bc.judul.replace(/^Masterclass\s*/i, '') : ''; }
     bfDraft(); renderBrief(); }
@@ -4378,6 +4469,8 @@ function openLpGbPaste() {
   };
 }
 function lpPickImg(path) {
+  // foto narasumber: pilih dari galeri Database Narasumber dulu (bisa upload sekali pakai)
+  if (path === 'narsum.foto' && !lpPickImg.langsung) return pilihFoto(BF.d.narsum && BF.d.narsum.nama, url => { BF.d.narsum.foto = url; bfDraft(); renderBrief(); toast('Foto narasumber terpasang. Tekan Simpan atau Publish.'); }, () => { lpPickImg.langsung = true; try { lpPickImg(path); } finally { lpPickImg.langsung = false; } });
   if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true); lpPickImg(path); });
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
   inp.onchange = async () => {
@@ -4399,7 +4492,7 @@ function lpPublishOpen() {
   const c = bfC(), d = BF.d, X = lpCtx(c, d);
   if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true).then(lpPublishOpen); });
   const ck = lpCheck(d, X, c), live = !!d.lp.pageId;
-  openModal(`<div class="mh"><div><h3>${live ? 'Update' : 'Publish'} halaman kelas</h3><p>pakarify.com/${esc(LPX.cfg.parent || 'kelas')}/${esc(d.lp.slug)}/</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+  openModal(`<div class="mh"><div><h3>${live ? 'Update' : 'Publish'} halaman ${d.lp.ec ? 'e-course' : 'kelas'}</h3><p>pakarify.com/${esc(LPX.cfg.parent || 'kelas')}/${esc(d.lp.slug)}/</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><ul class="lp-chk">${ck.e.map(x => `<li class="e">${esc(x)}</li>`).join('')}${ck.w.map(x => `<li class="w">${esc(x)}</li>`).join('')}${ck.ok.map(x => `<li class="k">${esc(x)}</li>`).join('')}</ul>
     ${ck.e.length ? '<p class="muted" style="margin-top:12px;font-size:12.5px">Bereskan yang bertanda ✕ dulu, lalu buka lagi.</p>' : `<label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13px;font-weight:600"><input type="checkbox" id="lpHpOk"> Saya sudah cek tampilan HP di pratinjau</label>`}</div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button>${ck.e.length ? '' : `<button class="btn sec" id="lpDraft" disabled>Simpan sebagai draft</button><button class="btn pri" id="lpGo" disabled>${live ? 'Update' : 'Publish'} sekarang</button>`}</div>`);
@@ -4413,7 +4506,7 @@ async function lpPublish(status) {
   $$('#lpGo,#lpDraft').forEach(b => { b.disabled = true; }); $('#lpGo').textContent = 'Mengirim…';
   try {
     if (!(await bfSave())) throw new Error('Brief belum tersimpan');
-    const j = await lmsCall('adm_lp_publish', {kelasId:c.id, slug:d.lp.slug, title:`${d.lp.label ? d.lp.label + ': ' : ''}${d.judul}`, excerpt:d.subjudul, content:lpPage(d, X), status, pageId:d.lp.pageId || 0, mediaId:d.lp.heroImgId || 0,
+    const j = await lmsCall('adm_lp_publish', {kelasId:c.id, jenis:d.lp.ec ? 'ecourse' : 'kelas', slug:d.lp.slug, title:`${d.lp.label ? d.lp.label + ': ' : ''}${d.judul}`, excerpt:d.subjudul, content:lpPage(d, X), status, pageId:d.lp.pageId || 0, mediaId:d.lp.heroImgId || 0,
       earlyBird:d.lp.earlyBird || '', harga:lpPaket(d).filter(p => lpRp(p.harga)).map(p => ({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga)), ex:!!p.ex, bonusId:p.ex ? p.bonusId || '' : '', bonusJudul:p.ex ? p.bonusJudul || '' : ''}))
         .concat(d.lp.ex && !d.lp.ex.aktif && String(d.lp.ex.nama || '').trim() ? [{nama:d.lp.ex.nama.trim(), nonaktif:true}] : [])});
     Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()});
@@ -4426,7 +4519,7 @@ async function lpPublish(status) {
 function lpDownload() {
   const c = bfC(), d = BF.d, X = lpCtx(c, d);
   const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.judul)} · Pakarify</title></head><body>${lpPage(d, X)}</body></html>`;
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type:'text/html'})); a.download = `Halaman Kelas - ${lpSlug(d.judul)}.html`; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type:'text/html'})); a.download = `${d.lp.ec ? 'Halaman E-course' : 'Halaman Kelas'} - ${lpSlug(d.judul)}.html`; document.body.appendChild(a); a.click(); a.remove();
   toast('HTML halaman kelas diunduh');
 }
 
@@ -4874,6 +4967,7 @@ document.addEventListener('change', e => {
   if (t.id === 'dType') { S.df.type = t.value; renderDB(); }
   if (t.id === 'tBatch') { S.tf.batch = t.value; renderTopik(); renderHome(); }
   if (t.dataset.file) uploadDoc(t.dataset.file, t.dataset.kind, t.files[0]);
+  if (t.dataset.nsfoto) { const fs = [...t.files]; t.value = ''; uploadFoto(t.dataset.nsfoto, fs); }
 });
 document.addEventListener('keydown', async e => {
   if (e.key === 'Escape') { closePop(); closeModal(); closeDrawer(); }
@@ -4889,6 +4983,14 @@ document.addEventListener('click', e => {
 });
 $('#scrim').addEventListener('click', () => { closeModal(); closeDrawer(); });
 // drag & drop upload
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-nsutama],[data-nshapus]'); if (!b) return;
+  const g = b.closest('[data-nsgal]'), n = g && S.db.find(x => x.id === g.dataset.nsgal); if (!n) return;
+  e.preventDefault(); e.stopPropagation();
+  const f = fotoList(n), i = +(b.dataset.nsutama ?? b.dataset.nshapus);
+  if (b.dataset.nshapus != null) f.splice(i, 1);   // file di Drive tetap ada else f.unshift(f.splice(i, 1)[0]);
+  n.foto = f.join('\n'); renderDB(); openDB(n.id); saveRec('db', n, b.dataset.nshapus != null ? 'Foto dihapus dari galeri' : 'Foto utama diganti');
+});
 document.addEventListener('dragover', e => { const z = e.target.closest('[data-drop]'); if (z) { e.preventDefault(); z.classList.add('drag'); } });
 document.addEventListener('dragleave', e => { const z = e.target.closest('[data-drop]'); if (z) z.classList.remove('drag'); });
 document.addEventListener('drop', e => { const z = e.target.closest('[data-drop]'); if (!z) return; e.preventDefault(); z.classList.remove('drag'); uploadDoc(z.dataset.drop, z.dataset.kind, e.dataTransfer.files[0]); });
@@ -5515,6 +5617,7 @@ document.addEventListener('click', async e => {
   if ('lmsconn' in d) return lmsConnect(() => { renderOps(); renderLms(); });
   if ('golms' in d) { LMSX.tab = 'peserta'; location.hash = 'lms'; return; }
   if ('opsumum' in d) return openOpsUmum();
+  if ('pakarpilih' in d) { const c = S.classes.find(x => x.id === OPS.cid); return pilihFoto((($('[data-pakar="nama"]') || {}).value || '').trim() || (c && c.pembicara) || '', url => opsPakarSimpan({foto:url})); }
   if (d.lmsst) return setLmsStatus(d.lmsst);
   if (d.asst) { const r = asetRow(OPS.cid, OPS.sel); if (d.asst === 'Tidak dipakai') { if (!liveGuard(OPS.cid, r && r.link)) return; return saveAset(OPS.cid, OPS.sel, {status:'Tidak dipakai', link:''}); } return saveAset(OPS.cid, OPS.sel, {status:r && r.link ? 'Ada' : 'Belum ada'}); }
   if ('opsadd' in d) { const l = prompt(d.opsadd === '*' ? 'Nama jenis link umum (mis. Grup Alumni)' : 'Nama item untuk kelas ini (mis. Dataset Latihan)'); if (!l || !l.trim()) return; const k = slug(l); if (!k) return; if (jenisFor(d.opsadd).some(j => j.k === k)) return toast('Item itu sudah ada', 'err'); S.opsAset.push({id:uid('a'), kelas:d.opsadd, jenis:k, label:l.trim(), link:'', status:'Belum ada', catatan:'', paket:'', dibuat:new Date().toISOString()}); if (d.opsadd !== '*') { OPS.sel = k; } await saveAset(d.opsadd, k, {}); if (d.opsadd === '*') openOpsUmum(); return toast(`Ditambahkan · pakai {${k}} di template`); }
@@ -5530,6 +5633,7 @@ document.addEventListener('change', e => {
   if (t.dataset.apaket) { const [cid, k] = t.dataset.apaket.split('|'); return saveAset(cid, k, {paket:t.value.trim()}); }
   if (t.dataset.arek) { const [cid, k] = t.dataset.arek.split('|'), v = t.value.trim(), r = asetRow(cid, k); if ((r && r.rekaman || '') === v) return; return saveAset(cid, k, {rekaman:v}); }
   if (t.id === 'ebSel') return opsEbookPilih(t.value);
+  if (t.id === 'modSel') return opsEbookPilih(t.value, 'modul');
   if (t.dataset.upl) { const f = [...t.files]; t.value = ''; return t.dataset.upl === 'dokumentasi' ? opsDokUpload(f) : opsUploadJalan(t.dataset.upl, f); }
   if (t.dataset.aset2) { const [cid, k] = t.dataset.aset2.split('|'), link = t.value.trim(), r = asetRow(cid, k); if ((r && r.link || '') === link) return; const l = {youtube2:'Recording Kelas · Sesi 2', youtube3:'Recording Kelas · Sesi 3', tambahan:'Materi Tambahan'}[k] || k; return saveAset(cid, k, {link, status:link ? 'Ada' : 'Tidak dipakai', label:l}); }
   if (t.dataset.katur) { const v = t.value.trim(); return opsKelasAtur(OPS.cid, {[t.dataset.katur]:v ? +v || v : null}); }
@@ -5652,7 +5756,7 @@ async function opsUpload(cid, folder, files, info) {
 const UP_FOLDER = {materi:'Materi', modul:'Modul', notulensi:'Notulensi', dokumentasi:'Dokumentasi', pakar:'Pakar'};
 function opsUploadBlock(c, r, j) {
   const modul = j.k === 'modul';
-  return `<div class="auto">${bi('drive', 'md')}<div><b>Upload file ke Drive</b><p>PPTX, PDF, ZIP, atau file apa pun. File langsung masuk ke Drive Pakarify (folder kelas ini, "siapa saja yang punya link, hanya lihat") dan link-nya terpasang otomatis. Lebih dari satu file → yang dipasang link foldernya.</p>
+  return (modul ? opsModulPilihBlock(c, r) : '') + `<div class="auto">${bi('drive', 'md')}<div><b>Upload file ke Drive</b><p>PPTX, PDF, ZIP, atau file apa pun. File langsung masuk ke Drive Pakarify (folder kelas ini, "siapa saja yang punya link, hanya lihat") dan link-nya terpasang otomatis. Lebih dari satu file → yang dipasang link foldernya.</p>
     <div class="autoa" style="margin-top:8px"><label class="btn pri sm" style="cursor:pointer">${bi('drive', 'sm')} Pilih file<input type="file" data-upl="${j.k}" multiple hidden></label>${modul ? `<a class="btn sec sm" href="#ebook" data-ebmode="modul">✨ Buat Modul Dasar otomatis</a>` : ''}</div><p class="muted upinfo" id="upInfo-${j.k}" style="font-size:12.5px;margin-top:6px"></p></div></div>`;
 }
 async function opsUploadJalan(k, files) {
@@ -5679,7 +5783,7 @@ function opsPakarBlock(c, r) {
   const d = opsJson(r && r.catatan), db = S.db.find(x => x.nama && c.pembicara && x.nama.toLowerCase().includes(String(c.pembicara).toLowerCase().split(',')[0].trim().split(' ').slice(0, 2).join(' ')));
   const v = (k, x) => esc(d[k] != null ? d[k] : x || '');
   return `<div class="auto">${bi('users', 'md')}<div><b>Kontak pakar untuk peserta</b><p>Tampil di LMS sebagai kartu "Bertanya kepada Pakar". Isi hanya kalau narasumber bersedia dihubungi peserta. Kontak yang dikosongkan tidak ditampilkan.</p>${db ? `<button class="btn soft sm" data-pakardb style="margin-top:6px">Ambil dari Database Narasumber · ${esc(db.nama)}</button>` : ''}</div></div>
-    <div class="pakarf"><div class="pkfoto">${d.foto ? `<img src="${esc(d.foto)}" alt="">` : '<span>Foto</span>'}<label class="btn sec xs" style="cursor:pointer">Upload foto<input type="file" accept="image/*" data-pakarfoto hidden></label></div>
+    <div class="pakarf"><div class="pkfoto">${d.foto ? `<img src="${esc(d.foto)}" alt="">` : '<span>Foto</span>'}<label class="btn sec xs" style="cursor:pointer">Upload foto<input type="file" accept="image/*" data-pakarfoto hidden></label><button type="button" class="btn ghost xs" data-pakarpilih>Pilih dari galeri</button></div>
     <div><div class="g2"><div class="fld"><label>Nama</label><input data-pakar="nama" value="${v('nama', c.pembicara)}"></div><div class="fld"><label>Email</label><input data-pakar="email" type="email" value="${v('email')}"></div></div>
     <div class="g2"><div class="fld"><label>${bi('wa', 'sm')} WhatsApp</label><input data-pakar="wa" inputmode="tel" value="${v('wa')}" placeholder="0812…"></div><div class="fld"><label>${bi('li', 'sm')} LinkedIn</label><input data-pakar="linkedin" type="url" value="${v('linkedin')}" placeholder="https://www.linkedin.com/in/…"></div></div>
     <div class="fld"><label>Profil singkat</label><textarea data-pakar="profil" style="min-height:70px" placeholder="Jabatan, instansi, keahlian (2–3 kalimat)">${v('profil')}</textarea></div>
@@ -5816,14 +5920,23 @@ function opsEbookBlock(c, r) {
     <select class="sel" id="ebSel" style="margin-top:8px;width:100%"><option value="">${!LMSX.pass ? 'Hubungkan LMS dulu' : t ? '— Pilih ebook (' + rows.length + ') —' : 'Memuat ebook…'}</option>${rows.map(x => `<option value="${esc(x['Ebook ID'])}" ${cur === EB_URL(x['Ebook ID']) ? 'selected' : ''}>${esc(x['Judul'])}${x['Kategori'] ? ' · ' + esc(x['Kategori']) : ''}</option>`).join('')}</select></div>
     <div class="autoa"><label class="btn sec sm" style="cursor:pointer">${bi('drive', 'sm')} Upload PDF ke Drive<input type="file" id="ebUp" accept="application/pdf" hidden></label><a class="btn pri sm" href="#ebook" data-ebmode="ebook">✨ Buat ebook di Ebook Studio</a></div></div><p class="muted" id="ebO" style="font-size:12.5px"></p>`;
 }
-async function opsEbookPilih(id) {
+// Modul Dasar yang sudah diterbitkan (LMS Ebook kategori "Modul Dasar") bisa dipakai lagi di kelas lain
+function opsModulPilihBlock(c, r) {
+  const t = LMSX.tbl['LMS Ebook'];
+  if (LMSX.pass && !t && !LMSX.ebMuat) { LMSX.ebMuat = 1; lmsTbl('LMS Ebook').then(renderOps, () => {}).finally(() => { LMSX.ebMuat = 0; }); }
+  const rows = t ? t.rows.filter(x => x['Judul'] && /modul/i.test(x['Kategori'] || '')) : [], cur = r && r.link || '';
+  return `<div class="auto" style="margin-bottom:10px">${bi('book', 'md')}<div><b>Modul dari database LMS</b><p>Modul Dasar yang sudah diterbitkan dari Ebook Studio. Pilih satu untuk kelas ini; peserta membacanya di LMS (Mode Buku).</p>
+    <select class="sel" id="modSel" style="margin-top:8px;width:100%"><option value="">${!LMSX.pass ? 'Hubungkan LMS dulu' : t ? '— Pilih modul (' + rows.length + ') —' : 'Memuat modul…'}</option>${rows.map(x => `<option value="${esc(x['Ebook ID'])}" ${cur === EB_URL(x['Ebook ID']) ? 'selected' : ''}>${esc(x['Judul'])}</option>`).join('')}</select></div></div>`;
+}
+async function opsEbookPilih(id, jenis = 'ebook') {
   const c = S.classes.find(x => x.id === OPS.cid), t = LMSX.tbl['LMS Ebook']; if (!c || !t || !id) return;
   const e = t.rows.find(x => String(x['Ebook ID']) === id); if (!e) return;
-  const r = asetRow(c.id, 'ebook'); if (!liveGuard(c.id, r && r.link)) return renderOps();
+  const r = asetRow(c.id, jenis); if (!liveGuard(c.id, r && r.link)) return renderOps();
   const ak = String(e['Akses'] || 'gratis').toLowerCase();
   if (ak === 'kelas') { const ids = String(e['Kelas ID'] || '').split(',').map(x => x.trim()).filter(Boolean); if (!ids.includes(c.id)) { ids.push(c.id); try { await lmsCall('adm_simpan', {tab:'LMS Ebook', row:{'Kelas ID':ids.join(',')}, _r:e._r, _kunci:e['Ebook ID']}); e['Kelas ID'] = ids.join(','); } catch (er) { toast(er.message, 'err'); } } }
-  await saveAset(c.id, 'ebook', {link:EB_URL(id), status:'Ada', label:(r && r.label && r.label !== 'E-book') ? r.label : 'E-book · ' + e['Judul']});
-  toast('Ebook tersambung ke kelas ini');
+  const lbl0 = jenis === 'modul' ? 'Modul Dasar' : 'E-book';
+  await saveAset(c.id, jenis, {link:EB_URL(id), status:'Ada', label:(r && r.label && !/^(e-book|modul dasar)/i.test(r.label)) ? r.label : lbl0 + ' · ' + e['Judul']});
+  toast(jenis === 'modul' ? 'Modul tersambung ke kelas ini' : 'Ebook tersambung ke kelas ini');
 }
 async function opsEbookUpload(file) {
   const c = S.classes.find(x => x.id === OPS.cid), o = $('#ebO'); if (!c || !file) return;
@@ -6242,6 +6355,12 @@ const PAKET_INFO = {
 /* No. WA: +62 851-9065-4750 → 085190654750 */
 const hpLokal = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('62')) d = '0' + d.slice(2); else if (d.startsWith('8')) d = '0' + d; return d; };
 /* Pilihan kelas dikelompokkan per kategori, seperti pemilih kelas di Operasional */
+// centang kelas per kategori (untuk ebook yang dipakai beberapa kelas)
+function lmsKelasCentang(dipilih) {
+  const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '') || dipilih.includes(c.id)), g = new Map();
+  list.forEach(c => { const n = kelasKat(c); if (!g.has(n)) g.set(n, []); g.get(n).push(c); });
+  return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([n, ks]) => `<div class="kkg"><b>${esc(n)}</b>${ks.map(c => `<label><input type="checkbox" data-kk="${esc(c.id)}" ${dipilih.includes(c.id) ? 'checked' : ''}> ${esc(c.judul.replace(/^Masterclass\s*/i, ''))} <small>${esc(c.progress || '')}</small></label>`).join('')}</div>`).join('');
+}
 function kelasOptsGrup(sel) {
   const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')), g = new Map();
   list.forEach(c => { const n = kelasKat(c); if (!g.has(n)) g.set(n, []); g.get(n).push(c); });
@@ -6341,12 +6460,13 @@ function lmsKForm(rr) {
   const tgl = (id, val) => `<label class="tg"><input type="checkbox" id="${id}" ${/tidak/i.test(val) ? '' : 'checked'}><i></i></label>`;
   const body = tab === 'LMS Ebook' ? `
     <div class="fld"><label>Judul ebook</label><input data-kf="Judul" value="${esc(v('Judul'))}"></div>
-    <div class="fld"><label>${bi('drive', 'sm')} Link PDF di Google Drive</label><input data-kf="Link PDF" value="${esc(v('Link PDF'))}" placeholder="https://drive.google.com/file/d/…"></div>
+    <div class="fld"><label>${bi('drive', 'sm')} File PDF</label><div style="display:flex;gap:8px;align-items:center"><input data-kf="Link PDF" id="kPdf" value="${esc(v('Link PDF'))}" placeholder="https://drive.google.com/file/d/… atau upload →" style="flex:1"><label class="btn sec sm" style="cursor:pointer;white-space:nowrap">Upload PDF<input type="file" id="kPdfF" accept="application/pdf" hidden></label></div><small class="muted" id="kPdfO">PDF disimpan di Drive Pakarify (folder LMS Ebook), tidak perlu dibuat publik.</small></div>
+    <div class="fld"><label>Cover</label><div style="display:flex;gap:10px;align-items:center"><span id="kCovPv" style="width:52px;height:68px;border-radius:6px;background:var(--bg2) center/cover no-repeat;flex:none;${v('Cover URL') ? `background-image:url('${esc(v('Cover URL'))}')` : ''}"></span><input data-kf="Cover URL" id="kCov" value="${esc(v('Cover URL'))}" placeholder="URL gambar, atau upload →" style="flex:1"><label class="btn sec sm" style="cursor:pointer;white-space:nowrap">Upload cover<input type="file" id="kCovF" accept="image/*" hidden></label></div></div>
     <div class="fld"><label>Siapa yang bisa membaca?</label>${seg('kAk', ['Gratis', 'Kelas', 'Paket'], v('Akses'))}</div>
-    <div class="fld" id="kAkK"><label>Peserta kelas</label><select data-kf="Kelas ID">${kelasOpts(String(v('Kelas ID')).split(',')[0], 'Pilih kelas…')}</select></div>
-    <div class="fld" id="kAkP"><label>Paket</label><input data-kf="Paket" value="${esc(v('Paket'))}" placeholder="mis. Exclusive"></div>
+    <div class="fld" id="kAkK"><label>Kelas yang mendapat ebook ini <small class="muted" style="font-weight:500">· bisa lebih dari satu</small></label><input id="kKcari" placeholder="Cari kelas…" style="margin-bottom:6px"><div class="kkls" id="kKls">${lmsKelasCentang(String(v('Kelas ID')).split(',').map(x => x.trim()).filter(Boolean))}</div><small class="muted" id="kKn"></small></div>
+    <div class="fld" id="kAkP"><label>Paket</label><div class="kpk">${Object.keys(PAKET_INFO).map(p => `<label><input type="checkbox" data-kpk="${p}" ${String(v('Paket')).toLowerCase().split(',').map(x => x.trim()).includes(p.toLowerCase()) ? 'checked' : ''}> ${p}</label>`).join('')}</div><small class="muted">Kalau kelas juga dicentang, hanya paket terpilih di kelas itu yang bisa membaca.</small></div>
     <div class="g2"><div class="fld"><label>Kategori</label><input data-kf="Kategori" value="${esc(v('Kategori'))}" placeholder="mis. Geospasial"></div><div class="fld"><label>Jumlah halaman</label><input data-kf="Halaman" value="${esc(v('Halaman'))}" inputmode="numeric"></div></div>
-    <details class="kadv"><summary>Opsional</summary><div class="fld"><label>Cover (URL gambar)</label><input data-kf="Cover URL" value="${esc(v('Cover URL'))}"></div><div class="fld"><label>Deskripsi</label><textarea data-kf="Deskripsi">${esc(v('Deskripsi'))}</textarea></div><div class="fld"><label>Urutan</label><input data-kf="Urutan" value="${esc(v('Urutan'))}" inputmode="numeric"></div></details>
+    <details class="kadv"><summary>Opsional</summary><div class="fld"><label>Deskripsi</label><textarea data-kf="Deskripsi">${esc(v('Deskripsi'))}</textarea></div><div class="fld"><label>Urutan</label><input data-kf="Urutan" value="${esc(v('Urutan'))}" inputmode="numeric"></div></details>
     <div class="fld trow"><span>Tampilkan di LMS</span>${tgl('kAktif', v('Aktif'))}</div>`
   : `<div class="fld"><label>Kelas dari Jadwal</label><select data-kf="Kelas ID" id="kKel">${kelasOpts(v('Kelas ID'), '— Bukan kelas (promo/voucher umum) —')}</select><small class="muted">Kategori, tanggal (dengan hari), narasumber, dan judul otomatis ikut Jadwal.</small></div>
     <div class="fld"><label>Jenis</label>${seg('kJen', ['Live Class', 'E-course', 'Rekaman', 'Promo', 'Voucher'], v('Jenis'))}</div>
@@ -6367,9 +6487,23 @@ function lmsKForm(rr) {
     const jn = ($('#kJen [aria-pressed="true"]') || {}).dataset?.sv; if ($('#kVou')) $('#kVou').hidden = !/voucher|promo/i.test(jn || '');
   };
   $$('.seg [data-sv]').forEach(b => b.onclick = () => { $$('[data-sv]', b.parentNode).forEach(x => x.setAttribute('aria-pressed', x === b)); sync(); }); sync();
+  if ($('#kKls')) {
+    const hitung = () => { const n = $$('#kKls [data-kk]:checked').length; $('#kKn').textContent = n ? n + ' kelas dicentang' : ''; }; hitung();
+    $('#kKls').addEventListener('change', hitung);
+    $('#kKcari').oninput = e => { const q = e.target.value.toLowerCase().trim(); $$('#kKls label').forEach(l => { l.hidden = q && !l.textContent.toLowerCase().includes(q); }); $$('#kKls .kkg').forEach(g => { g.hidden = !$$('label', g).some(l => !l.hidden); }); };
+    $('#kPdfF').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 35e6) return toast('PDF lebih dari 35 MB. Kompres dulu.', 'err');
+      $('#kPdfO').textContent = 'Mengunggah PDF ke Drive…';
+      try { const b64 = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(f); });
+        const up = await lmsCall('adm_upload', {b64, nama:f.name, mime:'application/pdf'}); $('#kPdf').value = up.url; $('#kPdfO').textContent = 'PDF terunggah: ' + f.name;
+        const jd = $('[data-kf="Judul"]'); if (jd && !jd.value.trim()) jd.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' '); } catch (er) { $('#kPdfO').textContent = er.message; toast(er.message, 'err'); } };
+    $('#kCovF').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast('Mengunggah cover…', 'info');
+      try { const b64 = await lpResize(f, 1200), nm = (($('[data-kf="Judul"]') || {}).value || 'ebook').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50);
+        const j2 = await lmsCall('adm_lp_media', {b64, mime:'image/jpeg', nama:`cover-${nm}.jpg`, alt:'Cover ebook'}); $('#kCov').value = j2.url; $('#kCovPv').style.backgroundImage = `url('${j2.url}')`; toast('Cover terpasang'); } catch (er) { toast(er.message, 'err'); } };
+  }
   $('#kGo').onclick = async () => {
     const d = {}; $$('[data-kf]').forEach(x => d[x.dataset.kf] = x.value.trim());
-    if ($('#kAk')) d['Akses'] = $('#kAk [aria-pressed="true"]').dataset.sv;
+    if ($('#kAk')) { d['Akses'] = $('#kAk [aria-pressed="true"]').dataset.sv; d['Kelas ID'] = $$('#kKls [data-kk]:checked').map(x => x.dataset.kk).join(','); d['Paket'] = $$('[data-kpk]:checked').map(x => x.dataset.kpk).join(',');
+      if (d['Akses'] === 'Kelas' && !d['Kelas ID']) return toast('Centang minimal satu kelas', 'err'); }
     if ($('#kJen')) { d['Jenis'] = $('#kJen [aria-pressed="true"]').dataset.sv; d['Tampil di Dashboard'] = $('#kDash').checked ? 'Ya' : 'Tidak'; if (!d['Judul'] && !d['Kelas ID']) return toast('Isi judul atau pilih kelas', 'err'); }
     else if (!d['Judul'] || !d['Link PDF']) return toast('Isi judul dan link PDF', 'err');
     d['Aktif'] = $('#kAktif').checked ? 'Ya' : 'Tidak';
@@ -8236,7 +8370,17 @@ function pkFill(c, d) {
   if (!d.nama) miss.push('nama narasumber'); if (!d.fee) miss.push('fee');
   $('#pkSt').innerHTML = (miss.length ? `<span class="tbad">Lengkapi ${miss.join(' & ')}.</span> ` : '') + (n ? `Simpan ke Drive memasukkan file Word PKS ke folder <b>${esc(n.nama)}</b> dan mengisi kolom Link PKS${n.pks ? ' (menggantikan link lama)' : ''}.` : 'Narasumber ini belum ketemu di Database Narasumber. Pilih manual kalau namanya beda, atau cukup Unduh PDF.');
 }
+// PKS yang sudah ditandatangani: upload langsung dari sini → Drive narasumber + kolom Link PKS di Database Narasumber
+function pkUpRender() {
+  const box = $('#pkUp'); if (!box) return;
+  const nm = ($('#pkNama') || {}).value || '', n = narsumCari(nm);
+  box.innerHTML = `<div class="fld"><span class="l">PKS bertanda tangan</span>${n ? `<div class="docs" style="grid-template-columns:minmax(0,320px)">${docSlot(n, 'PKS')}</div><span class="hint">Tersimpan ke Drive: Database Narasumber / ${esc(n.nama)}, dan kolom Link PKS milik ${esc(n.nama)}. Bisa juga di Cek Narasumber → Database Narasumber.</span>`
+    : `<span class="hint">${nm.trim() ? `"${esc(nm)}" belum ada di Database Narasumber, jadi PKS belum bisa disimpan. Masukkan dulu narasumbernya di Cek Narasumber → Database Narasumber.` : 'Isi nama narasumber dulu, lalu upload PKS yang sudah ditandatangani di sini.'}</span>`}</div>`;
+}
+document.addEventListener('input', e => { if (e.target.id === 'pkNama') pkUpRender(); });
+document.addEventListener('change', e => { if (e.target.id === 'pkKls') setTimeout(pkUpRender, 50); });
 function renderPks() {
+  setTimeout(pkUpRender, 0);
   const host = $('#pkPages'); if (!host || $('#v-sertnara').hidden) return;
   const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')), nos = noMap();
   if (!list.find(c => c.id === SN.cid)) SN.cid = (list[0] || {}).id || '';

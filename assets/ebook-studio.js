@@ -59,6 +59,11 @@ ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[7
 .eb-cover .copy{position:absolute;left:50%;bottom:13mm;transform:translateX(-50%);white-space:nowrap}
 .eb-cover.merek{background:#050b15}
 .eb-cover.penuh .bg>img{object-fit:cover}
+body.eb-cap .ebctl,body.eb-cap .ebpctl,body.eb-cap .eb-brk,body.eb-cap .eb-hint{display:none!important}body.eb-cap [contenteditable]{box-shadow:none!important;outline:0!important}body.eb-cap .ebp{box-shadow:none!important}
+.tb-st{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tb-st>div{border:1px solid var(--line,#e3e6f0);border-radius:14px;padding:12px 14px;font-size:13px;display:grid;gap:4px;align-content:start}
+.tb-st b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}.tb-st strong{font-size:14px}.tb-st .ok{color:#1F9D6B}.tb-st .wr{color:#8A6A00}
+.tb-pv{margin-top:12px;border:1px solid var(--line,#e3e6f0);border-radius:14px;overflow:hidden;height:52vh;background:#f6f7fb}.tb-pv iframe{width:100%;height:100%;border:0;display:block}
+.tb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ebcv-drop{border:2px dashed var(--line2,#cfd3e6);border-radius:14px;padding:14px;display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;background:var(--bg3,#f6f7fb);outline:none;cursor:text}
 .ebcv-drop:focus,.ebcv-drop.on{border-color:var(--acc,#3b5bfd);background:#eef2ff}
 .ebcv-drop .pv{width:120px;aspect-ratio:220/287;border-radius:8px;background:#10016f center/cover no-repeat;box-shadow:0 4px 14px rgba(16,1,111,.18);display:grid;place-items:center;color:#fff;font-size:11px;text-align:center;padding:6px}
@@ -302,6 +307,7 @@ function cleanDoc(o, keep) {
   if (o.narsum != null) d.narsum = s(o.narsum).trim();
   if (o.coverMerek != null) d.coverMerek = !!o.coverMerek;
   if (o.coverPenuh != null) d.coverPenuh = !!o.coverPenuh;
+  if (o.terbit && typeof o.terbit === 'object') d.terbit = o.terbit;   // status draft/terbit ke LMS
   if (o.quote === null) d.quote = null;
   else if (o.quote && typeof o.quote === 'object') d.quote = {teks:s(o.quote.teks), nama:s(o.quote.nama), peran:s(o.quote.peran), img:s(o.quote.img || (d.quote && d.quote.img) || '')};
   if (o.pendahuluan) { const p = o.pendahuluan; d.pendahuluan = {label:s(p.label || 'Pendahuluan'), par:(Array.isArray(p.par) ? p.par : [p.par || p]).map(s).filter(x => x.trim()), penutup:s(p.penutup ?? 'Selamat belajar dan semoga bermanfaat!')}; }
@@ -673,7 +679,8 @@ function openImage(cur, onSet, title) {
   openModal(`<div class="mh"><div><h3>${esc(title || 'Gambar')}</h3><p>Tempel link gambar. Link Google Drive bisa langsung dipakai, asal aksesnya "Siapa saja yang memiliki link". Gambar dari perangkat hanya tersimpan di browser ini, tidak ikut ke Sheet.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="fld"><label for="ebImgU">Link gambar</label><input id="ebImgU" placeholder="https://drive.google.com/file/d/…" value="${esc(String(cur || '').startsWith('data:') ? '' : cur || '')}"></div>
     <div class="fld" style="margin-top:10px"><label for="ebImgF">Atau pilih dari perangkat</label><input id="ebImgF" type="file" accept="image/*"></div></div>
-    <div class="mf">${cur ? '<button class="btn ghost" id="ebImgDel">Hapus gambar</button>' : ''}<button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="ebImgGo">Pakai</button></div>`);
+    <div class="mf">${cur ? '<button class="btn ghost" id="ebImgDel">Hapus gambar</button>' : ''}${typeof pilihFoto === 'function' ? '<button class="btn ghost" id="ebImgNs" style="margin-right:auto">Pilih foto narasumber</button>' : ''}<button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="ebImgGo">Pakai</button></div>`);
+  const ns = $('#ebImgNs'); if (ns) ns.onclick = () => { closeModal(); pilihFoto((EB && EB.d && EB.d.narsum) || (EB && EB.d && EB.d.quote && EB.d.quote.nama) || '', url => onSet(url)); };
   $('#ebImgGo').onclick = async () => {
     const f = $('#ebImgF').files[0]; let v = $('#ebImgU').value.trim();
     if (f) { try { v = await shrink(f); } catch (_) { return toast('Gambar tidak bisa dibaca', 'err'); } }
@@ -744,6 +751,74 @@ function openCover() {
     } catch (er) { go.disabled = false; info(er.message); toast(er.message, 'err'); }
   };
 }
+/* ----- Terbitkan ke LMS: draft PDF (otomatis / upload sendiri) → pratinjau → publish ke LMS Ebook + item kelas ----- */
+const PDF_LIB = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'];
+function muatPdfLib() {
+  return Promise.all(PDF_LIB.map(u => new Promise((ok, no) => {
+    if (document.querySelector(`script[src="${u}"]`)) return (u.includes('jspdf') ? window.jspdf : window.html2canvas) ? ok() : setTimeout(ok, 600);
+    const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = () => no(new Error('Pembuat PDF gagal dimuat. Cek koneksi, atau upload PDF hasil "Unduh PDF".')); document.head.appendChild(sc);
+  })));
+}
+async function buatPdf(info) {
+  await muatPdfLib(); document.activeElement && document.activeElement.blur && document.activeElement.blur(); renderEbook();
+  await (document.fonts && document.fonts.ready);
+  const pages = $$('#ebPages .ebp'); if (!pages.length) throw new Error('Halaman ebook kosong');
+  const pdf = new window.jspdf.jsPDF({unit:'mm', format:[220, 287], orientation:'portrait', compress:true});
+  document.body.classList.add('eb-cap');
+  try {
+    for (let i = 0; i < pages.length; i++) {
+      info(`Membuat PDF · halaman ${i + 1}/${pages.length}…`);
+      const cv = await window.html2canvas(pages[i], {scale:1.7, useCORS:true, backgroundColor:'#ffffff', logging:false, imageTimeout:15000});
+      if (i) pdf.addPage([220, 287], 'portrait');
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.86), 'JPEG', 0, 0, 220, 287, undefined, 'FAST');
+    }
+  } finally { document.body.classList.remove('eb-cap'); }
+  return {blob:pdf.output('blob'), halaman:pages.length};
+}
+window.ebBuatPdf = buatPdf;
+const tglPendek = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('id-ID', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); };
+function openTerbit() {
+  const d = EB.d, T = d.terbit = d.terbit || {}, terhubung = typeof LMSX !== 'undefined' && !!LMSX.pass;
+  const jenisItem = MODE === 'modul' ? 'modul' : 'ebook', namaJenis = MODE === 'modul' ? 'Modul Dasar' : 'Ebook';
+  const dr = T.draft, lv = T.live, baruDraft = dr && (!lv || dr.at > lv.at);
+  openModal(`<div class="mh"><div><h3>Terbitkan ${namaJenis} ke LMS</h3><p>Buat draft PDF dulu, cek di pratinjau, lalu terbitkan. Draft bisa diganti kapan saja (buat ulang dari editor atau upload PDF terbaru) tanpa mengubah versi yang sudah dibaca peserta.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb">${!EB.cid ? '<p class="msg warn">Pilih kelas dulu supaya ebook bisa dipasang ke kelasnya.</p>' : !terhubung ? '<p class="msg warn">Hubungkan LMS dulu (Operasional → LMS → masukkan passcode), lalu buka lagi.</p>' : ''}
+      <div class="tb-st"><div><b>Draft</b>${dr ? `<strong class="${baruDraft ? 'wr' : ''}">${baruDraft ? 'Siap diterbitkan' : 'Sama dengan versi terbit'}</strong><span>${esc(dr.sumber === 'upload' ? 'PDF diupload' : 'PDF dari editor')} · ${dr.halaman ? dr.halaman + ' hal · ' : ''}${esc(tglPendek(dr.at))}</span>` : '<strong>Belum ada draft</strong><span>Buat dari editor atau upload PDF.</span>'}</div>
+        <div><b>Di LMS peserta</b>${lv ? `<strong class="ok">Terbit</strong><span>${esc(tglPendek(lv.at))}${lv.kelas && lv.kelas.length > 1 ? ` · dipakai ${lv.kelas.length} kelas` : ''}</span>` : '<strong>Belum terbit</strong><span>Peserta belum bisa membaca.</span>'}</div></div>
+      <div class="tb-acts"><button class="btn sec sm" id="tbBuat" ${!EB.cid || !terhubung ? 'disabled' : ''}>${dr ? 'Buat ulang draft dari editor' : 'Buat draft PDF dari editor'}</button><label class="btn sec sm" style="cursor:pointer${!EB.cid || !terhubung ? ';opacity:.5;pointer-events:none' : ''}">Upload PDF terbaru<input type="file" id="tbUp" accept="application/pdf" hidden></label>${dr ? `<a class="btn ghost sm" href="https://drive.google.com/file/d/${esc(dr.id)}/view" target="_blank" rel="noopener">Buka draft di Drive ↗</a>` : ''}</div>
+      <p class="muted" id="tbO" style="font-size:12.5px;margin-top:8px">PDF dari editor berupa gambar per halaman (teks tidak bisa diblok). Untuk teks yang bisa diblok, klik "Unduh PDF", simpan sebagai PDF, lalu "Upload PDF terbaru".</p>
+      ${dr ? `<div class="tb-pv"><iframe src="https://drive.google.com/file/d/${esc(dr.id)}/preview" title="Pratinjau draft" allow="autoplay"></iframe></div>` : ''}</div>
+    <div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn pri" id="tbGo" ${dr && baruDraft && terhubung ? '' : 'disabled'}>${lv ? 'Terbitkan versi baru' : 'Terbitkan ke LMS'}</button></div>`);
+  const info = t => { const o = $('#tbO'); if (o) o.textContent = t; };
+  const simpanDraft = async (blob, halaman, sumber) => {
+    const nama = `${namaJenis} ${plain(d.judul || 'Pakarify').slice(0, 70)} (draft ${new Date().toISOString().slice(0, 10)}).pdf`.replace(/[\\/:*?"<>|]/g, ' ');
+    const h = await opsUpload(EB.cid, MODE === 'modul' ? 'Modul' : 'Ebook', [new File([blob], nama, {type:'application/pdf'})], info);
+    T.draft = {id:h[0].id, url:h[0].url, halaman:halaman || '', at:new Date().toISOString(), sumber};
+    draft(); await saveEbook(); openTerbit(); toast('Draft tersimpan. Cek pratinjaunya, lalu terbitkan.', 'ok');
+  };
+  const bb = $('#tbBuat'); if (bb) bb.onclick = async () => { bb.disabled = true; try { const r = await buatPdf(info); info(`PDF ${r.halaman} halaman · ${(r.blob.size / 1e6).toFixed(1)} MB. Mengunggah ke Drive…`); await simpanDraft(r.blob, r.halaman, 'editor'); } catch (er) { bb.disabled = false; info(er.message); toast(er.message, 'err'); } };
+  const up = $('#tbUp'); if (up) up.onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return toast('Pilih file PDF', 'err'); try { await simpanDraft(f, '', 'upload'); } catch (er) { info(er.message); toast(er.message, 'err'); } };
+  $('#tbGo').onclick = async () => {
+    const go = $('#tbGo'); go.disabled = true; info('Menerbitkan ke LMS…');
+    try {
+      const c = S.classes.find(x => x.id === EB.cid), t = await lmsTbl('LMS Ebook', true);
+      let row = lv && lv.ebookId ? t.rows.find(x => String(x['Ebook ID']) === String(lv.ebookId)) : null;
+      const kelas = String((row && row['Kelas ID']) || '').split(',').map(x => x.trim()).filter(Boolean); if (!kelas.includes(EB.cid)) kelas.push(EB.cid);
+      const cover = String(d.cover || '').startsWith('data:') ? '' : (imgSrc(d.cover) ? driveImg(d.cover).replace(/=w\d+$/, '=w1000') : '');
+      const data = {'Judul':plain(d.judul || namaJenis) + (MODE === 'modul' ? ' · Modul Dasar' : ''), 'Deskripsi':plain(d.subjudul || ''), 'Link PDF':T.draft.url, 'Halaman':T.draft.halaman || (row && row['Halaman']) || '', 'Kategori':MODE === 'modul' ? 'Modul Dasar' : (typeof kelasKat === 'function' && c ? kelasKat(c) : 'Ebook'), 'Akses':(row && row['Akses']) || 'Kelas', 'Kelas ID':kelas.join(','), 'Aktif':'Ya'};
+      if (cover) data['Cover URL'] = cover;
+      const sv = await lmsCall('adm_simpan', {tab:'LMS Ebook', row:data, _r:row ? row._r : undefined, _kunci:row ? row['Ebook ID'] : undefined});
+      await lmsTbl('LMS Ebook', true);
+      const id = (row && row['Ebook ID']) || sv.id || ((LMSX.tbl['LMS Ebook'].rows.find(x => x['Link PDF'] === T.draft.url) || {})['Ebook ID']);
+      if (!id) throw new Error('Ebook tersimpan, tapi ID-nya tidak terbaca. Muat ulang lalu pilih di Operasional.');
+      // pasang ke item kelas (Operasional → E-book / Modul Dasar)
+      await saveAset(EB.cid, jenisItem, {link:EB_URL(id), status:'Ada', label:(MODE === 'modul' ? 'Modul Dasar · ' : 'E-book · ') + plain(d.judul || '').slice(0, 90)});
+      T.live = {ebookId:id, url:T.draft.url, at:new Date().toISOString(), kelas};
+      draft(); await saveEbook(); closeModal(); renderEbook();
+      toast(`${namaJenis} terbit di LMS dan terpasang di kelas ini. Bisa dipakai kelas lain dari Operasional → ${MODE === 'modul' ? 'Modul Dasar' : 'E-book'}.`, 'ok');
+    } catch (er) { go.disabled = false; info(er.message); toast(er.message, 'err'); }
+  };
+}
 function openSettings() {
   const d = EB.d;
   openModal(`<div class="mh"><div><h3>Pengaturan ebook</h3><p>Teks di halaman bisa langsung diklik dan diedit. Di sini untuk bagian yang tidak terlihat di preview.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
@@ -788,10 +863,11 @@ function openKinds(i, j) {
 /* ---------------- event ---------------- */
 function focusPath(p) { setTimeout(() => { const el = $(`#ebPages [data-ep="${p}"]`); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }, 0); }
 document.addEventListener('click', e => {
-  const t = e.target.closest('#ebCoverBtn,#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
+  const t = e.target.closest('#ebTerbitBtn,#ebCoverBtn,#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
   if (!t) return;
   switch (t.id) {
     case 'ebCoverBtn': return EB ? openCover() : toast('Pilih kelas dulu', 'err');
+    case 'ebTerbitBtn': return EB ? openTerbit() : toast('Pilih kelas dulu', 'err');
     case 'ebPromptBtn': return openPrompt();
     case 'ebPasteBtn': return openPaste();
     case 'ebSaveBtn': return saveEbook();
