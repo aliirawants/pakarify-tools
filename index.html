@@ -4179,7 +4179,7 @@ function lpCheck(d, X, c) {
   if (!d.lp.slug) e.push('Alamat halaman (slug) masih kosong.');
   if (!String(d.judul || '').trim()) e.push('Judul halaman masih kosong.');
   if (!X.tgl.length) e.push('Tanggal kelas belum ada di Database Kelas (kolom Tanggal Mulai / Tanggal Kelas FIX).');
-  else if (X.tgl[0] < today) e.push('Tanggal kelas sudah lewat.');
+  else if (X.tgl[0] < today) w.push('Tanggal kelas sudah lewat: pengunjung otomatis melihat "Kelas ini sudah berjalan" dan tidak bisa mendaftar (bisa dibuka lagi dari Operasional → Halaman kelas).');
   if (!P.length) e.push('Belum ada paket.');
   P.forEach(p => { if (!lpRp(p.harga)) e.push(`Paket "${p.nama}": harga belum diisi.`); if (!X.pay && !p.ex && !/^https:\/\/(www\.)?lynk\.id\/\S+/.test(p.lynk || '')) e.push(`Paket "${p.nama}": link produk Lynk.id belum diisi.`); if (lpRp(p.coret) && lpRp(p.coret) <= lpRp(p.harga)) w.push(`Paket "${p.nama}": harga coret tidak lebih tinggi dari harga.`); });
   const ex = d.lp.ex || {};
