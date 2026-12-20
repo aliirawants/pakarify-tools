@@ -940,6 +940,8 @@ body.sheetmax{overflow:hidden}
 .pill.mkt-on #mktSub{max-width:380px;opacity:1;background:var(--bg3);border-radius:999px}
 .pill:not(.mkt-on) #mktSub{visibility:hidden}
 .pill.ops-on #opsSub{max-width:380px;opacity:1;background:var(--bg3);border-radius:999px}
+.pill.dsg-on #dsgSub{max-width:380px;opacity:1;background:var(--bg3);border-radius:999px}
+.pill:not(.dsg-on) #dsgSub{visibility:hidden}
 .pill:not(.ops-on) #opsSub{visibility:hidden}
 /* ---------- Operasional v2 + LMS ---------- */
 .opsbar{padding:14px 16px;margin-bottom:14px}
@@ -1350,9 +1352,10 @@ tr.kd-use td{padding-top:0;border-top:0}
     <nav class="pill" id="pill" aria-label="Menu utama">
       <a href="#home" data-v="home">Beranda</a>
       <button type="button" class="pgrp" id="prodBtn" aria-expanded="false" aria-controls="prodSub">Product<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
-      <span class="psub" id="prodSub"><a href="#narasumber" data-v="narasumber">Narasumber</a><a href="#topik" data-v="topik">Topik</a><a href="#tor" data-v="tor">TOR</a><a href="#ebook" data-v="ebook">Ebook</a><a href="#sertnara" data-v="sertnara">Dokumen Narasumber</a></span>
+      <span class="psub" id="prodSub"><a href="#narasumber" data-v="narasumber">Narasumber</a><a href="#topik" data-v="topik">Topik</a><a href="#tor" data-v="tor">TOR</a><a href="#sertnara" data-v="sertnara">Dokumen Narasumber</a></span>
       <a href="#jadwal" data-v="jadwal">Jadwal</a>
-      <a href="#brief" data-v="brief">Design</a>
+      <button type="button" class="pgrp" id="dsgBtn" aria-expanded="false" aria-controls="dsgSub">Design<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <span class="psub" id="dsgSub"><a href="#brief" data-v="brief">Halaman &amp; Konten</a><a href="#ebook" data-v="ebook">Ebook Kelas</a></span>
       <a href="#core" data-v="core">CORE HCE</a>
       <button type="button" class="pgrp" id="mktBtn" aria-expanded="false" aria-controls="mktSub">Marketing<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
       <span class="psub" id="mktSub"><a href="#cpr" data-v="cpr">CPR</a><a href="#daftar" data-v="daftar">Pendaftar</a><a href="#finance" data-v="finance">Finance</a></span>
@@ -1550,7 +1553,7 @@ tr.kd-use td{padding-top:0;border-top:0}
     </div>
     <div class="ebbar card">
       <div class="fld"><label for="ebCls">Kelas</label><select id="ebCls"></select><div class="seg" id="ebMode" role="group" style="margin-top:8px"></div></div>
-      <div class="ebtools"><button class="btn sec sm" id="ebContohBtn" data-need>Pakai contoh</button><button class="btn sec sm" id="ebSetBtn" data-need>Pengaturan</button><button class="btn ghost sm" id="ebJsonOut" data-need>Unduh JSON</button><button class="btn ghost sm" id="ebJsonIn" data-need>Buka JSON</button></div>
+      <div class="ebtools"><button class="btn pri sm" id="ebCoverBtn" data-need>Tempel cover</button><button class="btn sec sm" id="ebContohBtn" data-need>Pakai contoh</button><button class="btn sec sm" id="ebSetBtn" data-need>Pengaturan</button><button class="btn ghost sm" id="ebJsonOut" data-need>Unduh JSON</button><button class="btn ghost sm" id="ebJsonIn" data-need>Buka JSON</button></div>
       <div class="ebst" id="ebSt"></div>
     </div>
     <div class="ebscroll"><div class="ebpages" id="ebPages"></div></div>
@@ -5205,6 +5208,8 @@ const ASET_JENIS = [
   {k:'report', l:'Report Kelas', g:'Recap Kelas', nolms:1, opt:1},
 ];
 // item pendukung yang diedit di dalam item lain (tidak tampil sebagai item sendiri)
+// item yang belum pernah diatur dianggap "Tidak dipakai" (sama persis dengan aturan LMS di Apps Script)
+const ASET_DEFAULT_OFF = ['presensi', 'notulensi', 'pakar', 'dokumentasi', 'exclusive_akses'];
 const ASET_SEMBUNYI = ['youtube2', 'youtube3', 'tambahan', 'qna', 'benefit', 'ecourse', 'feedback'];
 // item yang isinya bukan satu link (diatur lewat panel khusus)
 const ASET_TANPA_LINK = ['pakar', 'voucher', 'dokumentasi', 'exclusive_akses', 'report', 'ebook'];
@@ -5233,6 +5238,8 @@ function asetVal(cid, k) {
   const r = asetRow(cid, k), g = asetRow('*', k);
   if (r && r.status === 'Tidak dipakai') return {state:'skip', r};
   if (r && r.link) return {state:'ok', link:r.link, src:'kelas', r};
+  // sama dengan LMS: item tambahan yang belum pernah diatur dianggap "Tidak dipakai"
+  if (!r && ASET_DEFAULT_OFF.includes(k) && !(g && g.link)) return {state:'skip', r};
   if (g && g.link && !(r && r.status === 'Belum ada')) return {state:'ok', link:g.link, src:'umum', r};
   return {state:'missing', r};
 }
@@ -7687,7 +7694,7 @@ $('#finSetReset').onclick = () => { store.set('pkt-fincfg', {}); renderFinSet();
 /* ---- grup menu Marketing ---- */
 const MKT_VIEWS = ['cpr', 'daftar', 'finance'];
 function setMkt(on) { $('#pill').classList.toggle('mkt-on', on); $('#mktBtn').setAttribute('aria-expanded', on); }
-$('#mktBtn').addEventListener('click', () => { const on = !$('#pill').classList.contains('mkt-on'); setMkt(on); if (on) setProd(false); });
+$('#mktBtn').addEventListener('click', () => { const on = !$('#pill').classList.contains('mkt-on'); setMkt(on); if (on) { setProd(false); setDsg(false); } });
 $('#prodBtn').addEventListener('click', () => { if (!$('#pill').classList.contains('prod-on')) setMkt(false); });
 /* ======================== KALENDER BULANAN & AGENDA TIM ======================== */
 const AG_JENIS = [['Rapat Pakarify', '#7C3AED'], ['Meet narasumber', '#0891B2'], ['Deadline', '#DC2626'], ['Konten & desain', '#DB2777'], ['Iklan & marketing', '#EA580C'], ['Lainnya', '#64748B']];
@@ -8460,10 +8467,13 @@ document.addEventListener('input', e => {
 const VIEWS = ['home','narasumber','topik','jadwal','cpr','daftar','finance','tor','ebook','sertnara','brief','core','ops','lms'];
 const OPS_VIEWS = ['ops','lms'];
 function setOpsNav(on) { $('#pill').classList.toggle('ops-on', on); $('#opsBtn').setAttribute('aria-expanded', on); }
-$('#opsBtn').addEventListener('click', () => { const on = !$('#pill').classList.contains('ops-on'); setOpsNav(on); if (on) { setProd(false); setMkt(false); } });
-const PROD_VIEWS = ['narasumber','topik','tor','ebook','sertnara'];
+$('#opsBtn').addEventListener('click', () => { const on = !$('#pill').classList.contains('ops-on'); setOpsNav(on); if (on) { setProd(false); setMkt(false); setDsg(false); } });
+const PROD_VIEWS = ['narasumber','topik','tor','sertnara'];
+const DSG_VIEWS = ['brief','ebook'];
+function setDsg(on) { $('#pill').classList.toggle('dsg-on', on); $('#dsgBtn').setAttribute('aria-expanded', on); }
+$('#dsgBtn').addEventListener('click', () => { const on = !$('#pill').classList.contains('dsg-on'); setDsg(on); if (on) { setProd(false); setMkt(false); setOpsNav(false); } });
 function setProd(on) { $('#pill').classList.toggle('prod-on', on); $('#prodBtn').setAttribute('aria-expanded', on); }
-$('#prodBtn').addEventListener('click', () => setProd(!$('#pill').classList.contains('prod-on')));
+$('#prodBtn').addEventListener('click', () => { const on = !$('#pill').classList.contains('prod-on'); setProd(on); if (on && typeof setDsg === 'function') setDsg(false); });
 function teamChrome(on) { document.body.classList.toggle('teammode', on); $('#pill').hidden = on; $('#setBtn').hidden = on; $('#statusBtn').hidden = on; $('#sheetBtn').hidden = on || !CONFIG.SHEET_URL; }
 function route() {
   const h = location.hash.slice(1);
@@ -8481,6 +8491,7 @@ function route() {
   $$('[data-view]').forEach(s => s.hidden = s.dataset.view !== v);
   $$('#pill a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#prodBtn').classList.toggle('cur', PROD_VIEWS.includes(v)); if (PROD_VIEWS.includes(v)) { setProd(true); setMkt(false); }
+  $('#dsgBtn').classList.toggle('cur', DSG_VIEWS.includes(v)); setDsg(DSG_VIEWS.includes(v)); if (DSG_VIEWS.includes(v)) { setProd(false); setMkt(false); }
   $('#mktBtn').classList.toggle('cur', MKT_VIEWS.includes(v)); if (MKT_VIEWS.includes(v)) { setMkt(true); setProd(false); }
   $('#opsBtn').classList.toggle('cur', OPS_VIEWS.includes(v)); setOpsNav(OPS_VIEWS.includes(v)); if (OPS_VIEWS.includes(v)) { setMkt(false); setProd(false); }
   closePop(); scrollTo({top:0});

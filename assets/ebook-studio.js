@@ -58,6 +58,13 @@ ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[7
 .eb-cover .tit{position:absolute;left:16mm;right:16mm;bottom:27mm}
 .eb-cover .copy{position:absolute;left:50%;bottom:13mm;transform:translateX(-50%);white-space:nowrap}
 .eb-cover.merek{background:#050b15}
+.eb-cover.penuh .bg>img{object-fit:cover}
+.ebcv-drop{border:2px dashed var(--line2,#cfd3e6);border-radius:14px;padding:14px;display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;background:var(--bg3,#f6f7fb);outline:none;cursor:text}
+.ebcv-drop:focus,.ebcv-drop.on{border-color:var(--acc,#3b5bfd);background:#eef2ff}
+.ebcv-drop .pv{width:120px;aspect-ratio:220/287;border-radius:8px;background:#10016f center/cover no-repeat;box-shadow:0 4px 14px rgba(16,1,111,.18);display:grid;place-items:center;color:#fff;font-size:11px;text-align:center;padding:6px}
+.ebcv-drop b{display:block;font-size:14px;margin-bottom:4px}.ebcv-drop p{margin:0;font-size:12.5px;color:var(--ink3)}
+.ebcv-mode{display:grid;gap:8px;margin-top:12px}.ebcv-mode label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line,#e3e6f0);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:13px}
+.ebcv-mode label:has(input:checked){border-color:var(--acc,#3b5bfd);background:#f3f5ff}.ebcv-mode small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
 .eb-cover.merek .bg{bottom:auto;height:auto}
 .eb-cover.merek .bg>img{position:static;height:auto;object-fit:initial}
 .eb-cover.merek .shade{background:linear-gradient(180deg,rgba(5,11,21,0) 0%,rgba(5,11,21,0) 50%,rgba(5,11,21,.75) 61%,#050b15 68.6%,#050b15 100%)}
@@ -294,6 +301,7 @@ function cleanDoc(o, keep) {
   ['judul', 'subjudul', 'kicker', 'tahun', 'cover'].forEach(k => { if (o[k] != null && s(o[k]).trim()) d[k] = s(o[k]); });
   if (o.narsum != null) d.narsum = s(o.narsum).trim();
   if (o.coverMerek != null) d.coverMerek = !!o.coverMerek;
+  if (o.coverPenuh != null) d.coverPenuh = !!o.coverPenuh;
   if (o.quote === null) d.quote = null;
   else if (o.quote && typeof o.quote === 'object') d.quote = {teks:s(o.quote.teks), nama:s(o.quote.nama), peran:s(o.quote.peran), img:s(o.quote.img || (d.quote && d.quote.img) || '')};
   if (o.pendahuluan) { const p = o.pendahuluan; d.pendahuluan = {label:s(p.label || 'Pendahuluan'), par:(Array.isArray(p.par) ? p.par : [p.par || p]).map(s).filter(x => x.trim()), penutup:s(p.penutup ?? 'Selamat belajar dan semoga bermanfaat!')}; }
@@ -316,12 +324,15 @@ function coverArt() {   // ilustrasi bawaan bila belum ada foto cover
 }
 function pageCover(d) {
   const src = imgSrc(d.cover);
+  const ctl = `<div class="ebpctl">${btn('data-ebpg="cover"', 'Tempel cover', 'Tempel atau ganti cover')}${btn('data-ebpg="set"', 'Pengaturan', 'Pengaturan ebook')}</div>`;
+  // cover jadi (dari desainer): gambar penuh satu halaman, tanpa teks tambahan
+  if (src && d.coverPenuh) return `<div class="ebp eb-cover penuh"><div class="bg"><img src="${esc(src)}" alt="Cover" crossorigin="anonymous" referrerpolicy="no-referrer"></div>${ctl}</div>`;
   const mk = !!(src && d.coverMerek);
   return `<div class="ebp eb-cover${mk ? ' merek' : ''}"><div class="bg">${src ? `<img src="${esc(src)}" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(window.ebCoverArt()))">` : coverArt()}</div><div class="shade"></div>
     ${mk ? '' : `${ed('kicker', d.kicker, 'div', 'kick', {line:1, ph:'EBOOK PAKARIFY'})}<img class="logo" src="${LOGO_W}" alt="Pakarify">`}
     <div class="tit">${ed('judul', d.judul, 'h1', '', {line:1, ph:'Judul ebook'})}${ed('subjudul', d.subjudul, 'p', 'sub', {ph:'Subjudul ebook'})}
     ${d.narsum ? `<div class="by">Bersama ${ed('narsum', d.narsum, 'b', '', {line:1})}</div>` : ''}</div><span class="eb-pill copy">Copyright ${ed('tahun', d.tahun, 'span', '', {line:1})}</span>
-    <div class="ebpctl">${btn('data-ebpg="cover"', 'Gambar cover', 'Ganti foto cover')}${btn('data-ebpg="set"', 'Pengaturan', 'Pengaturan ebook')}</div></div>`;
+    ${ctl}</div>`;
 }
 function pageQuote(d) {
   const q = d.quote, src = imgSrc(q.img);
@@ -643,9 +654,9 @@ function openPaste() {
     out.className = 'parse ok'; out.textContent = `Terbaca: ${o.bab.length} bagian · ${nb} blok${o.pendahuluan ? ' · pendahuluan' : ''}${o.quote ? ' · kutipan' : ''}.`; $('#ebGo').disabled = false;
   });
   $('#ebGo').onclick = () => {
-    const keep = {judul:EB.d.judul, kicker:EB.d.kicker, tahun:EB.d.tahun, narsum:EB.d.narsum, cover:EB.d.cover, coverMerek:EB.d.coverMerek, qimg:EB.d.quote && EB.d.quote.img};
+    const keep = {judul:EB.d.judul, kicker:EB.d.kicker, tahun:EB.d.tahun, narsum:EB.d.narsum, cover:EB.d.cover, coverMerek:EB.d.coverMerek, coverPenuh:EB.d.coverPenuh, qimg:EB.d.quote && EB.d.quote.img};
     const next = cleanDoc({...o, judul:undefined, kicker:undefined, tahun:undefined, narsum:undefined, cover:undefined}, EB.d);
-    Object.assign(next, {judul:keep.judul, kicker:keep.kicker, tahun:keep.tahun, narsum:keep.narsum, cover:keep.cover, coverMerek:keep.coverMerek}); if (next.quote && keep.qimg && !next.quote.img) next.quote.img = keep.qimg;
+    Object.assign(next, {judul:keep.judul, kicker:keep.kicker, tahun:keep.tahun, narsum:keep.narsum, cover:keep.cover, coverMerek:keep.coverMerek, coverPenuh:keep.coverPenuh}); if (next.quote && keep.qimg && !next.quote.img) next.quote.img = keep.qimg;
     EB.d = next; EB.contoh = false; closeModal(); draft(); renderEbook(); toast('Isi ebook masuk. Cek dan edit langsung di preview.');
   };
 }
@@ -671,6 +682,68 @@ function openImage(cur, onSet, title) {
   };
   const del = $('#ebImgDel'); if (del) del.onclick = () => { closeModal(); onSet(''); };
 }
+/* ----- Tempel cover: gambar dari clipboard (Ctrl+V), file, atau link → Drive Pakarify → cover ebook (+ cover di LMS) ----- */
+function ebookLmsRow() {   // ebook LMS yang tersambung ke kelas ini (Operasional → E-book)
+  if (typeof asetRow !== 'function' || !EB || !EB.cid) return null;
+  const r = asetRow(EB.cid, 'ebook'), m = r && String(r.link || '').match(/#\/ebook\/([^/?#]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+function openCover() {
+  const d = EB.d, cur = String(d.cover || ''), lmsId = MODE === 'ebook' ? ebookLmsRow() : null, terhubung = typeof LMSX !== 'undefined' && !!LMSX.pass;
+  const mode = d.coverPenuh ? 'penuh' : d.coverMerek ? 'merek' : 'foto';
+  let file = null;
+  openModal(`<div class="mh"><div><h3>Tempel cover ebook</h3><p>Salin gambar cover (dari Canva, Figma, atau screenshot), klik kotak di bawah, lalu tekan <b>Ctrl+V</b>. Bisa juga pilih file atau tempel link.${terhubung ? ' Gambar otomatis disimpan ke Drive Pakarify supaya ikut tersimpan.' : ' <b>Hubungkan LMS dulu</b> (Operasional → LMS) supaya gambar dari perangkat ikut tersimpan ke Drive; tanpa itu hanya tersimpan di browser ini.'}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><div class="ebcv-drop" id="ebCvDrop" tabindex="0"><div class="pv" id="ebCvPv" style="${imgSrc(cur) ? `background-image:url('${esc(imgSrc(cur))}')` : ''}">${imgSrc(cur) ? '' : 'Belum ada cover'}</div><div><b>Klik di sini lalu Ctrl+V</b><p>Atau seret file gambar ke kotak ini. Rasio ideal 220 × 287 (sedikit lebih tinggi dari A4 tegak). JPG/PNG.</p>
+      <label class="btn sec sm" style="cursor:pointer;margin-top:10px">Pilih file<input type="file" id="ebCvF" accept="image/*" hidden></label></div></div>
+    <div class="fld" style="margin-top:12px"><label for="ebCvU">Atau link gambar</label><input id="ebCvU" placeholder="https://drive.google.com/file/d/… (akses: siapa saja yang punya link)" value="${esc(cur.startsWith('data:') ? '' : cur)}"></div>
+    <div class="ebcv-mode" role="radiogroup">
+      <label><input type="radio" name="ebCvM" value="penuh" ${mode === 'penuh' ? 'checked' : ''}><span><b>Cover jadi</b><small>Gambar sudah berisi judul, logo, dan semuanya. Tampil penuh satu halaman, tanpa teks tambahan.</small></span></label>
+      <label><input type="radio" name="ebCvM" value="merek" ${mode === 'merek' ? 'checked' : ''}><span><b>Gambar berlogo di atas</b><small>Gambar sudah memuat label & logo Pakarify. Judul dan subjudul ebook ditulis di bawahnya.</small></span></label>
+      <label><input type="radio" name="ebCvM" value="foto" ${mode === 'foto' ? 'checked' : ''}><span><b>Foto latar</b><small>Foto biasa sebagai latar. Label, logo, judul, dan nama narasumber ditambahkan otomatis.</small></span></label>
+    </div>
+    ${lmsId ? `<div class="ebchk" style="margin-top:12px"><label><input type="checkbox" id="ebCvLms" checked> Pasang juga sebagai cover ebook ini di LMS peserta (halaman Ebook)</label></div>` : ''}
+    <p class="muted" id="ebCvO" style="font-size:12.5px;margin-top:8px"></p></div>
+    <div class="mf">${cur ? '<button class="btn ghost" id="ebCvDel" style="margin-right:auto">Hapus cover</button>' : ''}<button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="ebCvGo">Pakai cover</button></div>`);
+  const drop = $('#ebCvDrop'), pv = $('#ebCvPv'), info = t => { const o = $('#ebCvO'); if (o) o.textContent = t; };
+  const ambil = f => { if (!f || !/^image\//.test(f.type)) return toast('Itu bukan gambar', 'err'); file = f; pv.textContent = ''; pv.style.backgroundImage = `url('${URL.createObjectURL(f)}')`; $('#ebCvU').value = ''; info(`${f.name || 'Gambar dari clipboard'} · ${Math.round(f.size / 1024)} KB siap dipakai`); };
+  const onPaste = e => { if (!$('#ebCvDrop')) return document.removeEventListener('paste', onPaste); const it = [...(e.clipboardData || {}).items || []].find(x => /^image\//.test(x.type)); if (it) { e.preventDefault(); ambil(it.getAsFile()); } };
+  document.addEventListener('paste', onPaste); setTimeout(() => drop.focus(), 50);
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('on'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); ambil(e.dataTransfer.files[0]); });
+  $('#ebCvF').onchange = e => ambil(e.target.files[0]);
+  const del = $('#ebCvDel'); if (del) del.onclick = () => { document.removeEventListener('paste', onPaste); d.cover = ''; d.coverPenuh = false; closeModal(); draft(); renderEbook(); };
+  $('#ebCvGo').onclick = async () => {
+    const m = (document.querySelector('input[name="ebCvM"]:checked') || {}).value || 'foto', go = $('#ebCvGo');
+    let v = $('#ebCvU').value.trim();
+    if (!file && !v) return toast('Tempel, pilih, atau isi link gambar cover dulu', 'err');
+    go.disabled = true;
+    try {
+      if (file) {
+        if (terhubung && typeof opsUpload === 'function' && EB.cid) {
+          const nama = `Cover ${plain(d.judul || 'Ebook').slice(0, 60)}.${(file.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
+          const h = await opsUpload(EB.cid, 'Ebook', [new File([file], nama, {type:file.type})], info);
+          v = h[0].url;
+        } else v = await shrink(file);
+      }
+      if (v && !imgSrc(v)) { go.disabled = false; return toast('Link harus diawali https://', 'err'); }
+      d.cover = v; d.coverPenuh = m === 'penuh'; d.coverMerek = m === 'merek';
+      const keLms = $('#ebCvLms') && $('#ebCvLms').checked && !v.startsWith('data:');
+      document.removeEventListener('paste', onPaste); closeModal(); draft(); renderEbook();
+      if (keLms) {
+        try {
+          if (!LMSX.tbl['LMS Ebook']) await lmsTbl('LMS Ebook');
+          const row = LMSX.tbl['LMS Ebook'].rows.find(x => String(x['Ebook ID']) === lmsId);
+          if (!row) throw new Error('Ebook di LMS tidak ditemukan');
+          const coverUrl = driveImg(v).replace(/=w\d+$/, '=w1000');
+          await lmsCall('adm_simpan', {tab:'LMS Ebook', row:{'Cover URL':coverUrl}, _r:row._r, _kunci:row['Ebook ID']});
+          row['Cover URL'] = coverUrl;
+          toast('Cover terpasang di ebook & LMS. Klik Simpan supaya ebook ikut tersimpan.', 'ok');
+        } catch (er) { toast('Cover terpasang di ebook, tapi gagal dipasang di LMS: ' + er.message, 'err'); }
+      } else toast(v.startsWith('data:') ? 'Cover terpasang (hanya di browser ini). Hubungkan LMS supaya tersimpan ke Drive.' : 'Cover terpasang. Klik Simpan supaya ikut tersimpan.', v.startsWith('data:') ? 'info' : 'ok');
+    } catch (er) { go.disabled = false; info(er.message); toast(er.message, 'err'); }
+  };
+}
 function openSettings() {
   const d = EB.d;
   openModal(`<div class="mh"><div><h3>Pengaturan ebook</h3><p>Teks di halaman bisa langsung diklik dan diedit. Di sini untuk bagian yang tidak terlihat di preview.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
@@ -680,7 +753,7 @@ function openSettings() {
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="ebsGo">Pakai</button></div>`);
   $('#ebsGo').onclick = () => {
     const b = base(null);
-    d.narsum = $('#ebsN').value.trim(); d.coverMerek = $('#ebsM').checked;
+    d.narsum = $('#ebsN').value.trim(); d.coverMerek = $('#ebsM').checked; if (d.coverMerek) d.coverPenuh = false;
     d.quote = $('#ebsQ').checked ? (d.quote || EB._quote || b.quote) : (EB._quote = d.quote, null);
     d.pendahuluan = $('#ebsI').checked ? (d.pendahuluan || EB._intro || b.pendahuluan) : (EB._intro = d.pendahuluan, null);
     d.toc = $('#ebsT').checked;
@@ -715,9 +788,10 @@ function openKinds(i, j) {
 /* ---------------- event ---------------- */
 function focusPath(p) { setTimeout(() => { const el = $(`#ebPages [data-ep="${p}"]`); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }, 0); }
 document.addEventListener('click', e => {
-  const t = e.target.closest('#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
+  const t = e.target.closest('#ebCoverBtn,#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
   if (!t) return;
   switch (t.id) {
+    case 'ebCoverBtn': return EB ? openCover() : toast('Pilih kelas dulu', 'err');
     case 'ebPromptBtn': return openPrompt();
     case 'ebPasteBtn': return openPaste();
     case 'ebSaveBtn': return saveEbook();
@@ -738,7 +812,7 @@ document.addEventListener('click', e => {
   if (t.dataset.ebpus) { const i = +t.dataset.i, P = d.pustaka.items; if (t.dataset.ebpus === 'add') { P.splice(i + 1, 0, ''); draft(); renderEbook(); focusPath('pustaka.items.' + (i + 1)); } else { P.splice(i, 1); draft(); renderEbook(); } return; }
   if (t.dataset.ebpg) {
     const a = t.dataset.ebpg;
-    if (a === 'cover') return openImage(d.cover, v => { d.cover = v; draft(); renderEbook(); }, 'Foto cover');
+    if (a === 'cover') return openCover();
     if (a === 'qimg') return openImage(d.quote && d.quote.img, v => { d.quote.img = v; draft(); renderEbook(); }, 'Foto halaman kutipan');
     if (a === 'set') return openSettings();
     if (a === 'noquote') { EB._quote = d.quote; d.quote = null; }
