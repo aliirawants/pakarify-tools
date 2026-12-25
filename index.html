@@ -3538,6 +3538,13 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-trust{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:12px;font-size:12px;color:var(--ink2)}
 .pkl .pk-trust div{display:flex;gap:8px;align-items:flex-start;line-height:1.45}
 .pkl .pk-trust i{font-style:normal;flex:none;color:var(--pri)}
+/* rekomendasi e-course */
+.pkl .pk-rek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.pkl .pk-rc{display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(38,0,111,.08);text-decoration:none;color:inherit;transition:transform .15s}
+.pkl .pk-rc:hover{transform:translateY(-3px)}.pkl .pk-rci{display:block;aspect-ratio:16/9;background:#E4DCFF center/cover no-repeat}.pkl .pk-rce{display:grid;place-items:center;color:var(--pri)}
+.pkl .pk-rcb{display:grid;gap:4px;padding:14px 16px 16px}.pkl .pk-rcb small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.pkl .pk-rcb b{font-size:16px;line-height:1.3;color:var(--ink)}
+.pkl .pk-rcb em{font-style:normal;font-weight:800;color:var(--pri);font-size:15px}.pkl .pk-rcb>span{font-size:13px;font-weight:700;color:var(--pri);margin-top:4px}
+@media(max-width:820px){.pkl .pk-rek{grid-template-columns:1fr}}
 /* outputs */
 .pkl .pk-outs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:26px}
 .pkl .pk-ou{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(38,0,111,.07)}
@@ -3829,6 +3836,32 @@ const lpEx = d => { const x = (d.lp || {}).ex; return x && x.aktif && String(x.n
 const lpPaket = d => (d.paket || []).filter(p => String(p.nama || '').trim()).concat(lpEx(d));
 
 // lengkapi data brief "kelas" lama dengan field yang dibutuhkan halaman tayang
+// E-course memakai isi Halaman Kelas yang sudah ada (hasil kerja + gambarnya, narasumber, gambar hero) supaya langsung terisi
+function ecWaris(d) {
+  const k = typeof BF !== 'undefined' && BF && BF.all && BF.all.kelas; if (!k || k === d) return;
+  const kos = v => !String(v == null ? '' : v).trim();
+  if (!Array.isArray(d.outputs)) d.outputs = [];
+  (k.outputs || []).forEach((o, i) => { const e = d.outputs[i] || (d.outputs[i] = {judul:'', deskripsi:'', visual:'', img:''});
+    if (kos(e.judul) && !kos(o.judul)) { e.judul = o.judul; e.deskripsi = o.deskripsi || e.deskripsi; }
+    if (kos(e.img) && !kos(o.img)) { e.img = o.img; e.imgId = o.imgId || 0; } });
+  if (k.narsum) { d.narsum = d.narsum || {}; ['nama', 'peran', 'foto', 'profil'].forEach(f => { if (kos(d.narsum[f]) && !kos(k.narsum[f])) d.narsum[f] = k.narsum[f]; });
+    if ((!Array.isArray(d.narsum.bullets) || !d.narsum.bullets.filter(Boolean).length) && Array.isArray(k.narsum.bullets)) d.narsum.bullets = k.narsum.bullets.slice(); }
+  if ((!Array.isArray(d.materi) || !d.materi.filter(m => m && m.judul).length) && Array.isArray(k.materi)) d.materi = k.materi.map(m => ({...m}));
+  if (k.lp) { d.lp = d.lp || {}; ['heroImg', 'heroImgId', 'tool', 'kategori'].forEach(f => { if (kos(d.lp[f]) && !kos(k.lp[f])) d.lp[f] = k.lp[f]; }); }
+}
+// E-course yang sudah tayang (untuk rekomendasi "e-course sejenis")
+function ecTayang() {
+  return S.classes.map(c => { let a = null; try { a = JSON.parse(c.briefData || '{}'); } catch (e) {} const e = a && a.ecourse, u = e && e.lp && e.lp.url;
+    if (!u || !/-ecourse/.test(u)) return null;
+    const p = (e.paket || []).find(x => x.rek) || (e.paket || [])[0] || {};
+    return {id:c.id, judul:String(e.judul || c.judul).replace(/^Masterclass\s*/i, ''), url:u, img:(e.lp && e.lp.heroImg) || ((e.outputs || []).find(o => o && o.img) || {}).img || '', harga:p.harga || e.harga || '', kat:kelasKat(c)}; }).filter(Boolean);
+}
+function ecRekom(d, cid) {
+  const all = ecTayang().filter(x => x.id !== cid);
+  if (Array.isArray(d.lp.rekom)) return d.lp.rekom.map(id => all.find(x => x.id === id)).filter(Boolean);
+  const c = S.classes.find(x => x.id === cid), kat = c ? kelasKat(c) : '';
+  return all.filter(x => x.kat === kat).slice(0, 3);
+}
 function lpNorm(d, c) {
   // mode e-course: dipakai saat jenis halaman = E-course (rekaman kelas, beli kapan saja, tidak tutup otomatis)
   const ec = !!((d.lp && d.lp.ec) || (typeof BF !== 'undefined' && BF && BF.d === d && BF.type === 'ecourse'));
@@ -3838,7 +3871,7 @@ function lpNorm(d, c) {
     persiapan:[{t:'Laptop & internet stabil', s:'Spesifikasi menyesuaikan tool di kelas.'}, {t:'Tool sudah terpasang', s:'Panduan instalasi ada di ruang kelas, tahap Sebelum Kelas.'}, {t:'WhatsApp aktif', s:'Untuk grup kelas dan pengingat sebelum sesi dimulai.'}],
     testimoni:LP_TESTI.map(x => ({...x})), pageId:0, url:'', publishedAt:'', heroImgId:0}, ec ? {slug:lpSlug(d.judul || (c && c.judul)) + '-ecourse', label:'E-course', format:'Video rekaman', jam:'Kapan saja',
       persiapan:[{t:'Laptop & internet stabil', s:'Spesifikasi menyesuaikan tool di e-course.'}, {t:'Tool sudah terpasang', s:'Panduan instalasi ada di ruang kelas, tahap Sebelum Kelas.'}, {t:'Waktu belajar fleksibel', s:'Tonton per modul, ulangi bagian yang belum paham.'}]} : {}, d.lp || {});
-  if (ec) { d.lp.ec = true; d.lp.ex = Object.assign({}, d.lp.ex || {}, {aktif:false});
+  if (ec) { d.lp.ec = true; d.lp.ex = Object.assign({}, d.lp.ex || {}, {aktif:false}); ecWaris(d);
     if (!Array.isArray(d.paket) || !d.paket.length) d.paket = [{nama:'E-course', untuk:'Akses rekaman seumur hidup', harga:d.harga || 'Rp89rb', coret:d.coret || '', fitur:(d.benefit || []).filter(Boolean).length ? d.benefit.slice() : ['Rekaman lengkap semua sesi', 'Dataset & slide', 'E-certificate'], cta:d.cta || 'Beli e-course', rek:true}]; }
   d.lp.ex = Object.assign({aktif:false, nama:'Exclusive', untuk:'Kelas + e-course gratis untuk belajar lanjut', harga:'Rp229rb', coret:'', fitur:['Semua isi Professional', 'Akses e-course seumur hidup'], cta:'Pilih Exclusive', bonusId:'', bonusJudul:''}, d.lp.ex || {});
   if (!Array.isArray(d.lp.ex.fitur) || !d.lp.ex.fitur.length) d.lp.ex.fitur = [''];
@@ -3883,7 +3916,7 @@ function lpHTML(d, X, ed) {
   let h = `<div class="pk-c">
 <header class="pk-hd"><div class="pk-ct"><a class="pk-logo" href="https://pakarify.com/" aria-label="Pakarify"><img src="${LP_LOGO}" alt="Pakarify"></a>
 <nav class="pk-nav"><a href="#hasil">Hasil</a><a href="#kurikulum">Kurikulum</a><a href="#narasumber">Narasumber</a><a href="#paket">Paket</a><a href="#faq">FAQ</a></nav>
-<div class="pk-hr"><a class="pk-lgn" href="https://pakarify.com/course/">Sudah beli? Masuk kelas →</a><a class="pk-btn p sm" href="#daftar">Daftar</a></div></div></header>
+<div class="pk-hr"><a class="pk-lgn" href="https://pakarify.com/course/">Sudah beli? Masuk kelas →</a><a class="pk-btn p sm" href="#daftar">${ec ? 'Beli e-course' : 'Daftar'}</a></div></div></header>
 <section class="pk-hero"><div class="pk-ct"><div>
 <div class="pk-crumb">${ec ? 'E-course' : 'Kelas'} / ${lpEsc(lp.kategori || 'Pakarify')}</div>
 <div class="pk-tags"><span class="pk-pill y">${E('badge', d.badge)}</span>${has(d.chip) ? `<span class="pk-pill r">${E('chip', d.chip)}</span>` : ''}</div>
@@ -3979,7 +4012,10 @@ ${ec ? '' : `<label class="pk-ck"><input type="checkbox" data-pktempo><span><b>B
 <div class="pk-phone"><div class="pk-scr"><div class="pk-top"><small>RUANG KELAS · PAKARIFY</small><b>${lpEsc(d.judul)}</b></div><div class="pk-tabs" data-pkptabs><span class="on" data-pkt="0">Sebelum</span><span data-pkt="1">Saat</span><span data-pkt="2">Setelah</span><span data-pkt="3">Bonus</span></div><div class="pk-its" data-pkpits></div></div></div></div></div></section>`;
   const tq = (lp.testimoni || []).filter(x => ed || x.q);
   if (tq.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Kata peserta</div><h2 class="pk-h2">Apa kata peserta Pakarify</h2><div class="pk-tq">${(lp.testimoni || []).map((x, i) => has(x.q) ? `<div class="pk-tc"><div><div class="pk-stars">★★★★★</div><p>"${E(`lp.testimoni.${i}.q`, x.q)}"</p></div><div class="pk-tw"><div class="pk-av">${lpEsc(String(x.n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</div><div>${E(`lp.testimoni.${i}.n`, x.n, 'b')}${E(`lp.testimoni.${i}.r`, x.r)}</div>${C('lp.testimoni.' + i, lp.testimoni.length > 1 ? 'lp.testimoni.' + i : '')}</div></div>` : '').join('')}</div></div></section>`;
-  h += `<section class="pk-sec pk-g" id="faq"><div class="pk-ct"><div class="pk-kick">FAQ</div><h2 class="pk-h2">Sebelum mendaftar</h2><div class="pk-faq">${(d.faq || []).map((f, i) => has(f.q) ? (ed ? `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${E(`faq.${i}.q`, f.q, 'b')}${C('faq.' + i, d.faq.length > 1 ? 'faq.' + i : '')}${E(`faq.${i}.a`, f.a, 'p')}</div>` : `<details${i === 0 ? ' open' : ''}><summary>${lpEsc(f.q)}</summary><p>${lpEsc(X.pay && LP_FAQ_PAY[f.a] ? LP_FAQ_PAY[f.a] : f.a)}</p></details>`) : '').join('')}</div></div></section>
+  const rk = ec ? ecRekom(d, X.kelasId) : [];
+  if (rk.length) h += `<section class="pk-sec" id="rekomendasi"><div class="pk-ct"><div class="pk-kick">Rekomendasi</div><h2 class="pk-h2">E-course sejenis untuk dilanjutkan</h2><p class="pk-lead">Pilihan e-course lain di topik yang sama. Bisa langsung ditonton setelah bayar.</p>
+<div class="pk-rek">${rk.map(x => `<a class="pk-rc" href="${lpEsc(x.url)}">${x.img ? `<span class="pk-rci" style="background-image:url('${lpEsc(x.img)}')"></span>` : `<span class="pk-rci pk-rce">${lpI('play')}</span>`}<span class="pk-rcb"><small>${lpEsc(x.kat || 'E-course')}</small><b>${lpEsc(x.judul)}</b>${x.harga ? `<em>${lpEsc(x.harga)}</em>` : ''}<span>Lihat e-course →</span></span></a>`).join('')}</div></div></section>`;
+  h += `<section class="pk-sec pk-g" id="faq"><div class="pk-ct"><div class="pk-kick">FAQ</div><h2 class="pk-h2">${ec ? 'Sebelum membeli' : 'Sebelum mendaftar'}</h2><div class="pk-faq">${(d.faq || []).map((f, i) => has(f.q) ? (ed ? `<div style="padding:14px 0;border-bottom:1px solid var(--line)">${E(`faq.${i}.q`, f.q, 'b')}${C('faq.' + i, d.faq.length > 1 ? 'faq.' + i : '')}${E(`faq.${i}.a`, f.a, 'p')}</div>` : `<details${i === 0 ? ' open' : ''}><summary>${lpEsc(f.q)}</summary><p>${lpEsc(X.pay && LP_FAQ_PAY[f.a] ? LP_FAQ_PAY[f.a] : f.a)}</p></details>`) : '').join('')}</div></div></section>
 <section class="pk-sec" style="padding-bottom:0"><div class="pk-ct"><div class="pk-cta"><div><h2>${lpEsc(d.judul)}</h2><p>${lpEsc(ec ? 'E-course · akses seumur hidup' : (hari ? hari + ', ' : '') + tglTxt + ' · ' + lp.jam)}${p0.harga ? ' · mulai ' + lpEsc((P.slice().sort((a, b) => lpRp(a.harga) - lpRp(b.harga))[0] || p0).harga) : ''}</p></div><div class="pk-ctab"><a class="pk-btn y lg" href="#daftar">${eb ? 'Amankan harga early bird' : ec ? 'Beli e-course' : 'Daftar sekarang'}</a><a class="pk-btn w lg" href="https://wa.me/${X.waF || X.wa}?text=${encodeURIComponent('Halo Admin Pakarify, saya mau tanya tentang kelas ' + (d.judul || ''))}" target="_blank" rel="noopener">${lpI('chat')}Hubungi Kami</a></div></div></div></section>
 <footer class="pk-ft"><div class="pk-ct"><div><img src="${LP_LOGO}" alt="Pakarify" style="height:34px;width:auto"><p style="margin-top:10px;max-width:32ch">Kelas live berbasis tool, langsung dari praktisi. Pulang membawa hasil kerja nyata.</p></div>
 <div><h5>Menu</h5><ul><li><a href="https://pakarify.com/kelas/">Jadwal kelas</a></li><li><a href="https://pakarify.com/e-courses/">E-Course</a></li><li><a href="https://pakarify.com/course/">Ruang kelas</a></li></ul></div>
@@ -4303,6 +4339,8 @@ function lpEditor() {
       <label>Kategori <small>tampil di breadcrumb</small><input data-lpf="lp.kategori" value="${esc(d.lp.kategori)}"></label></div>
       ${X.pay ? `<div class="lp-rek"><span>Paket rekomendasi</span>${(d.paket || []).map((p, i) => `<label><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''}>${esc(p.nama || 'Paket ' + (i + 1))}</label>`).join('')}<span class="lp-exs ${d.lp.ex && d.lp.ex.aktif ? 'on' : ''}">Exclusive: ${d.lp.ex && d.lp.ex.aktif ? 'aktif' + (d.lp.ex.bonusJudul ? ' · bonus ' + esc(d.lp.ex.bonusJudul) : ' · pilih e-course bonus di kartu paket') : 'tidak ditampilkan'}</span></div>`
         : `<div class="lp-row">${(d.paket || []).map((p, i) => `<label>Link Lynk · ${esc(p.nama || 'Paket ' + (i + 1))} <small><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''} style="width:auto;margin:0 4px 0 0;vertical-align:-2px">rekomendasi</small><input data-lpf="paket.${i}.lynk" value="${esc(p.lynk)}" placeholder="https://lynk.id/pakarify/…" spellcheck="false"></label>`).join('')}</div>`}
+      ${d.lp.ec ? (() => { const all = ecTayang().filter(x => x.id !== c.id), pil = ecRekom(d, c.id).map(x => x.id);
+        return `<div class="lp-rek" style="flex-wrap:wrap"><span>Rekomendasi e-course sejenis</span>${all.length ? all.map(x => `<label title="${esc(x.kat)}"><input type="checkbox" data-ecrek="${esc(x.id)}" ${pil.includes(x.id) ? 'checked' : ''}>${esc(x.judul.slice(0, 48))}</label>`).join('') : '<span class="lp-exs">Belum ada e-course lain yang tayang. Setelah e-course lain dipublish, pilih di sini.</span>'}${Array.isArray(d.lp.rekom) ? '' : all.length ? '<span class="lp-exs">otomatis: kategori yang sama</span>' : ''}</div>`; })() : ''}
       ${ck.e.length || ck.w.length ? `<details class="lp-warn"><summary>${ck.e.length ? ck.e.length + ' harus dibereskan · ' : ''}${ck.w.length} catatan kualitas</summary><ul>${ck.e.map(x => `<li style="color:#D2453B">${esc(x)}</li>`).join('')}${ck.w.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
       <div class="lp-bar">
         <span class="lp-chip ${LPX.cfg.wpReady ? 'ok' : LPX.cfg.wpReady === false ? 'no' : ''}">WordPress ${LPX.cfg.wpReady ? 'terhubung' : LPX.cfg.wpReady === false ? 'belum terhubung' : '· hubungkan LMS dulu'}</span>
@@ -4336,6 +4374,7 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => {
   const t = e.target; if (!BF || !(BF.type === 'kelas' || BF.type === 'ecourse') || !BF.d) return;
+  if (t.dataset && t.dataset.ecrek != null) { const ids = $$('[data-ecrek]:checked').map(x => x.dataset.ecrek); if (ids.length > 3) { t.checked = false; return toast('Maksimal 3 rekomendasi', 'err'); } BF.d.lp.rekom = ids; bfDraft(); return renderBrief(); }
   if (t.dataset.lpf) { const [o, k] = bfPath(t.dataset.lpf); let v = t.value.trim(); if (t.dataset.lpf === 'lp.slug') v = lpSlug(v) || lpSlug(BF.d.judul); o[k] = v;
     if (t.dataset.lpf === 'lp.ex.bonusId') { const bc = S.classes.find(x => x.id === v); BF.d.lp.ex.bonusJudul = bc ? bc.judul.replace(/^Masterclass\s*/i, '') : ''; }
     bfDraft(); renderBrief(); }
