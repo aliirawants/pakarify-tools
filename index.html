@@ -1339,6 +1339,11 @@ tr.kd-use td{padding-top:0;border-top:0}
 .bf-back{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #DDD6F5;background:#fff;color:#26006F;border-radius:100px;padding:2px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .bf-back[hidden]{display:none}
 .bf-back:hover{border-color:#5C39DC;color:#5C39DC}
+.mtisi{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}.mth{display:flex;justify-content:space-between;align-items:center;gap:10px}.mth b{display:block;font-size:13.5px}.mth span{font-size:12px;color:var(--ink3)}
+.mtl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.mtl li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:var(--bg2)}.mtl a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--ink)}.mtl small{font-size:11.5px;color:var(--ink3)}.mti{display:flex;flex:none}
+.mtadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;margin-top:10px}.mtadd input{min-width:0}@media(max-width:700px){.mtadd{grid-template-columns:1fr}}
+.dnl{display:grid;gap:8px;max-height:52vh;overflow:auto}.dnr{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center}.dnr img,.dnr .dokpdf{width:56px;height:56px;object-fit:cover;border-radius:8px}.dnr small{color:var(--ink3);font-size:12px}
+.dokgrid figcaption input{width:100%;border:0;background:transparent;font:inherit;font-size:12px;padding:2px 0;border-bottom:1px dashed transparent}.dokgrid figcaption input:hover,.dokgrid figcaption input:focus{border-bottom-color:var(--line2);outline:0}
 .kkls{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:8px}.kkg{display:grid;gap:3px}.kkg>b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
 .kkls label,.kpk label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}.kkls small{color:var(--ink3);margin-left:auto}.kpk{display:flex;gap:16px;flex-wrap:wrap}
 .bf-kat{margin:6px 0 -4px;font-size:14px;font-weight:700;color:#26006F}.bf-kat span{font-weight:500;color:#8E89A0;font-size:12.5px;margin-left:6px}
@@ -5742,7 +5747,8 @@ document.addEventListener('change', e => {
   if (t.dataset.arek) { const [cid, k] = t.dataset.arek.split('|'), v = t.value.trim(), r = asetRow(cid, k); if ((r && r.rekaman || '') === v) return; return saveAset(cid, k, {rekaman:v}); }
   if (t.id === 'ebSel') return opsEbookPilih(t.value);
   if (t.id === 'modSel') return opsEbookPilih(t.value, 'modul');
-  if (t.dataset.upl) { const f = [...t.files]; t.value = ''; return t.dataset.upl === 'dokumentasi' ? opsDokUpload(f) : opsUploadJalan(t.dataset.upl, f); }
+  if (t.dataset.upl) { const f = [...t.files]; t.value = ''; return t.dataset.upl === 'dokumentasi' ? opsDokNama(f) : opsUploadJalan(t.dataset.upl, f); }
+  if (t.dataset.doknama != null) return opsDokRename(+t.dataset.doknama, t.value);
   if (t.dataset.aset2) { const [cid, k] = t.dataset.aset2.split('|'), link = t.value.trim(), r = asetRow(cid, k); if ((r && r.link || '') === link) return; const l = {youtube2:'Recording Kelas · Sesi 2', youtube3:'Recording Kelas · Sesi 3', tambahan:'Materi Tambahan'}[k] || k; return saveAset(cid, k, {link, status:link ? 'Ada' : 'Tidak dipakai', label:l}); }
   if (t.dataset.katur) { const v = t.value.trim(); return opsKelasAtur(OPS.cid, {[t.dataset.katur]:v ? +v || v : null}); }
   if (t.dataset.pakarfoto !== undefined && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; return (async () => { try { toast('Mengunggah foto…', 'info'); const h = await opsUpload(OPS.cid, 'Pakar', [f]); await opsPakarSimpan({foto:'https://drive.google.com/thumbnail?id=' + h[0].id + '&sz=w400'}); } catch (e) { toast(e.message, 'err'); } })(); }
@@ -5895,17 +5901,49 @@ const UP_FOLDER = {materi:'Materi', modul:'Modul', notulensi:'Notulensi', dokume
 function opsUploadBlock(c, r, j) {
   const modul = j.k === 'modul';
   return (modul ? opsModulPilihBlock(c, r) : '') + `<div class="auto">${bi('drive', 'md')}<div><b>Upload file ke Drive</b><p>PPTX, PDF, ZIP, atau file apa pun. File langsung masuk ke Drive Pakarify (folder kelas ini, "siapa saja yang punya link, hanya lihat") dan link-nya terpasang otomatis. Lebih dari satu file → yang dipasang link foldernya.</p>
-    <div class="autoa" style="margin-top:8px"><label class="btn pri sm" style="cursor:pointer">${bi('drive', 'sm')} Pilih file<input type="file" data-upl="${j.k}" multiple hidden></label>${modul ? `<a class="btn sec sm" href="#ebook" data-ebmode="modul">✨ Buat Modul Dasar otomatis</a>` : ''}</div><p class="muted upinfo" id="upInfo-${j.k}" style="font-size:12.5px;margin-top:6px"></p></div></div>`;
+    <div class="autoa" style="margin-top:8px"><label class="btn pri sm" style="cursor:pointer">${bi('drive', 'sm')} Pilih file<input type="file" data-upl="${j.k}" multiple hidden></label>${modul ? `<a class="btn sec sm" href="#ebook" data-ebmode="modul">✨ Buat Modul Dasar otomatis</a>` : ''}</div><p class="muted upinfo" id="upInfo-${j.k}" style="font-size:12.5px;margin-top:6px"></p></div></div>` + opsIsiBlock(c, r, j.k);
 }
+/* ----- Isi materi: daftar file Drive + link tambahan (GitHub, dll.), tampil juga di LMS peserta ----- */
+const mtHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const mtJenis = m => /pdf/.test(m) ? 'PDF' : /presentation|powerpoint/.test(m) ? 'Slide' : /spreadsheet|excel|csv/.test(m) ? 'Sheet' : /document|word/.test(m) ? 'Dokumen' : /zip|compressed|rar/.test(m) ? 'ZIP' : /image/.test(m) ? 'Gambar' : /video/.test(m) ? 'Video' : /folder/.test(m) ? 'Folder' : 'File';
+function opsIsiBlock(c, r, k) {
+  const d = opsJson(r && r.catatan), files = d.files || [], links = d.links || [], drive = /drive\.google|docs\.google/.test((r && r.link) || '');
+  return `<div class="mtisi"><div class="mth"><div><b>Isi materi</b><span>${files.length} file · ${links.length} link · tampil di LMS peserta sebagai daftar</span></div>${drive ? `<button type="button" class="btn ghost xs" data-mtsegar="${k}">↻ Segarkan dari Drive</button>` : ''}</div>
+    ${files.length || links.length ? `<ul class="mtl">${files.map((f, i) => `<li><span class="mti">${bi('drive', 'sm')}</span><a href="https://drive.google.com/file/d/${esc(f.id)}/view" target="_blank" rel="noopener">${esc(f.nama)}</a><small>${mtJenis(f.mime || '')}</small><button type="button" class="btn ghost xs" data-mtdel="${k}|f|${i}" title="Hapus dari daftar">✕</button></li>`).join('')}${links.map((l, i) => `<li><span class="mti">${/github\.com/.test(l.url) ? '<svg viewBox="0 0 24 24" width="16" height="16"><path fill="#181717" d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>' : bi('link', 'sm')}</span><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || mtHost(l.url))}</a><small>${esc(mtHost(l.url))}</small><button type="button" class="btn ghost xs" data-mtdel="${k}|l|${i}" title="Hapus link">✕</button></li>`).join('')}</ul>`
+      : `<p class="muted" style="font-size:12.5px;margin:6px 0 0">${drive ? 'Link Drive sudah terpasang. Klik "Segarkan dari Drive" supaya isi foldernya tampil di sini dan di LMS.' : 'Belum ada isi. Upload file di atas atau tambahkan link di bawah.'}</p>`}
+    <div class="mtadd"><input data-mtlabel="${k}" placeholder="Nama link (mis. Repo GitHub latihan)"><input data-mturl="${k}" placeholder="https://github.com/… atau link lainnya"><button type="button" class="btn sec sm" data-mtadd="${k}">+ Tambah link</button></div></div>`;
+}
+async function opsIsiSimpan(k, d, pesan) {
+  const c = S.classes.find(x => x.id === OPS.cid), r = asetRow(c.id, k), lama = (r && r.link) || '';
+  let link = lama;
+  const nf = (d.files || []).length;
+  if (nf > 1 && d.folder) link = 'https://drive.google.com/drive/folders/' + d.folder;
+  else if (!link && nf) link = d.folder && nf > 1 ? 'https://drive.google.com/drive/folders/' + d.folder : 'https://drive.google.com/file/d/' + d.files[0].id + '/view';
+  else if (!link && (d.links || []).length) link = d.links[0].url;
+  if (link !== lama && !liveGuard(c.id, lama)) return renderOps();   // konfirmasi hanya kalau link utama berubah
+  await saveAset(c.id, k, {catatan:JSON.stringify(d), link, status:link ? 'Ada' : 'Belum ada'});
+  if (pesan) toast(pesan, 'ok');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-mtadd],[data-mtdel],[data-mtsegar]'); if (!b) return;
+  e.preventDefault(); const c = S.classes.find(x => x.id === OPS.cid); if (!c) return;
+  if (b.dataset.mtadd) { const k = b.dataset.mtadd, u = ($(`[data-mturl="${k}"]`) || {}).value.trim(), lb = ($(`[data-mtlabel="${k}"]`) || {}).value.trim();
+    if (!/^https?:\/\/\S+\.\S+/.test(u)) return toast('Isi link yang diawali https://', 'err');
+    const d = opsJson((asetRow(c.id, k) || {}).catatan); d.links = [...(d.links || []), {label:lb || mtHost(u), url:u}]; return opsIsiSimpan(k, d, 'Link ditambahkan ke isi materi'); }
+  if (b.dataset.mtdel) { const [k, t, i] = b.dataset.mtdel.split('|'), d = opsJson((asetRow(c.id, k) || {}).catatan); (t === 'f' ? d.files : d.links || []).splice(+i, 1); return opsIsiSimpan(k, d, 'Dihapus dari daftar (file di Drive tetap ada)'); }
+  if (b.dataset.mtsegar) { const k = b.dataset.mtsegar, r = asetRow(c.id, k); if (!LMSX.pass) return lmsConnect(renderOps);
+    b.disabled = true; try { const j = await lmsCall('adm_drive_isi', {url:r.link}); const d = opsJson(r.catatan); d.files = j.files.map(f => ({id:f.id, nama:f.nama, mime:f.mime})); if (j.folder) d.folder = j.folder; await opsIsiSimpan(k, d, `${j.files.length} file terbaca dari Drive`); } catch (er) { b.disabled = false; toast(er.message, 'err'); } }
+});
 async function opsUploadJalan(k, files) {
   const c = S.classes.find(x => x.id === OPS.cid); if (!c || !files.length) return;
   if (!LMSX.pass) return lmsConnect(renderOps);
   const r0 = asetRow(c.id, k); if (!liveGuard(c.id, r0 && r0.link)) return;
   const info = t => { const o = $('#upInfo-' + k); if (o) o.textContent = t; };
   try {
-    const h = await opsUpload(c.id, UP_FOLDER[k] || 'Materi', files, info);
-    const link = h.length > 1 || (r0 && /drive\.google\.com\/drive\/folders/.test(r0.link || '')) ? h[0].folderUrl : h[0].url;
-    await saveAset(c.id, k, {link, status:'Ada'});
+    const h = await opsUpload(c.id, UP_FOLDER[k] || 'Materi', files, info), d = opsJson(r0 && r0.catatan), ada = new Set((d.files || []).map(f => f.id));
+    d.files = [...(d.files || []), ...h.filter(x => !ada.has(x.id)).map(x => ({id:x.id, nama:x.nama, mime:x.mime}))]; d.folder = h[0].folder || d.folder;
+    const link = d.files.length > 1 || (r0 && /drive\.google\.com\/drive\/folders/.test(r0.link || '')) ? h[0].folderUrl : h[0].url;
+    await saveAset(c.id, k, {link, status:'Ada', catatan:JSON.stringify(d)});
     toast(`${h.length} file terunggah ke Drive · link terpasang`, 'ok');
   } catch (e) { info(e.message); toast(e.message, 'err'); }
 }
@@ -5978,7 +6016,26 @@ function opsDokBlock(c, r) {
   const d = opsJson(r && r.catatan), files = d.files || [];
   return `<div class="auto">${bi('photo', 'md')}<div><b>Galeri dokumentasi</b><p>Upload JPG, PNG, atau PDF. Tersimpan di Drive (folder kelas ini) dan tampil di LMS sebagai galeri berbingkai yang bisa diunduh peserta. Hanya untuk peserta live; pembeli e-course tidak melihat bagian ini.</p>
     <div class="autoa" style="margin-top:8px"><label class="btn pri sm" style="cursor:pointer">${bi('photo', 'sm')} Upload foto / PDF<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-upl="dokumentasi" multiple hidden></label>${d.folder ? `<a class="btn sec sm" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${esc(d.folder)}">Buka folder Drive ${ICON.ext}</a>` : ''}</div><p class="muted upinfo" id="upInfo-dokumentasi" style="font-size:12.5px;margin-top:6px"></p></div></div>
-    ${files.length ? `<div class="dokgrid">${files.map((f, i) => `<figure>${/pdf/.test(f.mime) ? '<div class="dokpdf">PDF</div>' : `<img loading="lazy" src="https://drive.google.com/thumbnail?id=${esc(f.id)}&sz=w400" alt="">`}<figcaption>${esc(f.nama)}</figcaption><button class="btn ghost xs" data-dokdel="${i}" title="Hapus">✕</button></figure>`).join('')}</div>` : ''}`;
+    ${files.length ? `<div class="dokgrid">${files.map((f, i) => `<figure>${/pdf/.test(f.mime) ? '<div class="dokpdf">PDF</div>' : `<img loading="lazy" src="https://drive.google.com/thumbnail?id=${esc(f.id)}&sz=w400" alt="">`}<figcaption><input data-doknama="${i}" value="${esc(String(f.nama || '').replace(/\.[a-z0-9]+$/i, ''))}" title="Klik untuk ganti nama" aria-label="Nama foto"></figcaption><button class="btn ghost xs" data-dokdel="${i}" title="Hapus">✕</button></figure>`).join('')}</div>` : ''}`;
+}
+// sebelum upload: ganti nama file (mis. "WhatsApp Image 2026-…" → "Sesi 1 · Praktik GEE")
+function opsDokNama(files) {
+  if (!files.length) return;
+  const ext = f => (f.name.match(/\.[a-z0-9]+$/i) || [''])[0], dasar = f => f.name.replace(/\.[a-z0-9]+$/i, '');
+  const auto = f => /^(whatsapp|img|image|screenshot|photo|dsc|pxl)[\s_-]/i.test(f.name) ? '' : dasar(f);
+  openModal(`<div class="mh"><div><h3>Nama file dokumentasi</h3><p>Nama ini tampil di LMS di bawah tiap foto dan jadi nama file saat peserta mengunduh. Kosongkan untuk memakai nama otomatis.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><div class="fld"><label for="dnPre">Awalan otomatis (untuk yang dikosongkan)</label><input id="dnPre" value="Dokumentasi ${esc((S.classes.find(x => x.id === OPS.cid) || {}).judul || 'kelas').replace(/^Masterclass\s*/i, '').slice(0, 50)}"></div>
+      <div class="dnl">${files.map((f, i) => `<div class="dnr">${/^image\//.test(f.type) ? `<img src="${URL.createObjectURL(f)}" alt="">` : '<span class="dokpdf">PDF</span>'}<input data-dn="${i}" value="${esc(auto(f))}" placeholder="${esc(dasar(f))}"><small>${esc(ext(f))}</small></div>`).join('')}</div></div>
+    <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="dnGo">Upload ${files.length} file</button></div>`);
+  $('#dnGo').onclick = () => {
+    const pre = $('#dnPre').value.trim() || 'Dokumentasi', pakai = new Set();
+    const baru = files.map((f, i) => { let n = ($(`[data-dn="${i}"]`).value || '').trim().replace(/[\\/:*?"<>|]+/g, ' ') || `${pre} ${String(i + 1).padStart(2, '0')}`; while (pakai.has(n)) n += ' (2)'; pakai.add(n); return new File([f], n + ext(f), {type:f.type}); });
+    closeModal(); opsDokUpload(baru);
+  };
+}
+async function opsDokRename(i, nama) {
+  const c = S.classes.find(x => x.id === OPS.cid), r = asetRow(c.id, 'dokumentasi'), d = opsJson(r && r.catatan), f = (d.files || [])[i]; nama = String(nama || '').trim(); if (!f || !nama) return;
+  f.nama = nama; await saveAset(c.id, 'dokumentasi', {catatan:JSON.stringify(d)}); toast('Nama foto diganti');
 }
 async function opsDokUpload(files) {
   const c = S.classes.find(x => x.id === OPS.cid); if (!c || !files.length) return;
