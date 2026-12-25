@@ -161,9 +161,62 @@ body.eb-cap .ebctl,body.eb-cap .ebpctl,body.eb-cap .eb-brk,body.eb-cap .eb-hint{
 .eb-fig{margin:0}
 .eb-fig .box{margin:0 auto;background:#f1f0f7;border-radius:2mm;overflow:hidden;display:grid;place-items:center;position:relative}
 .eb-fig .box img{width:100%;height:100%;object-fit:contain;display:block}
-.eb-fig .box .ph{color:#8a87a8;font-size:9pt;text-align:center;padding:4mm}
-.eb-fig .box .ph i{display:block;font-style:normal}
-.eb-fig .box .ph b{display:block;color:#10016f;font-size:10pt;margin-bottom:1mm}
+.eb-fig .box .eb-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4mm;color:#8a87a8;font-size:9pt;text-align:center;padding:4mm 10mm;line-height:1.45;position:static;height:auto;transform:none;white-space:normal}
+.eb-fig .box .eb-ph svg{width:9mm;height:9mm;opacity:.5}
+.eb-fig .box .eb-ph b{display:block;color:#10016f;font-size:10pt;font-weight:700}
+.eb-fig .box .eb-ph i{display:block;font-style:normal;max-width:120mm}
+/* tautan */
+.eb-a{color:#2d1c97;font-weight:700}
+.eb-u{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:.84em;color:#2d1c97;background:#efedf9;padding:0 1.2mm;border-radius:1mm;word-break:break-all;white-space:normal}
+.eb-con .eb-li .eb-u,.eb-con .eb-pp .eb-u{line-height:1.7}
+/* blok visual: alur */
+.eb-alurw .eb-vt{display:block;font-weight:800;color:#10016f;font-size:10.5pt;margin-bottom:2.4mm}
+.eb-alur{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));row-gap:4mm}
+.eb-alur .eb-st{position:relative;background:#f3f1fb;border:.3mm solid #e3e0f3;border-radius:2.2mm;padding:3.4mm 2.6mm 3.6mm;margin-right:6mm;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.2mm}
+.eb-alur .eb-st:last-child{margin-right:0}
+.eb-alur .eb-st:not(:last-child):after{content:'';position:absolute;right:-4.6mm;top:50%;border-left:2.8mm solid #daab42;border-top:2.2mm solid transparent;border-bottom:2.2mm solid transparent;transform:translateY(-50%)}
+.eb-alur .eb-no{width:7mm;height:7mm;border-radius:50%;background:#10016f;color:#fff;font-weight:700;font-size:9pt;display:grid;place-items:center;flex:none}
+.eb-alur .eb-n{display:block;font-weight:700;color:#10016f;font-size:9.4pt;line-height:1.3}
+.eb-alur .eb-x{display:block;font-size:8.2pt;color:#55546a;line-height:1.4}
+/* blok visual: daftar cek */
+.eb-cek{border:.4mm solid #e3e0f3;border-radius:2.2mm;padding:3.6mm 5mm 2.4mm;background:#fff}
+.eb-cek .eb-vt{display:block;font-weight:800;color:#10016f;font-size:10.5pt;margin-bottom:2.4mm}
+.eb-cek ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:7mm}
+.eb-cek.one ul{grid-template-columns:1fr}
+.eb-cek li{position:relative;padding-left:7.5mm;margin-bottom:2.2mm;font-size:9.8pt;line-height:1.5}
+.eb-cek li:before{content:'';position:absolute;left:0;top:1mm;width:4.2mm;height:4.2mm;border:.5mm solid #10016f;border-radius:1mm;background:#fff}
+.eb-cek li b{color:#10016f}
+/* blok visual: kartu */
+.eb-kartu{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4mm}
+.eb-kartu .eb-kc{background:#f8f7fc;border:.3mm solid #e6e4f2;border-top:1.4mm solid #10016f;border-radius:2mm;padding:3.4mm 4mm 3.8mm}
+.eb-kartu .eb-kc:nth-child(3n+2){border-top-color:#daab42}.eb-kartu .eb-kc:nth-child(3n+3){border-top-color:#2d1c97}
+.eb-kartu .eb-ktg{display:block;font-size:7.6pt;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a87a8;margin-bottom:.8mm}
+.eb-kartu .eb-n{display:block;font-weight:800;color:#10016f;font-size:10.4pt;line-height:1.3;margin-bottom:1.4mm}
+.eb-kartu .eb-x{display:block;font-size:9pt;line-height:1.5;color:#3a3950}
+.eb-kartu .eb-x b{color:#10016f}
+/* blok visual: denah tampilan aplikasi */
+.eb-uiw{margin:0}
+.eb-ui{border:.4mm solid #d9d6ea;border-radius:2.4mm;overflow:hidden;background:#fff}
+.eb-ui .eb-bar{display:flex;align-items:center;gap:1.4mm;background:#efedf7;padding:1.8mm 3mm;border-bottom:.3mm solid #dedbee}
+.eb-ui .eb-bar i{width:2.2mm;height:2.2mm;border-radius:50%;background:#c9c5de;display:block;flex:none}
+.eb-ui .eb-bar span{margin-left:2mm;font-size:8pt;color:#55546a;font-weight:700}
+.eb-ui .eb-rw{display:flex;gap:2mm;padding:2mm 2mm 0}.eb-ui .eb-rw:last-child{padding-bottom:2mm}
+.eb-ui .eb-pn{position:relative;flex:var(--w,1) 1 0;min-width:0;min-height:var(--h,17mm);background:#f6f5fb;border:.35mm dashed #c7c3e0;border-radius:1.4mm;display:flex;align-items:center;justify-content:center;padding:2mm 2mm 2mm 7.5mm;font-size:8.6pt;font-weight:700;color:#10016f;text-align:center;line-height:1.3}
+.eb-ui .eb-pn>b,.eb-uiw .eb-lg b.eb-no{position:absolute;left:1.6mm;top:1.6mm;width:4.8mm;height:4.8mm;border-radius:50%;background:#daab42;color:#10016f;font-size:7.4pt;font-weight:800;display:grid;place-items:center;line-height:1}
+.eb-uiw .eb-lg{list-style:none;margin:2.8mm 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:6mm}
+.eb-uiw .eb-lg li{position:relative;padding-left:7mm;margin-bottom:1.6mm;font-size:8.8pt;line-height:1.45}
+.eb-uiw .eb-lg b.eb-no{left:0;top:.2mm}
+.eb-uiw .eb-lg .eb-nm{font-weight:700;color:#10016f;margin-right:1mm}
+.eb-uiw figcaption{display:block;font-size:8.5pt;color:#6b6a80;text-align:center;margin-top:2mm;font-style:italic}
+.eb-blk.eb-cont{margin-top:0}
+body.eb-cap .ebp [contenteditable]:empty:before{content:none}
+.eb-blk:not(:hover) .opt:empty:not(:focus){display:none}
+body.eb-cap .eb-fig .box .eb-ph i,body.eb-cap .opt:empty{display:none}
+/* catatan tim (tidak ikut PDF) */
+.ebpm{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.ebpm button{border:1.5px solid var(--line2,#cfd3e6);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink,#1c2333)}
+.ebpm button[aria-pressed="true"]{background:var(--blue-d,#1d4ed8);border-color:var(--blue-d,#1d4ed8);color:#fff}
+.ebtim{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px}.ebtim small{color:var(--ink3);display:block}
+.ebst [data-ebtim]{border:0;background:none;color:var(--blue-d,#1d4ed8);font-weight:700;cursor:pointer;padding:0;font:inherit;text-decoration:underline}
 .eb-fig figcaption{display:block;font-size:8.5pt;color:#6b6a80;text-align:center;margin-top:2mm;font-style:italic}
 .eb-tbl{width:100%;border-collapse:collapse;font-size:9.4pt;line-height:1.45}
 .eb-tbl th{background:#10016f;color:#fff;text-align:left;padding:2mm 3mm;font-weight:700}
@@ -196,12 +249,18 @@ body.eb-cap .ebctl,body.eb-cap .ebpctl,body.eb-cap .eb-brk,body.eb-cap .eb-hint{
   body.print-ebook .ebp{box-shadow:none!important;break-after:page;page-break-after:always;margin:0}
   body.print-ebook .ebctl,body.print-ebook .ebpctl,body.print-ebook .eb-brk,body.print-ebook .eb-hint{display:none!important}
   body.print-ebook [contenteditable]{box-shadow:none!important}
-  body.print-ebook .eb-fig .box .ph i{display:none}
+  body.print-ebook .eb-fig .box .eb-ph i,body.print-ebook .opt:empty{display:none}
+  body.print-ebook .ebp [contenteditable]:empty:before{content:none}
 }`;
 if (!document.getElementById('ebCss')) { const st = document.createElement('style'); st.id = 'ebCss'; st.textContent = CSS; document.head.appendChild(st); }
 
 /* ---------------- util ---------------- */
-const md = s => esc(s || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+// alamat tampil pendek tanpa https:// dan parameter bahasa, supaya tidak memenuhi baris
+const shortUrl = u => u.replace(/^https?:\/\/(www\.)?/i, '').replace(/([?&]|&amp;)hl=[\w-]+/g, '').replace(/\?$/, '').replace(/\/$/, '');
+const md = s => esc(s || '')
+  .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => `<span class="eb-a">${t}</span> <span class="eb-u">${shortUrl(u)}</span>`)
+  .replace(/(^|[\s(])(https?:\/\/[^\s<)]*[^\s<).,;:!?])/g, (_, p, u) => `${p}<span class="eb-u">${shortUrl(u)}</span>`)
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 const plain = s => String(s || '').replace(/\*\*/g, '');
 function hl(src) {   // pewarnaan sederhana: komentar dan string
   const e = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -280,19 +339,35 @@ const KINDS = [
   ['p', 'Paragraf', 'Teks biasa, **tebal** didukung'], ['ul', 'Daftar poin', 'Butir dengan penanda emas'],
   ['ol', 'Langkah bernomor', 'Nomor dalam kotak navy'], ['call', 'Kotak catatan', 'Rekomendasi / Tips / Perhatian'],
   ['code', 'Kode / script', 'Untuk GEE, Python, SQL'], ['img', 'Gambar', 'Link Drive atau dari perangkat'],
-  ['tbl', 'Tabel', 'Baris pertama jadi judul kolom'], ['br', 'Pindah halaman', 'Blok sesudahnya mulai di halaman baru']
+  ['tbl', 'Tabel', 'Baris pertama jadi judul kolom'], ['alur', 'Visual · Alur', 'Tahapan berpanah, mis. Akun → Project → API'],
+  ['cek', 'Visual · Daftar cek', 'Kotak centang kesiapan peserta'], ['kartu', 'Visual · Kartu', '2–4 kartu berdampingan untuk perbandingan'],
+  ['ui', 'Visual · Denah tampilan', 'Peta tampilan aplikasi bernomor + keterangan'], ['br', 'Pindah halaman', 'Blok sesudahnya mulai di halaman baru']
 ];
 function tpl(t) {
   return clone({label:{t, x:'Label baru'}, h:{t, x:'Judul kecil'}, p:{t, x:'Tulis paragraf di sini.'}, ul:{t, items:['Poin pertama', 'Poin kedua']},
     ol:{t, items:['Langkah pertama', 'Langkah kedua']}, call:{t, k:'Rekomendasi Pakarify', x:'Isi catatan.'}, code:{t, cap:'Script', x:'// tulis kode di sini'},
-    img:{t, src:'', cap:'Gambar'}, tbl:{t, rows:[['Kolom 1', 'Kolom 2'], ['', '']]}, br:{t}}[t] || {t:'p', x:''});
+    img:{t, src:'', cap:'Gambar'}, tbl:{t, rows:[['Kolom 1', 'Kolom 2'], ['', '']]}, br:{t},
+    alur:{t, judul:'', items:[{n:'Tahap 1', x:'Keterangan singkat'}, {n:'Tahap 2', x:'Keterangan singkat'}, {n:'Tahap 3', x:'Keterangan singkat'}]},
+    cek:{t, judul:'Cek kesiapan', items:['Butir pertama', 'Butir kedua']},
+    kartu:{t, items:[{n:'Pilihan A', x:'Penjelasan singkat'}, {n:'Pilihan B', x:'Penjelasan singkat'}]},
+    ui:{t, judul:'Nama aplikasi', baris:[[{n:'Panel kiri', x:'Fungsinya', w:1}, {n:'Area kerja', x:'Fungsinya', w:2}], [{n:'Panel bawah', x:'Fungsinya', w:3}]], cap:'Peta tampilan aplikasi'}}[t] || {t:'p', x:''});
 }
 function cleanBlock(b) {
   const t = String(b && (b.t || b.type) || 'p').toLowerCase(), s = v => String(v ?? '');
   const items = v => (Array.isArray(v) ? v : s(v).split('\n')).map(s).filter(x => x.trim());
+  const objs = v => (Array.isArray(v) ? v : s(v).split('\n')).map(q => {
+    if (q && typeof q === 'object') return {n:s(q.n ?? q.judul ?? q.nama ?? q.label), x:s(q.x ?? q.ket ?? q.teks ?? q.isi ?? ''), ...(q.tag ? {tag:s(q.tag)} : {})};
+    const m = s(q).match(/^(.+?)\s*(?:\||:|—| - )\s*(.+)$/); return m ? {n:m[1], x:m[2]} : {n:s(q), x:''};
+  }).filter(q => (q.n + q.x).trim());
   switch (t) {
     case 'label': case 'h': case 'p': return {t, x:s(b.x ?? b.text ?? b.teks)};
-    case 'ul': case 'ol': return {t, items:items(b.items ?? b.butir)};
+    case 'ul': return {t, items:items(b.items ?? b.butir)};
+    case 'ol': return {t, items:items(b.items ?? b.butir), ...(+b.mulai > 1 ? {mulai:Math.round(+b.mulai)} : {})};
+    case 'alur': return {t, judul:s(b.judul ?? ''), items:objs(b.items ?? b.langkah ?? b.tahap)};
+    case 'kartu': return {t, items:objs(b.items ?? b.kartu)};
+    case 'cek': return {t, judul:s(b.judul ?? 'Cek kesiapan'), items:items(b.items ?? b.butir)};
+    case 'ui': return {t, judul:s(b.judul ?? b.app ?? ''), cap:s(b.cap ?? b.caption ?? ''),
+      baris:(Array.isArray(b.baris) ? b.baris : []).map(r => (Array.isArray(r) ? r : [r]).map(q => q && typeof q === 'object' ? {n:s(q.n ?? q.nama ?? q.label), x:s(q.x ?? q.ket ?? q.fungsi ?? ''), w:Math.max(1, Math.min(4, Math.round(+q.w) || 1))} : {n:s(q), x:'', w:1})).filter(r => r.length)};
     case 'call': return {t, k:s(b.k ?? b.kind ?? b.judul ?? 'Catatan Pakarify'), x:s(b.x ?? b.text ?? b.teks)};
     case 'code': return {t, cap:s(b.cap ?? b.caption ?? 'Script'), x:s(b.x ?? b.code ?? b.kode)};
     case 'img': return {t, src:s(b.src ?? b.url), cap:s(b.cap ?? b.caption ?? ''), ...(b.w ? {w:+b.w || 100} : {}), ...(b.ar ? {ar:+b.ar} : {})};
@@ -312,12 +387,59 @@ function cleanDoc(o, keep) {
   else if (o.quote && typeof o.quote === 'object') d.quote = {teks:s(o.quote.teks), nama:s(o.quote.nama), peran:s(o.quote.peran), img:s(o.quote.img || (d.quote && d.quote.img) || '')};
   if (o.pendahuluan) { const p = o.pendahuluan; d.pendahuluan = {label:s(p.label || 'Pendahuluan'), par:(Array.isArray(p.par) ? p.par : [p.par || p]).map(s).filter(x => x.trim()), penutup:s(p.penutup ?? 'Selamat belajar dan semoga bermanfaat!')}; }
   if (o.toc != null) d.toc = !!o.toc;
+  { const T = o.catatan_tim ?? o.tim; if (T != null) d.tim = (Array.isArray(T) ? T : s(T).split('\n')).map(x => s(x).trim()).filter(Boolean); }
   if (Array.isArray(o.bab)) d.bab = o.bab.map(b => ({judul:s(b.judul), ringkas:s(b.ringkas), blok:(Array.isArray(b.blok) ? b.blok : []).map(cleanBlock)}));
   if (o.pustaka === null) d.pustaka = null;
   else if (o.pustaka) { const P = Array.isArray(o.pustaka) ? {items:o.pustaka} : o.pustaka; d.pustaka = {judul:s(P.judul || 'Daftar Pustaka'), items:(Array.isArray(P.items) ? P.items : s(P.items).split('\n')).map(s).filter(x => x.trim())}; }
   if (o.penutup === null) d.penutup = null;
   else if (o.penutup && typeof o.penutup === 'object') d.penutup = {judul:s(o.penutup.judul), par:s(o.penutup.par), cta:s(o.penutup.cta)};
   return d;
+}
+
+/* ---------------- aturan rapi (otomatis saat tempel hasil + tombol Rapikan) ---------------- */
+// Kalimat untuk tim/narasumber tidak boleh tampil ke peserta: dipindah ke d.tim (tidak ikut PDF).
+const TIM_RE = /(perlu (di)?konfirmasi|konfirmasi(kan)? (ke |dengan |kepada )?(narasumber|penyelenggara|tim)|(cek|tanyakan|pastikan|diskusikan) (ulang |dulu )?(ke|dengan|bersama|kepada) (narasumber|penyelenggara|tim pakarify)|menunggu konfirmasi|belum dikonfirmasi|\bTODO\b|\[cek\])/i;
+function pisahTim(txt) {
+  const keep = [], cat = [];
+  String(txt || '').split(/(?<=[.!?])\s+(?=[A-Z\[*"(])/).forEach(x => (TIM_RE.test(x) ? cat : keep).push(x));
+  return [keep.join(' ').trim(), cat.join(' ').trim()];
+}
+function rapikan(d) {
+  const log = {tim:0, judul:0, nomor:0, lanjut:0, kosong:0};
+  d.tim = Array.isArray(d.tim) ? d.tim : [];
+  const catat = (x, b) => { if (x && !d.tim.includes(x)) { d.tim.push((b ? `[${plain(b.judul).slice(0, 40)}] ` : '') + x); log.tim++; } };
+  const bersihItem = x => String(x).replace(/^\s*(?:\d{1,2}[.)]|[-•*–])\s+/, m => { log.nomor++; return ''; });
+  (d.bab || []).forEach(b => {
+    const out = [];
+    b.blok.forEach(k => {
+      if (k.t === 'p' || k.t === 'call') { const [a, c] = pisahTim(k.x); if (c) { catat(c, b); k.x = a; } if (!k.x.trim()) { log.kosong++; return; } }
+      if (k.t === 'ol' || k.t === 'ul' || k.t === 'cek') {
+        k.items = k.items.map(bersihItem).map(x => { const [a, c] = pisahTim(x); if (c) catat(c, b); return a; }).filter(x => x.trim());
+        if (!k.items.length) { log.kosong++; return; }
+      }
+      const prev = out[out.length - 1];
+      if (k.t === 'ol' && prev && prev.t === 'ol') {
+        // dua daftar langkah berurutan: kalimat tebal di butir pertama jadi judul tugas, kalau tidak ada nomornya dilanjutkan
+        const m = String(k.items[0]).match(/^\*\*(.+?)\*\*[.:]?\s*([\s\S]*)$/);
+        if (m) { out.push({t:'h', x:m[1].replace(/[.:]\s*$/, '')}); if (m[2].trim()) k.items[0] = m[2].trim(); else k.items.shift(); log.judul++; }
+        else { k.mulai = (+prev.mulai || 1) + prev.items.length; log.lanjut++; }
+      }
+      out.push(k);
+    });
+    b.blok = out;
+  });
+  const n = log.tim + log.judul + log.nomor + log.lanjut + log.kosong;
+  const ringkas = [log.tim && `${log.tim} catatan untuk tim dipindah dari isi`, log.judul && `${log.judul} judul tugas ditambahkan`, log.lanjut && `${log.lanjut} daftar langkah dilanjutkan nomornya`, log.nomor && `${log.nomor} nomor ganda dibersihkan`, log.kosong && `${log.kosong} blok kosong dihapus`].filter(Boolean).join(', ');
+  return {n, ringkas};
+}
+const imgRefs = d => (d.bab || []).flatMap(b => b.blok.filter(k => k.t === 'img' && k.src).map(k => k.src));
+function openTim() {
+  const L = (EB && EB.d.tim) || [];
+  openModal(`<div class="mh"><div><h3>Catatan untuk tim</h3><p>Hal yang masih perlu dicek bersama narasumber. Tidak tampil di modul dan tidak ikut PDF.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb">${L.length ? `<ol class="ebtim">${L.map(x => `<li>${md(x)}</li>`).join('')}</ol>` : '<p class="muted">Belum ada catatan.</p>'}</div>
+    <div class="mf">${L.length ? '<button class="btn ghost" id="ebTimDel" style="margin-right:auto">Kosongkan</button><button class="btn sec" id="ebTimCopy">Salin</button>' : ''}<button class="btn pri" data-mclose>Tutup</button></div>`);
+  const c = $('#ebTimCopy'); if (c) c.onclick = () => copyTxt(L.map((x, i) => `${i + 1}. ${plain(x)}`).join('\n'));
+  const del = $('#ebTimDel'); if (del) del.onclick = () => { if (!confirm('Kosongkan semua catatan tim?')) return; EB.d.tim = []; draft(); closeModal(); renderEbook(); };
 }
 
 /* ---------------- tampilan ---------------- */
@@ -387,19 +509,40 @@ function blockHTML(k, i, j) {
     case 'label': h = ed(P + '.x', k.x, 'span', 'eb-label', {line:1, ph:'Label'}); break;
     case 'h': h = ed(P + '.x', k.x, 'h3', 'eb-h', {line:1, ph:'Judul kecil'}); break;
     case 'p': h = ed(P + '.x', k.x, 'p', 'eb-pp', {fmt:'md', ph:'Paragraf'}); break;
-    case 'ul': case 'ol': h = `<${k.t} class="eb-${k.t}">${(k.items.length ? k.items : ['']).map((x, n) => `<li>${ed(`${P}.items.${n}`, x, 'span', 'eb-li', {fmt:'md', li:1, ph:'Butir'})}</li>`).join('')}</${k.t}>`; break;
+    case 'ul': case 'ol': h = `<${k.t} class="eb-${k.t}"${k.t === 'ol' && +k.mulai > 1 ? ` style="counter-reset:ebn ${+k.mulai - 1}"` : ''}>${(k.items.length ? k.items : ['']).map((x, n) => `<li>${ed(`${P}.items.${n}`, x, 'span', 'eb-li', {fmt:'md', li:1, ph:'Butir'})}</li>`).join('')}</${k.t}>`; break;
     case 'call': { const v = /perhatian|peringatan|awas|penting/i.test(k.k) ? 'v-warn' : /tips/i.test(k.k) ? 'v-tips' : ''; h = `<div class="eb-call ${v}">${ed(P + '.k', k.k, 'span', 'k', {line:1, ph:'Jenis catatan'})}${ed(P + '.x', k.x, 'span', 'x', {fmt:'md', ph:'Isi catatan'})}</div>`; break; }
     case 'code': h = `<div class="eb-code"><div class="cap"><i>KODE</i>${ed(P + '.cap', k.cap, 'span', '', {line:1, ph:'Keterangan'})}</div>${ed(P + '.x', k.x, 'pre', '', {fmt:'code', ph:'// kode'})}</div>`; break;
     case 'img': {
-      const src = imgSrc(k.src), w = Math.max(30, Math.min(100, +k.w || 100)), ar = +k.ar || 1.6;
+      const src = imgSrc(k.src), w = Math.max(30, Math.min(100, +k.w || 100)), ar = src ? (+k.ar || 1.6) : (+k.ar || 2.2);   // slot kosong lebih pendek supaya halaman tidak bolong
       const wmm = Math.min(180 * w / 100, 200 * ar);   // tinggi gambar maks. ±200 mm (infografis hampir satu halaman)
-      h = `<figure class="eb-fig"><div class="box" style="width:${wmm.toFixed(1)}mm;aspect-ratio:${ar}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-ebimg="${id}">` : `<div class="ph"><b>Slot gambar</b><i>Arahkan kursor lalu klik "Gambar" untuk menambahkan.</i></div>`}</div>${ed(P + '.cap', k.cap, 'figcaption', '', {line:1, ph:'Keterangan gambar'})}</figure>`;
+      h = `<figure class="eb-fig"><div class="box" style="width:${wmm.toFixed(1)}mm;aspect-ratio:${ar}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-ebimg="${id}">` : `<div class="eb-ph"><svg viewBox="0 0 24 24" fill="none" stroke="#8a87a8" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg><b>Tangkapan layar menyusul</b><i>Arahkan kursor lalu klik "Gambar" untuk menambahkan.</i></div>`}</div>${ed(P + '.cap', k.cap, 'figcaption', '', {line:1, ph:'Keterangan gambar'})}</figure>`;
       extra = btn(`data-ebact="img" data-eb="${id}"`, 'Gambar', 'Pilih gambar') + btn(`data-ebact="w" data-eb="${id}"`, w + '%', 'Ubah lebar gambar'); break;
     }
     case 'tbl': {
       const R = k.rows.length ? k.rows : [['']], nc = Math.max(...R.map(r => r.length));
       h = `<table class="eb-tbl">${R.map((r, ri) => `<tr>${Array.from({length:nc}, (_, ci) => { const tag = ri === 0 ? 'th' : 'td'; return `<${tag}>${ed(`${P}.rows.${ri}.${ci}`, r[ci] ?? '', 'span', '', {line:1, ph:'·'})}</${tag}>`; }).join('')}</tr>`).join('')}</table>`;
       extra = btn(`data-ebact="row+" data-eb="${id}"`, '+ baris', 'Tambah baris') + btn(`data-ebact="col+" data-eb="${id}"`, '+ kolom', 'Tambah kolom') + (R.length > 2 ? btn(`data-ebact="row-" data-eb="${id}"`, '− baris', 'Hapus baris terakhir') : '') + (nc > 1 ? btn(`data-ebact="col-" data-eb="${id}"`, '− kolom', 'Hapus kolom terakhir') : ''); break;
+    }
+    case 'alur': {
+      const L = k.items.length ? k.items : [{n:'', x:''}], n = L.length;
+      h = `<div class="eb-alurw">${ed(P + '.judul', k.judul, 'span', 'eb-vt opt', {line:1, ph:'Judul alur (opsional)'})}<div class="eb-alur" style="--n:${n <= 5 ? n : 4}">${L.map((it, m) => `<div class="eb-st"><span class="eb-no">${m + 1}</span>${ed(`${P}.items.${m}.n`, it.n, 'span', 'eb-n', {line:1, ph:'Tahap'})}${ed(`${P}.items.${m}.x`, it.x, 'span', 'eb-x opt', {fmt:'md', ph:'Keterangan'})}</div>`).join('')}</div></div>`;
+      extra = btn(`data-ebact="it+" data-eb="${id}"`, '+ tahap', 'Tambah tahap') + (n > 2 ? btn(`data-ebact="it-" data-eb="${id}"`, '− tahap', 'Hapus tahap terakhir') : ''); break;
+    }
+    case 'cek': {
+      const L = k.items.length ? k.items : [''], one = L.some(x => plain(x).length > 52);
+      h = `<div class="eb-cek${one ? ' one' : ''}">${ed(P + '.judul', k.judul, 'span', 'eb-vt opt', {line:1, ph:'Judul daftar cek'})}<ul>${L.map((x, n) => `<li>${ed(`${P}.items.${n}`, x, 'span', 'eb-li', {fmt:'md', li:1, ph:'Butir'})}</li>`).join('')}</ul></div>`; break;
+    }
+    case 'kartu': {
+      const L = k.items.length ? k.items : [{n:'', x:''}], n = L.length;
+      h = `<div class="eb-kartu" style="--n:${n <= 3 ? n : n === 4 ? 2 : 3}">${L.map((it, m) => `<div class="eb-kc">${it.tag ? ed(`${P}.items.${m}.tag`, it.tag, 'span', 'eb-ktg opt', {line:1, ph:'Label'}) : ''}${ed(`${P}.items.${m}.n`, it.n, 'span', 'eb-n', {line:1, ph:'Judul kartu'})}${ed(`${P}.items.${m}.x`, it.x, 'span', 'eb-x', {fmt:'md', ph:'Penjelasan'})}</div>`).join('')}</div>`;
+      extra = btn(`data-ebact="it+" data-eb="${id}"`, '+ kartu', 'Tambah kartu') + (n > 1 ? btn(`data-ebact="it-" data-eb="${id}"`, '− kartu', 'Hapus kartu terakhir') : ''); break;
+    }
+    case 'ui': {
+      const Rw = k.baris.length ? k.baris : [[{n:'', x:'', w:1}]]; let no = 0, no2 = 0;
+      const rowsH = Rw.map((r, ri) => `<div class="eb-rw">${r.map((q, c) => `<div class="eb-pn" style="--w:${q.w || 1};--h:${r.length === 1 ? (Rw.length === 1 ? '34mm' : '22mm') : '18mm'}"><b>${++no}</b>${ed(`${P}.baris.${ri}.${c}.n`, q.n, 'span', '', {line:1, ph:'Nama panel'})}</div>`).join('')}</div>`).join('');
+      const leg = Rw.map((r, ri) => r.map((q, c) => `<li><b class="eb-no">${++no2}</b><span class="eb-nm">${esc(plain(q.n))}</span>${ed(`${P}.baris.${ri}.${c}.x`, q.x, 'span', 'opt', {fmt:'md', ph:'Fungsi panel ini'})}</li>`).join('')).join('');
+      h = `<figure class="eb-uiw"><div class="eb-ui"><div class="eb-bar"><i></i><i></i><i></i>${ed(P + '.judul', k.judul, 'span', '', {line:1, ph:'Nama aplikasi / halaman'})}</div>${rowsH}</div><ol class="eb-lg">${leg}</ol>${ed(P + '.cap', k.cap, 'figcaption', 'opt', {line:1, ph:'Keterangan gambar'})}</figure>`;
+      extra = btn(`data-ebact="pn+" data-eb="${id}"`, '+ panel', 'Tambah panel di baris terakhir') + btn(`data-ebact="rw+" data-eb="${id}"`, '+ baris', 'Tambah baris panel') + (no > 1 ? btn(`data-ebact="pn-" data-eb="${id}"`, '− panel', 'Hapus panel terakhir') : '') + btn(`data-ebact="pnw" data-eb="${id}"`, 'Lebar', 'Ubah lebar panel terakhir (1–4)'); break;
     }
     case 'br': h = `<div class="eb-brk">PINDAH HALAMAN</div>`; break;
   }
@@ -439,11 +582,14 @@ function renderEbook() {
     newPage();
     if (!b.blok.length) { body.innerHTML = `<div class="eb-hint">Bagian ini masih kosong. Arahkan kursor ke halaman pembatas di atas lalu klik "+ Blok".</div>`; return; }
     b.blok.forEach((k, j) => {
-      const t = document.createElement('template'); t.innerHTML = blockHTML(k, i, j).trim(); const el = t.content.firstElementChild;
+      const t = document.createElement('template'); t.innerHTML = blockHTML(k, i, j).trim(); let el = t.content.firstElementChild;
       body.appendChild(el);
       if (k.t === 'br') { if (j < b.blok.length - 1) newPage(); return; }
-      if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) fitImage(body, el);
-      if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
+      const ov = () => body.scrollHeight > body.clientHeight + 1;
+      if (ov() && body.children.length > 1) fitImage(body, el);
+      // daftar langkah, daftar cek, dan tabel boleh terpotong ke halaman berikutnya (nomor berlanjut) supaya tidak ada blok yang terlempar sendirian
+      while (ov() && /^(ol|ul|cek|tbl)$/.test(k.t)) { const rest = splitBlock(el, k, ov); if (!rest) break; newPage(); body.appendChild(rest); el = rest; }
+      if (ov() && body.children.length > 1) {
         const mv = [el]; let prev = el.previousElementSibling;
         while (prev && prev.dataset.keep && body.children.length > mv.length + 1) { mv.unshift(prev); prev = prev.previousElementSibling; }
         newPage(); mv.forEach(m => body.appendChild(m));
@@ -474,13 +620,32 @@ function renderEbook() {
   status(pages.length, over.map(p => pages.indexOf(p) + 1), sparse);
 }
 let qT = 0; function queue() { clearTimeout(qT); qT = setTimeout(() => { const a = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.ep; if (a) return queue(); renderEbook(); }, 120); }
+// Pecah blok daftar/tabel: butir yang tidak muat dipindah ke salinan blok (tanpa tombol) untuk halaman berikutnya.
+function splitBlock(el, k, ov) {
+  const tbl = k.t === 'tbl', list = tbl ? el.querySelector('table') : el.querySelector(k.t === 'cek' ? '.eb-cek ul' : 'ol,ul');
+  if (!list) return null;
+  const items = tbl ? [...list.querySelectorAll('tr')].slice(1) : [...list.children], min = tbl ? 1 : 2;
+  if (items.length < min + 1) return null;
+  const moved = [];
+  while (ov() && items.length - moved.length > min) { const it = items[items.length - 1 - moved.length]; moved.unshift(it); it.remove(); }
+  if (ov() || !moved.length) { moved.forEach(it => (tbl ? list.querySelector('tbody') || list : list).appendChild(it)); return null; }
+  const el2 = el.cloneNode(true), c = el2.querySelector('.ebctl'); if (c) c.remove();
+  el2.classList.add('eb-cont'); el2.removeAttribute('data-keep');
+  const t2 = el2.querySelector('.eb-cek .eb-vt'); if (t2) t2.remove();
+  const l2 = tbl ? el2.querySelector('table') : el2.querySelector(k.t === 'cek' ? '.eb-cek ul' : 'ol,ul');
+  if (tbl) { const rows = [...l2.querySelectorAll('tr')]; rows.slice(1).forEach(r => r.remove()); const host = rows[0].parentNode; moved.forEach(r => host.appendChild(r)); }
+  else { l2.innerHTML = ''; moved.forEach(li => l2.appendChild(li)); }
+  if (k.t === 'ol') { const prevStart = (parseInt((list.style.counterReset || '').split(' ')[1], 10) || 0); l2.style.counterReset = 'ebn ' + (prevStart + items.length - moved.length); }
+  return el2;
+}
 // Kalau blok tidak muat, kecilkan gambar (blok itu sendiri atau gambar tepat di atasnya) sampai 60% supaya halaman tidak bolong.
 function fitImage(body, el) {
   let fig = el.classList.contains('k-img') ? el : null;
   if (!fig) { let p = el.previousElementSibling; while (p && p.dataset.keep) p = p.previousElementSibling; if (p && p.classList.contains('k-img')) fig = p; }
   const box = fig && fig.querySelector('.box'); if (!box) return;
   const ex = body.scrollHeight - body.clientHeight + 3, h = box.offsetHeight, w = box.offsetWidth;
-  if (!h || h - ex < h * .6) return;
+  const minF = box.querySelector('.eb-ph') ? .4 : .6;   // slot kosong boleh mengecil lebih jauh
+  if (!h || h - ex < h * minF) return;
   const old = box.style.width; box.style.width = (w * (h - ex) / h).toFixed(1) + 'px';
   if (body.scrollHeight > body.clientHeight + 1) box.style.width = old;
 }
@@ -495,6 +660,9 @@ function status(nPages, over, sparse) {
   if (sparse && sparse.length) parts.push(`<span style="color:#9a6b00">Halaman ${sparse.join(', ')} masih menyisakan ruang kosong di bawah. Tambah gambar atau penjelasan, atau perbesar gambarnya.</span>`);
   if (over && over.length) parts.push(`<span style="color:#c0262d">Ada blok yang terlalu panjang untuk satu halaman (halaman ${over.join(', ')}). Pecah jadi dua blok.</span>`);
   if (c && !c.torData && !EB.contoh && !row) parts.push('Kelas ini belum punya TOR Data, jadi kerangka masih umum.');
+  const bocor = EB.d.bab.reduce((n, b) => n + b.blok.filter(k => TIM_RE.test([k.x, ...(k.items || [])].map(v => typeof v === 'string' ? v : '').join(' '))).length, 0);
+  if (bocor) parts.push(`<span style="color:#c0262d">${bocor} blok masih berisi catatan untuk tim (mis. "perlu konfirmasi narasumber"). Klik "Rapikan" supaya dipindah dari isi.</span>`);
+  if ((EB.d.tim || []).length) parts.push(`<button type="button" data-ebtim>Catatan tim (${EB.d.tim.length})</button> tidak ikut PDF`);
   st.innerHTML = parts.join(' · ');
 }
 function draft() { if (!EB) return; store.set(DRAFT(EB.cid || EB.id), {id:EB.id, cid:EB.cid, contoh:!!EB.contoh, d:EB.d}); EB.fromDraft = true; }
@@ -549,33 +717,89 @@ function pdfEbook() {
 }
 
 /* ---------------- prompt ChatGPT / Claude ---------------- */
-function promptModul() {
+// Aturan dan jenis blok yang sama untuk semua prompt, supaya hasil GPT langsung rapi dan punya visual.
+const BLOK_SPEC = `JENIS BLOK (pakai persis nilai "t" ini)
+Teks:
+- {"t":"label","x":"Topik singkat"} → tag pembuka bagian, maks 6 kata
+- {"t":"h","x":"Judul tugas"} → judul kecil, wajib sebelum tiap daftar langkah baru
+- {"t":"p","x":"Paragraf"}
+- {"t":"ol","items":["Langkah","..."]} → langkah bernomor
+- {"t":"ul","items":["Butir","..."]}
+- {"t":"call","k":"Tips | Perhatian | Catatan Pakarify","x":"Isi singkat"}
+- {"t":"tbl","rows":[["Kolom","Kolom"],["isi","isi"]]} → baris pertama = judul kolom
+- {"t":"code","cap":"Keterangan","x":"kode"}
+- {"t":"img","cap":"Gambar X.Y Tangkapan layar ..."} → slot tangkapan layar asli yang nanti dipasang tim
+Visual (langsung tergambar di modul, tanpa desain tambahan):
+- {"t":"alur","judul":"opsional","items":[{"n":"Nama tahap","x":"Keterangan maks 8 kata"}]} → diagram alur berpanah, 3–5 tahap
+- {"t":"cek","judul":"Cek kesiapan","items":["Butir yang bisa dicentang"]} → daftar centang, 4–8 butir
+- {"t":"kartu","items":[{"tag":"opsional","n":"Judul","x":"Penjelasan 12–30 kata"}]} → 2–4 kartu berdampingan untuk membandingkan pilihan atau konsep
+- {"t":"ui","judul":"Nama aplikasi/halaman","baris":[[{"n":"Nama panel","x":"Fungsinya, maks 14 kata","w":1},{"n":"Panel lain","x":"...","w":2}],[{"n":"Panel bawah","x":"...","w":3}]],"cap":"Gambar X.Y Denah tampilan ..."} → denah tampilan aplikasi bernomor + keterangan, 1–3 baris, total 3–7 panel, w = lebar relatif 1–4 sesuai posisi asli di layar`;
+const ATURAN_RAPI = `ATURAN TATA LETAK (wajib, supaya halaman rapi)
+1. Tiap bagian dibuka blok label, lalu paragraf pengantar.
+2. Satu blok ol = satu tugas, 3–7 langkah. Tugas berikutnya WAJIB diawali blok h. Jangan pernah ada dua ol berurutan.
+3. Satu langkah = satu aksi, maks 30 kata, tanpa nomor atau tanda di depan teks.
+4. Tiap bagian wajib punya minimal satu blok visual (alur, cek, kartu, ui, atau tbl). Pakai alur untuk urutan besar, ui untuk mengenalkan tampilan aplikasi, kartu untuk perbandingan, cek untuk daftar kesiapan.
+5. call maks 45 kata dan maks 2 per bagian, letakkan tepat sesudah langkah yang dibahas. Jangan menaruh dua call berurutan.
+6. img hanya untuk tangkapan layar asli, maks 1 per bagian, letakkan sesudah langkah yang dirujuk. Tulis di cap apa persisnya yang harus ditangkap.
+7. Tautan ditulis [Nama halaman](https://alamat-lengkap). Jangan menempel URL mentah di tengah kalimat. Hanya tautan resmi yang kamu yakin benar.
+8. Isi hanya untuk peserta. Hal yang masih perlu dicek narasumber atau tim (dataset, lokasi studi kasus, skema akun, versi, berkas latihan) JANGAN ditulis di isi. Masukkan ke "catatan_tim".
+9. Paragraf maks 80 kata. Tanpa emoji. Tebal hanya dengan **dua bintang**, tanpa markdown lain.`;
+function dataKelas() {
   const c = EB.cid ? S.classes.find(x => x.id === EB.cid) : null, d = EB.d;
   const tor = c && typeof torOfClass === 'function' ? torOfClass(c) : null;
-  const mod = tor && Array.isArray(tor.modul) && tor.modul.length ? tor.modul.map((m, i) => `${i + 1}. ${m.judul}`).join('\n') : '';
-  return `Kamu menyusun MODUL DASAR PRA-KELAS untuk kelas online Pakarify. Modul ini BUKAN ebook lengkap: isinya hanya langkah teknis persiapan supaya peserta siap praktik saat kelas live (instal tools, daftar akun, kenal tampilan, siapkan file latihan, cek kesiapan, solusi kendala umum). Panjang target 8 sampai 12 halaman.
+  const mod = tor && Array.isArray(tor.modul) && tor.modul.length ? tor.modul.map((m, i) => `${i + 1}. ${m.judul}${(m.sub || []).length ? '\n' + m.sub.map(x => `   - ${x.judul}`).join('\n') : ''}`).join('\n') : '';
+  return `DATA KELAS
+- Judul: ${plain(d.judul)}${d.subjudul && MODE !== 'modul' ? ': ' + plain(d.subjudul) : ''}
+${c ? `- Kategori: ${c.kategori || '-'}\n- Narasumber: ${c.pembicara || d.narsum || '-'}\n- Jumlah sesi: ${c.sesi || 1}\n` : ''}${mod ? `- Modul TOR:\n${mod}\n` : ''}`;
+}
+const FORMAT_JSON = modul => `FORMAT JAWABAN
+Balas HANYA dengan satu blok kode berlabel pakarify-ebook berisi JSON valid (tanpa komentar):
+\`\`\`pakarify-ebook
+{"subjudul":"...",${modul ? '' : '\n "quote":{"teks":"kutipan dengan **kata penting**","nama":"Pepatah","peran":"keterangan singkat"},'}
+ "pendahuluan":{"label":"${modul ? 'Sebelum kelas dimulai' : 'Pendahuluan'}","par":["paragraf 1","paragraf 2"],"penutup":"${modul ? 'Sampai jumpa di kelas!' : 'Selamat belajar dan semoga bermanfaat!'}"},
+ "bab":[{"judul":"...","ringkas":"1 kalimat","blok":[{"t":"label","x":"..."},{"t":"p","x":"..."},{"t":"alur","items":[{"n":"...","x":"..."}]},{"t":"h","x":"..."},{"t":"ol","items":["..."]},{"t":"call","k":"Tips","x":"..."}]}],
+ "pustaka":{"judul":"${modul ? 'Sumber' : 'Daftar Pustaka'}","items":["Pembuat. Judul. Situs, tahun. Tautan."]},
+ "penutup":{"judul":"${modul ? 'Kamu siap ikut kelas!' : 'Terima kasih sudah belajar bersama Pakarify'}","par":"...","cta":"${modul ? 'Materi lengkap ada di LMS Pakarify' : 'Ikuti kelas Pakarify lainnya di pakarify.com'}"},
+ "catatan_tim":["Hal yang perlu dicek narasumber/tim, satu per butir"]}
+\`\`\``;
+function promptModul() {
+  const d = EB.d;
+  return `Kamu menyusun MODUL DASAR PRA-KELAS untuk kelas online Pakarify. Modul ini BUKAN ebook lengkap: isinya hanya langkah teknis persiapan supaya peserta siap praktik saat kelas live (instal tools, daftar akun, kenal tampilan, siapkan file latihan, cek kesiapan, solusi kendala umum). Panjang target 8 sampai 12 halaman. Gunakan web search untuk memastikan link unduhan, versi, syarat sistem (Windows/Mac), dan alur daftar akun masih berlaku.
 
-DATA KELAS
-- Judul: ${plain(d.judul)}
-${c ? `- Narasumber: ${c.pembicara || '-'}\n- Jumlah sesi: ${c.sesi || 1}\n` : ''}${mod ? `- Modul TOR (untuk konteks tools yang dipakai):\n${mod}\n` : ''}- Kerangka bagian:
+${dataKelas()}- Kerangka bagian:
 ${d.bab.map((b, i) => `${i + 1}. ${plain(b.judul)}`).join('\n')}
 
-ATURAN
-- Bahasa Indonesia bersahabat, kalimat pendek, sapa pembaca dengan "kamu". Tanpa emoji. Hanya **dua bintang** untuk tebal.
-- 4 sampai 7 bagian, tiap bagian 3 sampai 6 blok. Utamakan blok ol (langkah bernomor) dan call (k: "Tips", "Perhatian", atau "Catatan Pakarify").
-- Cek ke dokumentasi resmi: link unduhan, versi, syarat sistem (Windows/Mac), dan alur daftar akun. Tandai yang perlu dicek narasumber.
-- Gambar cukup slot {"t":"img","cap":"Gambar X.Y Tangkapan layar ..."}.
-- Bagian terakhir berisi masalah umum + solusinya dalam tabel (tbl).
+ISI
+- Bahasa Indonesia bersahabat, kalimat pendek, sapa pembaca dengan "kamu".
+- 4 sampai 7 bagian, tiap bagian 4 sampai 8 blok. Paragraf pengantar tiap bagian 25–50 kata.
+- Bagian yang mengenalkan aplikasi wajib memakai blok ui (denah tampilan) sesuai tampilan asli aplikasinya.
+- Bagian terakhir: masalah umum + solusi dalam tbl 2 kolom (Masalah, Solusi), lalu blok cek "Cek kesiapan sebelum kelas".
 - Jangan mengarang URL, statistik, atau kutipan.
 
-FORMAT JAWABAN
-Balas HANYA dengan satu blok kode berlabel pakarify-ebook berisi JSON valid:
-\`\`\`pakarify-ebook
-{"subjudul":"...","pendahuluan":{"label":"Sebelum kelas dimulai","par":["paragraf 1","paragraf 2"],"penutup":"Sampai jumpa di kelas!"},
- "bab":[{"judul":"...","ringkas":"1 kalimat","blok":[{"t":"label","x":"..."},{"t":"ol","items":["..."]},{"t":"call","k":"Tips","x":"..."},{"t":"img","cap":"Gambar 1.1 ..."},{"t":"tbl","rows":[["Masalah","Solusi"],["...","..."]]}]}],
- "pustaka":{"judul":"Sumber","items":["Pembuat. Judul. Situs, tahun. Tautan."]},
- "penutup":{"judul":"Kamu siap ikut kelas!","par":"...","cta":"Materi lengkap ada di LMS Pakarify"}}
-\`\`\``;
+${ATURAN_RAPI}
+
+${BLOK_SPEC}
+
+${FORMAT_JSON(true)}`;
+}
+// Prompt "rapikan": isi yang sudah ada dikirim ke GPT untuk disusun ulang mengikuti aturan, gambar yang sudah dipasang ditandai #g1, #g2, …
+function promptRapi() {
+  const refs = imgRefs(EB.d), d = clone(EB.d);
+  d.bab.forEach(b => b.blok.forEach(k => { if (k.t === 'img' && k.src) k.src = '#g' + (refs.indexOf(k.src) + 1); }));
+  const isi = {subjudul:d.subjudul, ...(MODE === 'modul' ? {} : {quote:d.quote}), pendahuluan:d.pendahuluan, bab:d.bab, pustaka:d.pustaka, penutup:d.penutup, catatan_tim:d.tim || []};
+  return `Kamu merapikan ${MODE === 'modul' ? 'MODUL DASAR PRA-KELAS' : 'EBOOK PENDAMPING KELAS'} Pakarify yang sudah ada. Susun ulang isinya mengikuti aturan tata letak di bawah dan tambahkan blok visual yang sesuai. Pertahankan fakta, langkah, kode, dan tautan yang sudah benar. Jangan menambah fakta baru tanpa mengecek sumber resmi (web search). Blok img yang punya "src" seperti "#g1" adalah gambar yang sudah dipasang: pertahankan src itu persis dan letakkan di dekat langkah yang sama.
+
+${dataKelas()}
+${ATURAN_RAPI}
+
+${BLOK_SPEC}
+
+ISI SEKARANG (JSON)
+\`\`\`json
+${JSON.stringify(isi)}
+\`\`\`
+
+${FORMAT_JSON(MODE === 'modul')}`;
 }
 function promptEbook() {
   if (MODE === 'modul') return promptModul();
@@ -601,33 +825,16 @@ ATURAN ISI
 - Bila topik memakai kode (mis. Google Earth Engine, Python, SQL), sertakan potongan kode yang benar dan bisa dijalankan, maks 20 baris per blok code, dengan komentar singkat berbahasa Indonesia.
 - Langkah praktik pakai blok ol. Perbandingan atau parameter pakai blok tbl (baris pertama = judul kolom).
 - Gambar cukup berupa slot: {"t":"img","cap":"Gambar X.Y ..."} dengan keterangan yang menjelaskan tangkapan layar apa yang perlu dipasang.
+- Tiap bagian minimal satu blok visual (alur, kartu, cek, ui, atau tbl) sesuai daftar JENIS BLOK di bawah.
 - Jangan mengarang kutipan tokoh, statistik, nama orang, atau URL. Untuk kutipan pembuka, pakai pepatah umum (nama: "Pepatah") bila tidak yakin sumbernya.
 - Daftar pustaka hanya berisi sumber yang benar-benar ada dan kamu yakin tautannya benar. Kalau ragu, tulis judul dan penerbitnya saja tanpa tautan.
 - Angka hasil analisis atau ambang batas ditulis sebagai acuan atau indikatif, sebutkan sumbernya bila ada.
 
-FORMAT JAWABAN
-Balas HANYA dengan satu blok kode berlabel pakarify-ebook berisi JSON valid:
-\`\`\`pakarify-ebook
-{
-  "subjudul": "subjudul ebook",
-  "quote": {"teks": "kutipan dengan **kata penting**", "nama": "Pepatah", "peran": "keterangan singkat"},
-  "pendahuluan": {"label": "Pendahuluan", "par": ["paragraf 1", "paragraf 2", "paragraf 3"], "penutup": "Selamat belajar dan semoga bermanfaat!"},
-  "bab": [
-    {"judul": "Judul bagian", "ringkas": "1 kalimat ringkasan", "blok": [
-      {"t": "label", "x": "Apa itu ...?"},
-      {"t": "p", "x": "paragraf"},
-      {"t": "ul", "items": ["butir", "butir"]},
-      {"t": "ol", "items": ["langkah 1", "langkah 2"]},
-      {"t": "call", "k": "Rekomendasi Pakarify", "x": "isi"},
-      {"t": "code", "cap": "keterangan kode", "x": "kode"},
-      {"t": "tbl", "rows": [["Kolom", "Kolom"], ["isi", "isi"]]},
-      {"t": "img", "cap": "Gambar 1.1 ..."}
-    ]}
-  ],
-  "pustaka": {"judul": "Daftar Pustaka", "items": ["Pembuat. Judul. Penerbit atau situs, tahun. Tautan. Lisensi."]},
-  "penutup": {"judul": "Terima kasih sudah belajar bersama Pakarify", "par": "pesan penutup", "cta": "Ikuti kelas Pakarify lainnya di pakarify.com"}
-}
-\`\`\``;
+${ATURAN_RAPI}
+
+${BLOK_SPEC}
+
+${FORMAT_JSON(false)}`;
 }
 async function copyTxt(txt, box) {
   try { await navigator.clipboard.writeText(txt); toast('Prompt disalin. Tempel di ChatGPT atau Claude.'); }
@@ -635,10 +842,18 @@ async function copyTxt(txt, box) {
 }
 function openPrompt() {
   if (!EB) return toast('Pilih kelas dulu', 'err');
-  openModal(`<div class="mh"><div><h3>Prompt isi ebook</h3><p>Salin, tempel di ChatGPT (web search aktif) atau Claude, lalu tempel jawabannya lewat "Tempel hasil". Kerangka bagian diambil dari preview sekarang.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
-    <div class="mb"><div class="promptbox" id="ebPBox"></div></div>
+  const ada = EB.d.bab.some(b => b.blok.length > 2), nama = MODE === 'modul' ? 'modul' : 'ebook';
+  openModal(`<div class="mh"><div><h3>Prompt isi ${nama}</h3><p>Salin, tempel di ChatGPT (web search aktif) atau Claude, lalu tempel jawabannya lewat "Tempel hasil". Aturan tata letak dan blok visual sudah ada di dalam prompt.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb">${ada ? `<div class="ebpm"><button type="button" data-pm="rapi">Rapikan isi sekarang</button><button type="button" data-pm="baru">Tulis baru dari kerangka</button></div>` : ''}<p class="muted" id="ebPInfo" style="font-size:12.5px;margin:0 0 8px"></p><div class="promptbox" id="ebPBox"></div></div>
     <div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn sec" id="ebPToPaste">Sudah, tempel hasil</button><button class="btn pri" id="ebPCopy">Salin prompt</button></div>`);
-  const t = promptEbook(); $('#ebPBox').textContent = t;
+  let t = '';
+  const set = m => {
+    t = m === 'rapi' ? promptRapi() : promptEbook(); $('#ebPBox').textContent = t;
+    $('#ebPInfo').textContent = m === 'rapi' ? `Isi ${nama} sekarang ikut dikirim. GPT menyusun ulang mengikuti aturan rapi dan menambah visual (alur, kartu, daftar cek, denah tampilan). Gambar yang sudah dipasang tetap.` : `GPT menulis isi baru dari kerangka bagian di preview, lengkap dengan visual.`;
+    $$('[data-pm]').forEach(x => x.setAttribute('aria-pressed', x.dataset.pm === m));
+  };
+  $$('[data-pm]').forEach(x => x.onclick = () => set(x.dataset.pm));
+  set(ada ? 'rapi' : 'baru');
   $('#ebPCopy').onclick = () => copyTxt(t, $('#ebPBox'));
   $('#ebPToPaste').onclick = () => { closeModal(); setTimeout(openPaste, 10); };
 }
@@ -661,9 +876,12 @@ function openPaste() {
   });
   $('#ebGo').onclick = () => {
     const keep = {judul:EB.d.judul, kicker:EB.d.kicker, tahun:EB.d.tahun, narsum:EB.d.narsum, cover:EB.d.cover, coverMerek:EB.d.coverMerek, coverPenuh:EB.d.coverPenuh, qimg:EB.d.quote && EB.d.quote.img};
-    const next = cleanDoc({...o, judul:undefined, kicker:undefined, tahun:undefined, narsum:undefined, cover:undefined}, EB.d);
+    const refs = imgRefs(EB.d);
+    (o.bab || []).forEach(b => ((b && b.blok) || []).forEach(k => { const m = k && typeof k.src === 'string' && k.src.match(/^#g(\d+)$/); if (m) k.src = refs[+m[1] - 1] || ''; }));
+    const next = cleanDoc({...o, judul:undefined, kicker:undefined, tahun:undefined, narsum:undefined, cover:undefined, tim:undefined, catatan_tim:o.catatan_tim || []}, EB.d);
     Object.assign(next, {judul:keep.judul, kicker:keep.kicker, tahun:keep.tahun, narsum:keep.narsum, cover:keep.cover, coverMerek:keep.coverMerek, coverPenuh:keep.coverPenuh}); if (next.quote && keep.qimg && !next.quote.img) next.quote.img = keep.qimg;
-    EB.d = next; EB.contoh = false; closeModal(); draft(); renderEbook(); toast('Isi ebook masuk. Cek dan edit langsung di preview.');
+    const r = rapikan(next);
+    EB.d = next; EB.contoh = false; closeModal(); draft(); renderEbook(); toast(`Isi masuk dan dirapikan${r.n ? ` (${r.ringkas})` : ''}.${(next.tim || []).length ? ` Ada ${next.tim.length} catatan untuk tim.` : ''} Cek dan edit langsung di preview.`);
   };
 }
 
@@ -863,12 +1081,13 @@ function openKinds(i, j) {
 /* ---------------- event ---------------- */
 function focusPath(p) { setTimeout(() => { const el = $(`#ebPages [data-ep="${p}"]`); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }, 0); }
 document.addEventListener('click', e => {
-  const t = e.target.closest('#ebTerbitBtn,#ebCoverBtn,#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
+  const t = e.target.closest('#ebRapiBtn,[data-ebtim],#ebTerbitBtn,#ebCoverBtn,#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
   if (!t) return;
   switch (t.id) {
     case 'ebCoverBtn': return EB ? openCover() : toast('Pilih kelas dulu', 'err');
     case 'ebTerbitBtn': return EB ? openTerbit() : toast('Pilih kelas dulu', 'err');
     case 'ebPromptBtn': return openPrompt();
+    case 'ebRapiBtn': { if (!EB) return toast('Pilih kelas dulu', 'err'); const r = rapikan(EB.d); if (r.n) { draft(); renderEbook(); } return toast(r.n ? `Dirapikan: ${r.ringkas}.` : 'Sudah rapi. Untuk menambah visual, pakai Salin prompt → "Rapikan isi sekarang".', r.n ? 'ok' : 'info'); }
     case 'ebPasteBtn': return openPaste();
     case 'ebSaveBtn': return saveEbook();
     case 'ebPdfBtn': return pdfEbook();
@@ -878,12 +1097,13 @@ document.addEventListener('click', e => {
     case 'ebJsonIn': return importJson();
   }
   if (!EB) return;
+  if (t.hasAttribute('data-ebtim')) return openTim();
   const d = EB.d;
   if (t.dataset.ebcx != null) {
     const x = t.dataset.ebcx ? (window.EBOOK_CONTOH || {})[t.dataset.ebcx] : null, c = EB.cid ? S.classes.find(z => z.id === EB.cid) : null;
     EB.d = x ? cleanDoc(clone(x.d), base(c)) : base(c); EB.contoh = !!x; closeModal(); draft(); renderEbook(); return toast(x ? 'Contoh dimuat. Cek dulu bersama narasumber sebelum dibagikan.' : 'Kerangka dari TOR dimuat');
   }
-  if (t.dataset.ebkind) { const i = +t.dataset.i, j = +t.dataset.j; d.bab[i].blok.splice(j + 1, 0, tpl(t.dataset.ebkind)); closeModal(); draft(); renderEbook(); const k = d.bab[i].blok[j + 1]; if (k.t !== 'br' && k.t !== 'img') focusPath(`bab.${i}.blok.${j + 1}.${k.t === 'ul' || k.t === 'ol' ? 'items.0' : k.t === 'tbl' ? 'rows.0.0' : 'x'}`); return; }
+  if (t.dataset.ebkind) { const i = +t.dataset.i, j = +t.dataset.j; d.bab[i].blok.splice(j + 1, 0, tpl(t.dataset.ebkind)); closeModal(); draft(); renderEbook(); const k = d.bab[i].blok[j + 1]; if (k.t !== 'br' && k.t !== 'img') focusPath(`bab.${i}.blok.${j + 1}.${k.t === 'ul' || k.t === 'ol' || k.t === 'cek' ? 'items.0' : k.t === 'alur' || k.t === 'kartu' ? 'items.0.n' : k.t === 'ui' ? 'judul' : k.t === 'tbl' ? 'rows.0.0' : 'x'}`); return; }
   if (t.dataset.ebpar) { const i = +t.dataset.i, P = d.pendahuluan.par; if (t.dataset.ebpar === 'add') { P.splice(i + 1, 0, ''); draft(); renderEbook(); focusPath('pendahuluan.par.' + (i + 1)); } else { P.splice(i, 1); draft(); renderEbook(); } return; }
   if (t.dataset.ebpus) { const i = +t.dataset.i, P = d.pustaka.items; if (t.dataset.ebpus === 'add') { P.splice(i + 1, 0, ''); draft(); renderEbook(); focusPath('pustaka.items.' + (i + 1)); } else { P.splice(i, 1); draft(); renderEbook(); } return; }
   if (t.dataset.ebpg) {
@@ -918,6 +1138,12 @@ document.addEventListener('click', e => {
     if (a === 'row-' && k.rows.length > 1) k.rows.pop();
     if (a === 'col+') k.rows.forEach((r, n) => r.push(n ? '' : 'Kolom'));
     if (a === 'col-') k.rows.forEach(r => r.length > 1 && r.pop());
+    if (a === 'it+') k.items.push(k.t === 'kartu' ? {n:'Judul kartu', x:'Penjelasan singkat'} : {n:'Tahap baru', x:''});
+    if (a === 'it-' && k.items.length > 1) k.items.pop();
+    if (a === 'pn+') { if (!k.baris.length) k.baris.push([]); k.baris[k.baris.length - 1].push({n:'Panel', x:'', w:1}); }
+    if (a === 'rw+') k.baris.push([{n:'Panel', x:'', w:1}]);
+    if (a === 'pn-') { const r = k.baris[k.baris.length - 1]; if (r) { r.pop(); if (!r.length) k.baris.pop(); } }
+    if (a === 'pnw') { const r = k.baris[k.baris.length - 1], q = r && r[r.length - 1]; if (q) q.w = (q.w || 1) % 4 + 1; }
     draft(); renderEbook();
   }
 });
