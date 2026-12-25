@@ -165,6 +165,13 @@ body.eb-cap .ebctl,body.eb-cap .ebpctl,body.eb-cap .eb-brk,body.eb-cap .eb-hint{
 .eb-fig .box .eb-ph svg{width:9mm;height:9mm;opacity:.5}
 .eb-fig .box .eb-ph b{display:block;color:#10016f;font-size:10pt;font-weight:700}
 .eb-fig .box .eb-ph i{display:block;font-style:normal;max-width:120mm}
+.eb-fig .box[data-ebslot]{cursor:copy;outline:none;transition:box-shadow .15s,background .15s}
+.eb-fig .box[data-ebslot]:focus,.eb-fig .box[data-ebslot].on{box-shadow:0 0 0 .6mm #3b5bfd inset;background:#eef2ff}
+.eb-phb{display:flex;gap:2mm;margin-top:1.4mm;flex-wrap:wrap;justify-content:center}
+.eb-phb button{font:700 8.4pt 'PkPoppins','Poppins',sans-serif;border:.3mm solid #c7c3e0;background:#fff;color:#2d1c97;border-radius:1.6mm;padding:1.4mm 3.2mm;cursor:pointer}
+.eb-phb button:first-child{background:#10016f;border-color:#10016f;color:#fff}
+.eb-fig .box.eb-up:after{content:'Mengunggah…';position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.75);color:#10016f;font-weight:700;font-size:10pt}
+body.eb-cap .eb-phb{display:none!important}
 /* tautan */
 .eb-a{color:#2d1c97;font-weight:700}
 .eb-u{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:.84em;color:#2d1c97;background:#efedf9;padding:0 1.2mm;border-radius:1mm;word-break:break-all;white-space:normal}
@@ -216,7 +223,7 @@ body.eb-cap .eb-fig .box .eb-ph i,body.eb-cap .opt:empty{display:none}
 .ebpm{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.ebpm button{border:1.5px solid var(--line2,#cfd3e6);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink,#1c2333)}
 .ebpm button[aria-pressed="true"]{background:var(--blue-d,#1d4ed8);border-color:var(--blue-d,#1d4ed8);color:#fff}
 .ebtim{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px}.ebtim small{color:var(--ink3);display:block}
-.ebst [data-ebtim]{border:0;background:none;color:var(--blue-d,#1d4ed8);font-weight:700;cursor:pointer;padding:0;font:inherit;text-decoration:underline}
+.ebst [data-ebgbr],.ebst [data-ebtim]{border:0;background:none;color:var(--blue-d,#1d4ed8);font-weight:700;cursor:pointer;padding:0;font:inherit;text-decoration:underline}
 .eb-fig figcaption{display:block;font-size:8.5pt;color:#6b6a80;text-align:center;margin-top:2mm;font-style:italic}
 .eb-tbl{width:100%;border-collapse:collapse;font-size:9.4pt;line-height:1.45}
 .eb-tbl th{background:#10016f;color:#fff;text-align:left;padding:2mm 3mm;font-weight:700}
@@ -249,7 +256,7 @@ body.eb-cap .eb-fig .box .eb-ph i,body.eb-cap .opt:empty{display:none}
   body.print-ebook .ebp{box-shadow:none!important;break-after:page;page-break-after:always;margin:0}
   body.print-ebook .ebctl,body.print-ebook .ebpctl,body.print-ebook .eb-brk,body.print-ebook .eb-hint{display:none!important}
   body.print-ebook [contenteditable]{box-shadow:none!important}
-  body.print-ebook .eb-fig .box .eb-ph i,body.print-ebook .opt:empty{display:none}
+  body.print-ebook .eb-phb,body.print-ebook .eb-fig .box .eb-ph i,body.print-ebook .opt:empty{display:none}
   body.print-ebook .ebp [contenteditable]:empty:before{content:none}
 }`;
 if (!document.getElementById('ebCss')) { const st = document.createElement('style'); st.id = 'ebCss'; st.textContent = CSS; document.head.appendChild(st); }
@@ -370,7 +377,7 @@ function cleanBlock(b) {
       baris:(Array.isArray(b.baris) ? b.baris : []).map(r => (Array.isArray(r) ? r : [r]).map(q => q && typeof q === 'object' ? {n:s(q.n ?? q.nama ?? q.label), x:s(q.x ?? q.ket ?? q.fungsi ?? ''), w:Math.max(1, Math.min(4, Math.round(+q.w) || 1))} : {n:s(q), x:'', w:1})).filter(r => r.length)};
     case 'call': return {t, k:s(b.k ?? b.kind ?? b.judul ?? 'Catatan Pakarify'), x:s(b.x ?? b.text ?? b.teks)};
     case 'code': return {t, cap:s(b.cap ?? b.caption ?? 'Script'), x:s(b.x ?? b.code ?? b.kode)};
-    case 'img': return {t, src:s(b.src ?? b.url), cap:s(b.cap ?? b.caption ?? ''), ...(b.w ? {w:+b.w || 100} : {}), ...(b.ar ? {ar:+b.ar} : {})};
+    case 'img': return {t, src:s(b.src ?? b.url), cap:s(b.cap ?? b.caption ?? ''), ...(b.prompt || b.prompt_gambar ? {prompt:s(b.prompt ?? b.prompt_gambar)} : {}), ...(b.w ? {w:+b.w || 100} : {}), ...(b.ar ? {ar:+b.ar} : {})};
     case 'tbl': return {t, rows:(Array.isArray(b.rows) ? b.rows : []).map(r => (Array.isArray(r) ? r : [r]).map(s))};
     case 'br': return {t};
     default: return {t:'p', x:s(b.x ?? b.text ?? '')};
@@ -431,6 +438,58 @@ function rapikan(d) {
   const n = log.tim + log.judul + log.nomor + log.lanjut + log.kosong;
   const ringkas = [log.tim && `${log.tim} catatan untuk tim dipindah dari isi`, log.judul && `${log.judul} judul tugas ditambahkan`, log.lanjut && `${log.lanjut} daftar langkah dilanjutkan nomornya`, log.nomor && `${log.nomor} nomor ganda dibersihkan`, log.kosong && `${log.kosong} blok kosong dihapus`].filter(Boolean).join(', ');
   return {n, ringkas};
+}
+// Prompt gambar untuk ChatGPT (fitur buat gambar), dari keterangan slot + konteks kelas.
+function promptGambar(k) {
+  const cap = plain(k.cap || '').replace(/^gambar\s*[\d.]+\s*/i, '').trim() || 'ilustrasi pendukung materi';
+  const layar = /tangkapan layar|screenshot|tampilan|code editor|halaman|menu|panel|dashboard/i.test(cap);
+  return `Buatkan 1 gambar untuk modul kelas online Pakarify.
+
+Kelas: ${plain(EB.d.judul)}
+Isi gambar: ${cap}
+${k.prompt ? `Detail: ${plain(k.prompt)}\n` : ''}
+Gaya:
+- ${layar ? 'Mockup layar aplikasi yang disederhanakan, tampak lurus dari depan (bukan foto layar miring), hanya menampilkan bagian yang disebut di atas. Beri penanda nomor bulat dan panah ke bagian penting.' : 'Ilustrasi flat yang bersih dan informatif, mudah dipahami pemula.'}
+- Latar putih atau abu sangat muda, warna utama navy #10016F, ungu #2D1C97, aksen emas #DAAB42.
+- Teks di dalam gambar sedikit saja, pendek, berbahasa Indonesia, dan ejaannya benar.
+- Tanpa logo merek asli, tanpa watermark, tanpa tanda tangan.
+- Format landscape 16:9, resolusi tinggi.`;
+}
+async function pasangGambar(id, file) {
+  const [i, j] = String(id).split('.').map(Number), k = EB && EB.d.bab[i] && EB.d.bab[i].blok[j];
+  if (!k || !file) return;
+  if (!/^image\//.test(file.type)) return toast('Itu bukan gambar', 'err');
+  const box = $(`#ebPages [data-ebslot="${id}"]`); if (box) box.classList.add('eb-up');
+  let v = '';
+  try {
+    if (EB.cid && typeof opsUpload === 'function' && typeof LMSX !== 'undefined' && LMSX.pass) {
+      const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+      const nama = `${MODE === 'modul' ? 'Modul' : 'Ebook'} ${plain(EB.d.judul).slice(0, 40)} - ${plain(k.cap || 'Gambar').slice(0, 60)}.${ext}`.replace(/[\\/:*?"<>|]/g, ' ');
+      const h = await opsUpload(EB.cid, 'Ebook', [new File([file], nama, {type:file.type})], m => toast(m, 'info'));
+      v = h[0].url;
+    } else v = await shrink(file);
+  } catch (err) { if (box) box.classList.remove('eb-up'); return toast('Gambar gagal diunggah: ' + (err.message || err), 'err'); }
+  k.src = v; delete k.ar; draft(); renderEbook();
+  toast(v.startsWith('data:') ? 'Gambar terpasang, tapi hanya tersimpan di browser ini (hubungkan LMS supaya tersimpan ke Drive).' : 'Gambar terpasang dan tersimpan di Drive. Tekan "Simpan".', v.startsWith('data:') ? 'info' : 'ok');
+}
+document.addEventListener('paste', e => {
+  const a = document.activeElement, box = a && a.closest && a.closest('#ebPages [data-ebslot]'); if (!box || !EB) return;
+  const it = [...((e.clipboardData || {}).items || [])].find(x => /^image\//.test(x.type));
+  e.preventDefault();
+  if (!it) return toast('Clipboard belum berisi gambar. Salin gambarnya dulu (klik kanan → Copy image, atau Win+Shift+S), lalu Ctrl+V di kotak ini.', 'info');
+  pasangGambar(box.dataset.ebslot, it.getAsFile());
+});
+document.addEventListener('dragover', e => { const box = e.target.closest && e.target.closest('#ebPages [data-ebslot]'); if (box) { e.preventDefault(); box.classList.add('on'); } });
+document.addEventListener('dragleave', e => { const box = e.target.closest && e.target.closest('#ebPages [data-ebslot]'); if (box) box.classList.remove('on'); });
+document.addEventListener('drop', e => { const box = e.target.closest && e.target.closest('#ebPages [data-ebslot]'); if (!box) return; e.preventDefault(); box.classList.remove('on'); const f = [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (f) pasangGambar(box.dataset.ebslot, f); else toast('Tarik file gambar (PNG/JPG).', 'info'); });
+function openGambarSemua() {
+  const L = []; EB.d.bab.forEach((b, i) => b.blok.forEach((k, j) => { if (k.t === 'img' && !imgSrc(k.src)) L.push({id:`${i}.${j}`, k}); }));
+  if (!L.length) return toast('Semua slot gambar sudah terisi.', 'ok');
+  openModal(`<div class="mh"><div><h3>Prompt gambar (${L.length} slot kosong)</h3><p>Salin satu prompt → tempel di ChatGPT → salin gambar hasilnya (klik kanan → Copy image) → klik slotnya di halaman lalu Ctrl+V. Untuk tampilan aplikasi asli (mis. Code Editor), tangkapan layar asli lebih akurat: Win+Shift+S lalu Ctrl+V di slot.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><div class="ebtim" style="padding:0;display:grid;gap:8px">${L.map(({id, k}) => `<div style="border:1px solid var(--line,#e3e6f0);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0;font-size:13px"><b>${esc(plain(k.cap) || 'Gambar')}</b></div><button class="btn sec sm" data-igp2="${id}">Salin prompt</button><button class="btn ghost sm" data-igto="${id}">Ke slot</button></div>`).join('')}</div></div>
+    <div class="mf"><button class="btn pri" data-mclose>Selesai</button></div>`);
+  $$('[data-igp2]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.igp2.split('.').map(Number); copyTxt(promptGambar(EB.d.bab[i].blok[j])); b.textContent = 'Tersalin ✓'; });
+  $$('[data-igto]').forEach(b => b.onclick = () => { closeModal(); const box = $(`#ebPages [data-ebslot="${b.dataset.igto}"]`); if (box) { box.scrollIntoView({block:'center', behavior:'smooth'}); setTimeout(() => box.focus(), 350); } });
 }
 const imgRefs = d => (d.bab || []).flatMap(b => b.blok.filter(k => k.t === 'img' && k.src).map(k => k.src));
 function openTim() {
@@ -515,8 +574,8 @@ function blockHTML(k, i, j) {
     case 'img': {
       const src = imgSrc(k.src), w = Math.max(30, Math.min(100, +k.w || 100)), ar = src ? (+k.ar || 1.6) : (+k.ar || 2.2);   // slot kosong lebih pendek supaya halaman tidak bolong
       const wmm = Math.min(180 * w / 100, 200 * ar);   // tinggi gambar maks. ±200 mm (infografis hampir satu halaman)
-      h = `<figure class="eb-fig"><div class="box" style="width:${wmm.toFixed(1)}mm;aspect-ratio:${ar}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-ebimg="${id}">` : `<div class="eb-ph"><svg viewBox="0 0 24 24" fill="none" stroke="#8a87a8" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg><b>Tangkapan layar menyusul</b><i>Arahkan kursor lalu klik "Gambar" untuk menambahkan.</i></div>`}</div>${ed(P + '.cap', k.cap, 'figcaption', '', {line:1, ph:'Keterangan gambar'})}</figure>`;
-      extra = btn(`data-ebact="img" data-eb="${id}"`, 'Gambar', 'Pilih gambar') + btn(`data-ebact="w" data-eb="${id}"`, w + '%', 'Ubah lebar gambar'); break;
+      h = `<figure class="eb-fig"><div class="box"${src ? '' : ` tabindex="0" data-ebslot="${id}"`} style="width:${wmm.toFixed(1)}mm;aspect-ratio:${ar}">${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-ebimg="${id}">` : `<div class="eb-ph"><svg viewBox="0 0 24 24" fill="none" stroke="#8a87a8" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg><b>Gambar menyusul</b><i>Klik kotak ini lalu Ctrl+V untuk menempel gambar, atau tarik file ke sini.</i><span class="eb-phb"><button type="button" data-ebact="igp" data-eb="${id}">Salin prompt gambar</button><button type="button" data-ebact="img" data-eb="${id}">Pilih file / link</button></span></div>`}</div>${ed(P + '.cap', k.cap, 'figcaption', '', {line:1, ph:'Keterangan gambar'})}</figure>`;
+      extra = btn(`data-ebact="img" data-eb="${id}"`, 'Gambar', 'Pilih gambar') + btn(`data-ebact="igp" data-eb="${id}"`, 'Prompt', 'Salin prompt gambar untuk ChatGPT') + btn(`data-ebact="w" data-eb="${id}"`, w + '%', 'Ubah lebar gambar'); break;
     }
     case 'tbl': {
       const R = k.rows.length ? k.rows : [['']], nc = Math.max(...R.map(r => r.length));
@@ -662,6 +721,8 @@ function status(nPages, over, sparse) {
   if (c && !c.torData && !EB.contoh && !row) parts.push('Kelas ini belum punya TOR Data, jadi kerangka masih umum.');
   const bocor = EB.d.bab.reduce((n, b) => n + b.blok.filter(k => TIM_RE.test([k.x, ...(k.items || [])].map(v => typeof v === 'string' ? v : '').join(' '))).length, 0);
   if (bocor) parts.push(`<span style="color:#c0262d">${bocor} blok masih berisi catatan untuk tim (mis. "perlu konfirmasi narasumber"). Klik "Rapikan" supaya dipindah dari isi.</span>`);
+  const kosong = EB.d.bab.reduce((n, b) => n + b.blok.filter(k => k.t === 'img' && !imgSrc(k.src)).length, 0);
+  if (kosong) parts.push(`<button type="button" data-ebgbr>${kosong} slot gambar kosong · salin prompt gambar</button>`);
   if ((EB.d.tim || []).length) parts.push(`<button type="button" data-ebtim>Catatan tim (${EB.d.tim.length})</button> tidak ikut PDF`);
   st.innerHTML = parts.join(' · ');
 }
@@ -728,7 +789,7 @@ Teks:
 - {"t":"call","k":"Tips | Perhatian | Catatan Pakarify","x":"Isi singkat"}
 - {"t":"tbl","rows":[["Kolom","Kolom"],["isi","isi"]]} → baris pertama = judul kolom
 - {"t":"code","cap":"Keterangan","x":"kode"}
-- {"t":"img","cap":"Gambar X.Y Tangkapan layar ..."} → slot tangkapan layar asli yang nanti dipasang tim
+- {"t":"img","cap":"Gambar X.Y ...","prompt":"Deskripsi detail isi gambar: elemen apa saja yang tampil, label, dan penanda yang perlu ada"} → slot gambar; tim membuat gambarnya dari "prompt" ini
 Visual (langsung tergambar di modul, tanpa desain tambahan):
 - {"t":"alur","judul":"opsional","items":[{"n":"Nama tahap","x":"Keterangan maks 8 kata"}]} → diagram alur berpanah, 3–5 tahap
 - {"t":"cek","judul":"Cek kesiapan","items":["Butir yang bisa dicentang"]} → daftar centang, 4–8 butir
@@ -740,7 +801,7 @@ const ATURAN_RAPI = `ATURAN TATA LETAK (wajib, supaya halaman rapi)
 3. Satu langkah = satu aksi, maks 30 kata, tanpa nomor atau tanda di depan teks.
 4. Tiap bagian wajib punya minimal satu blok visual (alur, cek, kartu, ui, atau tbl). Pakai alur untuk urutan besar, ui untuk mengenalkan tampilan aplikasi, kartu untuk perbandingan, cek untuk daftar kesiapan.
 5. call maks 45 kata dan maks 2 per bagian, letakkan tepat sesudah langkah yang dibahas. Jangan menaruh dua call berurutan.
-6. img hanya untuk tangkapan layar asli, maks 1 per bagian, letakkan sesudah langkah yang dirujuk. Tulis di cap apa persisnya yang harus ditangkap.
+6. img maks 1 per bagian, letakkan sesudah langkah yang dirujuk. Isi "prompt" dengan deskripsi detail gambar (elemen, label, penanda) supaya tim bisa langsung membuatnya.
 7. Tautan ditulis [Nama halaman](https://alamat-lengkap). Jangan menempel URL mentah di tengah kalimat. Hanya tautan resmi yang kamu yakin benar.
 8. Isi hanya untuk peserta. Hal yang masih perlu dicek narasumber atau tim (dataset, lokasi studi kasus, skema akun, versi, berkas latihan) JANGAN ditulis di isi. Masukkan ke "catatan_tim".
 9. Paragraf maks 80 kata. Tanpa emoji. Tebal hanya dengan **dua bintang**, tanpa markdown lain.`;
@@ -1081,7 +1142,7 @@ function openKinds(i, j) {
 /* ---------------- event ---------------- */
 function focusPath(p) { setTimeout(() => { const el = $(`#ebPages [data-ep="${p}"]`); if (el) { el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }, 0); }
 document.addEventListener('click', e => {
-  const t = e.target.closest('#ebRapiBtn,[data-ebtim],#ebTerbitBtn,#ebCoverBtn,#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
+  const t = e.target.closest('#ebRapiBtn,[data-ebtim],[data-ebgbr],#ebTerbitBtn,#ebCoverBtn,#ebPromptBtn,#ebPasteBtn,#ebSaveBtn,#ebPdfBtn,#ebContohBtn,#ebSetBtn,#ebJsonOut,#ebJsonIn,[data-ebact],[data-ebbab],[data-ebpar],[data-ebpus],[data-ebpg],[data-ebkind],[data-ebcx]');
   if (!t) return;
   switch (t.id) {
     case 'ebCoverBtn': return EB ? openCover() : toast('Pilih kelas dulu', 'err');
@@ -1098,6 +1159,7 @@ document.addEventListener('click', e => {
   }
   if (!EB) return;
   if (t.hasAttribute('data-ebtim')) return openTim();
+  if (t.hasAttribute('data-ebgbr')) return openGambarSemua();
   const d = EB.d;
   if (t.dataset.ebcx != null) {
     const x = t.dataset.ebcx ? (window.EBOOK_CONTOH || {})[t.dataset.ebcx] : null, c = EB.cid ? S.classes.find(z => z.id === EB.cid) : null;
@@ -1130,6 +1192,7 @@ document.addEventListener('click', e => {
     const [i, j] = t.dataset.eb.split('.').map(Number), L = d.bab[i].blok, k = L[j], a = t.dataset.ebact;
     if (a === 'add') return openKinds(i, j);
     if (a === 'img') return openImage(k.src, v => { k.src = v; delete k.ar; draft(); renderEbook(); }, 'Gambar');
+    if (a === 'igp') { copyTxt(promptGambar(k)).then(() => toast('Prompt gambar disalin. Tempel di ChatGPT, salin gambarnya, lalu klik slot ini dan Ctrl+V.', 'ok')); const box = $(`#ebPages [data-ebslot="${t.dataset.eb}"]`); if (box) box.focus(); return; }
     if (a === 'w') { const ws = [100, 75, 50]; k.w = ws[(ws.indexOf(+k.w || 100) + 1) % ws.length]; }
     if (a === 'up' && j > 0) [L[j - 1], L[j]] = [L[j], L[j - 1]];
     if (a === 'down' && j < L.length - 1) [L[j + 1], L[j]] = [L[j], L[j + 1]];
