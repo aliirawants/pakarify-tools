@@ -3839,7 +3839,7 @@ const lpPaket = d => (d.paket || []).filter(p => String(p.nama || '').trim()).co
 // E-course memakai isi Halaman Kelas yang sudah ada (hasil kerja + gambarnya, narasumber, gambar hero) supaya langsung terisi
 function ecWaris(d) {
   const k = typeof BF !== 'undefined' && BF && BF.all && BF.all.kelas; if (!k || k === d) return;
-  const kos = v => !String(v == null ? '' : v).trim();
+  const kos = v => !String(v == null ? '' : v).trim() || /^(output|hasil|gambar)\s*\d+$/i.test(String(v).trim()) || /^klik untuk mengisi/i.test(String(v).trim());
   if (!Array.isArray(d.outputs)) d.outputs = [];
   (k.outputs || []).forEach((o, i) => { const e = d.outputs[i] || (d.outputs[i] = {judul:'', deskripsi:'', visual:'', img:''});
     if (kos(e.judul) && !kos(o.judul)) { e.judul = o.judul; e.deskripsi = o.deskripsi || e.deskripsi; }
@@ -3847,7 +3847,9 @@ function ecWaris(d) {
   if (k.narsum) { d.narsum = d.narsum || {}; ['nama', 'peran', 'foto', 'profil'].forEach(f => { if (kos(d.narsum[f]) && !kos(k.narsum[f])) d.narsum[f] = k.narsum[f]; });
     if ((!Array.isArray(d.narsum.bullets) || !d.narsum.bullets.filter(Boolean).length) && Array.isArray(k.narsum.bullets)) d.narsum.bullets = k.narsum.bullets.slice(); }
   if ((!Array.isArray(d.materi) || !d.materi.filter(m => m && m.judul).length) && Array.isArray(k.materi)) d.materi = k.materi.map(m => ({...m}));
-  if (k.lp) { d.lp = d.lp || {}; ['heroImg', 'heroImgId', 'tool', 'kategori'].forEach(f => { if (kos(d.lp[f]) && !kos(k.lp[f])) d.lp[f] = k.lp[f]; }); }
+  if (k.lp) { d.lp = d.lp || {}; ['heroImg', 'heroImgId', 'tool', 'kategori'].forEach(f => { if (kos(d.lp[f]) && !kos(k.lp[f])) d.lp[f] = k.lp[f]; });
+    // alamat e-course mengikuti alamat halaman kelas: /kelas/<slug-kelas>-ecourse/ (selama belum dipublish)
+    if (k.lp.slug && !d.lp.url && (!d.lp.slug || d.lp.slug === lpSlug(d.judul) + '-ecourse')) d.lp.slug = String(k.lp.slug).replace(/-ecourse$/, '') + '-ecourse'; }
 }
 // E-course yang sudah tayang (untuk rekomendasi "e-course sejenis")
 function ecTayang() {
