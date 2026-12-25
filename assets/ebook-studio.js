@@ -23,10 +23,10 @@ let EB = null;          // {id, cid, d, fromDraft, contoh}
 const F = 'assets/fonts/poppins/poppins-latin-';
 const CSS = `
 ${[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal'],[800,'normal'],[700,'italic'],[800,'italic']].map(([w, s]) => `@font-face{font-family:'PkPoppins';src:url(${F}${w}-${s}.woff2) format('woff2');font-weight:${w};font-style:${s};font-display:block}`).join('\n')}
-.ebbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;padding:16px 18px;margin-bottom:18px}
+.ebbar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 18px;margin-bottom:18px}
 .ebbar .ebst{grid-column:1/-1;font-size:12.5px;color:var(--ink3)}
 .ebbar .ebst b{color:var(--ink2)}
-.ebbar .ebtools{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;align-content:flex-end}
+.ebbar .ebtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;border-top:1px solid var(--line,#e3e6f0)}.ebbar .ebtools>*{flex:none}
 @media (max-width:700px){.ebbar{grid-template-columns:1fr}}
 .ebscroll{overflow-x:auto;padding-bottom:24px}
 .ebpages{display:flex;flex-direction:column;align-items:center;gap:22px;min-width:220mm}
