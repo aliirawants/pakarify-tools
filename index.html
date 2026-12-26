@@ -833,6 +833,10 @@ body.sheetmax{overflow:hidden}
 .cpr-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px 20px;display:grid;gap:14px;align-content:start}
 .cpr-card h3{font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .cpr-card h3 small{font-size:12px;font-weight:500;color:var(--ink3)}
+.mt-chips{display:flex;gap:6px;flex-wrap:wrap}.mt-chip{font-size:12px;font-weight:600;border-radius:100px;padding:4px 10px;background:#F6F5FA;color:#55516A}.mt-chip.ok{background:#E7F7EE;color:#137A43}.mt-chip.no{background:#FDECEA;color:#B3362C}
+.mt-ev{display:grid;gap:8px}.mt-ev>div{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:baseline;font-size:13px}.mt-ev em{font-style:normal;font-size:11.5px;color:var(--ink3)}
+.mt-tbl{width:100%;border-collapse:collapse;font-size:13px}.mt-tbl th,.mt-tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}.mt-tbl th{font-size:12px;color:var(--ink3);font-weight:600}
+.mt-steps{margin:0 0 12px 18px;font-size:13px;display:grid;gap:6px}
 .drop{border:2px dashed var(--line2);border-radius:18px;padding:18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;display:grid;gap:6px;place-items:center;color:var(--ink2);font-size:13px}
 .drop:hover,.drop.drag{border-color:var(--blue);background:var(--blue-l)}
 .drop b{color:var(--ink);font-size:14px}
@@ -1809,11 +1813,13 @@ tr.kd-use td{padding-top:0;border-top:0}
       <button role="tab" data-dt="list" aria-selected="false">Daftar pendaftar <span class="cnt" id="cntDft">0</span></button>
       <button role="tab" data-dt="fu" aria-selected="false">Follow-up belum bayar <span class="cnt" id="cntFu">0</span></button>
       <button role="tab" data-dt="atur" aria-selected="false">Pengaturan</button>
+      <button role="tab" data-dt="meta" aria-selected="false">Pelacakan Meta</button>
     </div>
     <div id="dt-ringkas"></div>
     <div id="dt-list" hidden></div>
     <div id="dt-fu" hidden></div>
     <div id="dt-atur" hidden></div>
+    <div id="dt-meta" hidden></div>
   </div>
 </section>
 <section id="v-finance" data-view="finance" class="view view-band" hidden>
@@ -4405,6 +4411,7 @@ function lpCheck(d, X, c) {
   if (!(d.materi || []).some(m => String(m.cek || '').trim())) w.push('Titik cek hasil per modul belum diisi.');
   if (d.lp.earlyBird) { const eb = new Date(d.lp.earlyBird + 'T23:59:59+07:00'); if (eb < new Date()) w.push('Tanggal early bird sudah lewat: halaman langsung menampilkan harga normal.'); else if (X.tgl[0] && eb >= X.tgl[0]) w.push('Early bird berakhir setelah kelas dimulai.'); else ok.push('Early bird aktif sampai ' + d.lp.earlyBird + '. Ingat ubah harga produk Lynk saat early bird selesai.'); }
   if (!X.gcid) w.push('Tombol "Masuk dengan Google" belum tampil (GOOGLE_CLIENT_ID belum diisi).');
+  ok.push('Pelacakan Meta otomatis: ViewContent, Lead, dan Purchase (dengan nilai rupiah). Status token di Marketing → Pendaftar → Pelacakan Meta.');
   if (X.pay) ok.push('Bayar langsung (Midtrans) aktif. Harga tiap paket ikut disalin ke Sheet tab LMS Harga saat publish, jadi tagihan selalu sama dengan halaman.');
   else w.push('Bayar langsung (Midtrans) belum aktif: tombol daftar masih ke Lynk.id. Aktifkan PAY_AKTIF = Ya di LMS Pengaturan.');
   return {e, w, ok};
@@ -7602,7 +7609,74 @@ function renderDftSet() {
     <p class="muted" style="font-size:12.5px">Aturan dobel: email atau nomor WA sama di kelas yang sama → yang terbaru dipakai, sisanya <b>Dobel</b>. Nama sama tapi kontak beda → <b>mungkin dobel</b> (tidak diubah). Motivasi berisi angka saja atau nama/email berisi "test/tes/coba" → <b>Tes</b>. Upload ulang file yang sama: baris dengan entry ID yang sudah ada dilewati.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="dftSetReset">Kembalikan default</button>${DFT.kelas ? `<button class="btn ghost sm" id="dftDelKelas" style="color:var(--bad)">Hapus semua data kelas "${esc(DFT.kelas)}"</button>` : ''}</div></div>`;
 }
-function dftTab(t) { DFT.tab = t; $$('[data-dt]').forEach(b => b.setAttribute('aria-selected', b.dataset.dt === t)); ['ringkas', 'list', 'fu', 'atur'].forEach(k => $('#dt-' + k).hidden = k !== t); }
+function dftTab(t) { DFT.tab = t; $$('[data-dt]').forEach(b => b.setAttribute('aria-selected', b.dataset.dt === t)); ['ringkas', 'list', 'fu', 'atur', 'meta'].forEach(k => $('#dt-' + k).hidden = k !== t); if (t === 'meta') renderMeta(); }
+
+/* ---------- Pelacakan Meta (Pixel + Conversions API) ----------
+   Halaman kelas & e-course dari Design → Halaman Kelas mengirim ViewContent, InitiateCheckout, Lead dan Purchase (browser).
+   Purchase juga dikirim dari server (Apps Script, MetaCapi.gs) saat order Lunas. Pixel ID & token disimpan di Script Properties,
+   bukan di Sheet, dan token tidak pernah dikirim balik ke browser. */
+const MTX = {st:null, busy:false, err:''};
+async function metaLoad(force) {
+  if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return;
+  if (MTX.busy || (MTX.st && !force)) return;
+  MTX.busy = true; MTX.err = '';
+  try { MTX.st = await lmsCall('adm_meta_status'); } catch (e) { MTX.err = e.message; }
+  finally { MTX.busy = false; renderMeta(); }
+}
+function renderMeta() {
+  const box = $('#dt-meta'); if (!box) return;
+  const live = !!settings.url, con = typeof LMSX !== 'undefined' && LMSX.pass;
+  const chip = (ok, t) => `<span class="mt-chip ${ok === true ? 'ok' : ok === false ? 'no' : ''}">${t}</span>`;
+  const EV = [['ViewContent', 'Saat halaman kelas atau e-course dibuka', 'browser'], ['InitiateCheckout', 'Saat tombol bayar ditekan', 'browser'], ['Lead', 'Setelah pendaftaran benar-benar tersimpan (order dibuat)', 'browser'], ['Purchase', 'Saat order Lunas: Midtrans, bayar tempo, atau Tandai lunas manual', 'browser + server']];
+  const evCard = `<div class="cpr-card"><h3>Yang dilacak otomatis <small>semua kelas & e-course yang dipublish dari Tools</small></h3>
+    <div class="mt-ev">${EV.map(([n, t, d]) => `<div><b>${n}</b><span>${t}</span><em>${d}</em></div>`).join('')}</div>
+    <p class="muted" style="font-size:12.5px">Purchase dari browser dan server memakai Order ID yang sama, jadi Meta menghitungnya sekali. Nilai rupiah dan IDR ikut terkirim. Halaman yang sudah tayang sebelum fitur ini perlu ditekan <b>Update halaman</b> sekali di Design.</p></div>`;
+  if (!live || !con) { box.innerHTML = `<div class="dft-grid"><div class="cpr-card"><h3>Sambungkan dulu</h3><p class="muted" style="font-size:13px">Status Pixel, token, dan angka Purchase dibaca dari Apps Script, jadi menu ini butuh koneksi LMS (passcode admin).</p><div><button class="btn pri sm" id="mtConn">Hubungkan LMS</button></div></div>${evCard}</div>`; return; }
+  if (!MTX.st && !MTX.err) { box.innerHTML = '<div class="parse wait">Membaca status pelacakan…</div>'; metaLoad(); return; }
+  if (MTX.err) { box.innerHTML = `<div class="cpr-card"><p class="tbad">${esc(MTX.err)}</p><p class="muted" style="font-size:12.5px">Kalau pesannya "Aksi tidak dikenal", Apps Script belum versi yang memuat MetaCapi.gs.</p><div><button class="btn sec sm" id="mtRe">Coba lagi</button></div></div>`; return; }
+  const s = MTX.st, K = s.kelas || [];
+  const tot = K.reduce((a, k) => ({lead:a.lead + k.lead, order:a.order + k.order, lunas:a.lunas + k.lunas, kirim:a.kirim + k.kirim, gagal:a.gagal + k.gagal, nilai:a.nilai + k.nilai}), {lead:0, order:0, lunas:0, kirim:0, gagal:0, nilai:0});
+  box.innerHTML = `<div class="dft-grid">
+    <div class="cpr-card"><h3>Sambungan Meta <small><button class="btn soft xs" id="mtRe">Segarkan</button></small></h3>
+      <div class="mt-chips">${chip(!!s.pixel, s.pixel ? 'Pixel ' + esc(s.pixel) : 'Pixel ID belum diisi')}${chip(!!s.token, s.token ? 'Token terisi' : 'Token belum diisi')}${chip(s.aktif, s.aktif ? 'Purchase server aktif' : 'Purchase server mati')}${s.test ? chip(null, 'Mode tes: ' + esc(s.test)) : ''}</div>
+      <p class="muted" style="font-size:12.5px">${s.pixel && s.token ? (s.test ? 'Mode tes menyala: event server masuk ke tab Test events, belum ke data iklan. Hapus kode tes setelah selesai.' : 'Purchase dari server terkirim otomatis setiap ada order lunas.') : 'Isi Pixel ID dan token supaya Purchase juga dikirim dari server. Tanpa itu, halaman tetap mengirim event dari browser.'}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="mtSet">${s.token ? 'Ubah Pixel & token' : 'Atur Pixel & token'}</button>${s.pixel && s.token && s.test ? '<button class="btn sec sm" id="mtTes">Kirim Purchase tes</button>' : ''}</div></div>
+    ${evCard}
+    <div class="cpr-card wide"><h3>Dari halaman kelas sampai Purchase <small>dari tab LMS Leads & LMS Order</small></h3>
+      <div class="stats">${[['Lead', tot.lead, 'pendaftaran tersimpan'], ['Order', tot.order, 'tagihan dibuat'], ['Lunas', tot.lunas, rupiah(tot.nilai)], ['Purchase ke Meta', tot.kirim, tot.gagal ? tot.gagal + ' gagal' : 'dari server']].map(([k, v, x]) => `<div class="stat"><div class="k">${k}</div><div class="v num">${v}<small>${esc(x)}</small></div></div>`).join('')}</div>
+      <div class="list xscroll"><table class="mt-tbl"><thead><tr><th>Kelas</th><th>Lead</th><th>Order</th><th>Lunas</th><th>Nilai lunas</th><th>Purchase ke Meta</th></tr></thead><tbody>
+      ${K.map(k => `<tr><td>${esc(k.judul || k.id)}</td><td>${k.lead}</td><td>${k.order}</td><td>${k.lunas}</td><td>${rupiah(k.nilai)}</td><td>${k.kirim}${k.gagal ? ` <span class="tbad">· ${k.gagal} gagal</span>` : ''}${k.belum ? ` <span class="muted">· ${k.belum} belum</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada lead atau order dari halaman Tools.</td></tr>'}</tbody></table></div>
+      ${tot.gagal || K.some(k => k.belum) ? '<div><button class="btn sec sm" id="mtUlang">Kirim ulang yang gagal/belum (7 hari terakhir)</button></div>' : ''}
+      <p class="muted" style="font-size:12px">Order gratis (kode diskon 100%) dihitung Lead saja, bukan Purchase. Detail per order ada di kolom <b>Meta CAPI</b> tab LMS Order.</p></div>
+  </div>`;
+}
+function metaSetOpen() {
+  const s = MTX.st || {};
+  openModal(`<div class="mh"><div><h3>Pixel & token Meta</h3><p>Disimpan di Script Properties Apps Script, bukan di Sheet. Token tidak pernah ditampilkan lagi.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><ol class="mt-steps"><li>Buka <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noopener">Events Manager</a>, pilih dataset yang dipakai iklan, salin <b>ID dataset</b> (angka).</li><li>Di dataset yang sama: <b>Settings → Conversions API → Generate access token</b>. Salin token (hanya tampil sekali).</li><li>Tempel keduanya di bawah, lalu Simpan. Untuk tes, buka tab <b>Test events</b> dan salin kodenya ke kolom kode tes.</li></ol>
+      <div class="fld"><label for="mtPx">ID dataset / Pixel ID</label><input id="mtPx" inputmode="numeric" autocomplete="off" value="${esc(s.pixel || '')}" placeholder="mis. 1234567890123456"></div>
+      <div class="fld"><label for="mtTok">Access token Conversions API</label><input id="mtTok" type="password" autocomplete="new-password" spellcheck="false" placeholder="${s.token ? 'Sudah terisi. Kosongkan kalau tidak diganti.' : 'Tempel token di sini'}"></div>
+      <div class="fld"><label for="mtTest">Kode Test events (opsional)</label><input id="mtTest" autocomplete="off" value="${esc(s.test || '')}" placeholder="mis. TEST12345"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="mtAktif" ${s.aktif !== false ? 'checked' : ''}> Kirim Purchase dari server</label>
+      ${s.token ? '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--bad)"><input type="checkbox" id="mtDel"> Hapus token yang tersimpan</label>' : ''}
+      <p class="muted" id="mtOut" style="font-size:12.5px"></p></div>
+    <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="mtSave">Simpan</button></div>`);
+  $('#mtSave').onclick = async () => {
+    const tok = $('#mtTok').value.trim(), o = $('#mtOut'); o.textContent = 'Menyimpan…'; $('#mtSave').disabled = true;
+    try { MTX.st = await lmsCall('adm_meta_simpan', {pixel:$('#mtPx').value.trim(), token:tok, test:$('#mtTest').value.trim(), aktif:$('#mtAktif').checked, hapusToken:!!($('#mtDel') && $('#mtDel').checked)});
+      $('#mtTok').value = ''; closeModal(); toast('Pengaturan Meta tersimpan'); renderMeta(); }
+    catch (e) { o.textContent = e.message; $('#mtSave').disabled = false; }
+  };
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('#mtConn,#mtRe,#mtSet,#mtTes,#mtUlang'); if (!t) return;
+  if (t.id === 'mtConn') return lmsConnect(() => { MTX.st = null; renderMeta(); });
+  if (t.id === 'mtRe') { MTX.st = null; MTX.err = ''; return renderMeta(); }
+  if (t.id === 'mtSet') return metaSetOpen();
+  t.disabled = true; const lbl = t.textContent; t.textContent = 'Mengirim…';
+  try { const j = await lmsCall(t.id === 'mtTes' ? 'adm_meta_tes' : 'adm_meta_ulang'); toast(j.pesan || 'Selesai'); MTX.st = null; renderMeta(); }
+  catch (err) { toast(err.message, 'err'); t.disabled = false; t.textContent = lbl; }
+});
 function dftWaText(A) {
   const L = [`*Update Pendaftar · ${A.kelas || 'Semua kelas'}*`, `Pendaftar unik: ${A.n} (dari ${A.all.length} baris${A.dob + A.tes ? `, ${A.dob} dobel & ${A.tes} tes dibuang` : ''})`, `Sudah bayar: ${A.paid.length} · closing ${Math.round(A.closing)}%`, `Belum bayar: ${A.belum.length}`, `Potensi omzet: ${rupiah(A.potensi)} · masuk ${rupiah(A.masuk)}`, '',
     `Sumber: ${A.sumber.slice(0, 4).map(([k, v]) => `${k} ${v}`).join(', ')}`, `Segmen: ${A.seg.slice(0, 3).map(([k, v]) => `${k} ${v}`).join(', ')}`, `Paket: ${A.paket.map(([k, v]) => `${k} ${v}`).join(', ')}`, A.tema[0] ? `Motivasi utama: ${A.tema.slice(0, 2).map(x => x[0]).join(', ')}` : '', '',

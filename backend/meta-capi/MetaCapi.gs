@@ -64,6 +64,14 @@ function metaDariOrder_(r) {
   } catch (e) { return ''; }
 }
 
+// Waktu event: waktu Dibayar bila terbaca dan belum lewat 7 hari (batas Meta), selain itu sekarang.
+function metaWaktu_(v) {
+  var now = Math.floor(Date.now() / 1000), t = 0;
+  try { t = v instanceof Date ? v.getTime() : (typeof lmsTime_ === 'function' ? lmsTime_(v) : Date.parse(String(v || ''))); } catch (e) { t = 0; }
+  t = Math.floor((Number(t) || 0) / 1000);
+  return t > now - 7 * 86400 + 600 && t <= now ? t : now;
+}
+
 // Kirim Purchase untuk satu baris LMS Order. Mengembalikan teks status untuk kolom "Meta CAPI".
 function metaKirimPurchase_(o) {
   var c = metaCfg_();
@@ -92,7 +100,7 @@ function metaKirimPurchase_(o) {
   var n = Math.max(1, Number(o['Jumlah']) || 1), kid = String(o['Kelas ID'] || '');
   var ev = {
     event_name: 'Purchase',
-    event_time: Math.floor(Date.now() / 1000),
+    event_time: metaWaktu_(o['Dibayar']),
     event_id: id,
     action_source: 'website',
     event_source_url: mt.url || String(o['Halaman'] || '') || 'https://pakarify.com/',
@@ -130,7 +138,83 @@ function metaCek() {
 function metaTesPurchase() {
   var c = metaCfg_();
   if (!c.test) throw new Error('Isi META_TEST_CODE dulu (kode dari Events Manager → Test events).');
+  Logger.log(metaTesPurchase_());
+}
+
+/* ===================== Menu Tools: Marketing → Pendaftar → Pelacakan Meta =====================
+   Dipanggil dari lmsAdmin_ (sudah lewat cek passcode admin):
+     if (a.indexOf('adm_meta_') === 0) return metaAdmin_(a, r);
+   Token tidak pernah dikirim balik ke browser; yang dikirim hanya "terisi / belum". */
+function metaAdmin_(a, r) {
+  if (a === 'adm_meta_status') return metaStatus_();
+  if (a === 'adm_meta_simpan') return metaSimpan_(r || {});
+  if (a === 'adm_meta_tes') {
+    var c = metaCfg_();
+    if (!c.pixel || !c.token) return {ok: false, error: 'Isi Pixel ID dan token dulu.'};
+    if (!c.test) return {ok: false, error: 'Isi kode Test events dulu, supaya tes tidak tercampur ke data iklan.'};
+    var res = metaTesPurchase_();
+    return /^Terkirim/.test(res) ? {ok: true, pesan: 'Purchase tes terkirim. Cek tab Test events di Events Manager.'} : {ok: false, error: res};
+  }
+  if (a === 'adm_meta_ulang') return metaUlang_();
+  return {ok: false, error: 'Aksi tidak dikenal'};
+}
+
+function metaStatus_() {
+  var c = metaCfg_(), per = {}, jad = {};
+  try { jad = lmsJadwal_(); } catch (e) {}
+  var k = function (id, judul) { id = String(id || '-'); if (!per[id]) per[id] = {id: id, judul: (jad[id] && jad[id].judul) || judul || id, lead: 0, order: 0, lunas: 0, nilai: 0, kirim: 0, gagal: 0, belum: 0}; return per[id]; };
+  try { lmsRead_('LMS Leads').rows.forEach(function (l) { k(l['Kelas ID'], l['Judul Kelas']).lead++; }); } catch (e) {}
+  var batas = Date.now() - 7 * 864e5;
+  try {
+    lmsRead_('LMS Order').rows.forEach(function (o) {
+      var x = k(o['Kelas ID'], o['Judul Kelas']); x.order++;
+      if (String(o['Status']) !== 'Lunas') return;
+      var tot = Math.round(Number(o['Total']) || 0); x.lunas++; x.nilai += tot;
+      var m = String(o['Meta CAPI'] || '');
+      if (/^Terkirim/.test(m)) x.kirim++;
+      else if (/^Gagal/.test(m)) x.gagal++;
+      else if (tot > 0 && !m && metaTglMs_(o['Dibayar']) > batas) x.belum++;
+    });
+  } catch (e) {}
+  var kelas = Object.keys(per).map(function (i) { return per[i]; }).sort(function (a, b) { return b.order - a.order || b.lead - a.lead; });
+  return {ok: true, pixel: c.pixel, token: !!c.token, test: c.test, aktif: c.aktif, kelas: kelas};
+}
+
+function metaTglMs_(v) { try { return v instanceof Date ? v.getTime() : (typeof lmsTime_ === 'function' ? Number(lmsTime_(v)) || 0 : Date.parse(String(v || '')) || 0); } catch (e) { return 0; } }
+
+function metaSimpan_(r) {
+  var p = PropertiesService.getScriptProperties();
+  var px = String(r.pixel || '').replace(/\s/g, '');
+  if (px && !/^\d{10,20}$/.test(px)) return {ok: false, error: 'Pixel ID berupa angka 10–20 digit.'};
+  var tok = String(r.token || '').trim();
+  if (tok && !/^[A-Za-z0-9_\-]{40,}$/.test(tok)) return {ok: false, error: 'Token tidak terlihat seperti access token Meta. Salin ulang dari Events Manager.'};
+  var test = String(r.test || '').trim();
+  if (test && !/^[A-Za-z0-9_\-]{3,40}$/.test(test)) return {ok: false, error: 'Kode tes hanya huruf dan angka, mis. TEST12345.'};
+  if (px) p.setProperty('META_PIXEL_ID', px); else p.deleteProperty('META_PIXEL_ID');
+  if (r.hapusToken) p.deleteProperty('META_CAPI_TOKEN'); else if (tok) p.setProperty('META_CAPI_TOKEN', tok);
+  if (test) p.setProperty('META_TEST_CODE', test); else p.deleteProperty('META_TEST_CODE');
+  p.setProperty('META_CAPI_AKTIF', r.aktif === false ? 'Tidak' : 'Ya');
+  try { lmsLog_('admin', 'meta', '', 'pengaturan Meta diubah' + (tok ? ' (token baru)' : '') + (r.hapusToken ? ' (token dihapus)' : '')); } catch (e) {}
+  return metaStatus_();
+}
+
+// Kirim ulang Purchase untuk order Lunas 7 hari terakhir yang gagal atau belum terkirim (maks 30 sekali jalan).
+function metaUlang_() {
+  var c = metaCfg_();
+  if (!c.pixel || !c.token) return {ok: false, error: 'Isi Pixel ID dan token dulu.'};
+  var batas = Date.now() - 7 * 864e5 + 6e5, n = 0, ok = 0;
+  lmsRead_('LMS Order').rows.forEach(function (o) {
+    if (n >= 30 || String(o['Status']) !== 'Lunas') return;
+    var m = String(o['Meta CAPI'] || '');
+    if (/^Terkirim/.test(m) || /^Lewat: total/.test(m) || !(Math.round(Number(o['Total']) || 0) > 0)) return;
+    if (metaTglMs_(o['Dibayar']) < batas) return;
+    n++; var res = metaKirimPurchase_(o); if (res) lmsUpdate_('LMS Order', o._r, {'Meta CAPI': res}); if (/^Terkirim/.test(res)) ok++;
+  });
+  return {ok: true, pesan: n ? ok + ' dari ' + n + ' Purchase terkirim ulang.' : 'Tidak ada yang perlu dikirim ulang.'};
+}
+
+function metaTesPurchase_() {
   var o = {'Order ID': 'TES-' + Date.now(), 'Total': 1000, 'Harga Satuan': 1000, 'Jumlah': 1, 'Kelas ID': 'tes', 'Judul Kelas': 'Tes Conversions API',
     'Paket': 'Reguler', 'Nama': 'Tes Pakarify', 'Email': 'tes@pakarify.com', 'HP': '6281200000000', 'Halaman': 'https://pakarify.com/kelas/', 'Meta': ''};
-  Logger.log(metaKirimPurchase_(o));
+  return metaKirimPurchase_(o);
 }
