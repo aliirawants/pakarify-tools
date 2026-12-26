@@ -269,7 +269,7 @@ window.renderDailyTask = function () {
   const orang = [...TEAM_LIST.filter(m => m.aktif).map(m => m.key), ...new Set(list.map(t => t.pic).filter(p => !TEAM_LIST.some(m => m.key === p)))];
   const grup = orang.map(k => ({k, L:list.filter(t => t.pic === k).sort((a, b) => (a.status === 'Closed') - (b.status === 'Closed') || (prioOf(a) === 'Wajib' ? 0 : 1) - (prioOf(b) === 'Wajib' ? 0 : 1))})).filter(g => g.L.length || !sel);
   const tot = L.length, dn = L.filter(t => t.status === 'Closed').length, wj = L.filter(t => prioOf(t) === 'Wajib' && t.status !== 'Closed').length;
-  const autoOk = !CORE.team && isLive() && !DT.autoDone; if (autoOk) { DT.autoDone = true; setTimeout(() => susun(true), 300); }
+  const autoOk = !CORE.team && isLive() && S.classes.length > 0 && !DT.autoDone; if (autoOk) { DT.autoDone = true; setTimeout(() => susun(true), 300); }   // tunggu data kelas termuat
   host.innerHTML = `
   <div class="card dt-head">
     <div><small>DAILY TASK</small><h3>${esc(fmtL(today0()))}</h3><p>${tot ? `${dn}/${tot} selesai · <b>${wj} wajib</b> belum beres` : 'Belum ada task hari ini'}${ap && ap.oleh ? ` · disusun ${esc(ap.oleh)} ${esc(ap.jam || '')}` : ''}</p><div class="ck-bar" style="max-width:360px"><i style="width:${tot ? Math.round(dn * 100 / tot) : 0}%"></i></div></div>
