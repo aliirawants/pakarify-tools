@@ -4849,7 +4849,7 @@ function topikSudahDiriset(maks, kecuali) {
 }
 function topikDitolak(kecuali) {
   return S.topics.filter(t => !(kecuali && kecuali.has(t.id)) && (rvOut(t) || (t.pilih === false && !t.masukKelas))).slice(-30)
-    .map(t => '- ' + shortT(t.judul, 90) + (rvOut(t) ? ` (dibuang reviewer: ${shortT(tRv(t).catatan || tRv(t).keputusan, 110)})` : ' (dibatalkan dari rekomendasi)')).join('\n');
+    .map(t => '- ' + shortT(t.judul, 90) + (rvOut(t) ? ` (${tRv(t).keputusan === 'ganti' ? 'diganti' : 'dibuang'} reviewer: ${shortT(tRv(t).catatan || tRv(t).keputusan, 110)})` : ' (dibatalkan dari rekomendasi)')).join('\n');
 }
 function promptTopik(o) {
   const jel = o.mode === 'jelajah', sud = topikSudahDiriset(80), tol = topikDitolak();
@@ -4867,7 +4867,7 @@ ${topikDataInternal()}
 Tool yang paling sering sudah diriset: ${sud.tools || '–'}.
 Judul yang sudah pernah diriset (${sud.jumlah} topik${sud.tampil < sud.jumlah ? `, ditampilkan ${sud.tampil} terbaru` : ''}). Jangan mengusulkan ulang topik yang praktis sama:
 ${sud.judul || '- belum ada'}
-${tol ? `\nTopik yang dibuang reviewer atau dibatalkan dari rekomendasi. Hindari, kecuali angle-nya benar-benar baru:\n${tol}\n` : ''}
+${tol ? `\nTopik yang dibuang atau diganti reviewer, atau dibatalkan dari rekomendasi. Hindari, kecuali angle-nya benar-benar baru:\n${tol}\n` : ''}
 ${jel ? `Mode riset: JELAJAH. Cari ide di luar kebiasaan Pakarify; jangan mulai dari pola "tool gratis vs berbayar".
 Mulai dari sinyal nyata 1–6 bulan terakhir, lalu cari satu tool spesifik yang bisa diajarkan:
 - regulasi atau kebijakan baru di Indonesia yang memaksa orang punya skill baru (sebut nama aturan dan tanggal berlakunya)
@@ -4945,7 +4945,7 @@ ${topikDataInternal()}
 
 Judul yang sudah pernah diriset di luar daftar review ini (${sud.jumlah} topik):
 ${sud.judul || '- belum ada'}
-${tol ? `\nTopik yang sebelumnya dibuang reviewer atau dibatalkan dari rekomendasi:\n${tol}\n` : ''}
+${tol ? `\nTopik yang sebelumnya dibuang atau diganti reviewer, atau dibatalkan dari rekomendasi:\n${tol}\n` : ''}
 Topik yang direview:
 \`\`\`json
 ${JSON.stringify(data, null, 2)}
@@ -5114,7 +5114,7 @@ function openPrompt(kind) {
   openModal(`<div class="mh"><div><h3>Prompt ChatGPT · ${isN ? 'Cari narasumber' : 'Riset topik'}</h3><p>Isi kolom di bawah, salin prompt, lalu tempel di ChatGPT dengan pencarian web aktif.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb">${isN ? `<div class="grid2"><div class="fld"><label for="pT">Kelas / topik</label><input id="pT" placeholder="mis. HEC-RAS analisis banjir perkotaan" list="pTl"><datalist id="pTl">${S.classes.filter(c => ACTIVE(c) || c.progress === 'Ide Kelas').map(c => `<option>${esc(c.judul)}</option>`).join('')}</datalist></div><div class="fld"><label for="pY">Tipe narasumber</label><select id="pY"><option value="">Bebas</option>${S.types.map(t => `<option>${esc(t.nama)}</option>`).join('')}</select></div><div class="fld"><label for="pN">Jumlah kandidat</label><input id="pN" type="number" min="3" max="30" value="12"></div><div class="fld"><label for="pX">Kriteria tambahan (opsional)</label><input id="pX" placeholder="mis. domisili Jawa, dosen"></div></div>` :
     `<div class="fld"><span class="l">Mode riset</span><div class="seg" id="pMode"><button data-pm="biasa" aria-pressed="${S.topikMode !== 'jelajah'}">Biasa</button><button data-pm="jelajah" aria-pressed="${S.topikMode === 'jelajah'}">Jelajah</button></div><span class="hint" id="pModeHint"></span></div><div class="grid2"><div class="fld"><label for="pT">Area topik (opsional)</label><input id="pT" placeholder="mis. lingkungan & kebencanaan"></div><div class="fld"><label for="pN">Jumlah topik</label><input id="pN" type="number" min="5" max="50" value="30"></div></div><div class="fld"><label for="pX">Catatan tambahan (opsional)</label><input id="pX" placeholder="mis. hindari topik karier umum"></div>`}
-      <div class="promptbox" id="pBox"></div>${isN ? '' : `<span class="hint" style="display:block;margin-top:8px">Data peserta dan catatan review diambil otomatis dari Jadwal Kelas (${S.classes.filter(c => c.progress === 'Done').length} kelas selesai), ditambah judul yang sudah pernah diriset supaya tidak diusulkan ulang.</span>`}</div>
+      <div class="promptbox" id="pBox"></div>${isN ? '' : `<span class="hint" style="display:block;margin-top:8px;font-size:12px;color:var(--ink3)">Data peserta dan catatan review diambil otomatis dari Jadwal Kelas (${S.classes.filter(c => c.progress === 'Done').length} kelas selesai), ditambah judul yang sudah pernah diriset supaya tidak diusulkan ulang.</span>`}</div>
     <div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn sec" data-open="paste-${kind === 'narsum' ? 'narsum' : 'topik'}">Sudah, tempel hasil</button><button class="btn pri" id="pCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Salin prompt</button></div>`);
   const upd = () => { if (isN) S.lastPromptTopic = $('#pT').value.trim().slice(0, 40); const o = {topik:$('#pT').value, area:$('#pT').value, tipe:$('#pY')?.value, n:$('#pN').value, extra:$('#pX').value, mode:S.topikMode}; $('#pBox').textContent = isN ? promptNarsum(o) : promptTopik(o); if (!isN) $('#pModeHint').textContent = S.topikMode === 'jelajah' ? 'Cari ide di luar pola tool gratis vs berbayar: dari regulasi baru, lowongan kerja dan tren tool, lalu dihubungkan ke alumni Pakarify.' : 'Riset seperti biasa dengan formula kelas yang terbukti laku (tool gratis vs berbayar).'; };
   $$('#pMode [data-pm]').forEach(b => b.onclick = () => { S.topikMode = b.dataset.pm; store.set('pkt-tmode', S.topikMode); $$('#pMode [data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b)); upd(); });
