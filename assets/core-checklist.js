@@ -104,12 +104,12 @@ const BASE = [
   {k:'youtube', f:'setelah', l:'Rekaman YouTube diunggah', r:'product', due:'after3', a:aset('youtube')},
   {k:'benefit', f:'setelah', l:'Benefit materi, notulensi & e-certificate', r:'product', due:'after3', a:aset('benefit')},
   {k:'qna', f:'setelah', l:'QnA sepekan dibuka', r:'product', due:'after3', a:aset('qna')},
-  {k:'posttest', f:'setelah', l:'Posttest', r:'product', due:'after3', a:aset('posttest')},
+  {k:'posttest', f:'setelah', l:'Posttest', r:'product', due:'after1', a:aset('posttest')},
   {k:'ebook', f:'setelah', l:'E-book', r:'product', due:'after7', a:aset('ebook')},
   {k:'voucher', f:'setelah', l:'Voucher kelas berikutnya', r:'product', due:'after7', a:aset('voucher')},
   {k:'ecourse', f:'setelah', l:'Link e-course', r:'product', due:'after7', a:aset('ecourse')},
-  {k:'bc_pasca', f:'setelah', l:'Broadcast benefit pasca kelas terkirim', r:'product', due:'after3'},
-  {k:'feedback', f:'setelah', l:'Rekap feedback peserta', r:'product', due:'after7', a:c => isUrl(c.feedbackUrl || c.feedback) ? ok('Link feedback kelas ada', c.feedbackUrl || c.feedback) : c.feedback ? warn('Kolom Feedback Kelas terisi tapi bukan link') : aset('feedback')(c)},
+  {k:'bc_pasca', f:'setelah', l:'Broadcast benefit pasca kelas terkirim', r:'product', due:'after1'},
+  {k:'feedback', f:'setelah', l:'Rekap feedback peserta', r:'product', due:'after3', a:c => isUrl(c.feedbackUrl || c.feedback) ? ok('Link feedback kelas ada', c.feedbackUrl || c.feedback) : c.feedback ? warn('Kolom Feedback Kelas terisi tapi bukan link') : aset('feedback')(c)},
   {k:'review', f:'setelah', l:'Review kelas internal', r:'product', due:'after7', a:c => c.review ? ok(String(c.review).slice(0, 90)) : no('Isi Review Kelas di Jadwal Kelas')},
   {k:'fee', f:'setelah', l:'Fee narasumber dibayar', r:'product', due:'after7'},
   {k:'sert', f:'setelah', l:'Sertifikat narasumber dikirim', r:'product', due:'after7'},
@@ -201,7 +201,7 @@ const META = {
   {k:'zoom_req', f:'persiapan', l:'Request Zoom & playlist ke Tim 364', r:'product', due:'konf', after:'grup'},
   {k:'lms_kelas', f:'persiapan', l:'Kelas dibuat di LMS & status Live', r:'product', due:'prepEnd', after:'pretest', a:c => { const st = lmsOf(c); if (typeof LMSX === 'undefined' || !LMSX.pass) return null; return st === 'Live' ? ok('Live di LMS') : st ? warn('Status LMS: ' + st) : no('Belum ada di LMS'); }},
   {k:'iklan_stop', f:'ongoing', l:'Iklan dihentikan setelah pendaftaran tutup', r:'marketing', due:'run', after:'peserta'},
-  {k:'sert_peserta', f:'setelah', l:'Sertifikat peserta terbit di LMS', r:'product', due:'after7', after:'posttest'},
+  {k:'sert_peserta', f:'setelah', l:'Sertifikat peserta terbit di LMS', r:'product', due:'after3', after:'posttest'},
   {k:'report', f:'setelah', l:'Report kelas + ringkasan masukan', r:'product', due:'after7', after:'feedback', a:c => { const r = S.opsAset.find(x => x.kelas === c.id && x.jenis === 'report'); const o = pj(r && r.catatan, {}); return o && o.ringkasan ? ok('Ringkasan dibuat ' + (o.ringkasan.dibuat || '')) : no('Buka Report Kelas di Operasional'); }},
   {k:'konten_pasca', f:'setelah', l:'Konten testimoni / dokumentasi pasca kelas', r:'medsos', due:'after7', after:'ecourse'},
   {k:'budget', f:'sebelum', l:'Budget iklan & target peserta disepakati', r:'marketing', due:'reach', after:'finance'},
@@ -210,7 +210,7 @@ const META = {
   {k:'akses_lms', f:'persiapan', l:'Akses LMS & kode kelas diterima peserta', r:'product', due:'prepEnd', after:'lms_kelas'},
   {k:'grup_cek', f:'persiapan', l:'Semua peserta sudah masuk grup WA', r:'product', due:'prepEnd', after:'akses_lms'},
   {k:'tanya_narsum', f:'persiapan', l:'Pertanyaan peserta (pretest) diteruskan ke narasumber', r:'product', due:'prepEnd', after:'konf'},
-  {k:'remind_post', f:'setelah', l:'Reminder posttest, feedback & presensi (H+1)', r:'product', due:'after3', after:'posttest'},
+  {k:'remind_post', f:'setelah', l:'Reminder posttest, feedback & presensi (H+1)', r:'product', due:'after1', after:'posttest'},
   {k:'rekaman_potong', f:'setelah', l:'Rekaman dirapikan & dipotong per sesi', r:'product', due:'after3', after:'youtube'},
   {k:'ecourse_gambar', f:'setelah', l:'Gambar & profil di halaman e-course lengkap', r:'medsos', due:'after7', after:'ecourse'},
   {k:'ecourse_publish', f:'setelah', l:'Halaman e-course dipublish & paket E-course aktif di LMS', r:'medsos', due:'after7', after:'ecourse_gambar', a:c => { const e = (briefOf(c).ecourse || {}).lp || {}; return e.status === 'publish' ? ok('E-course tayang', e.url) : e.url ? warn('Status: ' + (e.status || 'draft'), e.url) : no('Belum dipublish dari Design › E-course'); }},
@@ -247,9 +247,18 @@ function saveTpl(t, msg) {
 }
 
 /* ---------- hitung ---------- */
+// Tim kerja Senin–Jumat: due setelah kelas dihitung dalam hari kerja; due yang jatuh di Sabtu/Minggu dimajukan ke Jumat
+const isLibur = d => d.getDay() === 0 || d.getDay() === 6;
+function addWork(d, n) { let x = new Date(d), k = 0; while (k < n) { x = addDays(x, 1); if (!isLibur(x)) k++; } return x; }
+const keJumat = d => d && isLibur(d) ? addDays(d, d.getDay() === 6 ? -1 : -2) : d;
+function workDiff(a, b) { // hari kerja dari b ke a (positif = a sesudah b)
+  if (!a || !b) return 0; const s = a >= b ? 1 : -1; let x = new Date(b), n = 0;
+  while ((s > 0 ? x < a : x > a)) { x = addDays(x, s); if (!isLibur(x)) n += s; } return n;
+}
 function dueDate(c, key) {
   const ph = phases(c); if (!ph) return null;
-  return {reach:ph.reach[1], mkt:ph.mkt[0], h14:addDays(ph.H, -14), konf:ph.konf, prep:ph.prep[0], prepEnd:ph.prep[1], run:ph.run[0], runEnd:ph.run[1], after3:addDays(ph.run[1], 3), after7:addDays(ph.run[1], 7)}[key] || null;
+  if (/^after\d$/.test(key)) return addWork(ph.run[1], {after1:1, after3:3, after7:5}[key]);
+  return keJumat({reach:ph.reach[1], mkt:ph.mkt[0], h14:addDays(ph.H, -14), konf:ph.konf, prep:ph.prep[0], prepEnd:ph.prep[1], run:ph.run[0], runEnd:ph.run[1]}[key] || null);
 }
 function items(c, d = dataOf(c.id)) {
   const t = tplData(), off = new Set(t.off || []);
@@ -465,13 +474,15 @@ CORE.tab = store.get('pkt-core-tab', 'daily');
 function setTab(t) {
   CORE.tab = CORE.team && t === 'chk' ? 'daily' : t; store.set('pkt-core-tab', CORE.tab);
   $$('#coreTabs button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ctab === CORE.tab); if (b.dataset.ctab === 'chk') b.hidden = CORE.team; });
-  $('#coreTaskPane').hidden = CORE.tab !== 'task'; $('#coreChkPane').hidden = CORE.tab !== 'chk'; const dp = $('#coreDailyPane'); if (dp) dp.hidden = CORE.tab !== 'daily';
+  $('#coreTaskPane').hidden = CORE.tab !== 'task'; $('#coreChkPane').hidden = CORE.tab !== 'chk'; [['daily', '#coreDailyPane'], ['kal', '#coreKalPane'], ['ps', '#corePsPane']].forEach(([k, id]) => { const el = $(id); if (el) el.hidden = CORE.tab !== k; });
   $('#coreTabs').hidden = false;
   if (CORE.tab === 'chk') renderChk();
   if (CORE.tab === 'daily' && window.renderDailyTask) window.renderDailyTask();
+  if (CORE.tab === 'kal' && window.renderKalTab) window.renderKalTab();
+  if (CORE.tab === 'ps' && window.renderPs) window.renderPs();
 }
-window.CHKAPI = {BASE, META, TIM, FASE, items, stats, dataOf, saveClass, chkClasses, upcoming, curFase, hTxt, timOf, teamPic, dueDate};
-window.renderCoreChk = () => { if ($('#v-core').hidden) return; setTab(CORE.tab); renderNext(); renderOff(); if (window.renderKon) window.renderKon(); const n = $('#ctabN'); if (n) { const U = upcoming(); n.textContent = U.length; } const dn = $('#ctabD'); if (dn && window.dailyCount) dn.textContent = window.dailyCount(); };
+window.CHKAPI = {BASE, META, TIM, FASE, items, stats, dataOf, saveClass, chkClasses, upcoming, curFase, hTxt, timOf, teamPic, dueDate, workDiff, addWork, isLibur};
+window.renderCoreChk = () => { if ($('#v-core').hidden) return; setTab(CORE.tab); renderNext(); renderOff(); if (window.renderKon) window.renderKon(); const n = $('#ctabN'); if (n) { const U = upcoming(); n.textContent = U.length; } const dn = $('#ctabD'); if (dn && window.dailyCount) dn.textContent = window.dailyCount(); const tl = $('#ctabL'); if (tl && window.dailyLate) { const L = window.dailyLate(); tl.textContent = L; tl.hidden = !L; } const pn = $('#ctabP'); if (pn && window.psCount) pn.textContent = window.psCount();  if (window.coreTabBadge) window.coreTabBadge(); };
 document.addEventListener('click', e => {
   const tb = e.target.closest('#coreTabs [data-ctab]'); if (tb) return setTab(tb.dataset.ctab);
   const t = e.target.closest('[data-ck]'); if (!t || t.tagName === 'INPUT') return;

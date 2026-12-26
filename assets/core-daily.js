@@ -92,6 +92,7 @@ window.ACT = {
     S.logAkt.push(rec);
     if (admin()) api.save('logAkt', rec).catch(() => {});
     if (!$('#v-core').hidden && CORE.tab === 'daily') renderDailyTask();
+    if (!$('#v-core').hidden && CORE.tab === 'kal' && window.renderKalTab) renderKalTab();
   },
 };
 function cek(tab, r) {
@@ -132,9 +133,22 @@ if (S.classes.length) setTimeout(() => { baseline(); teamSync(); }, 50);
 /* ===================== DAILY TASK ===================== */
 const DT = {sel:'', open:new Set(), view:store.get('pkt-daily-view', 'list'), bulan:null, hari:'', susun:false, prio:'all'};
 const hj = t => pj(t.harian, {}) || {};
-const todayTasks = () => { const d = tIso(); return S.coreTask.filter(t => String(t.due || '').slice(0, 10) === d); };
+// Hari ini = task due hari ini + task lain (Task & MoM, Problem Solving, manual) yang lewat due dan belum selesai → Top Priority.
+// Task harian otomatis kemarin tidak ikut (disusun ulang tiap pagi; telatnya dibawa lewat due asli item checklist).
+const todayTasks = () => { const d = tIso(); return S.coreTask.filter(t => { const du = String(t.due || '').slice(0, 10); if (du === d) return true; return du && du < d && !/^(Closed|Menunggu Approval)$/.test(t.status || '') && !(t.sumber === 'Daily' && /^(tools|claude)$/.test(t.oleh || '')); }); };
 window.dailyCount = () => todayTasks().filter(t => t.status !== 'Closed').length;
 const prioOf = t => t.prioritas || (t.sumber === 'Daily' ? 'Opsional' : 'Wajib');
+const bersihJudul = j => String(j || '').replace(/ · (telat \d+ hari|due \d+ hari lagi)$/, '');
+// Telat dihitung ulang setiap kali tampil (hari kerja), dari due asli item checklist / task
+function dueAsli(t) {
+  const h = hj(t); if (h.due) return dOf(h.due);
+  const m = String(h.ref || '').match(/^chk:([^:]+):(.+)$/); if (m && window.CHKAPI) { const c = S.classes.find(x => x.id === m[1]); if (c) { const it = CHKAPI.items(c).find(i => i.k === m[2]); if (it && it.due) return it.due; } }
+  const lama = String(t.judul || '').match(/ · telat (\d+) hari$/); if (lama) return addDays(dOf(t.due) || today0(), -lama[1]);
+  return dOf(t.due);
+}
+const telatOf = t => { if (t.status === 'Closed') return 0; const d = dueAsli(t); const n = d && window.CHKAPI ? CHKAPI.workDiff(today0(), d) : 0; return n > 0 ? n : 0; };
+window.dailyLate = () => todayTasks().filter(t => telatOf(t) > 0).length;
+function konteksKelas(c) { if (!c || typeof phases !== 'function') return ''; const ph = phases(c); if (!ph) return ''; const T = today0(); if (ph.run[1] < T) return `kelas selesai ${dayDiff(T, ph.run[1])} hari lalu`; if (ph.H <= T) return 'kelas sedang berjalan'; return `H-${dayDiff(ph.H, T)}`; }
 
 // Susun task hari ini dari checklist semua kelas Fix + kegiatan rutin (aturan sama dengan Claude)
 function rencana() {
@@ -148,12 +162,12 @@ function rencana() {
     A.items(c).forEach(i => {
       if (i.done || i.arsip || !i.due) return;
       if (FI.indexOf(i.f) < fi - 1) return;                   // fase yang sudah lewat jauh tidak dimunculkan harian
-      const dd = dayDiff(i.due, T);
-      if (dd < -7) { (tunda[i.tim] = tunda[i.tim] || []).push(i); return; }   // telat > 7 hari → dirangkum
+      const dd = A.workDiff(i.due, T);                          // hari kerja (negatif = telat)
+      if (dd < -7) { (tunda[i.tim] = tunda[i.tim] || []).push(i); return; }   // telat > 7 hari kerja → dirangkum
       let pr = null; if (dd <= 0) pr = 'Wajib'; else if (dd <= 3 && i.f === fase) pr = 'Opsional';
       if (!pr) return;
-      const rec = {id:`dly-${d8}-${c.id}-${i.k}`, dd, judul:i.l + (dd < 0 ? ` · telat ${-dd} hari` : dd === 0 ? '' : ` · due ${dd} hari lagi`), deskripsi:`${short(c.judul)}${i.auto && i.auto.info ? ' · ' + i.auto.info : ''}`, pic:i.pic, tim:i.tim, prioritas:pr, kelasId:c.id,
-        harian:{ref:`chk:${c.id}:${i.k}`, input:i.in ? {...i.in} : null, claude:i.cl ? {peran:i.cl, teks:'', status:'menunggu'} : null, go:i.go || '', langkah:i.langkah || [], sumber:'tools'}};
+      const rec = {id:`dly-${d8}-${c.id}-${i.k}`, dd, judul:i.l, deskripsi:`${short(c.judul)}${i.auto && i.auto.info ? ' · ' + i.auto.info : ''}`, pic:i.pic, tim:i.tim, prioritas:pr, kelasId:c.id,
+        harian:{ref:`chk:${c.id}:${i.k}`, due:iso(i.due), input:i.in ? {...i.in} : null, claude:i.cl ? {peran:i.cl, teks:'', status:'menunggu'} : null, go:i.go || '', langkah:i.langkah || [], sumber:'tools'}};
       if (pr === 'Wajib') wajib.push(rec); else out.push(rec);
     });
     wajib.sort((p, q) => p.dd - q.dd).forEach((r, n) => { if (n >= 6) r.prioritas = 'Opsional'; out.push(r); });   // maks 6 wajib per kelas
@@ -161,7 +175,7 @@ function rencana() {
       harian:{ref:`tunda:${c.id}:${tim}`, input:{label:'Catatan (mana yang sudah/tidak dipakai)', tipe:'teks', aksi:'catat'}, claude:null, go:'core', langkah:['Buka Checklist Kelas › kelas ini', 'Centang yang sudah beres, arsipkan yang tidak dipakai'], sumber:'tools'}}));
     // rutin: kelas di fase marketing → update CPR harian; konten IG yang dijadwalkan hari ini
     const ph = typeof phases === 'function' ? phases(c) : null;
-    if (ph && T >= ph.mkt[0] && T <= ph.prep[1]) out.push({id:`dly-${d8}-${c.id}-cpr`, judul:'Update CPR & action plan iklan hari ini', deskripsi:short(c.judul), pic:A.teamPic('marketing', 'marketing'), tim:'marketing', prioritas:'Wajib', kelasId:c.id, harian:{ref:`rutin:cpr:${c.id}`, input:{label:'CPR terkini (Rp) & spend hari ini', tipe:'teks', aksi:'catat'}, claude:{peran:'bantu', teks:'', status:'menunggu'}, go:'cpr', langkah:['Upload screenshot Meta Ads ke CPR Tools', 'Jalankan action plan yang muncul'], sumber:'tools'}});
+    if (ph && T >= ph.mkt[0] && T <= ph.prep[1] && !A.isLibur(T)) out.push({id:`dly-${d8}-${c.id}-cpr`, judul:'Update CPR & action plan iklan hari ini', deskripsi:short(c.judul), pic:A.teamPic('marketing', 'marketing'), tim:'marketing', prioritas:'Wajib', kelasId:c.id, harian:{ref:`rutin:cpr:${c.id}`, input:{label:'CPR terkini (Rp) & spend hari ini', tipe:'teks', aksi:'catat'}, claude:{peran:'bantu', teks:'', status:'menunggu'}, go:'cpr', langkah:['Upload screenshot Meta Ads ke CPR Tools', 'Jalankan action plan yang muncul'], sumber:'tools'}});
     if (typeof postsOf === 'function') postsOf(c.id).filter(p => String(p.tanggal || '').slice(0, 10) === tIso()).forEach(p => out.push({id:`dly-${d8}-${c.id}-ig-${p.id}`, judul:`Posting konten IG: ${p.label || p.judul || p.id}`, deskripsi:`${short(c.judul)} · ${p.jenis || 'Konten'} · status ${p.status || '-'}`, pic:A.teamPic('design', 'medsos'), tim:'design', prioritas:'Wajib', kelasId:c.id, harian:{ref:`ig:${p.id}`, input:{label:'Link postingan Instagram', tipe:'link', aksi:'catat'}, claude:{peran:'auto', teks:'Slide & caption sudah ada di Design › Instagram (Salin caption, unduh slide).', status:'siap'}, go:'brief', langkah:['Unduh slide & salin caption', 'Upload ke Instagram', 'Tempel link postingan di sini'], sumber:'tools'}}));
   });
   return out;
@@ -246,11 +260,13 @@ function cardH(t) {
     : `<input class="dt-f" data-dtin="${t.id}" ${inp.tipe === 'angka' ? 'type="number"' : ''} value="${esc(inp.nilai || '')}" placeholder="${inp.tipe === 'link' ? 'https://…' : esc(inp.label)}">`;
   const st = inp && inp.nilai ? (inp.terapkan === 'ok' ? `<small class="dt-ok">✓ Tersimpan ${jam(inp.t)}${inp.ke ? ' · diterapkan ke ' + esc(inp.ke) : ''}</small>` : inp.terapkan === 'menunggu' ? `<small class="dt-wait">⏳ Dari ${esc(pName(inp.oleh))} ${jam(inp.t)} · menunggu diterapkan${admin() ? ` <button class="btn soft xs" data-dt="apply:${t.id}">Terapkan</button>` : ''}</small>` : `<small class="dt-ok">✓ Tersimpan ${jam(inp.t)}</small>`) : '';
   const go = h.go && VIEW_LBL[h.go] ? `<a class="btn ghost xs" href="#${h.go}" data-dt="go:${t.id}">Buka di ${VIEW_LBL[h.go]} ↗</a>` : '';
-  return `<div class="dt ${done ? 'done' : ''} ${prioOf(t) === 'Wajib' ? 'wajib' : ''}" data-dtid="${t.id}">
+  const tl = telatOf(t), du = dueAsli(t), kk = konteksKelas(c);
+  return `<div class="dt ${done ? 'done' : ''} ${prioOf(t) === 'Wajib' ? 'wajib' : ''} ${tl ? 'late' : ''}" data-dtid="${t.id}">
     <button class="dt-ck" data-dt="tog:${t.id}" title="${done ? 'Buka lagi' : 'Tandai selesai'}">${done ? '✓' : ''}</button>
     <div class="dt-b">
-      <div class="dt-t"><b>${esc(t.judul)}</b><span class="dt-pr ${prioOf(t) === 'Wajib' ? 'w' : 'o'}">${prioOf(t)}</span>${c ? `<span class="dt-kl">${esc(short(c.judul))}</span>` : ''}${cl ? `<span class="dt-cl ${cl.teks ? 'siap' : ''}">🤖 ${cl.teks ? 'Claude sudah siapkan' : cl.peran === 'auto' ? 'Claude bisa kerjakan' : 'dibantu Claude'}</span>` : ''}${h.sumber === 'manual' ? '<span class="dt-kl">manual</span>' : ''}</div>
-      ${t.deskripsi ? `<p class="dt-d">${esc(t.deskripsi)}</p>` : ''}
+      ${tl ? `<div class="dt-topw"><span class="dt-top">🔴 TOP PRIORITY</span><span class="dt-tl" title="Lewat due ${fmtD(iso(du))}, dihitung hari kerja (Sabtu–Minggu tidak dihitung)">⏰ TELAT ${tl} HARI KERJA</span><small>due ${fmtD(iso(du))}</small></div>` : ''}
+      <div class="dt-t"><b>${esc(bersihJudul(t.judul))}</b><span class="dt-pr ${prioOf(t) === 'Wajib' || tl ? 'w' : 'o'}">${tl ? 'Wajib' : prioOf(t)}</span>${c ? `<span class="dt-kl">${esc(short(c.judul))}</span>` : ''}${cl ? `<span class="dt-cl ${cl.teks ? 'siap' : ''}">🤖 ${cl.teks ? 'Claude sudah siapkan' : cl.peran === 'auto' ? 'Claude bisa kerjakan' : 'dibantu Claude'}</span>` : ''}${h.sumber === 'manual' ? '<span class="dt-kl">manual</span>' : ''}</div>
+      ${t.deskripsi || kk ? `<p class="dt-d">${esc(t.deskripsi || '')}${kk ? `<span class="dt-kk">${esc(kk)}</span>` : ''}${!tl && du && du > today0() ? `<span class="dt-kk">due ${fmtD(iso(du))}</span>` : ''}</p>` : ''}
       ${inp || cl || (h.langkah || []).length || go ? `<details class="dt-x" data-dtx="${t.id}" ${op ? 'open' : ''}><summary>${inp && !inp.nilai ? 'Isi input' : 'Detail'}</summary><div class="dt-io">
         ${inp ? `<div class="dt-in"><h5>Input tim</h5><label>${esc(inp.label || 'Input')}</label>${field}<div class="dt-ac"><button class="btn pri xs" data-dt="save:${t.id}">Simpan</button>${go}</div>${st}</div>` : go ? `<div class="dt-in"><h5>Kerjakan di</h5>${go}</div>` : ''}
         ${cl || (h.langkah || []).length ? `<div class="dt-cw"><h5>🤖 Bagian Claude</h5>${cl && cl.teks ? `<div class="dt-ct">${esc(cl.teks)}</div><div class="dt-ac"><button class="btn sec xs" data-dt="copy:${t.id}">Salin</button><small class="muted">${cl.t ? 'disiapkan ' + jam(cl.t) : ''}</small></div>` : cl ? `<p class="muted" style="font-size:12.5px;margin:0 0 6px">${cl.peran === 'auto' ? 'Claude mengerjakan ini saat jadwal pagi berikutnya, atau minta langsung di chat.' : 'Claude menyiapkan draft/analisis saat jadwal pagi berikutnya.'}</p>` : ''}${(h.langkah || []).length ? `<ol class="dt-lk">${h.langkah.map(z => `<li>${esc(z)}</li>`).join('')}</ol>` : ''}</div>` : ''}
@@ -262,43 +278,67 @@ window.TEAM_LIST = window.TEAM_LIST || [];
 window.renderDailyTask = function () {
   const host = $('#coreDailyPane'); if (!host || host.hidden) return;
   if (!TEAM_LIST.length) teamSync();
-  if (DT.view === 'kal') return renderKal(host);
   const L = todayTasks().filter(t => DT.prio === 'all' || prioOf(t) === DT.prio), me = CORE.team ? CORE.me : '';
   const sel = DT.sel || (me || ''), list = sel ? L.filter(t => t.pic === sel || collabOf(t).includes(sel)) : L;
   const an = analisisRow(tIso()), ap = an ? pj(an.catatan, {}) : null;
   const orang = [...TEAM_LIST.filter(m => m.aktif).map(m => m.key), ...new Set(list.map(t => t.pic).filter(p => !TEAM_LIST.some(m => m.key === p)))];
-  const grup = orang.map(k => ({k, L:list.filter(t => t.pic === k).sort((a, b) => (a.status === 'Closed') - (b.status === 'Closed') || (prioOf(a) === 'Wajib' ? 0 : 1) - (prioOf(b) === 'Wajib' ? 0 : 1))})).filter(g => g.L.length || !sel);
+  const grup = orang.map(k => ({k, L:list.filter(t => t.pic === k).sort((a, b) => (a.status === 'Closed') - (b.status === 'Closed') || telatOf(b) - telatOf(a) || (prioOf(a) === 'Wajib' ? 0 : 1) - (prioOf(b) === 'Wajib' ? 0 : 1))})).filter(g => g.L.length || !sel);
+  const late = L.filter(t => telatOf(t) > 0), libur = window.CHKAPI && CHKAPI.isLibur(today0());
   const tot = L.length, dn = L.filter(t => t.status === 'Closed').length, wj = L.filter(t => prioOf(t) === 'Wajib' && t.status !== 'Closed').length;
-  const autoOk = !CORE.team && isLive() && S.classes.length > 0 && !DT.autoDone; if (autoOk) { DT.autoDone = true; setTimeout(() => susun(true), 300); }   // tunggu data kelas termuat
+  const autoOk = !CORE.team && isLive() && S.classes.length > 0 && !DT.autoDone && !(window.CHKAPI && CHKAPI.isLibur(today0()));   // Sabtu/Minggu: opsional, susun manual if (autoOk) { DT.autoDone = true; setTimeout(() => susun(true), 300); }   // tunggu data kelas termuat
   host.innerHTML = `
   <div class="card dt-head">
     <div><small>DAILY TASK</small><h3>${esc(fmtL(today0()))}</h3><p>${tot ? `${dn}/${tot} selesai · <b>${wj} wajib</b> belum beres` : 'Belum ada task hari ini'}${ap && ap.oleh ? ` · disusun ${esc(ap.oleh)} ${esc(ap.jam || '')}` : ''}</p><div class="ck-bar" style="max-width:360px"><i style="width:${tot ? Math.round(dn * 100 / tot) : 0}%"></i></div></div>
     <div class="dt-hb">${CORE.team ? '' : '<button class="btn sec sm" data-dt="susun" title="Susun task hari ini dari checklist semua kelas Fix (aturan sama dengan jadwal Claude)">↻ Susun dari kelas</button>'}<button class="btn sec sm" data-dt="add">+ Tambah task</button><button class="btn sec sm" data-dt="kal">📅 Kalender</button><button class="btn pri sm" data-dt="wa">Salin Report Harian</button>${CORE.team ? '' : '<button class="btn ghost sm" data-dt="team">👥 Our Team</button>'}</div>
   </div>
+  ${libur ? `<div class="dt-libur">🌴 Hari ini akhir pekan. Tim kerja Senin–Jumat, jadi Daily Task opsional. Klik "Susun dari kelas" kalau mau tetap jalan.</div>` : ''}
+  ${late.length ? `<div class="dt-latebar">🔴 <b>${late.length} task telat → Top Priority.</b> Selesaikan yang merah dulu sebelum task lain. <span>${esc([...new Set(late.map(t => t.pic ? pName(t.pic) : '').filter(x => x && x !== '–' && x !== '-'))].join(', '))}</span></div>` : ''}
   ${ap && ap.ringkas ? `<div class="dt-an"><b>🤖 Analisis hari ini</b><div>${esc(ap.ringkas)}</div></div>` : ''}
   <div class="dt-team">${TIMS().map(tm => { const M = TEAM_LIST.filter(m => m.aktif && m.tim === tm.k), T2 = L.filter(t => (t.tim || timOfPerson(t.pic)) === tm.k), d2 = T2.filter(t => t.status === 'Closed').length; return `<div class="dt-tc" style="--c:${tm.warna}"><span>${tm.ic} Tim ${tm.l}</span><b>${M.map(m => esc(m.nama)).join(', ') || '<i>belum ada anggota</i>'}</b><em>${d2}/${T2.length} task</em></div>`; }).join('')}</div>
   <div class="dt-bar"><div class="seg">${[['', 'Semua orang'], ...TEAM_LIST.filter(m => m.aktif).map(m => [m.key, m.nama])].map(([k, l]) => `<button data-dt="sel:${k}" aria-pressed="${sel === k}">${esc(l)}</button>`).join('')}</div>
     <div class="seg">${[['all', 'Semua'], ['Wajib', 'Wajib'], ['Opsional', 'Opsional']].map(([k, l]) => `<button data-dt="prio:${k}" aria-pressed="${DT.prio === k}">${l}</button>`).join('')}</div></div>
   ${grup.map(g => { const p = person(g.k) || {nama:g.k}, m = memberOf(g.k), d3 = g.L.filter(t => t.status === 'Closed').length; return `<div class="dt-g"><div class="dt-gh"><span class="av"><i style="background:${p.warna || '#8795AF'}">${esc((p.nama || '?')[0])}</i>${esc(p.nama || g.k)}</span><small>${m ? 'Tim ' + esc(timL(m.tim)) : esc(p.peran || '')}</small><em>${d3}/${g.L.length}</em></div>${g.L.map(cardH).join('') || '<p class="muted dt-kos">Tidak ada task hari ini.</p>'}</div>`; }).join('')}
   ${!tot ? `<div class="card empty"><h4>Belum ada task hari ini</h4><p>${CORE.team ? 'Task harian disusun tiap pagi.' : 'Klik "Susun dari kelas" atau tunggu Claude menyusun tiap pagi.'}</p></div>` : ''}`;
+  tabBadge();
 };
+function tabBadge() { const D = $('#ctabD'), Lt = $('#ctabL'), P = $('#ctabP'); if (D) D.textContent = window.dailyCount(); if (Lt) { const n = window.dailyLate(); Lt.textContent = n + ' telat'; Lt.hidden = !n; } if (P && window.psCount) P.textContent = window.psCount(); }
+window.coreTabBadge = tabBadge;
 
-/* ===================== KALENDER ===================== */
-function entri(d) {
+/* ===================== KALENDER (tab sendiri) =====================
+   Per hari: semua task yang dijadwalkan (Daily, Task & MoM, Problem Solving, item checklist kelas),
+   yang selesai, aktivitas di Tools, kerja Claude, dan pendaftar baru → progres tiap tim. */
+const SRC_L = {Daily:'Daily', MoM:'MoM', Task:'Task', Problem:'Problem', chk:'Checklist'};
+function entri(d) {   // yang dikerjakan / tercatat di hari d (untuk Report Harian juga)
   const L = S.logAkt.filter(x => String(x.tanggal || '').slice(0, 10) === d).map(x => ({oleh:x.oleh, tim:x.tim || timOfPerson(x.oleh), ket:x.ket, jenis:x.jenis, ref:x.ref, w:x.waktu}));
-  S.coreTask.filter(t => t.status === 'Closed' && String(t.closing || '').slice(0, 10) === d && !L.some(x => x.ref === t.id)).forEach(t => L.push({oleh:t.pic, tim:t.tim || timOfPerson(t.pic), ket:t.judul, jenis:'task', ref:t.id, w:''}));
+  S.coreTask.filter(t => t.status === 'Closed' && String(t.closing || '').slice(0, 10) === d && !L.some(x => x.ref === t.id)).forEach(t => L.push({oleh:t.pic, tim:t.tim || timOfPerson(t.pic), ket:bersihJudul(t.judul), jenis:'task', ref:t.id, w:''}));
   return L;
 }
-function renderKal(host) {
+function jadwal(d) {  // semua yang dijadwalkan (due) di hari d
+  const dt = dOf(d), out = [];
+  S.coreTask.filter(t => String(t.due || '').slice(0, 10) === d).forEach(t => out.push({src:t.sumber || 'Task', judul:bersihJudul(t.judul), pic:t.pic, tim:t.tim || timOfPerson(t.pic), done:t.status === 'Closed', kelas:t.kelasId, oleh:t.oleh}));
+  if (window.CHKAPI && dt) CHKAPI.chkClasses(false).forEach(x => { if (!x.H) return; CHKAPI.items(x.c).forEach(i => { if (!i.arsip && i.due && iso(i.due) === d && !out.some(o => o.src === 'Daily' && o.kelas === x.c.id && o.judul === i.l)) out.push({src:'chk', judul:i.l, pic:i.pic, tim:i.tim, done:i.done, kelas:x.c.id}); }); });
+  return out;
+}
+function pendaftarHari(d) { const L = (S.daftar || []).filter(x => String(x.tglDaftar || '').slice(0, 10) === d && !/tes/i.test(x.status || '')); return {n:L.length, lunas:L.filter(x => /sudah|lunas|paid/i.test(x.status || '')).length}; }
+function claudeHari(d) { const T = S.coreTask.filter(t => t.oleh === 'claude' && String(t.dibuat || '').slice(0, 10) === d), A = analisisRow(d); return {task:T.length, isi:T.filter(t => (hj(t).claude || {}).teks).length + S.coreTask.filter(t => t.oleh === 'tools' && String(t.due || '').slice(0, 10) === d && (hj(t).claude || {}).teks).length, analisis:!!A}; }
+window.renderKalTab = function () {
+  const host = $('#coreKalPane'); if (!host || host.hidden) return;
+  if (!TEAM_LIST.length) teamSync();
   const T = today0(), b = DT.bulan || new Date(T.getFullYear(), T.getMonth(), 1), y = b.getFullYear(), mo = b.getMonth();
   const first = new Date(y, mo, 1), start = addDays(first, -((first.getDay() + 6) % 7)), sel = DT.hari || tIso();
   const cells = Array.from({length:42}, (_, i) => addDays(start, i));
-  const E = entri(sel), by = new Map(); E.forEach(e => { const k = e.oleh || '-'; if (!by.has(k)) by.set(k, []); by.get(k).push(e); });
-  host.innerHTML = `<div class="card dt-head"><div><small>KALENDER AKTIVITAS</small><h3>${BULAN[mo]} ${y}</h3><p>Tercatat otomatis dari task yang dicentang dan aktivitas di Tools (link aset, halaman dipublish, konten IG, narasumber, CPR, finance).</p></div>
-    <div class="dt-hb"><button class="btn sec sm" data-dt="bln:-1">‹</button><button class="btn sec sm" data-dt="bln:0">Bulan ini</button><button class="btn sec sm" data-dt="bln:1">›</button><button class="btn sec sm" data-dt="list">← Daily Task</button><button class="btn pri sm" data-dt="wa">Salin Report Harian</button></div></div>
-  <div class="kal"><div class="kal-g">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(h => `<div class="kal-h">${h}</div>`).join('')}${cells.map(d => { const di = iso(d), e = entri(di), tm = TIMS().map(t => [t, e.filter(x => x.tim === t.k).length]).filter(x => x[1]); return `<button class="kal-c ${d.getMonth() !== mo ? 'lain' : ''} ${di === tIso() ? 'now' : ''} ${di === sel ? 'sel' : ''}" data-dt="hari:${di}"><span>${d.getDate()}</span>${e.length ? `<b>${e.length}</b><i>${tm.map(([t, n]) => `<u style="background:${t.warna}" title="${t.l}: ${n}"></u>`).join('')}</i>` : ''}</button>`; }).join('')}</div>
-  <div class="kal-d"><h4>${esc(fmtL(dOf(sel)))}</h4>${E.length ? [...by].map(([k, l]) => `<div class="kal-p"><span class="av"><i style="background:${(person(k) || {}).warna || '#8795AF'}">${esc(((person(k) || {}).nama || '?')[0])}</i>${esc(pName(k))}</span><ul>${l.map(e => `<li><span class="kal-j">${esc(e.jenis)}</span>${esc(e.ket)}${e.w ? ` <small>${jam(e.w)}</small>` : ''}</li>`).join('')}</ul></div>`).join('') : '<p class="muted">Belum ada aktivitas tercatat.</p>'}</div></div>`;
-}
+  const J = jadwal(sel), E = entri(sel), PD = pendaftarHari(sel), CL = claudeHari(sel), libur = d => d.getDay() === 0 || d.getDay() === 6;
+  const timBar = TIMS().map(t => { const a2 = J.filter(x => x.tim === t.k), dn = a2.filter(x => x.done).length, ak = E.filter(x => x.tim === t.k).length; return `<div class="kt" style="--c:${t.warna}"><span>${t.ic} ${t.l}</span><i><b style="width:${a2.length ? Math.round(dn * 100 / a2.length) : 0}%"></b></i><em>${dn}/${a2.length} task${ak ? ` · ${ak} aktivitas` : ''}</em></div>`; }).join('');
+  const per = new Map(); J.forEach(x => { const k = x.pic || '-'; if (!per.has(k)) per.set(k, {j:[], e:[]}); per.get(k).j.push(x); }); E.forEach(x => { const k = x.oleh || '-'; if (!per.has(k)) per.set(k, {j:[], e:[]}); per.get(k).e.push(x); });
+  const urut = [...per.keys()].sort((p, q) => (TEAM_LIST.findIndex(m => m.key === p) + 1 || 99) - (TEAM_LIST.findIndex(m => m.key === q) + 1 || 99));
+  host.innerHTML = `<div class="card dt-head"><div><small>KALENDER TIM</small><h3>${BULAN[mo]} ${y}</h3><p>Semua task (Daily, Task &amp; MoM, Problem Solving, checklist kelas), aktivitas di Tools, kerja Claude, dan pendaftar baru. Kerja Senin–Jumat; Sabtu/Minggu opsional.</p></div>
+    <div class="dt-hb"><button class="btn sec sm" data-dt="bln:-1">‹</button><button class="btn sec sm" data-dt="bln:0">Bulan ini</button><button class="btn sec sm" data-dt="bln:1">›</button><button class="btn pri sm" data-dt="wa">Salin Report Harian</button></div></div>
+  <div class="kal"><div class="kal-g">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((h, i) => `<div class="kal-h ${i > 4 ? 'lb' : ''}">${h}</div>`).join('')}${cells.map(d => { const di = iso(d), jj = jadwal(di), e = entri(di), dn = jj.filter(x => x.done).length, tm = TIMS().map(t => [t, jj.filter(x => x.tim === t.k).length + e.filter(x => x.tim === t.k).length]).filter(x => x[1]), late = di < tIso() && jj.some(x => !x.done); return `<button class="kal-c ${d.getMonth() !== mo ? 'lain' : ''} ${di === tIso() ? 'now' : ''} ${di === sel ? 'sel' : ''} ${libur(d) ? 'lb' : ''}" data-dt="hari:${di}"><span>${d.getDate()}${libur(d) ? ' <small>libur</small>' : ''}</span>${jj.length ? `<b class="${late ? 'tl' : dn === jj.length ? 'ok' : ''}">${dn}/${jj.length}</b>` : ''}${e.length ? `<em>${e.length} aktivitas</em>` : ''}<i>${tm.map(([t, n]) => `<u style="background:${t.warna}" title="${t.l}: ${n}"></u>`).join('')}</i></button>`; }).join('')}</div>
+  <div class="kal-d"><h4>${esc(fmtL(dOf(sel)))}${libur(dOf(sel)) ? ' · <small>akhir pekan (opsional)</small>' : ''}</h4>
+    <div class="kts">${timBar}</div>
+    <div class="kal-x">${PD.n ? `<span>🧾 ${PD.n} pendaftar baru · ${PD.lunas} lunas</span>` : ''}${CL.task || CL.isi || CL.analisis ? `<span>🤖 Claude: ${CL.task} task disusun · ${CL.isi} bagian Claude diisi${CL.analisis ? ' · analisis harian' : ''}</span>` : ''}</div>
+    ${urut.length ? urut.map(k => { const g = per.get(k); return `<div class="kal-p"><span class="av"><i style="background:${(person(k) || {}).warna || '#8795AF'}">${esc(((person(k) || {}).nama || '?')[0])}</i>${esc(pName(k))}</span>${g.j.length ? `<ul>${g.j.map(x => `<li class="${x.done ? 'ok' : sel < tIso() ? 'tl' : ''}"><span class="kal-j">${esc(SRC_L[x.src] || x.src)}</span>${x.done ? '✓ ' : '○ '}${esc(x.judul)}${x.kelas ? ` <small>${esc(short((S.classes.find(c => c.id === x.kelas) || {}).judul))}</small>` : ''}</li>`).join('')}</ul>` : ''}${g.e.filter(e => e.jenis !== 'task').length ? `<ul class="kal-ak">${g.e.filter(e => e.jenis !== 'task').map(e => `<li><span class="kal-j">${esc(e.jenis)}</span>${esc(e.ket)}${e.w ? ` <small>${jam(e.w)}</small>` : ''}</li>`).join('')}</ul>` : ''}</div>`; }).join('') : '<p class="muted">Belum ada task atau aktivitas di hari ini.</p>'}</div></div>`;
+};
 
 /* ===================== REPORT HARIAN WA ===================== */
 function reportTeks(d) {
@@ -310,7 +350,7 @@ function reportTeks(d) {
 }
 function openWA() {
   if (!TEAM_LIST.length) teamSync();
-  const d = DT.view === 'kal' && DT.hari ? DT.hari : tIso();
+  const d = CORE.tab === 'kal' && DT.hari ? DT.hari : tIso();
   openModal(`<div class="mh"><div><h3>Report Harian</h3><p>Terisi otomatis dari task yang selesai & aktivitas tiap anggota Our Team di tanggal ini. Edit dulu kalau perlu.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb"><div class="fld"><label for="waD">Tanggal</label><input type="date" id="waD" value="${d}"></div><textarea id="waT" style="width:100%;min-height:360px;font-family:var(--f);font-size:13px;border:1.5px solid var(--line2);border-radius:12px;padding:12px">${esc(reportTeks(d))}</textarea></div>
     <div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn pri" id="waC">Salin ke grup</button></div>`);
@@ -322,7 +362,11 @@ function openWA() {
 const KON = {data:null, at:0, busy:false};
 async function konFetch() {
   if (KON.busy || typeof LMSX === 'undefined' || !LMSX.pass || (KON.data && Date.now() - KON.at < 10 * 60e3)) return;
-  KON.busy = true; try { const j = await lmsCall('adm_koneksi', {}); KON.data = j.koneksi || null; } catch (_) { KON.data = {gagal:true}; } finally { KON.at = Date.now(); KON.busy = false; renderKon(); }
+  KON.busy = true;
+  try {
+    const [j, m, p] = await Promise.all([lmsCall('adm_koneksi', {}), lmsCall('adm_meta_status', {}).catch(() => null), lmsCall('adm_daftar_status', {}).catch(() => null)]);
+    KON.data = Object.assign({}, j.koneksi || {}, {meta:m ? !!(m.pixel && m.token && !/^tidak/i.test(String(m.aktif || ''))) : null, metaTes:m ? !!m.test : false, daftarAt:p ? p.at || '' : null});
+  } catch (_) { KON.data = {gagal:true}; } finally { KON.at = Date.now(); KON.busy = false; renderKon(); }
 }
 window.renderKon = function () {
   const host = $('#coreKon'); if (!host) return;
@@ -338,6 +382,8 @@ window.renderKon = function () {
       ['s.id', !!k.sid, 'Link pendek otomatis di Operasional tidak jalan', 'lmsset'],
       ['Login Google peserta', !!k.google, 'Peserta tidak bisa daftar/masuk pakai Google', 'lmsset'],
       ['Kuota email', k.emailKuota < 0 || k.emailKuota > 20, `Sisa kuota email hari ini ${k.emailKuota}`, ''],
+      ...(k.meta === null ? [] : [['Meta Pixel & CAPI', !!k.meta && !k.metaTes, k.meta ? 'Masih mode tes (META_TEST_CODE terisi): event belum masuk data iklan' : 'Pixel ID/token belum diisi: Purchase dari server tidak terkirim ke Meta', 'meta']]),
+      ...(k.daftarAt === null ? [] : [['Pendaftar otomatis', !!k.daftarAt && Date.now() - new Date(k.daftarAt) < 36 * 3600e3, k.daftarAt ? 'Sinkron terakhir ' + fmtD(k.daftarAt) : 'Belum pernah sinkron', 'daftar']]),
     ] : []),
     ['Instagram', false, 'Belum ada koneksi Instagram: upload postingan masih manual (slide & caption disiapkan Claude)', 'info'],
     ['Claude terjadwal', !!(an || kemarin), an ? '' : 'Belum menyusun Daily Task hari ini (jadwal tiap pagi)', 'info'],
@@ -345,7 +391,7 @@ window.renderKon = function () {
   const bad = L.filter(x => !x[1]);
   host.hidden = false; host.className = 'corekon' + (bad.length > 1 ? ' warn' : '');
   host.innerHTML = `<details ${store.get('pkt-kon-open', false) ? 'open' : ''} id="konD"><summary><b>🔌 Status koneksi otomasi</b> · ${bad.length ? `<span class="kon-bad">${bad.length} belum tersambung: ${bad.map(x => esc(x[0])).join(', ')}</span>` : '<span class="kon-ok">semua tersambung</span>'}</summary>
-    <div class="kon-l">${L.map(([n, ok2, ket, aksi]) => `<div class="kon-i ${ok2 ? 'ok' : 'no'}"><b>${ok2 ? '✓' : '✕'} ${esc(n)}</b><span>${ok2 ? 'Tersambung' : esc(ket)}</span>${!ok2 && aksi === 'lms' ? '<button class="btn soft xs" data-dt="konlms">Hubungkan</button>' : !ok2 && aksi === 'lmsset' ? '<a class="btn ghost xs" href="#lms">Atur di LMS › Pengaturan</a>' : !ok2 && aksi === 'set' ? '<button class="btn soft xs" data-dt="konset">Pengaturan</button>' : ''}</div>`).join('')}</div></details>`;
+    <div class="kon-l">${L.map(([n, ok2, ket, aksi]) => `<div class="kon-i ${ok2 ? 'ok' : 'no'}"><b>${ok2 ? '✓' : '✕'} ${esc(n)}</b><span>${ok2 ? 'Tersambung' : esc(ket)}</span>${!ok2 && aksi === 'lms' ? '<button class="btn soft xs" data-dt="konlms">Hubungkan</button>' : !ok2 && aksi === 'lmsset' ? '<a class="btn ghost xs" href="#lms">Atur di LMS › Pengaturan</a>' : !ok2 && aksi === 'set' ? '<button class="btn soft xs" data-dt="konset">Pengaturan</button>' : !ok2 && aksi === 'meta' ? '<a class="btn ghost xs" href="#daftar">Marketing › Pendaftar › Pelacakan Meta</a>' : !ok2 && aksi === 'daftar' ? '<a class="btn ghost xs" href="#daftar">Buka Pendaftar</a>' : ''}</div>`).join('')}</div></details>`;
 };
 document.addEventListener('toggle', e => { if (e.target.id === 'konD') store.set('pkt-kon-open', e.target.open); if (e.target.matches && e.target.matches('details[data-dtx]')) { const id = e.target.dataset.dtx; if (e.target.open) DT.open.add(id); else DT.open.delete(id); } }, true);
 
@@ -363,10 +409,10 @@ document.addEventListener('click', e => {
   if (a === 'add') return tambah();
   if (a === 'wa') return openWA();
   if (a === 'team') return openTeam();
-  if (a === 'kal') { DT.view = 'kal'; store.set('pkt-daily-view', 'kal'); return renderDailyTask(); }
-  if (a === 'list') { DT.view = 'list'; store.set('pkt-daily-view', 'list'); return renderDailyTask(); }
-  if (a === 'bln') { const T = today0(), b = DT.bulan || new Date(T.getFullYear(), T.getMonth(), 1); DT.bulan = +v === 0 ? null : new Date(b.getFullYear(), b.getMonth() + +v, 1); return renderDailyTask(); }
-  if (a === 'hari') { DT.hari = v; return renderDailyTask(); }
+  if (a === 'kal') { const b = document.querySelector('#coreTabs [data-ctab="kal"]'); if (b) b.click(); return; }
+  if (a === 'list') { const b = document.querySelector('#coreTabs [data-ctab="daily"]'); if (b) b.click(); return; }
+  if (a === 'bln') { const T = today0(), b = DT.bulan || new Date(T.getFullYear(), T.getMonth(), 1); DT.bulan = +v === 0 ? null : new Date(b.getFullYear(), b.getMonth() + +v, 1); return renderKalTab(); }
+  if (a === 'hari') { DT.hari = v; return renderKalTab(); }
   if (a === 'sel') { DT.sel = v; return renderDailyTask(); }
   if (a === 'prio') { DT.prio = v; return renderDailyTask(); }
   if (a === 'konlms') return typeof lmsConnect === 'function' && lmsConnect(() => { KON.data = null; renderKon(); });
@@ -376,6 +422,25 @@ document.addEventListener('click', e => {
 /* ===================== GAYA ===================== */
 const css = document.createElement('style');
 css.textContent = `
+.coretabs{display:flex!important;flex-wrap:wrap;gap:8px;background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border:1.5px solid #C7D2FE;border-radius:20px;padding:8px;margin-top:16px!important;box-shadow:0 6px 18px rgba(37,99,235,.10);position:sticky;top:76px;z-index:20}
+.coretabs button{display:inline-flex!important;align-items:center;gap:7px;padding:11px 16px!important;border-radius:14px!important;font-size:14px!important;font-weight:800!important;color:#1E3A8A!important;background:#fff!important;border:1.5px solid transparent!important;box-shadow:0 1px 2px rgba(15,23,42,.06);transition:transform .12s,box-shadow .12s}
+.coretabs button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,99,235,.15)}
+.coretabs button[aria-pressed="true"]{background:linear-gradient(135deg,#2563EB,#7C3AED)!important;color:#fff!important;box-shadow:0 6px 16px rgba(79,70,229,.35)}
+.coretabs .cti{font-size:16px}.coretabs button b{background:#E0E7FF!important;color:#1E3A8A!important}.coretabs button[aria-pressed="true"] b{background:rgba(255,255,255,.25)!important;color:#fff!important}
+.coretabs .ctl{font-style:normal;background:#E11D48;color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;animation:offBlink 1.6s ease-in-out infinite}
+.dt.late{border-left:5px solid #E11D48;background:#FFF5F6;box-shadow:0 0 0 1px #FECDD3}@keyframes dtBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(225,29,72,.55)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(225,29,72,0)}}
+.dt-topw{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.dt-topw small{font-size:11px;font-weight:700;color:#BE123C}
+.dt-tl{display:inline-flex;align-items:center;gap:4px;background:#E11D48;color:#fff;font-size:12px;font-weight:900;letter-spacing:.03em;border-radius:99px;padding:4px 11px;animation:dtBlink 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.dt-tl{animation:none}}
+.dt-latebar b{animation:dtBlink 1.4s ease-in-out infinite;display:inline-block;border-radius:6px}
+.dt-top{display:inline-block;background:#FFE4E6;color:#BE123C;border:1.5px solid #E11D48;font-size:11px;font-weight:900;letter-spacing:.04em;border-radius:8px;padding:3px 9px}.dt-top small{font-weight:600;opacity:.85}
+.dt-latebar{margin-top:10px;background:#FFF1F2;border:1.5px solid #FDA4AF;color:#9F1239;border-radius:14px;padding:10px 14px;font-size:13px}.dt-latebar span{display:block;font-size:12px;margin-top:2px;color:#BE123C}
+.dt-libur{margin-top:10px;background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:14px;padding:10px 14px;font-size:13px}
+.dt-kk{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:var(--ink3);background:var(--bg2);border-radius:6px;padding:1px 6px}
+.kal-h.lb{color:#B45309}.kal-c.lb{background:#FFFBEB}.kal-c span small{font-size:9.5px;color:#B45309;font-weight:700}.kal-c b.ok{color:var(--ok)}.kal-c b.tl{color:#E11D48}.kal-c em{font-style:normal;font-size:10.5px;color:var(--ink3)}
+.kts{display:grid;gap:6px;margin:4px 0 10px}.kt{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:center;font-size:12px}.kt span{font-weight:800;color:var(--c)}.kt i{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.kt i b{display:block;height:100%;background:var(--c)}.kt em{font-style:normal;color:var(--ink3);white-space:nowrap}
+.kal-x{display:flex;flex-direction:column;gap:4px;font-size:12.5px;margin-bottom:8px}.kal-x span{background:var(--bg2);border-radius:8px;padding:5px 9px}
+.kal-p li.ok{color:var(--ink3)}.kal-p li.tl{color:#BE123C}.kal-ak{opacity:.9}
 .corekon{margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:9px 14px;font-size:12.5px}.corekon.warn{border-color:#F6C77E;background:#FFFBF2}
 .corekon summary{cursor:pointer;list-style:none}.corekon summary::-webkit-details-marker{display:none}.kon-bad{color:#B45309;font-weight:700}.kon-ok{color:var(--ok);font-weight:700}
 .kon-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}.kon-i{border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;background:#fff}.kon-i b{font-size:12.5px}.kon-i.ok b{color:var(--ok)}.kon-i.no b{color:#C2410C}.kon-i span{color:var(--ink2);font-size:12px}.kon-i .btn{align-self:flex-start}

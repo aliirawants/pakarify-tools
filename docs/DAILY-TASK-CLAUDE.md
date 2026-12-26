@@ -4,6 +4,8 @@ Dokumen ini dibaca Claude setiap pagi oleh scheduled task. Tujuannya: menyusun *
 
 ID Spreadsheet dan tanggal hari ini ada di prompt jadwal. Zona waktu **Asia/Jakarta**.
 
+**Tim kerja Senin–Jumat.** Jadwal otomatis hanya jalan di hari kerja. Kalau dijalankan manual di Sabtu/Minggu, susun seperti biasa tapi semua task baru jadi `Opsional` dan sebut "akhir pekan (opsional)" di analisis. Semua hitungan telat dan due memakai **hari kerja** (Sabtu–Minggu tidak dihitung).
+
 ## 1. Baca data (Google Sheets connector, `get_values`)
 
 | Tab | Kolom yang dipakai |
@@ -43,8 +45,11 @@ Arti kunci `due` di checklist:
 | prepEnd | akhir prep |
 | run | H |
 | runEnd | akhir run |
-| after3 | akhir run + 3 |
-| after7 | akhir run + 7 |
+| after1 | akhir run + 1 hari kerja |
+| after3 | akhir run + 3 hari kerja |
+| after7 | akhir run + 5 hari kerja |
+
+Due lain (reach, mkt, h14, konf, prep, prepEnd, run, runEnd) yang jatuh di Sabtu/Minggu dimajukan ke **Jumat** sebelumnya. Item `posttest`, `bc_pasca`, `remind_post` memakai `after1`; `feedback` dan `sert_peserta` memakai `after3` (lihat `docs/daily/checklist.json`).
 
 Fase sekarang (`curFase`):
 - `setelah` kalau kelas sudah lewat.
@@ -72,8 +77,8 @@ Kalau ragu, anggap belum selesai.
 
 Untuk tiap item yang belum selesai:
 - Abaikan item dari fase yang lebih dari 1 tingkat sebelum fase sekarang.
-- Hitung `dd` = due − hari ini (hari).
-- `dd` < −7: jangan dibuat satu per satu. Buat **1 task rangkuman per tim per kelas**:
+- Hitung `dd` = due − hari ini dalam **hari kerja** (negatif = telat; 0 = due hari ini).
+- `dd` < −7 (telat lebih dari 7 hari kerja): jangan dibuat satu per satu. Buat **1 task rangkuman per tim per kelas**:
   - `id` = `dly-YYYYMMDD-<kelasId>-tunda-<tim>`
   - judul "Bereskan N item checklist yang tertunda", prioritas Opsional.
 - −7 ≤ `dd` ≤ 0: **Wajib**. Maksimal 6 Wajib per kelas, urutkan dari yang paling telat; sisanya jadi Opsional.
@@ -107,7 +112,7 @@ Untuk task tambahan ini:
   - Kode: kosong
   - Sumber: `Daily`
   - MoM ID: kosong
-  - Task: judul. Untuk item telat tambahkan ` · telat N hari`; untuk Opsional ` · due N hari lagi`.
+  - Task: judul item saja. **Jangan** menambahkan " · telat N hari" atau " · due N hari lagi": Tools menghitung telat sendiri dari due asli (hari kerja) dan menandai task telat sebagai **TOP PRIORITY** merah.
   - Deskripsi: `<judul kelas singkat> · <bukti/alasan>`
   - PIC
   - Collab: kosong
@@ -122,7 +127,7 @@ Untuk task tambahan ini:
   - Kelas ID
   - Harian (JSON):
     ```json
-    {"ref":"chk:<kelasId>:<k>","input":<input dari checklist.json atau null>,"claude":{"peran":"auto|bantu","teks":"...","status":"siap","t":"<ISO>"},"go":"<go>","langkah":[...],"sumber":"claude"}
+    {"ref":"chk:<kelasId>:<k>","due":"<due asli item, yyyy-mm-dd>","input":<input dari checklist.json atau null>,"claude":{"peran":"auto|bantu","teks":"...","status":"siap","t":"<ISO>"},"go":"<go>","langkah":[...],"sumber":"claude"}
     ```
 - **Bagian Claude (`claude.teks`)** untuk item yang punya `claude`. Kerjakan isinya sungguhan, ringkas, bahasa Indonesia, maksimal ±1.200 karakter. Contoh:
   - **reach / konf / tor_kirim / pks_kirim**: draft pesan WA ke narasumber (sopan, sebut judul & tanggal kelas).
@@ -151,7 +156,32 @@ Upsert satu baris:
 
 Kalau baris sudah ada, update kolom Catatan saja.
 
-## 8. Selesai
+## 8. Problem Solving (masalah krusial)
+
+Tab **Problem Solving** di CORE HCE memakai 5 Why + Fishbone → PDCA. Kalau data menunjukkan masalah krusial, usulkan sebagai baris baru (maksimal 2 per hari, jangan duplikat dengan masalah yang belum `Selesai` dan topiknya sama). Contoh pemicu:
+- Pendaftar lunas < 50% target peserta saat ≤ H-7.
+- CPR terkini > 1,5× target CPR dua update berturut-turut.
+- ≥ 5 item checklist Wajib satu kelas telat lebih dari 3 hari kerja.
+- Rata-rata feedback kelas < 4 dari 5, atau keluhan yang sama muncul ≥ 3 kali di ringkasan masukan.
+
+Tulis ke `Ops Aset` (append):
+- ID `ps-<yyyymmdd><slug pendek>`
+- Kelas ID `ps:*`
+- Jenis `Problem Solving`
+- Label: judul masalah
+- Status `Usulan Claude`
+- Catatan (JSON):
+  ```json
+  {"judul":"…","gejala":"…","data":"angka & sumbernya","dampak":"Tinggi|Sedang|Rendah","kelasId":"<ID kelas atau kosong>","sumber":"claude","dibuat":"<ISO>","oleh":"claude@anthropic.com",
+   "why":["…","…","…","…","…"],"akar":"…","fishbone":{"produk":[],"narasumber":[],"marketing":[],"konten":[],"operasional":[],"harga":[]},
+   "plan":[{"aksi":"…","tim":"product|design|marketing|ops","pic":"","mulai":"yyyy-mm-dd (due, hari kerja)","indikator":"…"}],
+   "check":{"indikator":"…","hasil":"","status":""},"act":{"keputusan":"","sop":false},"catatan":"kenapa ini krusial + asumsi"}
+  ```
+Hanya pakai data dari Sheet; tandai asumsi. **Jangan** membuat task dari rencana ini: Ali yang meninjau lalu klik "Jadikan task tim" di Tools (task `ps-<id>-<n>`, Sumber `Problem`).
+
+Untuk masalah yang statusnya `Dijalankan`: kalau ada task `ps-…` yang lewat due dan belum Closed, sebut di analisis harian (siapa, telat berapa hari kerja).
+
+## 9. Selesai
 
 Akhiri dengan ringkasan pendek:
 - Jumlah task baru per tim.
