@@ -1807,10 +1807,10 @@ tr.kd-use td{padding-top:0;border-top:0}
 <section id="v-daftar" data-view="daftar" class="view view-band" hidden>
   <div class="wrap">
     <div class="vhead">
-      <div><h1>Data <em>Pendaftar</em></h1><p>Upload export form pendaftaran (.xlsx / .csv). Data dobel dan data tes ditandai <span class="dupx" style="margin:0 2px">!</span> otomatis. Pendaftar belum tentu bayar, jadi tandai yang sudah bayar di sini. Analisis untuk Marketing, Design, dan Product dihitung dengan aturan, tanpa AI.</p></div>
+      <div><h1>Data <em>Pendaftar</em></h1><p>Pendaftar dari halaman kelas & e-course Tools masuk sendiri, dan status <b>Sudah bayar</b> terisi otomatis dari pembayaran (Midtrans, tandai lunas manual, dan Lynk). Upload file hanya untuk form lama (.xlsx / .csv). Data dobel dan data tes ditandai <span class="dupx" style="margin:0 2px">!</span> otomatis. Pendaftar belum tentu bayar, jadi tandai yang sudah bayar di sini. Analisis untuk Marketing, Design, dan Product dihitung dengan aturan, tanpa AI.</p></div>
       <div class="acts"><button class="btn sec" id="dftToCpr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Kirim angka ke CPR</button><label class="btn pri" style="cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload file pendaftar<input type="file" accept=".xlsx,.xls,.csv" class="sr" id="dftFile"></label></div>
     </div>
-    <div class="dft-bar"><span class="lbl">Kelas</span><select class="sel" id="dftKelas"></select><span class="muted" id="dftInfo" style="font-size:12.5px"></span></div>
+    <div class="dft-bar"><span class="lbl">Kelas</span><select class="sel" id="dftKelas"></select><span class="muted" id="dftInfo" style="font-size:12.5px"></span><span class="sp" style="flex:1"></span><span class="muted" id="dftAuto" style="font-size:12.5px"></span></div>
     <div class="tabs2" role="tablist">
       <button role="tab" data-dt="ringkas" aria-selected="true">Ringkasan & analisis</button>
       <button role="tab" data-dt="list" aria-selected="false">Daftar pendaftar <span class="cnt" id="cntDft">0</span></button>
@@ -7777,6 +7777,7 @@ function renderDaftar() {
   const rows = dftRows(), A = dftAnalyze(rows), c = dftCfg();
   $('#cntDft').textContent = rows.length; $('#cntFu').textContent = (A.belum || []).length;
   $('#dftInfo').innerHTML = rows.length ? `${rows.length} baris · upload terakhir ${esc([...new Set(rows.map(r => r.batch))].pop() || '–')}` : '';
+  dftAutoMaybe();
   const gm = $('#gm-dft'); if (gm) gm.textContent = S.daftar.length ? `${dftKelasList().length} kelas · ${S.daftar.filter(dftAktif).length} orang` : 'Upload';
   if (!rows.length) { const e = `<div class="empty"><h4>Belum ada data pendaftar</h4><p>Upload export form pendaftaran (.xlsx atau .csv). Kolom nama, email, WA, sumber info, motivasi, paket, dan tanggal dibaca otomatis.</p><label class="btn pri" style="cursor:pointer">Upload file pendaftar<input type="file" accept=".xlsx,.xls,.csv" class="sr" data-dftfile></label></div>`; ['ringkas', 'list', 'fu'].forEach(k => $('#dt-' + k).innerHTML = e); renderDftSet(); return; }
   const stat = (k, v, s) => `<div class="stat"><div class="k">${k}</div><div class="v num">${v}<small>${s}</small></div></div>`;
@@ -7819,6 +7820,29 @@ function renderDftList() {
       <span><input data-dftnote="${r.id}" value="${esc(r.catatan || '')}" placeholder="Catatan…" title="${esc(r.motivasi ? 'Motivasi: ' + r.motivasi : '')}"></span></div>`).join('') || '<div class="empty"><h4>Tidak ada yang cocok</h4></div>'}</div></div>`;
   if (keep) { const i = $('#dftQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
+/* ---------- Pendaftar otomatis: dari LMS Leads, LMS Order & LMS Akses (Apps Script PendaftarOtomatis.gs) ----------
+   Sheet diisi sendiri oleh server (cron Worker ±10 menit, saat lunas). Saat menu ini dibuka dan LMS terhubung,
+   Tools meminta sinkron sekarang lalu memuat ulang tab Pendaftar Kelas. */
+const DFA = {at:'', busy:false, last:0, msg:''};
+function dftAutoInfo() {
+  const el = $('#dftAuto'); if (!el) return;
+  const t = DFA.at ? new Date(DFA.at) : null, jam = t && !isNaN(t) ? t.toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+  el.innerHTML = DFA.busy ? '⟳ Menyinkronkan pendaftar otomatis…' : `${DFA.msg ? esc(DFA.msg) + ' · ' : ''}${jam ? 'Otomatis, sinkron ' + esc(jam) : 'Pendaftar halaman kelas masuk otomatis'}${typeof LMSX !== 'undefined' && LMSX.pass ? ' · <a href="#" id="dftAutoGo">Sinkronkan sekarang</a>' : ''}`;
+}
+function dftAutoMaybe(force) {
+  dftAutoInfo();
+  if (!isLive() || !(typeof LMSX !== 'undefined' && LMSX.pass) || DFA.busy) return;
+  if (!force && Date.now() - DFA.last < 5 * 6e4) return;
+  if (!force && location.hash.replace('#', '') !== 'daftar') return;
+  DFA.busy = true; DFA.last = Date.now(); dftAutoInfo();
+  lmsCall('adm_daftar_sinkron').then(async j => {
+    DFA.at = j.at || DFA.at;
+    const n = (j.baru || 0), b = (j.bayar || 0) + (j.cocok || 0);
+    DFA.msg = n || b ? [n ? n + ' pendaftar baru' : '', b ? b + ' jadi sudah bayar' : ''].filter(Boolean).join(', ') : '';
+    if (n || b || force) { const r = await call('load', {sheets:[TABS.daftar.sheet]}); S.daftar = (r.data[TABS.daftar.sheet] || []).map(x => fixDaftar(fromSheet('daftar', x))); }
+  }).catch(e => { DFA.msg = 'Sinkron otomatis gagal: ' + e.message; }).finally(() => { DFA.busy = false; renderDaftar(); });
+}
+document.addEventListener('click', e => { if (e.target.closest('#dftAutoGo')) { e.preventDefault(); dftAutoMaybe(true); } });
 function dftMsg(r) { const c = dftCfg(); return c.tpl.replace(/\{nama\}/g, String(r.nama).split(' ')[0]).replace(/\{kelas\}/g, r.kelas).replace(/\{paket\}/g, r.paket || '-').replace(/\{harga\}/g, r.harga ? rupiah(r.harga) : '-'); }
 function renderDftFu() {
   const L = dftRows().filter(r => r.status === 'Belum bayar').sort((a, b) => String(b.tglDaftar).localeCompare(String(a.tglDaftar)));
@@ -9148,6 +9172,7 @@ function route() {
   $('#mktBtn').classList.toggle('cur', MKT_VIEWS.includes(v)); if (MKT_VIEWS.includes(v)) { setMkt(true); setProd(false); }
   $('#opsBtn').classList.toggle('cur', OPS_VIEWS.includes(v)); setOpsNav(OPS_VIEWS.includes(v)); if (OPS_VIEWS.includes(v)) { setMkt(false); setProd(false); }
   closePop(); scrollTo({top:0});
+  if (v === 'daftar') dftAutoMaybe();
   if (v === 'core') renderCore();
   if (v === 'ops') renderOps();
   if (v === 'sertnara') renderSertNara();
