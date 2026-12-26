@@ -4102,6 +4102,14 @@ function lpRuntime(root, CFG, preview) {
   const rp = s => { const t = String(s || '').toLowerCase().replace(/\s/g, ''), m = t.match(/(\d+(?:[.,]\d+)*)/); if (!m) return 0; if (/rb|ribu|k$/.test(t)) return Math.round(parseFloat(m[1].replace(',', '.')) * 1000); return +m[1].replace(/[.,]/g, ''); };
   const fmt = n => n % 1000 ? 'Rp' + n.toLocaleString('id-ID') : 'Rp' + n / 1000 + 'rb';
   const ebOver = () => eb && Date.now() > eb.getTime();
+  // ---------- Meta Pixel ----------
+  // Pixel dasar dipasang WordPress (window.fbq). Halaman ini hanya mengirim event standar.
+  // Purchase membawa eventID = Order ID supaya digabung (dedup) dengan Purchase dari server (Conversions API, Apps Script).
+  const px = (ev, data, id) => { if (preview) return; try { if (window.fbq) fbq('track', ev, data || {}, id ? {eventID: String(id)} : undefined); } catch (_) {} };
+  const kuki = n => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+  const pxMeta = () => { let fbc = kuki('_fbc'); const fid = new URLSearchParams(location.search).get('fbclid'); if (!fbc && fid) fbc = 'fb.1.' + Date.now() + '.' + fid; return {fbp: kuki('_fbp'), fbc, ua: navigator.userAgent, url: location.href.split('?')[0]}; };
+  const pxIsi = x => Object.assign({content_name: CFG.judul || '', content_ids: [String(CFG.kelasId || '')], content_type: 'product', content_category: CFG.ec ? 'E-course' : 'Kelas live', currency: 'IDR'}, x || {});
+  const pxOrder = id => String(id || '').replace(/-\d+$/, '');
   // Kelas sudah berjalan: tutup pendaftaran otomatis (status dari LMS; bisa dibuka lagi dari Tools → Operasional)
   if (!preview && !CFG.ec && CFG.api && CFG.kelasId) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'lms_lp_status', kelasId: CFG.kelasId})}).then(r => r.json()).then(j => {
     if (!j || !j.selesai) return;
@@ -4112,6 +4120,7 @@ function lpRuntime(root, CFG, preview) {
   }).catch(() => {});
   const harga = p => ebOver() && rp(p.coret) > rp(p.harga) ? p.coret : p.harga;
   let sel = Math.max(0, P.findIndex(p => p.rek));
+  px('ViewContent', pxIsi({value: rp(harga(P[sel] || P[0] || {}))}));
   function paint() {
     const p = P[sel]; if (!p) return; const a = rp(harga(p)), b = rp(p.coret), showS = !ebOver() && b > a;
     const bp = $('[data-pkbprice]'); if (bp) bp.innerHTML = `<b>${harga(p)}</b>${showS ? `<s>${p.coret}</s><span class="pk-off">Hemat ${fmt(b - a)}</span>` : ''}`;
@@ -4160,9 +4169,9 @@ function lpRuntime(root, CFG, preview) {
     const q = new URLSearchParams(location.search), utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&');
     const body = JSON.stringify({action: 'lms_lead', kelasId: CFG.kelasId, judul: CFG.judul, paket: p.nama, hp: '62' + v, idToken: gTok, nama: gUser ? gUser.name : '', email: gUser ? gUser.email : '', halaman: location.href.split('?')[0], utm});
     let done = false; const fin = () => { if (!done) { done = true; go(); } }; setTimeout(fin, 3500);
-    try { if (window.fbq) fbq('track', 'Lead'); } catch (_) {}
-    try { if (window.gtag) gtag('event', 'generate_lead', {value: rp(harga(p)), currency: 'IDR'}); } catch (_) {}
-    if (CFG.api) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body}).then(r => r.json()).catch(() => null).then(fin); else fin();
+    // Lead dikirim hanya kalau pendaftaran benar-benar tersimpan (server menjawab ok)
+    const leadOk = j => { if (j && j.ok) { px('Lead', pxIsi({value: rp(harga(p))})); try { if (window.gtag) gtag('event', 'generate_lead', {value: rp(harga(p)), currency: 'IDR'}); } catch (_) {} } fin(); };
+    if (CFG.api) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body}).then(r => r.json()).catch(() => null).then(leadOk); else fin();
   });
   // ---------- Bayar langsung (Midtrans Snap lewat Worker) ----------
   function lpPay() {
@@ -4178,7 +4187,7 @@ function lpRuntime(root, CFG, preview) {
     const tempo = () => mode === 'kolektif' && $('[data-pktempo]').checked;
     const jumlah = () => mode === 'sendiri' ? 1 : ps.children.length;
     // kode diskon: dicek ke server (harga & potongan dihitung di sana)
-    let kd = null, kdKey = '', kdT = 0;
+    let kd = null, kdKey = '', kdT = 0, totNow = 0;
     const kdIn = () => $('#pk-kd'), kdMsg = (t, ok) => { const m = $('[data-pkkmsg]'); if (m) { m.innerHTML = t; m.className = 'pk-km' + (ok === true ? ' ok' : ok === false ? ' no' : ''); } };
     const kdCtx = () => { const p = P[sel] || P[0]; return {kelasId: CFG.kelasId, paket: p ? p.nama : '', mode: tempo() ? 'tempo' : mode, jumlah: jumlah()}; };
     async function cekKode(silent) {
@@ -4198,7 +4207,7 @@ function lpRuntime(root, CFG, preview) {
       const p = P[sel] || P[0]; if (!p) return; const n = jumlah(), h = rp(tempo() ? (rp(p.coret) > rp(p.harga) ? p.coret : p.harga) : harga(p));
       let [dis, lab] = mode === 'kolektif' && !tempo() ? promo(n, h) : [0, ''];
       if (kd && !tempo()) { const c = kdCtx(); if (kd.key === JSON.stringify([kd.kode, c])) { dis = kd.diskon; lab = kd.label; } else if (!dariKode) { clearTimeout(kdT); kdT = setTimeout(() => cekKode(true), 350); } }
-      const tot = Math.max(0, h * n - dis), kw = $('[data-pkkodew]'); if (kw) kw.classList.toggle('pk-hide', tempo());
+      const tot = Math.max(0, h * n - dis), kw = $('[data-pkkodew]'); totNow = tot; if (kw) kw.classList.toggle('pk-hide', tempo());
       const pr = $('[data-pkpromo]');
       if (pr) pr.innerHTML = tempo() ? 'Bayar tempo memakai harga normal, tanpa promo kolektif.'
         : n >= 10 ? `<b>Hemat ${rpF(dis)}!</b> Kamu dapat <b>${lab}</b>. Tiap kelipatan 10 peserta, 1 akun gratis.`
@@ -4247,8 +4256,12 @@ function lpRuntime(root, CFG, preview) {
       ss(K, null); if (poll) { clearInterval(poll); poll = null; }
       const masuk = (j.course || CFG.course) + (j.tiket ? '#/tiket/' + j.tiket : '');
       tampil(`<i class="pk-okc">✓</i><b>Pembayaran berhasil</b>Kursimu sudah aman. Invoice dan cara masuk sudah dikirim ke email.<div class="pk-gob"><a class="pk-btn p md full" href="${E(masuk)}">Masuk ruang kelas</a><a class="pk-btn o md full" href="${E(j.invoice)}" target="_blank" rel="noopener">Lihat invoice</a></div>`);
-      try { if (window.fbq) fbq('track', 'Purchase', {value: j.total, currency: 'IDR'}); } catch (_) {}
-      try { if (window.gtag) gtag('event', 'purchase', {transaction_id: cur && cur.orderId, value: j.total, currency: 'IDR'}); } catch (_) {}
+      const oid = pxOrder((cur && cur.orderId) || j.orderId), tot = Math.round(Number(j.total) || 0), kp = 'pk_px_' + oid;
+      let sudah = false; try { sudah = !!localStorage.getItem(kp); localStorage.setItem(kp, '1'); } catch (_) {}
+      if (oid && tot > 0 && !sudah) {
+        px('Purchase', pxIsi({value: tot, order_id: oid, num_items: Number(j.jumlah) || jumlah()}), oid);
+        try { if (window.gtag) gtag('event', 'purchase', {transaction_id: oid, value: tot, currency: 'IDR'}); } catch (_) {}
+      }
     }
     function gagal(st) {
       ss(K, null); if (poll) { clearInterval(poll); poll = null; }
@@ -4292,13 +4305,14 @@ function lpRuntime(root, CFG, preview) {
       const q = new URLSearchParams(location.search), utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&');
       const body = {kelasId: CFG.kelasId, paket: p.nama, mode: mode === 'kolektif' ? (tempo() ? 'tempo' : 'kolektif') : 'sendiri', idToken: gTok,
         pembeli: {nama, jabatan, email, hp, instansi: kol ? String($('#pk-ins').value || '').trim() : '', alamat: kol ? String($('#pk-al').value || '').trim() : ''},
-        peserta, kode, halaman: location.href.split('?')[0], utm};
+        peserta, kode, halaman: location.href.split('?')[0], utm, meta: pxMeta()};
       tampil('<b>Menyiapkan pembayaran…</b>Harga dan promo dihitung ulang oleh sistem.');
-      try { if (window.fbq) fbq('track', 'InitiateCheckout'); } catch (_) {}
+      px('InitiateCheckout', pxIsi({value: totNow, num_items: jumlah()}));
       loadSnap().catch(() => {});
       try {
         const j = await (await fetch(pay + '/order', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
         if (!j.ok) { tutup(); if (j.code === 'kode') { kd = null; kdMsg(E(j.error), false); } return err(j.error || 'Pembayaran belum bisa dibuat. Coba lagi.'); }
+        { const oid = pxOrder(j.orderId); px('Lead', pxIsi({value: totNow, num_items: jumlah()}), oid ? 'lead_' + oid : ''); }
         if (j.gratis) { cur = {orderId: j.orderId, kunci: j.kunci}; ss(K, cur); tampil('<b>Mendaftarkan…</b>Kode diskon menutup seluruh biaya, tidak perlu bayar.'); return cek(true); }
         if (j.tempo) return tampil(`<b>Pengajuan tempo terkirim</b>Satu langkah lagi: konfirmasi ke admin lewat WhatsApp. Setelah disetujui, akses ruang kelas aktif dan invoice dikirim ke ${E(email)}.<div class="pk-gob"><a class="pk-btn p md full" href="${E(j.wa)}" target="_blank" rel="noopener">Konfirmasi ke admin</a><button type="button" class="pk-lnk" data-pkclose>Tutup</button></div>`);
         cur = {orderId: j.orderId, kunci: j.kunci, token: j.token}; ss(K, cur);
