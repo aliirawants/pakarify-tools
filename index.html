@@ -2052,7 +2052,7 @@ const S = { igk:[], kandidat:[], db:[], types:[], topics:[], classes:[], cpr:[],
   nt:'kandidat',
   kf: store.get('pkt-kf2', {levels:[0,1,2,3,4], types:[], fee:false, share:false, gem:false, status:'aktif', q:'', sort:'skor'}),
   df: {q:'', type:''},
-  tf: {batch:'', q:'', showGugur:true}, topikMode: store.get('pkt-tmode', 'biasa'), topikLuar: store.get('pkt-tluar', true),
+  tf: {batch:'', q:'', showGugur:true, level:''}, topikMode: store.get('pkt-tmode', 'biasa'), topikLuar: store.get('pkt-tluar', true), topikLevel: store.get('pkt-tlevel', ''), topikMemori: store.get('pkt-tmem', true),
   weights: store.get('pkt-w', null),
   cal: {start:null, weeks:13, show:'aktif', sort: store.get('pkt-calsort', 'tanggal')},
 };
@@ -2660,15 +2660,15 @@ function renderTopik() {
   if (S.tf.batch && !batches.includes(S.tf.batch)) S.tf.batch = '';
   if (!S.tf.batch && batches.length) S.tf.batch = batches[batches.length - 1];
   const w = W();
-  $('#tFilters').innerHTML = `<span class="lbl">Batch riset</span><select class="sel" id="tBatch">${batches.map(b => `<option ${S.tf.batch === b ? 'selected' : ''}>${esc(b)}</option>`).join('') || '<option>–</option>'}</select><button class="tog" id="tGugur" aria-pressed="${S.tf.showGugur}"><span class="dot"></span>Tampilkan yang gugur</button><span class="muted" style="font-size:12.5px;margin-left:auto">Wajib: tool spesifik, alternatif gratis, target ads jelas (skor ≥ 3)</span>${rvSummary(batchTopics())}`;
+  $('#tFilters').innerHTML = `<span class="lbl">Batch riset</span><select class="sel" id="tBatch">${batches.map(b => `<option ${S.tf.batch === b ? 'selected' : ''}>${esc(b)}</option>`).join('') || '<option>–</option>'}</select><button class="tog" id="tGugur" aria-pressed="${S.tf.showGugur}"><span class="dot"></span>Tampilkan yang gugur</button><select class="sel" id="tLevel" aria-label="Filter level">${[['', 'Semua level'], ...LEVELS.map(l => [l, l])].map(([v, l]) => `<option value="${v}" ${S.tf.level === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted" style="font-size:12.5px;margin-left:auto">Wajib: tool spesifik, alternatif gratis, target ads jelas (skor ≥ 3)</span>${rvSummary(batchTopics())}`;
   $('#weights').innerHTML = CRIT.map(c => `<div class="wt"><label for="w-${c.k}">${esc(c.l)}${c.wajib ? ' <span class="chip blue" style="padding:0 7px;font-size:10.5px">wajib</span>' : ''}</label><b class="num" id="wv-${c.k}">${w[c.k]}</b><input type="range" min="0" max="30" step="1" id="w-${c.k}" data-w="${c.k}" value="${w[c.k]}"></div>`).join('') + `<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Skor total = rata-rata berbobot (0–100). Bobot tersimpan di browser ini.</span><button class="btn ghost sm" id="wReset">Kembalikan bobot awal</button></div>`;
   const r = ranked();
   if (!r.length) { $('#podium').innerHTML = ''; $('#cmp').innerHTML = ''; $('#tList').innerHTML = `<div class="empty"><h4>Belum ada riset topik</h4><p>Salin prompt, minta ChatGPT meriset 30 topik, lalu tempel hasilnya.</p><button class="btn pri" data-open="paste-topik">Tempel hasil ChatGPT</button></div>`; return; }
   const p = picks(), best = bestPick();
   const order = best ? [best, ...p.filter(t => t !== best)] : p;
   $('#podium').innerHTML = order.map((t, i) => { const s = scoreT(t); return `<div class="pod ${i === 0 ? 'best' : ''}" data-tid="${t.id}">
-      <div class="rank"><b>${i === 0 ? 'Topik terbaik' : 'Rekomendasi ' + (i + 1)}</b>${t.pilih === true ? '<span class="chip">dipilih manual</span>' : '<span class="chip">otomatis</span>'}${rvChip(t)}</div>
-      <h3>${esc(t.judul)}</h3>
+      <div class="rank"><b>${i === 0 ? 'Topik terbaik' : 'Rekomendasi ' + (i + 1)}</b>${t.pilih === true ? '<span class="chip">dipilih manual</span>' : '<span class="chip">otomatis</span>'}${levelChip(t)}${rvChip(t)}</div>
+      <h3>${esc(t.judul)}</h3>${tInfo(t).awam ? `<p style="opacity:.85;font-size:12.5px;margin:2px 0 6px">${esc(tInfo(t).awam)}</p>` : ''}
       <div class="tot"><b class="num">${s.total}</b><span>/100 · ${esc(t.tool || '')}</span></div>
       <p>${esc(t.alasan || '')}</p>
       <div class="row">${i ? `<button class="btn sec xs" data-best="${t.id}">Jadikan terbaik</button>` : ''}<button class="btn sec xs" data-unpick="${t.id}">Batalkan</button>${t.masukKelas ? '<span class="chip ok">Sudah di Database Kelas</span>' : `<button class="btn ${i === 0 ? 'white' : 'soft'} xs" data-tokelas="${t.id}" ${i === 0 ? 'style="background:#fff;color:var(--blue-d)"' : ''}>+ Database Kelas</button>`}</div></div>`; }).join('') + (order.length < 3 ? Array.from({length:3 - order.length}, () => `<div class="pod empty-pod"><b>Slot kosong</b><span style="font-size:12.5px">Pilih topik dari daftar di bawah</span></div>`).join('') : '');
@@ -2681,13 +2681,13 @@ function renderTopik() {
       <div class="why">${order.map(t => { const I = insights(t); return `<div><h6>${esc(t.judul.slice(0, 44))}${t.judul.length > 44 ? '…' : ''}</h6><ul class="plus">${I.plus.map(x => `<li>${esc(x)}</li>`).join('') || '<li>–</li>'}</ul><ul class="minus" style="margin-top:6px">${I.minus.concat(t.risiko ? [t.risiko] : []).map(x => `<li>${esc(x)}</li>`).join('') || '<li>Tidak ada risiko besar</li>'}</ul></div>`; }).join('')}</div></div>
       <div class="card"><h3>Peta 7 sisi</h3><p class="d">Produk, akses gratis, pasar, waktu, persaingan, operasional, portofolio.</p>${radar}</div>`;
   } else $('#cmp').innerHTML = '';
-  const list = r.filter(x => S.tf.showGugur || (x.lolos && !rvOut(x.t))), adaRv = r.some(x => tRv(x.t));
+  const list = r.filter(x => S.tf.showGugur || (x.lolos && !rvOut(x.t))).filter(x => !S.tf.level || tLevel(x.t) === S.tf.level), adaRv = r.some(x => tRv(x.t));
   $('#tList').innerHTML = `<div class="trow head"><span>#</span><span>Topik</span><span>Kategori</span><span>Skor</span><span>Status</span><span style="text-align:right">Pilih</span></div>` + list.map((x, i) => {
     const t = x.t, pk = p.includes(t);
     return `<div class="trow ${x.lolos && !rvOut(t) ? '' : 'gugur'} ${pk ? 'top' : ''}" data-tid="${t.id}" style="animation-delay:${Math.min(i, 14) * 20}ms">
       <span class="c-rk"><span class="rk2 num">${i + 1}</span></span>
       <span class="c-tt ttl"><b>${esc(t.judul)}${(() => { const k = normJudul(t.judul); const o = S.topics.filter(x => x !== t && normJudul(x.judul) === k); return k && o.length ? `<span class="dupx" title="${esc('Topik yang sama juga ada di: ' + [...new Set(o.map(x => x.batch || 'tanpa batch'))].join(', '))}">!</span>` : ''; })()}</b><span>${esc(t.tool || '')}${t.alternatif ? ' vs ' + esc(t.alternatif) : ''}</span></span>
-      <span class="c-cat"><span class="chip">${esc(t.kategori || '–')}</span></span>
+      <span class="c-cat" style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip">${esc(t.kategori || '–')}</span>${levelChip(t)}</span>
       <span class="c-sc score"><span class="top"><b class="num">${x.total}</b><span class="muted">/100</span></span><span class="meter"><i style="width:${x.total}%;${x.lolos ? '' : 'background:var(--ink3)'}"></i></span></span>
       <span class="c-st">${x.lolos ? '<span class="chip ok">Lolos</span>' : `<span class="chip bad" title="${esc(x.fails.join(', '))}">Gugur: ${esc(x.fails[0])}</span>`}${t.masukKelas ? ' <span class="chip blue">Di kelas</span>' : ''}${rvChip(t) || (adaRv ? '<span class="chip" title="Belum masuk putaran review">Belum direview</span>' : '')}</span>
       <span class="c-ac" style="text-align:right" data-stop><button class="pick" data-pick="${t.id}" aria-pressed="${pk}"><span class="bx">${pk ? ICON.check : ''}</span>${pk ? 'Dipilih' : 'Pilih'}</button></span></div>`;
@@ -2706,9 +2706,10 @@ function radarSVG(list) {
 }
 function openTopic(id) {
   const t = S.topics.find(x => x.id === id); if (!t) return; const s = scoreT(t), I = insights(t), w = W();
-  openDrawer(`<div class="dr-h"><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap">${s.lolos ? '<span class="chip ok">Lolos</span>' : `<span class="chip bad">Gugur</span>`}<span class="chip">${esc(t.kategori || '–')}</span></div><h3>${esc(t.judul)}</h3><p>${esc(t.tool || '')}${t.alternatif ? ' vs ' + esc(t.alternatif) : ''} · skor ${s.total}/100</p></div><button class="icon-btn" data-close aria-label="Tutup">${ICON.x}</button></div>
+  openDrawer(`<div class="dr-h"><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap">${s.lolos ? '<span class="chip ok">Lolos</span>' : `<span class="chip bad">Gugur</span>`}<span class="chip">${esc(t.kategori || '–')}</span>${levelChip(t)}</div><h3>${esc(t.judul)}</h3><p>${esc(t.tool || '')}${t.alternatif ? ' vs ' + esc(t.alternatif) : ''} · skor ${s.total}/100</p></div><button class="icon-btn" data-close aria-label="Tutup">${ICON.x}</button></div>
     <div class="dr-b">
       <div class="blk"><h5>Skor per kriteria (bobot)</h5><div class="brk">${CRIT.map(c => { const v = +(t.skor || {})[c.k] || 0; return `<div><span>${esc(c.l)} <span class="muted">(${tInfo(t).mode === 'jelajah' && c.k === 'dekat_alumni' ? w[c.k] / 2 + ' · Jelajah' : w[c.k]})</span></span><span class="meter"><i style="width:${v / 5 * 100}%;${c.wajib && v < 3 ? 'background:var(--bad)' : ''}"></i></span><b class="num">${v}/5</b></div>`; }).join('')}</div></div>
+      ${tInfo(t).awam ? `<div class="blk"><h5>Untuk orang awam</h5><p>${esc(tInfo(t).awam)}</p></div>` : ''}
       ${rvDrawer(t)}
       <div class="blk"><h5>Kenapa bisa laku</h5><ul>${[t.alasan, ...I.plus].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
       <div class="blk"><h5>Kenapa bisa tidak laku</h5><ul>${[t.risiko, ...I.minus].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('') || '<li>–</li>'}</ul></div>
@@ -4845,6 +4846,16 @@ function shortT(s, n = 80) { s = String(s ?? '').replace(/\s+/g, ' ').trim(); re
 function linkOk(u) { return /^https?:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()); }
 function tInfo(t) { return (t && t.skor && t.skor._info) || {}; }
 function tRv(t) { return (t && t.skor && t.skor._review) || null; }
+const LEVELS = ['Pemula', 'Menengah', 'Lanjut'];
+function normLevel(v) { const x = String(v || '').toLowerCase(); return /pemula|dasar|beginner|basic|awam/.test(x) ? 'Pemula' : /menengah|intermediate|madya/.test(x) ? 'Menengah' : /lanjut|advanced|mahir|expert/.test(x) ? 'Lanjut' : ''; }
+function tLevel(t) { return tInfo(t).level || ''; }
+function levelChip(t) { const l = tLevel(t); return l ? `<span class="chip ${l === 'Pemula' ? 'ok' : l === 'Menengah' ? 'blue' : 'gold'}" title="Level kelas">${l}</span>` : ''; }
+function levelPrompt(level) {
+  const L = {Pemula:'PEMULA: semua topik harus bisa diikuti orang yang belum pernah memakai tool itu dan belum punya latar teknis. Peserta tetap pulang membawa output dalam 2 malam. Judul memakai bahasa sehari-hari yang dipahami orang awam (istilah teknis hanya nama tool), dan hindari prasyarat seperti coding, statistik lanjut, atau software lain.',
+    Menengah:'MENENGAH: peserta sudah kenal dasar bidang atau tool-nya dan ingin naik kelas ke pekerjaan nyata. Sebutkan prasyaratnya di "penjelasan_awam".',
+    Lanjut:'LANJUT: untuk praktisi yang sudah memakai tool-nya sehari-hari dan butuh teknik khusus. Sebutkan prasyaratnya di "penjelasan_awam".'};
+  return level && L[level] ? `Level kelas: ${L[level]}` : 'Level kelas: campur, tapi utamakan Pemula (minimal separuh topik bisa diikuti orang awam). Tandai level setiap topik dengan jujur.';
+}
 function rvOut(t) { const r = tRv(t); return !!(r && (r.keputusan === 'ganti' || r.keputusan === 'buang')); }
 function rvPerlu(t) { const r = tRv(t); return !r || ['revisi', 'pengganti', 'baru'].includes(r.keputusan); }
 function rvRonde(list) { return list.reduce((m, t) => Math.max(m, +(tRv(t) || {}).ronde || 0), 0); }
@@ -4874,7 +4885,7 @@ function topikDitolak(kecuali) {
     .map(t => '- ' + shortT(t.judul, 90) + (rvOut(t) ? ` (${tRv(t).keputusan === 'ganti' ? 'diganti' : 'dibuang'} reviewer: ${shortT(tRv(t).catatan || tRv(t).keputusan, 110)})` : ' (dibatalkan dari rekomendasi)')).join('\n');
 }
 function promptTopik(o) {
-  const jel = o.mode === 'jelajah', luar = jel && o.luar !== false, sud = topikSudahDiriset(80), tol = topikDitolak();
+  const jel = o.mode === 'jelajah', luar = jel && o.luar !== false, mem = o.memori !== false, sud = topikSudahDiriset(80), tol = mem ? topikDitolak() : '';
   const area = o.area ? ' di area: ' + o.area : luar ? ' lintas bidang di luar geospasial dan karbon (sebar ke minimal 6 bidang)' : ' lintas bidang (geospasial, lingkungan/ESG, kreatif, data, dll.)';
   return `Kamu adalah analis produk untuk Pakarify, platform kelas live 2 malam (2 x 2 jam, harga ±Rp149.000) untuk profesional, mahasiswa, dan ASN di Indonesia. Pemasaran utama lewat Meta Ads (Instagram & Facebook).
 
@@ -4884,24 +4895,26 @@ Formula kelas yang terbukti laku di Pakarify:
 - Pembeli individu yang bisa ditarget di Meta Ads lewat minat/jabatan.
 - Peserta pulang membawa output kerja nyata dalam 2 malam.
 
-${topikDataInternal()}
+${mem ? `${topikDataInternal()}
 
 Tool yang paling sering sudah diriset: ${sud.tools || '–'}.
 Judul yang sudah pernah diriset (${sud.jumlah} topik${sud.tampil < sud.jumlah ? `, ditampilkan ${sud.tampil} terbaru` : ''}). Jangan mengusulkan ulang topik yang praktis sama:
 ${sud.judul || '- belum ada'}
-${tol ? `\nTopik yang dibuang atau diganti reviewer, atau dibatalkan dari rekomendasi. Hindari, kecuali angle-nya benar-benar baru:\n${tol}\n` : ''}
+` : 'Riset ini sengaja tanpa riwayat kelas dan riset Pakarify sebelumnya. Mulai dari nol berdasarkan pasar saat ini.\n'}${tol ? `\nTopik yang dibuang atau diganti reviewer, atau dibatalkan dari rekomendasi. Hindari, kecuali angle-nya benar-benar baru:\n${tol}\n` : ''}
 ${jel ? `Mode riset: JELAJAH. Cari ide di luar kebiasaan Pakarify; jangan mulai dari pola "tool gratis vs berbayar".
 Mulai dari sinyal nyata 1–6 bulan terakhir, lalu cari satu tool spesifik yang bisa diajarkan:
 - regulasi atau kebijakan baru di Indonesia yang memaksa orang punya skill baru (sebut nama aturan dan tanggal berlakunya)
 - lowongan kerja (LinkedIn, Jobstreet, Glints, Kalibrr) yang banyak meminta tool atau skill tertentu
 - tool atau teknologi yang sedang naik (rilis baru, tool gratis yang ramai dibicarakan, fitur AI baru)
 - kebutuhan sektor yang dekat dengan audiens Pakarify: ${luar ? 'profesional muda, ASN, mahasiswa tingkat akhir, UMKM, staf kantor di berbagai industri' : 'dinas/ASN, konsultan, NGO, kampus, ESG, tambang, perkebunan'}
-${luar ? `KELUAR DARI TRACK LAMA: jangan usulkan topik geospasial, GIS, penginderaan jauh, peta, citra satelit, drone, hidrologi/banjir, atau hitung karbon/emisi dasar. Jangan pakai QGIS, Google Earth Engine, ArcGIS, atau tool yang sudah sering diriset di atas sebagai tool utama. Data kelas lama hanya untuk belajar pola kelas yang laku (satu tool, output nyata, target jelas), bukan untuk ditiru bidangnya.
+${luar ? `KELUAR DARI TRACK LAMA: jangan usulkan topik geospasial, GIS, penginderaan jauh, peta, citra satelit, drone, hidrologi/banjir, atau hitung karbon/emisi dasar. Jangan pakai QGIS, Google Earth Engine, ArcGIS${mem ? ', atau tool yang sudah sering diriset di atas' : ''} sebagai tool utama.${mem ? ' Data kelas lama hanya untuk belajar pola kelas yang laku (satu tool, output nyata, target jelas), bukan untuk ditiru bidangnya.' : ''}
 Jelajahi bidang lain dan sebar idenya ke minimal 6 bidang, misalnya: keuangan, akuntansi & pajak; HR & people analytics; hukum, kepatuhan & tata kelola; K3 & kesehatan kerja; pendidikan, riset akademik & penulisan; energi & kelistrikan; konstruksi & teknik sipil (non-GIS); manufaktur, mutu & lean; logistik & supply chain; pemasaran digital & penjualan; desain, video & kreatif; data, otomasi & AI untuk produktivitas; UMKM & e-commerce; pertanian & pangan (non-GIS).
 Isi "jembatan_alumni" dengan alasan audiens Pakarify yang lebih luas (follower Instagram, profesional muda, ASN, mahasiswa tingkat akhir) akan membelinya. Tidak harus berhubungan dengan GIS atau karbon.` : `Setiap ide harus koheren dengan Pakarify: isi "jembatan_alumni" dengan alasan alumni atau follower Pakarify (GIS, lingkungan, karbon, data, kreatif) akan membelinya. Ide tanpa jembatan yang jelas jangan dimasukkan.
-Paling banyak sepertiga ide boleh memakai tool yang sudah sering diriset di atas.`} Syarat wajib tetap berlaku: satu tool spesifik, bisa dipraktikkan tanpa beli lisensi, dan pembeli bisa ditarget di Meta Ads.
+${mem ? 'Paling banyak sepertiga ide boleh memakai tool yang sudah sering diriset di atas.' : ''}`} Syarat wajib tetap berlaku: satu tool spesifik, bisa dipraktikkan tanpa beli lisensi, dan pembeli bisa ditarget di Meta Ads.
 
 Tugas: jelajahi ${o.n || 30} ide topik kelas yang belum pernah dibuat Pakarify${area}.` : `Tugas: riset ${o.n || 30} ide topik kelas${area}.`}${o.extra ? '\nCatatan: ' + o.extra : ''}
+${levelPrompt(o.level)}
+Untuk setiap topik, isi "penjelasan_awam": satu kalimat bahasa sehari-hari yang menjelaskan tool dan topiknya kepada orang yang belum pernah mendengarnya (apa itu, dipakai untuk apa, siapa yang butuh).
 Beri skor 1–5 untuk setiap kriteria (5 = sangat kuat). Bersikap kritis: topik yang lemah harus diberi skor rendah.
 Fakta di alasan_laku, momen, dan kompetitor (tanggal aturan, harga, nama pesaing) harus dari halaman yang kamu buka; cantumkan URL-nya di "sumber". Kalau tidak yakin, tulis "perkiraan". Hasil ini akan dicek ulang oleh reviewer.
 
@@ -4922,6 +4935,8 @@ Jawab HANYA dengan satu blok kode berlabel pakarify-topik berisi array JSON:
 [
   {
     "judul": "judul kelas spesifik, menyebut tool & output",
+    "level": "Pemula | Menengah | Lanjut",
+    "penjelasan_awam": "satu kalimat untuk orang awam: apa tool/topik ini dan dipakai untuk apa",
     "tool": "",
     "alternatif_berbayar": "",
     "kategori": "Geospasial | Environement | Kreatif | Data | Career | lainnya",
@@ -4946,6 +4961,7 @@ function promptReview(list, o) {
   const data = list.map(t => { const r = tRv(t), i = tInfo(t);
     const x = {id:t.id, judul:t.judul, tool:t.tool, alternatif_berbayar:t.alternatif, kategori:t.kategori, target_pembeli:t.pembeli, target_ads:t.targetAds, output_peserta:t.output,
       skor:Object.fromEntries(CRIT.map(c => [c.k, +(t.skor || {})[c.k] || 0])), alasan_laku:t.alasan, risiko_tidak_laku:t.risiko, kompetitor:t.kompetitor, kelas_lanjutan:t.lanjutan, momen:t.momen};
+    if (i.level) x.level = i.level; if (i.awam) x.penjelasan_awam = i.awam;
     if (i.sinyal) x.sinyal = i.sinyal; if (i.jembatan) x.jembatan_alumni = i.jembatan; if (i.sumber) x.sumber = i.sumber;
     if (r) x.review_sebelumnya = shortT(`Ronde ${r.ronde}: ${r.keputusan}. ${r.catatan || ''}`, 400);
     return x; });
@@ -4957,14 +4973,15 @@ Langkah untuk setiap topik:
 1. Cek fakta. Buka sumber asli untuk klaim penting di alasan_laku, momen, kompetitor, dan alternatif gratis: halaman regulasi, halaman harga atau lisensi tool, halaman kelas pesaing. Tandai klaim yang salah, sudah kedaluwarsa, atau tidak bisa diverifikasi.
 2. Cek duplikat. Bandingkan dengan kelas Pakarify yang sudah ada dan daftar judul yang sudah pernah diriset di bawah. Topik yang praktis sama harus dibedakan angle-nya atau diganti.
 3. Cari alasan gagal. Tulis skenario paling mungkin kenapa kelas ini sepi: pasar terlalu sempit, terlalu berat untuk 2 malam, susah ditarget iklan, narasumber mahal, atau sudah banyak versi gratis.
-4. Nilai ulang skor 1–5 berdasarkan yang kamu temukan. Skor boleh turun. Syarat wajib (tool_spesifik, alternatif_gratis, target_ads) harus ≥ 3.
-5. Putuskan satu:
+4. Cek level dan penjelasan_awam. Topik "Pemula" harus benar-benar bisa diikuti orang tanpa latar teknis dalam 2 malam; kalau tidak, turunkan cakupannya atau ubah levelnya. Pastikan penjelasan_awam bisa dipahami orang awam dalam satu kalimat.
+5. Nilai ulang skor 1–5 berdasarkan yang kamu temukan. Skor boleh turun. Syarat wajib (tool_spesifik, alternatif_gratis, target_ads) harus ≥ 3.
+6. Putuskan satu:
    - "pertahankan": topik kuat dan faktanya benar.
    - "revisi": idenya bagus, tapi judul, angle, target, atau klaimnya perlu diperbaiki. Tulis versi perbaikannya di "topik".
    - "ganti": topik lemah atau duplikat. Usulkan topik pengganti yang lebih kuat dan tetap koheren dengan Pakarify di "topik".${list.some(t => tInfo(t).mode === 'jelajah') ? `
    Topik dari mode Jelajah: pengganti dan topik baru juga harus di luar geospasial, GIS, citra satelit, dan hitung karbon dasar, dan tidak memakai QGIS atau Google Earth Engine sebagai tool utama. Untuk topik ini, dekat_alumni berarti mudah dijual ke audiens Pakarify yang lebih luas, bukan hanya alumni GIS atau karbon.` : ''}
    - "buang": topik lemah dan tidak ada pengganti yang masuk akal.
-6. Setelah semua diputuskan, pastikan ada minimal ${n} topik yang layak (keputusan pertahankan, revisi, ganti, atau baru, dan lolos syarat wajib). Kalau kurang, tambahkan entri dengan keputusan "baru" sampai jumlahnya tercapai. Topik pengganti dan topik baru harus melewati cek fakta dan cek duplikat yang sama.
+7. Setelah semua diputuskan, pastikan ada minimal ${n} topik yang layak (keputusan pertahankan, revisi, ganti, atau baru, dan lolos syarat wajib). Kalau kurang, tambahkan entri dengan keputusan "baru" sampai jumlahnya tercapai. Topik pengganti dan topik baru harus melewati cek fakta dan cek duplikat yang sama.
 ${o.extra ? `\nCatatan dari tim: ${o.extra}\n` : ''}
 ${topikDataInternal()}
 
@@ -4988,7 +5005,7 @@ Jawab HANYA dengan satu blok kode berlabel pakarify-review berisi array JSON. Sa
     "fakta_dicek": [{"klaim": "", "status": "benar | salah | belum terverifikasi", "sumber": "url"}],
     "belum_terverifikasi": "klaim penting yang belum bisa dipastikan, atau kosong",
     "topik": {
-      "judul": "", "tool": "", "alternatif_berbayar": "",
+      "judul": "", "level": "Pemula | Menengah | Lanjut", "penjelasan_awam": "", "tool": "", "alternatif_berbayar": "",
       "kategori": "Geospasial | Environement | Kreatif | Data | Career | lainnya",
       "target_pembeli": "", "target_ads": "", "output_peserta": "",
       "skor": {"tool_spesifik":0,"alternatif_gratis":0,"target_ads":0,"output_kerja":0,"potensi_track":0,"momen":0,"dekat_alumni":0,"persaingan_rendah":0,"narasumber_terjangkau":0},
@@ -5131,6 +5148,7 @@ function normTopik(o, batch) {
   const sk = o.skor || {}; const s = {}; CRIT.forEach(c => s[c.k] = Math.max(0, Math.min(5, numOr(sk[c.k] ?? o[c.k], 0))));
   const info = {}, src = listOf(pick1(o, 'sumber', 'sources')).filter(linkOk).slice(0, 8), sg = pick1(o, 'sinyal'), jb = pick1(o, 'jembatan_alumni', 'jembatan');
   if (src.length) info.sumber = src; if (sg) info.sinyal = shortT(sg, 400); if (jb) info.jembatan = shortT(jb, 400); if (sg || jb) info.mode = 'jelajah';
+  const lv = normLevel(pick1(o, 'level', 'tingkat')), aw = pick1(o, 'penjelasan_awam', 'awam', 'penjelasan'); if (lv) info.level = lv; if (aw) info.awam = shortT(aw, 300);
   if (Object.keys(info).length) s._info = info;
   return {id:uid('p'), judul:pick1(o, 'judul', 'title', 'topik') || '(tanpa judul)', tool:pick1(o, 'tool') || '', alternatif:pick1(o, 'alternatif_berbayar', 'alternatif') || '', kategori:pick1(o, 'kategori', 'category') || '', pembeli:pick1(o, 'target_pembeli', 'pembeli') || '', targetAds:pick1(o, 'target_ads') || '', output:pick1(o, 'output_peserta', 'output') || '', skor:s, alasan:pick1(o, 'alasan_laku', 'alasan') || '', risiko:pick1(o, 'risiko_tidak_laku', 'risiko') || '', kompetitor:pick1(o, 'kompetitor') || '', lanjutan:pick1(o, 'kelas_lanjutan', 'lanjutan') || '', momen:pick1(o, 'momen') || '', pilih:null, terbaik:false, masukKelas:false, batch, dibuat:iso(new Date())};
 }
@@ -5138,10 +5156,12 @@ function openPrompt(kind) {
   const isN = kind === 'narsum';
   openModal(`<div class="mh"><div><h3>Prompt ChatGPT · ${isN ? 'Cari narasumber' : 'Riset topik'}</h3><p>Isi kolom di bawah, salin prompt, lalu tempel di ChatGPT dengan pencarian web aktif.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb">${isN ? `<div class="grid2"><div class="fld"><label for="pT">Kelas / topik</label><input id="pT" placeholder="mis. HEC-RAS analisis banjir perkotaan" list="pTl"><datalist id="pTl">${S.classes.filter(c => ACTIVE(c) || c.progress === 'Ide Kelas').map(c => `<option>${esc(c.judul)}</option>`).join('')}</datalist></div><div class="fld"><label for="pY">Tipe narasumber</label><select id="pY"><option value="">Bebas</option>${S.types.map(t => `<option>${esc(t.nama)}</option>`).join('')}</select></div><div class="fld"><label for="pN">Jumlah kandidat</label><input id="pN" type="number" min="3" max="30" value="12"></div><div class="fld"><label for="pX">Kriteria tambahan (opsional)</label><input id="pX" placeholder="mis. domisili Jawa, dosen"></div></div>` :
-    `<div class="fld"><span class="l">Mode riset</span><div class="seg" id="pMode"><button data-pm="biasa" aria-pressed="${S.topikMode !== 'jelajah'}">Biasa</button><button data-pm="jelajah" aria-pressed="${S.topikMode === 'jelajah'}">Jelajah</button></div><span class="hint" id="pModeHint"></span><label id="pLuarW" style="display:${S.topikMode === 'jelajah' ? 'flex' : 'none'};gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--ink2);margin-top:4px;cursor:pointer"><input type="checkbox" id="pLuar" ${S.topikLuar ? 'checked' : ''}> Keluar dari track yang sudah ada (QGIS, GEE, geospasial, karbon)</label></div><div class="grid2"><div class="fld"><label for="pT">Area topik (opsional)</label><input id="pT" placeholder="mis. lingkungan & kebencanaan"></div><div class="fld"><label for="pN">Jumlah topik</label><input id="pN" type="number" min="5" max="50" value="30"></div></div><div class="fld"><label for="pX">Catatan tambahan (opsional)</label><input id="pX" placeholder="mis. hindari topik karier umum"></div>`}
-      <div class="promptbox" id="pBox"></div>${isN ? '' : `<span class="hint" style="display:block;margin-top:8px;font-size:12px;color:var(--ink3)">Data peserta dan catatan review diambil otomatis dari Jadwal Kelas (${S.classes.filter(c => c.progress === 'Done').length} kelas selesai), ditambah judul yang sudah pernah diriset supaya tidak diusulkan ulang.</span>`}</div>
+    `<div class="fld"><span class="l">Mode riset</span><div class="seg" id="pMode"><button data-pm="biasa" aria-pressed="${S.topikMode !== 'jelajah'}">Biasa</button><button data-pm="jelajah" aria-pressed="${S.topikMode === 'jelajah'}">Jelajah</button></div><span class="hint" id="pModeHint"></span><label id="pLuarW" style="display:${S.topikMode === 'jelajah' ? 'flex' : 'none'};gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--ink2);margin-top:4px;cursor:pointer"><input type="checkbox" id="pLuar" ${S.topikLuar ? 'checked' : ''}> Keluar dari track yang sudah ada (QGIS, GEE, geospasial, karbon)</label></div><div class="grid2"><div class="fld"><label for="pLv">Level kelas</label><select id="pLv">${[['', 'Campur, utamakan Pemula'], ...LEVELS.map(l => [l, l])].map(([v, l]) => `<option value="${v}" ${S.topikLevel === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="hint">Pemula: bisa diikuti orang awam, judul pakai bahasa sehari-hari.</span></div><div class="fld"><span class="l">Memori riset</span><div class="seg" id="pMem"><button data-pmem="1" aria-pressed="${S.topikMemori !== false}">Pakai memori</button><button data-pmem="0" aria-pressed="${S.topikMemori === false}">Tanpa memori</button></div><span class="hint" id="pMemHint"></span></div></div><div class="grid2"><div class="fld"><label for="pT">Area topik (opsional)</label><input id="pT" placeholder="mis. lingkungan & kebencanaan"></div><div class="fld"><label for="pN">Jumlah topik</label><input id="pN" type="number" min="5" max="50" value="30"></div></div><div class="fld"><label for="pX">Catatan tambahan (opsional)</label><input id="pX" placeholder="mis. hindari topik karier umum"></div>`}
+      <div class="promptbox" id="pBox"></div>${isN ? '' : `<span class="hint" id="pMemNote" style="display:block;margin-top:8px;font-size:12px;color:var(--ink3)">Data peserta dan catatan review diambil otomatis dari Jadwal Kelas (${S.classes.filter(c => c.progress === 'Done').length} kelas selesai), ditambah judul yang sudah pernah diriset supaya tidak diusulkan ulang.</span>`}</div>
     <div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn sec" data-open="paste-${kind === 'narsum' ? 'narsum' : 'topik'}">Sudah, tempel hasil</button><button class="btn pri" id="pCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Salin prompt</button></div>`);
-  const upd = () => { if (isN) S.lastPromptTopic = $('#pT').value.trim().slice(0, 40); const o = {topik:$('#pT').value, area:$('#pT').value, tipe:$('#pY')?.value, n:$('#pN').value, extra:$('#pX').value, mode:S.topikMode, luar:S.topikLuar}; $('#pBox').textContent = isN ? promptNarsum(o) : promptTopik(o); if (!isN) { $('#pModeHint').textContent = S.topikMode === 'jelajah' ? (S.topikLuar ? 'Cari ide di bidang lain di luar GIS, GEE dan karbon: dari regulasi baru, lowongan kerja dan tren tool. Kedekatan dengan alumni lama hanya setengah bobot.' : 'Cari ide di luar pola tool gratis vs berbayar, tapi boleh tetap dekat dengan track yang sudah ada.') : 'Riset seperti biasa dengan formula kelas yang terbukti laku (tool gratis vs berbayar).'; $('#pLuarW').style.display = S.topikMode === 'jelajah' ? 'flex' : 'none'; } };
+  const upd = () => { if (isN) S.lastPromptTopic = $('#pT').value.trim().slice(0, 40); const o = {topik:$('#pT').value, area:$('#pT').value, tipe:$('#pY')?.value, n:$('#pN').value, extra:$('#pX').value, mode:S.topikMode, luar:S.topikLuar, level:S.topikLevel, memori:S.topikMemori !== false}; $('#pBox').textContent = isN ? promptNarsum(o) : promptTopik(o); if (!isN) { $('#pModeHint').textContent = S.topikMode === 'jelajah' ? (S.topikLuar ? 'Cari ide di bidang lain di luar GIS, GEE dan karbon: dari regulasi baru, lowongan kerja dan tren tool. Kedekatan dengan alumni lama hanya setengah bobot.' : 'Cari ide di luar pola tool gratis vs berbayar, tapi boleh tetap dekat dengan track yang sudah ada.') : 'Riset seperti biasa dengan formula kelas yang terbukti laku (tool gratis vs berbayar).'; $('#pLuarW').style.display = S.topikMode === 'jelajah' ? 'flex' : 'none'; $('#pMemHint').textContent = S.topikMemori !== false ? 'Data peserta, judul riset lama, dan topik yang ditolak ikut masuk prompt.' : 'Riset dari nol: tanpa data kelas, judul riset lama, atau topik yang ditolak.'; $('#pMemNote').style.display = S.topikMemori !== false ? 'block' : 'none'; } };
+  if ($('#pLv')) $('#pLv').onchange = e => { S.topikLevel = e.target.value; store.set('pkt-tlevel', S.topikLevel); upd(); };
+  $$('#pMem [data-pmem]').forEach(b => b.onclick = () => { S.topikMemori = b.dataset.pmem === '1'; store.set('pkt-tmem', S.topikMemori); $$('#pMem [data-pmem]').forEach(x => x.setAttribute('aria-pressed', x === b)); upd(); });
   if ($('#pLuar')) $('#pLuar').onchange = e => { S.topikLuar = e.target.checked; store.set('pkt-tluar', S.topikLuar); upd(); };
   $$('#pMode [data-pm]').forEach(b => b.onclick = () => { S.topikMode = b.dataset.pm; store.set('pkt-tmode', S.topikMode); $$('#pMode [data-pm]').forEach(x => x.setAttribute('aria-pressed', x === b)); upd(); });
   $$('#mbox input, #mbox select').forEach(e => e.addEventListener('input', upd)); upd();
@@ -5324,6 +5344,7 @@ document.addEventListener('change', e => {
   if (t.id === 'kSort') { S.kf.sort = t.value; store.set('pkt-kf2', S.kf); renderKandidat(); }
   if (t.id === 'dType') { S.df.type = t.value; renderDB(); }
   if (t.id === 'tBatch') { S.tf.batch = t.value; renderTopik(); renderHome(); }
+  if (t.id === 'tLevel') { S.tf.level = t.value; renderTopik(); }
   if (t.dataset.file) uploadDoc(t.dataset.file, t.dataset.kind, t.files[0]);
   if (t.dataset.nsfoto) { const fs = [...t.files]; t.value = ''; uploadFoto(t.dataset.nsfoto, fs); }
 });
