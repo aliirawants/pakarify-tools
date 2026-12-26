@@ -5433,7 +5433,8 @@ async function coreLoadTeam() {
 }
 function coreBase() {
   const q = CORE.q.toLowerCase(), pe = CORE.person;
-  return S.coreTask.filter(t => (!pe || involved(t, pe)) && (CORE.src === 'all' || (t.sumber || 'Task') === CORE.src) && (!q || [t.judul, t.deskripsi, t.kode, (momOf(t) || {}).judul].join(' ').toLowerCase().includes(q)));
+  const hariIni = iso(today0()), basi = t => t.sumber === 'Daily' && /^(tools|claude)$/.test(t.oleh || '') && t.status !== 'Closed' && String(t.due || '').slice(0, 10) < hariIni;   // task harian otomatis kemarin: disusun ulang tiap pagi, jangan menumpuk
+  return S.coreTask.filter(t => !basi(t) && (!pe || involved(t, pe)) && (CORE.src === 'all' || (t.sumber || 'Task') === CORE.src) && (!q || [t.judul, t.deskripsi, t.kode, (momOf(t) || {}).judul].join(' ').toLowerCase().includes(q)));
 }
 const coreStMatch = (t, st) => st === 'all' ? t.status !== 'Closed' : st === 'overdue' ? isLate(t) : t.status === st;   // All = semua yang belum Closed
 function coreSort(a, b) {
@@ -5606,7 +5607,7 @@ async function coreDelete(id) {
 }
 const coreTeamLink = () => location.href.split('#')[0] + '#core-tim';
 function reminderData() {
-  const open = S.coreTask.filter(t => t.status !== 'Closed' && t.status !== 'Menunggu Approval');
+  const open = S.coreTask.filter(t => t.status !== 'Closed' && t.status !== 'Menunggu Approval' && !(t.sumber === 'Daily' && /^(tools|claude)$/.test(t.oleh || '') && String(t.due || '').slice(0, 10) < iso(today0())));
   return PEOPLE.map(p => ({p, list:open.filter(t => involved(t, p.email)).sort(coreSort)})).filter(x => x.list.length);
 }
 function reminderText(data) {
@@ -9249,6 +9250,6 @@ boot();
 <script src="assets/ebook-contoh.js"></script>
 <script src="assets/ebook-studio.js?v=20261225s"></script>
 <script src="assets/report-kelas.js?v=20261226b"></script>
-<script src="assets/core-daily.js?v=20261226b"></script>
+<script src="assets/core-daily.js?v=20261226c"></script>
 </body>
 </html>
