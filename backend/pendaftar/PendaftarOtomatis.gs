@@ -5,6 +5,7 @@
  * Mengisi tab "Pendaftar Kelas" sendiri, untuk SEMUA kelas yang dipublish dari Tools (tanpa pengaturan per kelas):
  *   - setiap pendaftaran di halaman kelas (tab LMS Leads, termasuk order Midtrans) → satu baris "auto-<Lead ID>";
  *   - pembeli Lynk di kelas yang sama yang tidak lewat form halaman kelas (tab LMS Akses) → baris "auto-a-<Akses ID>";
+ *   - pendaftar form lama di WordPress (Fluent Forms) → baris "auto-wp-<ID entri>" (PendaftarWordPress.gs);
  *   - status bayar ikut otomatis: Lunas di Midtrans / Tandai lunas manual / cocok pembelian Lynk → "Sudah bayar".
  * Baris hasil upload file lama yang masih "Belum bayar" ikut ditandai "Sudah bayar" bila cocok dengan pembelian
  * (email atau WhatsApp sama, kelas sama, dalam 45 hari setelah daftar).
@@ -130,10 +131,15 @@ function daftarSinkron_() {
       if (b.em) kontak[b.kid + '|' + b.em] = 1; if (b.hp) kontak[b.kid + '|' + b.hp] = 1;
     });
 
+    // 2b) form lama di WordPress (Fluent Forms), lihat PendaftarWordPress.gs
+    var wpInfo = null;
+    if (typeof daftarWpKumpul_ === 'function') { try { wpInfo = daftarWpKumpul_(vals, C, hari); } catch (e) { wpInfo = {error: String(e && e.message || e)}; } }
+    if (wpInfo && wpInfo.recs) wpInfo.recs.forEach(tulis);
+
     // 3) baris upload lama yang masih "Belum bayar": cocokkan dengan pembelian
     for (var r = 1; r < vals.length; r++) {
       var row = vals[r], rid = String(row[C['ID']] || '');
-      if (!rid || /^auto-/.test(rid) || String(get(row, 'Status Bayar')) !== 'Belum bayar') continue;
+      if (!rid || /^auto-(?!wp-)/.test(rid) || String(get(row, 'Status Bayar')) !== 'Belum bayar') continue;
       var em = lmsLower_(get(row, 'Email')), hp = lmsHp_(get(row, 'WhatsApp')), kid = String(get(row, 'Kelas ID') || ''), td = daftarMs_(get(row, 'Tanggal Daftar'));
       if (!em && !hp) continue;
       var kata = daftarKata_(get(row, 'Kelas'));
@@ -154,7 +160,10 @@ function daftarSinkron_() {
     if (baru.length) sh.getRange(sh.getLastRow() + 1, 1, baru.length, H.length).setValues(baru);
     var at = new Date().toISOString();
     PropertiesService.getScriptProperties().setProperty('DAFTAR_SYNC_AT', at);
-    return {ok: true, baru: nBaru, bayar: nBayar, cocok: nCocok, at: at};
+    if (wpInfo && !wpInfo.error && typeof daftarWpSelesai_ === 'function') daftarWpSelesai_(wpInfo);
+    var hasil = {ok: true, baru: nBaru, bayar: nBayar, cocok: nCocok, at: at};
+    if (wpInfo) hasil.wordpress = wpInfo.error ? {error: wpInfo.error} : {baru: wpInfo.n};
+    return hasil;
   } finally { cache.remove('daftar_jalan'); }
 }
 
