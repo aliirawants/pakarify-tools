@@ -4875,7 +4875,7 @@ function topikDitolak(kecuali) {
 }
 function promptTopik(o) {
   const jel = o.mode === 'jelajah', luar = jel && o.luar !== false, sud = topikSudahDiriset(80), tol = topikDitolak();
-  const area = o.area ? ' di area: ' + o.area : ' lintas bidang (geospasial, lingkungan/ESG, kreatif, data, dll.)';
+  const area = o.area ? ' di area: ' + o.area : luar ? ' lintas bidang di luar geospasial dan karbon (sebar ke minimal 6 bidang)' : ' lintas bidang (geospasial, lingkungan/ESG, kreatif, data, dll.)';
   return `Kamu adalah analis produk untuk Pakarify, platform kelas live 2 malam (2 x 2 jam, harga ±Rp149.000) untuk profesional, mahasiswa, dan ASN di Indonesia. Pemasaran utama lewat Meta Ads (Instagram & Facebook).
 
 Formula kelas yang terbukti laku di Pakarify:
@@ -4895,7 +4895,7 @@ Mulai dari sinyal nyata 1–6 bulan terakhir, lalu cari satu tool spesifik yang 
 - regulasi atau kebijakan baru di Indonesia yang memaksa orang punya skill baru (sebut nama aturan dan tanggal berlakunya)
 - lowongan kerja (LinkedIn, Jobstreet, Glints, Kalibrr) yang banyak meminta tool atau skill tertentu
 - tool atau teknologi yang sedang naik (rilis baru, tool gratis yang ramai dibicarakan, fitur AI baru)
-- kebutuhan sektor yang dekat dengan audiens Pakarify: dinas/ASN, konsultan, NGO, kampus, ESG, tambang, perkebunan
+- kebutuhan sektor yang dekat dengan audiens Pakarify: ${luar ? 'profesional muda, ASN, mahasiswa tingkat akhir, UMKM, staf kantor di berbagai industri' : 'dinas/ASN, konsultan, NGO, kampus, ESG, tambang, perkebunan'}
 ${luar ? `KELUAR DARI TRACK LAMA: jangan usulkan topik geospasial, GIS, penginderaan jauh, peta, citra satelit, drone, hidrologi/banjir, atau hitung karbon/emisi dasar. Jangan pakai QGIS, Google Earth Engine, ArcGIS, atau tool yang sudah sering diriset di atas sebagai tool utama. Data kelas lama hanya untuk belajar pola kelas yang laku (satu tool, output nyata, target jelas), bukan untuk ditiru bidangnya.
 Jelajahi bidang lain dan sebar idenya ke minimal 6 bidang, misalnya: keuangan, akuntansi & pajak; HR & people analytics; hukum, kepatuhan & tata kelola; K3 & kesehatan kerja; pendidikan, riset akademik & penulisan; energi & kelistrikan; konstruksi & teknik sipil (non-GIS); manufaktur, mutu & lean; logistik & supply chain; pemasaran digital & penjualan; desain, video & kreatif; data, otomasi & AI untuk produktivitas; UMKM & e-commerce; pertanian & pangan (non-GIS).
 Isi "jembatan_alumni" dengan alasan audiens Pakarify yang lebih luas (follower Instagram, profesional muda, ASN, mahasiswa tingkat akhir) akan membelinya. Tidak harus berhubungan dengan GIS atau karbon.` : `Setiap ide harus koheren dengan Pakarify: isi "jembatan_alumni" dengan alasan alumni atau follower Pakarify (GIS, lingkungan, karbon, data, kreatif) akan membelinya. Ide tanpa jembatan yang jelas jangan dimasukkan.
