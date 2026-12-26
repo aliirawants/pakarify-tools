@@ -116,8 +116,116 @@ const BASE = [
   {k:'laporan', f:'setelah', l:'Laporan finance aktual (laba/rugi)', r:'product', due:'after7'},
 ];
 
+/* ---------- tim, peran Claude, input & langkah per item ----------
+   tim : product | design | marketing | ops  (PIC default = anggota pertama tim itu di Our Team)
+   cl  : 'auto'  = Claude bisa mengerjakan end-to-end (tim tinggal cek/klik)
+         'bantu' = Claude menyiapkan draft/analisis, keputusan & kirim tetap oleh tim
+   in  : input dari tim di Daily Task {label, tipe:teks|link|angka|pilih, opsi, aksi}
+         aksi: chk (centang item + catatan) · aset:<jenis> (link Operasional) · narsum:reachout|pks · kelas:peserta|pembicara
+   go  : halaman tujuan (hash view) · s: langkah ringkas (ditampilkan dilipat) */
+const TIM = [
+  {k:'product', l:'Product', ic:'🧭', warna:'#2563EB'}, {k:'design', l:'Design', ic:'🎨', warna:'#7C3AED'},
+  {k:'marketing', l:'Marketing', ic:'📣', warna:'#D9930B'}, {k:'ops', l:'Operasional', ic:'⚙️', warna:'#0E9F6E'},
+];
+const lnk = (label, aksi) => ({label, tipe:'link', aksi});
+const META = {
+  topik:{tim:'product', cl:'bantu', go:'topik', s:['Riset topik pakai prompt riset (memori/tanpa memori)', 'Tempel hasil, skor otomatis formula Pakarify', 'Pilih topik lolos → masuk Jadwal Kelas']},
+  narsum:{tim:'product', cl:'bantu', go:'narasumber', in:{label:'Nama narasumber terpilih', tipe:'teks', aksi:'kelas:pembicara'}, s:['Cari kandidat di Cek Narasumber (prompt)', 'Bandingkan skor & level', 'Pilih 1 utama + 1 cadangan']},
+  reach:{tim:'product', cl:'bantu', go:'narasumber', in:{label:'Status reachout narasumber', tipe:'pilih', opsi:['Setuju', 'Menunggu balasan', 'Negosiasi', 'Menolak'], aksi:'narsum:reachout'}, s:['Claude siapkan pesan reachout', 'Kirim lewat WA/LinkedIn', 'Catat balasan di sini']},
+  tanggal:{tim:'product', go:'jadwal', in:{label:'Tanggal kelas yang disepakati', tipe:'teks', aksi:'chk'}, s:['Sepakati tanggal dengan narasumber', 'Ubah progress kelas ke Fix di Jadwal Kelas']},
+  tor:{tim:'product', cl:'auto', go:'tor', in:lnk('Link dokumen TOR', 'chk'), s:['Claude susun TOR dari data kelas', 'Cek & unduh PDF', 'Simpan link di Jadwal Kelas']},
+  tor_kirim:{tim:'product', cl:'bantu', go:'tor', in:{label:'Kapan TOR dikirim / respons narasumber', tipe:'teks', aksi:'chk'}, s:['Claude siapkan pesan pengantar TOR', 'Kirim ke narasumber', 'Catat revisi kalau ada']},
+  pks:{tim:'product', cl:'auto', go:'sertnara', s:['Buat PKS otomatis (judul, fee, ketentuan)', 'Unduh PDF bertanda tangan Hcelerate']},
+  pks_kirim:{tim:'product', cl:'bantu', go:'sertnara', in:lnk('Link PKS bertanda tangan narasumber', 'narsum:pks'), s:['Kirim PKS ke narasumber', 'Upload PKS yang sudah ditandatangani']},
+  finance:{tim:'product', cl:'auto', go:'finance', s:['Isi skenario harga & biaya', 'Cek BEP & minimal peserta per paket']},
+  brief:{tim:'product', cl:'auto', go:'brief', s:['Halaman kelas terisi otomatis dari TOR & narasumber', 'Cek teks dan paket harga']},
+  lp:{tim:'design', cl:'bantu', go:'brief', in:lnk('Link halaman kelas yang tayang', 'chk'), s:['Lengkapi gambar & cek tampilan', 'Klik Publish di Design › Halaman Kelas', 'Tes tombol daftar']},
+  hero:{tim:'design', cl:'bantu', go:'brief', s:['Salin prompt gambar', 'Buat gambar, pasang di halaman kelas']},
+  gambar_hasil:{tim:'design', cl:'bantu', go:'brief', s:['Gambar 1–3 hasil kerja peserta dari prompt/kelas', 'Pasang di halaman kelas']},
+  ig_strategi:{tim:'design', cl:'auto', go:'brief', s:['Salin prompt strategi ke ChatGPT', 'Tempel hasil → katalog konten terbentuk']},
+  ig_konten:{tim:'design', cl:'auto', go:'brief', s:['Salin prompt Claude per konten', 'Tempel hasil → slide ter-render', 'Jadwalkan & upload ke Instagram']},
+  ig_poster:{tim:'design', cl:'auto', go:'brief', s:['Render poster CTA (katalog c12)', 'Jadwalkan posting']},
+  iklan:{tim:'marketing', cl:'bantu', go:'cpr', in:{label:'CPR terkini (Rp) & catatan iklan', tipe:'teks', aksi:'chk'}, s:['Upload screenshot Meta Ads ke CPR Tools', 'Claude baca status & action plan', 'Eksekusi action plan hari ini']},
+  pendaftar:{tim:'marketing', go:'daftar', in:{label:'Jumlah pendaftar lunas hari ini', tipe:'angka', aksi:'chk'}, s:['Cek pendaftar & status bayar', 'Follow up yang belum bayar']},
+  voucher_kode:{tim:'marketing', go:'brief', in:{label:'Kode diskon & kuota', tipe:'teks', aksi:'chk'}, s:['Tentukan kode & kuota di halaman kelas', 'Bagikan ke komunitas']},
+  bc_komunitas:{tim:'marketing', cl:'auto', go:'core', in:{label:'Sudah dibagikan ke grup mana saja', tipe:'teks', aksi:'chk'}, s:['Claude siapkan teks broadcast + status WA', 'Kirim ke komunitas & status']},
+  grup:{tim:'ops', go:'ops', in:lnk('Link grup WhatsApp kelas', 'aset:grup'), s:['Buat grup WA kelas', 'Tempel link di Operasional']},
+  zoom_req:{tim:'ops', cl:'bantu', go:'ops', in:{label:'Sudah dikirim ke Tim 364? (tanggal/respons)', tipe:'teks', aksi:'chk'}, s:['Claude siapkan request (agenda, tanggal, jam, kuota)', 'Kirim ke Tim 364']},
+  zoom:{tim:'ops', go:'ops', in:lnk('Link Zoom kelas', 'aset:zoom'), s:['Terima link dari Tim 364', 'Tempel di Operasional']},
+  materi:{tim:'product', go:'ops', in:lnk('Link materi narasumber', 'aset:materi'), s:['Minta materi ke narasumber (H-3)', 'Upload/tempel link di Operasional']},
+  modul:{tim:'product', cl:'auto', go:'ebook', in:lnk('Link modul dasar / data latihan', 'aset:modul'), s:['Claude susun Modul Dasar (prompt rapikan)', 'Pasang screenshot asli', 'Terbitkan ke LMS']},
+  pretest:{tim:'ops', cl:'auto', go:'ops', in:lnk('Link form pretest', 'aset:pretest'), s:['Form dibuat otomatis dari Operasional', 'Cek soal & aktifkan']},
+  lms_kelas:{tim:'ops', go:'lms', s:['Kelas dibuat di LMS', 'Ubah status ke Live H-3']},
+  konf:{tim:'product', cl:'bantu', go:'narasumber', in:{label:'Hasil konfirmasi H-7 & jadwal technical meeting', tipe:'teks', aksi:'chk'}, s:['Claude siapkan pesan konfirmasi H-7', 'Kirim & jadwalkan technical meeting']},
+  bc_pra:{tim:'ops', cl:'auto', go:'ops', s:['Salin broadcast H-1 dari Operasional', 'Kirim ke grup peserta']},
+  host:{tim:'ops', in:{label:'Host/moderator & link rundown', tipe:'teks', aksi:'chk'}, s:['Tentukan host', 'Siapkan rundown & slide pembuka']},
+  rekam:{tim:'ops', s:['Mulai rekam cloud di awal sesi', 'Cek rekaman tersimpan']},
+  iklan_stop:{tim:'marketing', go:'cpr', s:['Matikan iklan setelah pendaftaran tutup', 'Catat spend akhir di CPR']},
+  presensi:{tim:'ops', cl:'auto', go:'ops', in:lnk('Link form presensi', 'aset:presensi'), s:['Bagikan link presensi saat kelas', 'Ingatkan di akhir sesi']},
+  dokumentasi:{tim:'design', go:'ops', in:lnk('Link folder dokumentasi', 'aset:dokumentasi'), s:['Screenshot sesi & peserta', 'Upload ke Drive, ganti nama file']},
+  peserta:{tim:'ops', go:'jadwal', in:{label:'Jumlah peserta aktual', tipe:'angka', aksi:'kelas:peserta'}, s:['Hitung peserta hadir', 'Isi di sini']},
+  youtube:{tim:'ops', go:'ops', in:lnk('Link rekaman YouTube', 'aset:youtube'), s:['Upload rekaman (unlisted) / playlist Tim 364', 'Tempel link di Operasional']},
+  benefit:{tim:'ops', go:'ops', in:lnk('Link benefit / notulensi', 'aset:benefit')},
+  qna:{tim:'ops', go:'ops'},
+  posttest:{tim:'ops', cl:'auto', go:'ops', in:lnk('Link form posttest', 'aset:posttest'), s:['Form otomatis dari Operasional', 'Bagikan setelah kelas']},
+  ebook:{tim:'product', cl:'auto', go:'ebook', in:lnk('Link ebook', 'aset:ebook'), s:['Claude susun ebook di Ebook Studio', 'Cek & terbitkan ke LMS']},
+  voucher:{tim:'marketing', go:'ops', in:lnk('Link/kode voucher kelas berikutnya', 'aset:voucher')},
+  ecourse:{tim:'design', cl:'auto', go:'ops', s:['Klik "Buat E-course otomatis" di Operasional', 'Cek gambar → Publish']},
+  bc_pasca:{tim:'ops', cl:'auto', go:'ops', s:['Salin broadcast benefit pasca kelas', 'Kirim ke grup peserta']},
+  sert_peserta:{tim:'ops', go:'lms', s:['Cek peserta yang memenuhi syarat', 'Pastikan sertifikat terbit di LMS']},
+  feedback:{tim:'product', go:'ops'},
+  report:{tim:'product', cl:'auto', go:'ops', s:['Buka Report Kelas', 'Salin prompt ringkasan → tempel hasil', 'Unduh PDF interaktif']},
+  review:{tim:'product', cl:'bantu', go:'jadwal', in:{label:'Review singkat kelas (apa yang dipertahankan/diubah)', tipe:'teks', aksi:'chk'}},
+  konten_pasca:{tim:'design', cl:'bantu', go:'brief', s:['Konten testimoni/dokumentasi pasca kelas', 'Jadwalkan posting']},
+  fee:{tim:'marketing', in:{label:'Tanggal & nominal fee dibayar', tipe:'teks', aksi:'chk'}},
+  budget:{tim:'marketing', cl:'bantu', go:'finance', in:{label:'Budget iklan & target peserta yang disetujui', tipe:'teks', aksi:'chk'}, s:['Claude hitung target peserta dari BEP & CPR kelas sejenis', 'Sepakati budget iklan dengan CEO']},
+  angle:{tim:'marketing', cl:'auto', go:'topik', s:['Claude rumuskan 3 angle iklan & target audiens dari riset topik', 'Pilih angle utama untuk konten & iklan']},
+  slot:{tim:'ops', go:'jadwal', in:{label:'Slot Zoom/Tim 364 tersedia di tanggal kelas?', tipe:'pilih', opsi:['Tersedia', 'Bentrok, perlu geser', 'Belum dicek'], aksi:'chk'}, s:['Cek kalender Tim 364 & kelas lain di tanggal yang sama', 'Kabari Product kalau bentrok']},
+  grup_cek:{tim:'ops', cl:'bantu', go:'lms', in:{label:'Berapa peserta sudah masuk grup / yang belum', tipe:'teks', aksi:'chk'}, s:['Cocokkan daftar peserta LMS dengan anggota grup', 'Claude siapkan pesan japri untuk yang belum masuk']},
+  akses_lms:{tim:'ops', cl:'auto', go:'ops', s:['Email akses LMS terkirim otomatis setelah bayar', 'Kirim ulang ke peserta yang belum login (cek Report Kelas)']},
+  tanya_narsum:{tim:'ops', cl:'bantu', go:'ops', in:{label:'Pertanyaan peserta sudah diteruskan ke narasumber?', tipe:'teks', aksi:'chk'}, s:['Claude rangkum pertanyaan dari form pretest & grup', 'Kirim ke narasumber sebelum kelas']},
+  remind_post:{tim:'ops', cl:'auto', go:'ops', s:['Claude siapkan broadcast H+1: posttest, feedback, presensi', 'Kirim ke grup; ulangi H+3 untuk yang belum']},
+  rekaman_potong:{tim:'ops', cl:'bantu', go:'ops', in:lnk('Link rekaman yang sudah dipotong per sesi/topik', 'aset:youtube'), s:['Potong bagian kosong/istirahat', 'Bagi per sesi atau topik', 'Upload unlisted / ke playlist']},
+  ecourse_gambar:{tim:'design', cl:'bantu', go:'brief', s:['Buka Design › E-course', 'Salin prompt gambar → pasang 3 gambar hasil kerja', 'Cek foto & profil narasumber']},
+  ecourse_publish:{tim:'design', cl:'auto', go:'brief', in:lnk('Link halaman e-course', 'chk'), s:['Klik Publish di Design › E-course', 'Cek paket "E-course" & harga di LMS', 'Tes beli → masuk LMS']},
+  ecourse_promo:{tim:'marketing', cl:'auto', go:'brief', s:['Claude siapkan konten promo e-course (carousel/reels)', 'Rekomendasi e-course serupa dipasang', 'Iklan e-course (opsional)']},
+
+  sert:{tim:'product', cl:'auto', go:'sertnara', s:['Buat sertifikat narasumber otomatis', 'Kirim ke narasumber']},
+  laporan:{tim:'marketing', cl:'auto', go:'finance', s:['Isi biaya aktual (iklan, fee)', 'Cek laba/rugi vs BEP']},
+};
+// item tambahan hasil pembahasan (urut per fase)
+[
+  {k:'gambar_hasil', f:'persiapan', l:'Gambar hasil kerja peserta di halaman kelas', r:'lp', due:'mkt', after:'hero', a:c => { const o = (briefOf(c).kelas || {}).outputs || []; const n = o.filter(x => x && x.img).length; return n >= 3 ? ok(`${n} gambar terpasang`) : n ? warn(`${n}/3 gambar terpasang`) : no('Belum ada gambar hasil kerja'); }},
+  {k:'voucher_kode', f:'persiapan', l:'Kode diskon & kuota disiapkan', r:'marketing', due:'mkt', after:'iklan'},
+  {k:'bc_komunitas', f:'persiapan', l:'Broadcast komunitas & status WA', r:'marketing', due:'mkt', after:'voucher_kode'},
+  {k:'zoom_req', f:'persiapan', l:'Request Zoom & playlist ke Tim 364', r:'product', due:'konf', after:'grup'},
+  {k:'lms_kelas', f:'persiapan', l:'Kelas dibuat di LMS & status Live', r:'product', due:'prepEnd', after:'pretest', a:c => { const st = lmsOf(c); if (typeof LMSX === 'undefined' || !LMSX.pass) return null; return st === 'Live' ? ok('Live di LMS') : st ? warn('Status LMS: ' + st) : no('Belum ada di LMS'); }},
+  {k:'iklan_stop', f:'ongoing', l:'Iklan dihentikan setelah pendaftaran tutup', r:'marketing', due:'run', after:'peserta'},
+  {k:'sert_peserta', f:'setelah', l:'Sertifikat peserta terbit di LMS', r:'product', due:'after7', after:'posttest'},
+  {k:'report', f:'setelah', l:'Report kelas + ringkasan masukan', r:'product', due:'after7', after:'feedback', a:c => { const r = S.opsAset.find(x => x.kelas === c.id && x.jenis === 'report'); const o = pj(r && r.catatan, {}); return o && o.ringkasan ? ok('Ringkasan dibuat ' + (o.ringkasan.dibuat || '')) : no('Buka Report Kelas di Operasional'); }},
+  {k:'konten_pasca', f:'setelah', l:'Konten testimoni / dokumentasi pasca kelas', r:'medsos', due:'after7', after:'ecourse'},
+  {k:'budget', f:'sebelum', l:'Budget iklan & target peserta disepakati', r:'marketing', due:'reach', after:'finance'},
+  {k:'angle', f:'sebelum', l:'Angle iklan & target audiens dirumuskan', r:'marketing', due:'reach', after:'budget'},
+  {k:'slot', f:'sebelum', l:'Slot jadwal & Zoom dicek (tidak bentrok)', r:'product', due:'reach', after:'tanggal'},
+  {k:'akses_lms', f:'persiapan', l:'Akses LMS & kode kelas diterima peserta', r:'product', due:'prepEnd', after:'lms_kelas'},
+  {k:'grup_cek', f:'persiapan', l:'Semua peserta sudah masuk grup WA', r:'product', due:'prepEnd', after:'akses_lms'},
+  {k:'tanya_narsum', f:'persiapan', l:'Pertanyaan peserta (pretest) diteruskan ke narasumber', r:'product', due:'prepEnd', after:'konf'},
+  {k:'remind_post', f:'setelah', l:'Reminder posttest, feedback & presensi (H+1)', r:'product', due:'after3', after:'posttest'},
+  {k:'rekaman_potong', f:'setelah', l:'Rekaman dirapikan & dipotong per sesi', r:'product', due:'after3', after:'youtube'},
+  {k:'ecourse_gambar', f:'setelah', l:'Gambar & profil di halaman e-course lengkap', r:'medsos', due:'after7', after:'ecourse'},
+  {k:'ecourse_publish', f:'setelah', l:'Halaman e-course dipublish & paket E-course aktif di LMS', r:'medsos', due:'after7', after:'ecourse_gambar', a:c => { const e = (briefOf(c).ecourse || {}).lp || {}; return e.status === 'publish' ? ok('E-course tayang', e.url) : e.url ? warn('Status: ' + (e.status || 'draft'), e.url) : no('Belum dipublish dari Design › E-course'); }},
+  {k:'ecourse_promo', f:'setelah', l:'Promosi e-course (konten & rekomendasi)', r:'marketing', due:'after7', after:'ecourse_publish'},
+].forEach(x => { const i = BASE.findIndex(b => b.k === x.after); BASE.splice(i < 0 ? BASE.length : i + 1, 0, x); });
+const timOf = x => (META[x.k] || {}).tim || x.tim || ({product:'product', lp:'design', medsos:'design', marketing:'marketing', claude:'product', ops:'ops'})[x.r] || 'product';
+// PIC default: anggota aktif pertama tim itu di Our Team; kalau belum diatur, pakai peran lama
+function teamPic(tim, r) {
+  const T = (window.TEAM_LIST || []).filter(m => m.aktif !== false && m.tim === tim);
+  return T.length ? T[0].key : (ROLE[r] || ROLE.product);
+}
+const CK_TIM = store.get('pkt-chk-tim', 'all');
+
 /* ---------- state & penyimpanan ---------- */
-const CK = {cid:store.get('pkt-chk-cid', ''), fase:'', arsipKelas:false, showArsip:{}};
+const CK = {cid:store.get('pkt-chk-cid', ''), fase:'', arsipKelas:false, showArsip:{}, tim:CK_TIM};
 const rowOf = cid => S.opsAset.find(r => r.kelas === 'chk:' + cid && r.jenis === 'Checklist Kelas');
 const tplRow = () => S.opsAset.find(r => r.kelas === 'chk:*' && r.jenis === 'Checklist Template');
 const tplData = () => Object.assign({extra:[], off:[]}, pj((tplRow() || {}).catatan, {}));
@@ -151,7 +259,8 @@ function items(c, d = dataOf(c.id)) {
     const na = !!(auto && auto.na), arsip = !!s.arsip || na;
     const done = !arsip && (!!s.m || !!(auto && auto.ok));
     const late = !done && !arsip && due && due < today0();
-    return {...x, s, auto, due, na, arsip, done, late, warn:!done && !arsip && !!(auto && auto.warn), pic:s.pic || ROLE[x.r] || ROLE.product, isAuto:!!x.a && auto !== null};
+    const m = META[x.k] || {}, tim = timOf(x);
+    return {...m, ...x, tim, cl:x.cl || m.cl || '', in:x.in || m.in || null, go:x.go || m.go || '', langkah:x.s || m.s || [], s, auto, due, na, arsip, done, late, warn:!done && !arsip && !!(auto && auto.warn), pic:s.pic || teamPic(tim, x.r), isAuto:!!x.a && auto !== null};
   });
 }
 function stats(c, d) { const L = items(c, d).filter(x => !x.arsip); const done = L.filter(x => x.done).length; return {done, total:L.length, pct:L.length ? Math.round(done / L.length * 100) : 0, late:L.filter(x => x.late).length, warn:L.filter(x => x.warn).length}; }
@@ -224,11 +333,11 @@ function renderChk() {
   if (typeof LMSX !== 'undefined' && LMSX.pass && !LMSX.info[c.id] && !LMSX.busy[c.id]) lmsLoadKelas(c.id).then(() => renderChk());
   const lms = lmsOf(c), lmsConn = typeof LMSX !== 'undefined' && !!LMSX.pass;
   const win = {sebelum:ph && `s/d ${fD(ph.reach[1])}`, persiapan:ph && `${fD(ph.mkt[0])} – ${fD(ph.prep[1])}`, ongoing:ph && torTanggal(c), setelah:ph && `s/d ${fD(addDays(ph.run[1], 7))}`};
-  const fl = L.filter(i => i.f === CK.fase), act = fl.filter(i => !i.arsip), arc = fl.filter(i => i.arsip), fz = FASE.find(f => f.k === CK.fase);
+  const timF = CK.tim || 'all', fl = L.filter(i => i.f === CK.fase && (timF === 'all' || i.tim === timF)), act = fl.filter(i => !i.arsip).sort((a, b) => TIM.findIndex(t => t.k === a.tim) - TIM.findIndex(t => t.k === b.tim)), arc = fl.filter(i => i.arsip), fz = FASE.find(f => f.k === CK.fase);
   const opt = (lbl, list) => list.length ? `<optgroup label="${lbl}">${list.map(y => `<option value="${y.c.id}" ${y.c.id === c.id ? 'selected' : ''}>${esc(y.c.judul.replace(/^Masterclass\s*/i, ''))} · ${esc(y.H ? torTanggal(y.c) : 'tanggal belum ada')}${dataOf(y.c.id).arsip ? ' · arsip' : ''}</option>`).join('')}</optgroup>` : '';
   const row = i => `<tr class="${i.done ? 'done' : ''} ${i.late ? 'late' : ''} ${i.warn ? 'warn' : ''}">
       <td><button class="ck-box" data-ck="tog:${i.k}" ${i.auto && i.auto.ok ? 'disabled title="Tercentang otomatis: sudah live/tersedia"' : 'title="Centang manual"'}>${i.done ? '✓' : ''}</button></td>
-      <td class="tk"><b>${esc(i.l)}</b>${i.isAuto ? '<span class="ck-tag ok">auto</span>' : ''}${i.own ? '<span class="ck-tag own">kelas ini</span>' : i.tpl ? '<span class="ck-tag own">template</span>' : ''}${i.s.m && i.s.by ? `<small>Dicentang ${esc(pName(i.s.by))}${i.s.t ? ' · ' + fmtD(i.s.t) : ''}</small>` : ''}</td>
+      <td class="tk"><b>${esc(i.l)}</b>${i.isAuto ? '<span class="ck-tag ok">auto</span>' : ''}${i.cl ? `<span class="ck-tag cl" title="${i.cl === 'auto' ? 'Claude bisa mengerjakan end-to-end, tim tinggal cek' : 'Claude menyiapkan draft/analisis, tim yang memutuskan & mengirim'}">${i.cl === 'auto' ? '🤖 Claude' : '🤖 dibantu Claude'}</span>` : ''}${i.langkah.length ? `<details class="ck-lk"><summary>Langkah</summary><ol>${i.langkah.map(z => `<li>${esc(z)}</li>`).join('')}</ol></details>` : ''}${i.own ? '<span class="ck-tag own">kelas ini</span>' : i.tpl ? '<span class="ck-tag own">template</span>' : ''}${i.s.m && i.s.by ? `<small>Dicentang ${esc(pName(i.s.by))}${i.s.t ? ' · ' + fmtD(i.s.t) : ''}</small>` : ''}</td>
       <td>${autoChip(i)}</td>
       <td class="ck-inf">${i.auto && i.auto.info ? esc(i.auto.info) : '<span class="muted">—</span>'}${i.auto && i.auto.link ? ` <a href="${esc(i.auto.link)}" target="_blank" rel="noopener">buka ↗</a>` : ''}</td>
       <td>${avatar(i.pic)}</td>
@@ -249,9 +358,9 @@ function renderChk() {
       <div class="seg ck-fase">${FASE.map(f => { const fa = L.filter(i => i.f === f.k && !i.arsip), dn = fa.filter(i => i.done).length, w = fa.filter(i => i.warn).length; return `<button data-ck="fase:${f.k}" aria-pressed="${CK.fase === f.k}" class="${nowF === f.k ? 'now' : ''}">${f.ic} ${f.l}<b>${dn}/${fa.length}</b>${w ? `<i class="w">⚠${w}</i>` : ''}${nowF === f.k ? '<span class="nowdot">sekarang</span>' : ''}</button>`; }).join('')}</div>
       <label class="ck-sw"><input type="checkbox" data-ck="arsipkelas" ${CK.arsipKelas ? 'checked' : ''}> Tampilkan kelas diarsipkan</label>
     </div>
-    <div class="ck-fh"><div><b>${fz.ic} ${fz.l}</b> · ${fz.sub}${win[CK.fase] ? ` · <span class="muted">${esc(win[CK.fase])}</span>` : ''}</div><button class="btn soft sm" data-ck="add:${CK.fase}">+ Tambah item</button></div>
+    <div class="ck-fh"><div><b>${fz.ic} ${fz.l}</b> · ${fz.sub}${win[CK.fase] ? ` · <span class="muted">${esc(win[CK.fase])}</span>` : ''}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg ck-timf">${[{k:'all', l:'Semua tim', ic:''}, ...TIM].map(t => `<button data-ck="tim:${t.k}" aria-pressed="${timF === t.k}">${t.ic ? t.ic + ' ' : ''}${t.l}</button>`).join('')}</div><button class="btn soft sm" data-ck="add:${CK.fase}">+ Tambah item</button></div></div>
     <div class="card coretbl"><div class="xscroll"><table class="ct ck-t"><thead><tr><th></th><th>Item</th><th>Status</th><th>Detail / bukti</th><th>PIC</th><th>Due date</th><th>Catatan</th><th>Aksi</th></tr></thead>
-      <tbody>${act.map(row).join('') || '<tr><td colspan="8"><div class="empty"><h4>Tidak ada item</h4></div></td></tr>'}</tbody></table></div></div>
+      <tbody>${act.map((i, n) => (n === 0 || act[n - 1].tim !== i.tim ? (() => { const t = TIM.find(z => z.k === i.tim) || TIM[0], A = act.filter(z => z.tim === i.tim), dn = A.filter(z => z.done).length, mem = (window.TEAM_LIST || []).filter(m => m.tim === i.tim && m.aktif !== false).map(m => m.nama).join(', '); return `<tr class="ck-timr"><td colspan="8"><span style="color:${t.warna}">${t.ic} Tim ${t.l}</span>${mem ? ` <small>· ${esc(mem)}</small>` : ''}<em>${dn}/${A.length}</em></td></tr>`; })() : '') + row(i)).join('') || '<tr><td colspan="8"><div class="empty"><h4>Tidak ada item</h4></div></td></tr>'}</tbody></table></div></div>
     ${arc.length ? `<details class="ck-arc" ${CK.showArsip[CK.fase] ? 'open' : ''} data-ckf="${CK.fase}"><summary>Diarsipkan di fase ini (${arc.length})</summary>${arc.map(i => `<div class="ck-ar"><span>${esc(i.l)}${i.na ? ' · <small>tidak dipakai di Operasional</small>' : ''}</span>${i.na ? '' : `<button class="btn ghost xs" data-ck="unarc:${i.k}">Pulihkan</button>`}</div>`).join('')}</details>` : ''}`;
 }
 function curClass() { return S.classes.find(c => c.id === CK.cid); }
@@ -259,6 +368,7 @@ function toggle(k) {
   const c = curClass(); if (!c) return; const d = dataOf(c.id), s = d.items[k] || {};
   s.m = !s.m; s.by = typeof coreMe === 'function' ? coreMe() : ROLE.product; s.t = new Date().toISOString(); d.items[k] = s;
   saveClass(c, d, null, true); renderChk(); renderNext();
+  if (s.m && window.ACT) { const it = items(c, d).find(i => i.k === k); ACT.log({jenis:'checklist', ket:`${it ? it.l : k} · ${c.judul.replace(/^Masterclass\s*/i, '')}`, kelas:c.id, ref:'chk:' + c.id + ':' + k, tim:it && it.tim, oleh:s.by}); }
 }
 function archive(k, on) {
   const c = curClass(); if (!c) return; const d = dataOf(c.id), s = d.items[k] || {}; s.arsip = on; d.items[k] = s;
@@ -351,21 +461,24 @@ function offModal() {
 }
 
 /* ---------- tab & event ---------- */
-CORE.tab = store.get('pkt-core-tab', 'task');
+CORE.tab = store.get('pkt-core-tab', 'daily');
 function setTab(t) {
-  CORE.tab = CORE.team ? 'task' : t; store.set('pkt-core-tab', CORE.tab);
-  $$('#coreTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ctab === CORE.tab));
-  $('#coreTaskPane').hidden = CORE.tab !== 'task'; $('#coreChkPane').hidden = CORE.tab !== 'chk';
-  $('#coreTabs').hidden = CORE.team;
+  CORE.tab = CORE.team && t === 'chk' ? 'daily' : t; store.set('pkt-core-tab', CORE.tab);
+  $$('#coreTabs button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ctab === CORE.tab); if (b.dataset.ctab === 'chk') b.hidden = CORE.team; });
+  $('#coreTaskPane').hidden = CORE.tab !== 'task'; $('#coreChkPane').hidden = CORE.tab !== 'chk'; const dp = $('#coreDailyPane'); if (dp) dp.hidden = CORE.tab !== 'daily';
+  $('#coreTabs').hidden = false;
   if (CORE.tab === 'chk') renderChk();
+  if (CORE.tab === 'daily' && window.renderDailyTask) window.renderDailyTask();
 }
-window.renderCoreChk = () => { if ($('#v-core').hidden) return; setTab(CORE.tab); renderNext(); renderOff(); const n = $('#ctabN'); if (n) { const U = upcoming(); n.textContent = U.length; } };
+window.CHKAPI = {BASE, META, TIM, FASE, items, stats, dataOf, saveClass, chkClasses, upcoming, curFase, hTxt, timOf, teamPic, dueDate};
+window.renderCoreChk = () => { if ($('#v-core').hidden) return; setTab(CORE.tab); renderNext(); renderOff(); if (window.renderKon) window.renderKon(); const n = $('#ctabN'); if (n) { const U = upcoming(); n.textContent = U.length; } const dn = $('#ctabD'); if (dn && window.dailyCount) dn.textContent = window.dailyCount(); };
 document.addEventListener('click', e => {
   const tb = e.target.closest('#coreTabs [data-ctab]'); if (tb) return setTab(tb.dataset.ctab);
   const t = e.target.closest('[data-ck]'); if (!t || t.tagName === 'INPUT') return;
   const [a, v] = t.dataset.ck.split(/:(.*)/s);
   if (a === 'go') { CK.cid = v; CK.fase = ''; store.set('pkt-chk-cid', v); return setTab('chk'); }
   if (a === 'fase') { CK.fase = v; return renderChk(); }
+  if (a === 'tim') { CK.tim = v; store.set('pkt-chk-tim', v); return renderChk(); }
   if (a === 'offlms') return typeof lmsConnect === 'function' && lmsConnect(() => { OFF.list = null; renderOff(); renderChk(); });
   if (a === 'offre') { OFF.list = OFF.list || null; return offFetch(true); }
   if (a === 'offlihat') return offModal();
@@ -404,6 +517,10 @@ css.textContent = `
 .coreoff.mute{background:var(--bg2);color:var(--ink3);border-color:var(--line)}
 .coreoff.hot{background:#FFF4E5;color:#9A4A00;border-color:#F6C77E;animation:offBlink 1.6s ease-in-out infinite}
 @keyframes offBlink{0%,100%{box-shadow:0 0 0 0 rgba(217,147,11,0)}50%{box-shadow:0 0 0 4px rgba(217,147,11,.35)}}
+.ck-tag.cl{background:#FFF1EB;color:#B4532A;border:1px solid #F7C9B3}
+.ck-lk{margin-top:4px;font-size:12px}.ck-lk summary{cursor:pointer;color:var(--ink3);font-weight:600;list-style:none}.ck-lk summary:before{content:'▸ '}.ck-lk[open] summary:before{content:'▾ '}.ck-lk ol{margin:4px 0 0 18px;padding:0;color:var(--ink2);display:grid;gap:2px}
+tr.ck-timr td{background:var(--bg2);font-size:12.5px;font-weight:800;padding:8px 14px!important;border-top:1px solid var(--line)}tr.ck-timr small{font-weight:600;color:var(--ink3)}tr.ck-timr em{float:right;font-style:normal;color:var(--ink3);font-weight:700}
+.ck-timf button{font-size:12px}
 .coretabs{margin-top:14px}.coretabs button b{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--line);font-size:11px;color:var(--ink2)}
 .coretabs button[aria-pressed="true"] b{background:var(--blue);color:#fff}
 .ck-head{margin-top:14px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-end}

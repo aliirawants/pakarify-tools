@@ -1706,9 +1706,10 @@ tr.kd-use td{padding-top:0;border-top:0}
       </div>
     </div>
     <div class="corewho" id="coreWho" hidden></div>
+    <div class="corekon" id="coreKon" hidden></div>
     <div class="corenext" id="coreNext" hidden></div>
     <div class="coreoff" id="coreOff" hidden></div>
-    <div class="seg coretabs" id="coreTabs"><button data-ctab="task" aria-pressed="true">Task &amp; MoM</button><button data-ctab="chk" aria-pressed="false">Checklist Kelas<b id="ctabN">0</b></button></div>
+    <div class="seg coretabs" id="coreTabs"><button data-ctab="daily" aria-pressed="false">Daily Task<b id="ctabD">0</b></button><button data-ctab="task" aria-pressed="true">Task &amp; MoM</button><button data-ctab="chk" aria-pressed="false">Checklist Kelas<b id="ctabN">0</b></button></div>
     <div id="coreTaskPane">
     <div class="corebar">
       <div class="seg" id="coreSt"></div>
@@ -1719,6 +1720,7 @@ tr.kd-use td{padding-top:0;border-top:0}
     <div class="card coretbl"><div class="xscroll"><table class="ct" id="coreTable"></table></div></div>
     </div>
     <div id="coreChkPane" hidden></div>
+    <div id="coreDailyPane" hidden></div>
   </div>
 </section>
 
@@ -1967,7 +1969,10 @@ const TABS = {
   agenda: {sheet:'Agenda Tim', cols:{id:'ID', judul:'Judul', tanggal:'Tanggal', mulai:'Jam Mulai', selesai:'Jam Selesai', jenis:'Jenis', kelasId:'Kelas ID', kelas:'Kelas', lokasi:'Tempat / Link', catatan:'Catatan', ulang:'Ulangi', sampai:'Berulang Sampai', lewati:'Dilewati', status:'Status', oleh:'Dibuat Oleh', dibuat:'Dibuat'}},
   cpr: {sheet:'CPR Log', cols:{id:'ID', kelas:'Kelas', tanggal:'Tanggal Update', target:'Target CPR', avg:'Avg CPR', last:'CPR Terkini', peserta:'Peserta', pendaftar:'Pendaftar', closing:'Target Closing (%)', spend:'Spend', impas:'Batas Impas', tanggalKelas:'Tanggal Kelas', targetPeserta:'Target Peserta', harian:'Data Harian (JSON)', status:'Status', tren:'Tren', ringkasan:'Ringkasan', catatan:'Catatan', actions:'Action Plan (JSON)', oleh:'Dibuat Oleh', dibuat:'Dibuat'}},
   coreMom: {sheet:'Core MoM', cols:{id:'ID', kode:'Kode', judul:'Judul Rapat', tanggal:'Tanggal', peserta:'Peserta', catatan:'Catatan', dibuat:'Dibuat'}},
-  coreTask: {sheet:'Core Tasks', cols:{id:'ID', kode:'Kode', sumber:'Sumber', momId:'MoM ID', judul:'Task', deskripsi:'Deskripsi', pic:'PIC', collab:'Collab', due:'Due Date', status:'Status', closing:'Closing Date', updates:'Updates', dibuat:'Dibuat', oleh:'Dibuat Oleh'}},
+  coreTask: {sheet:'Core Tasks', cols:{id:'ID', kode:'Kode', sumber:'Sumber', momId:'MoM ID', judul:'Task', deskripsi:'Deskripsi', pic:'PIC', collab:'Collab', due:'Due Date', status:'Status', closing:'Closing Date', updates:'Updates', dibuat:'Dibuat', oleh:'Dibuat Oleh', tim:'Tim', prioritas:'Prioritas', kelasId:'Kelas ID', harian:'Harian (JSON)'}},
+  // Our Team (CORE HCE) & log aktivitas harian (Kalender + Report Harian)
+  team: {sheet:'Our Team', cols:{id:'ID', nama:'Nama', tim:'Tim', peran:'Peran', email:'Email', wa:'WhatsApp', warna:'Warna', aktif:'Aktif', urutan:'Urutan'}},
+  logAkt: {sheet:'Log Aktivitas', cols:{id:'ID', waktu:'Waktu', tanggal:'Tanggal', oleh:'Oleh', tim:'Tim', jenis:'Jenis', ket:'Keterangan', kelasId:'Kelas ID', ref:'Ref'}},
   // Tools Operasional: link aset per kelas ('*' = berlaku semua kelas) + template BC
   opsAset: {sheet:'Ops Aset', cols:{id:'ID', kelas:'Kelas ID', jenis:'Jenis', label:'Label', link:'Link', status:'Status', catatan:'Catatan', dibuat:'Dibuat', paket:'Untuk Paket', rekaman:'Link Rekaman'}},
   opsTpl: {sheet:'Ops Template', cols:{id:'ID', nama:'Nama', fase:'Fase', isi:'Isi', urutan:'Urutan'}},
@@ -2043,7 +2048,7 @@ async function saveRec(tab, rec, msg) { try { await api.save(tab, rec); if (msg)
 
 /* ---------------- state ---------------- */
 const DEF_COLORS = [{nama:'Done', warna:'#DDF0E2'}, {nama:'Fix', warna:'#DCE8FF'}, {nama:'Sementara', warna:'#FFF1CC'}, {nama:'Ide Kelas', warna:'#F1F3F7'}, {nama:'Cancelled', warna:'#F6D3D3'}];
-const S = { igk:[], kandidat:[], db:[], types:[], topics:[], classes:[], cpr:[], daftar:[], fin:[], finJenis:[], agenda:[], coreMom:[], coreTask:[], opsAset:[], opsTpl:[],
+const S = { igk:[], kandidat:[], db:[], types:[], topics:[], classes:[], cpr:[], daftar:[], fin:[], finJenis:[], agenda:[], coreMom:[], coreTask:[], opsAset:[], opsTpl:[], team:[], logAkt:[],
   order: store.get('pkt-order', []),      // urutan manual Database Kelas (id kelas)
   fase: store.get('pkt-fase', {}),        // jadwal aktual custom per kelas: offset hari dari H
   colors: store.get('pkt-colors', null) || DEF_COLORS,
@@ -5420,6 +5425,9 @@ async function coreLoadTeam() {
     const j = await fetch(settings.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'coreload'})}).then(r => r.json());
     if (!j.ok) throw new Error(j.error || 'Gagal');
     S.coreTask = (j.data.tasks || []).map(r => fromSheet('coreTask', r)); S.coreMom = (j.data.mom || []).map(r => fromSheet('coreMom', r));
+    S.team = (j.data.team || []).map(r => fromSheet('team', r)); S.logAkt = (j.data.log || []).map(r => fromSheet('logAkt', r));
+    if (j.data.harian) S.opsAset = S.opsAset.filter(r => r.kelas !== 'daily:*').concat(j.data.harian.map(r => fromSheet('opsAset', r)));
+    if (window.teamSync) teamSync();
     renderCore();
   } catch (e) { toast('Gagal memuat task: ' + e.message, 'err'); }
 }
@@ -5444,7 +5452,7 @@ function renderCore() {
   $('#cnA').textContent = base.filter(t => t.status !== 'Closed').length; $('#cnO').textContent = base.filter(isLate).length; $('#cnC').textContent = base.filter(t => t.status === 'Closed').length;
   const sts = [['all', 'All'], ['Open', 'Open'], ['Ongoing', 'Ongoing'], ['Menunggu Approval', 'Menunggu Approval'], ['overdue', 'Overdue'], ['Closed', 'Closed']];
   $('#coreSt').innerHTML = sts.map(([k, l]) => `<button data-cx="st:${k}" aria-pressed="${CORE.st === k}">${l}<b>${base.filter(t => coreStMatch(t, k)).length}</b></button>`).join('');
-  $('#coreSrc').innerHTML = [['all', 'All Sources'], ['MoM', 'MoM'], ['Task', 'Task']].map(([k, l]) => `<button data-cx="src:${k}" aria-pressed="${CORE.src === k}">${l}</button>`).join('');
+  $('#coreSrc').innerHTML = [['all', 'All Sources'], ['MoM', 'MoM'], ['Task', 'Task'], ['Daily', 'Daily']].map(([k, l]) => `<button data-cx="src:${k}" aria-pressed="${CORE.src === k}">${l}</button>`).join('');
   $('#corePerson').innerHTML = `<option value="">Semua orang</option>${PEOPLE.map(p => `<option value="${p.email}" ${p.email === CORE.person ? 'selected' : ''}>${p.email === me ? 'My Tasks · ' : ''}${esc(p.nama)}</option>`).join('')}`;
   if ($('#coreQ').value !== CORE.q) $('#coreQ').value = CORE.q;
   const rows = base.filter(t => coreStMatch(t, CORE.st)).sort(coreSort), pe = CORE.person;
@@ -9237,9 +9245,10 @@ boot();
 </script>
 <script src="assets/ig-templates.js?v=20261226"></script>
 <script src="assets/ig-studio.js?v=20261226"></script>
-<script src="assets/core-checklist.js"></script>
+<script src="assets/core-checklist.js?v=20261226b"></script>
 <script src="assets/ebook-contoh.js"></script>
 <script src="assets/ebook-studio.js?v=20261225s"></script>
 <script src="assets/report-kelas.js?v=20261226b"></script>
+<script src="assets/core-daily.js?v=20261226b"></script>
 </body>
 </html>

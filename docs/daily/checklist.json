@@ -1,0 +1,1117 @@
+{
+ "fase": [
+  {
+   "k": "sebelum",
+   "l": "Sebelum"
+  },
+  {
+   "k": "persiapan",
+   "l": "Persiapan"
+  },
+  {
+   "k": "ongoing",
+   "l": "Ongoing"
+  },
+  {
+   "k": "setelah",
+   "l": "Setelah"
+  }
+ ],
+ "tim": [
+  {
+   "k": "product",
+   "l": "Product"
+  },
+  {
+   "k": "design",
+   "l": "Design"
+  },
+  {
+   "k": "marketing",
+   "l": "Marketing"
+  },
+  {
+   "k": "ops",
+   "l": "Operasional"
+  }
+ ],
+ "item": [
+  {
+   "k": "topik",
+   "fase": "sebelum",
+   "label": "Topik kelas dipilih",
+   "tim": "product",
+   "due": "reach",
+   "auto": true,
+   "claude": "bantu",
+   "input": null,
+   "go": "topik",
+   "langkah": [
+    "Riset topik pakai prompt riset (memori/tanpa memori)",
+    "Tempel hasil, skor otomatis formula Pakarify",
+    "Pilih topik lolos → masuk Jadwal Kelas"
+   ]
+  },
+  {
+   "k": "narsum",
+   "fase": "sebelum",
+   "label": "Narasumber ditentukan",
+   "tim": "product",
+   "due": "reach",
+   "auto": true,
+   "claude": "bantu",
+   "input": {
+    "label": "Nama narasumber terpilih",
+    "tipe": "teks",
+    "aksi": "kelas:pembicara"
+   },
+   "go": "narasumber",
+   "langkah": [
+    "Cari kandidat di Cek Narasumber (prompt)",
+    "Bandingkan skor & level",
+    "Pilih 1 utama + 1 cadangan"
+   ]
+  },
+  {
+   "k": "reach",
+   "fase": "sebelum",
+   "label": "Narasumber setuju (reachout)",
+   "tim": "product",
+   "due": "reach",
+   "auto": true,
+   "claude": "bantu",
+   "input": {
+    "label": "Status reachout narasumber",
+    "tipe": "pilih",
+    "opsi": [
+     "Setuju",
+     "Menunggu balasan",
+     "Negosiasi",
+     "Menolak"
+    ],
+    "aksi": "narsum:reachout"
+   },
+   "go": "narasumber",
+   "langkah": [
+    "Claude siapkan pesan reachout",
+    "Kirim lewat WA/LinkedIn",
+    "Catat balasan di sini"
+   ]
+  },
+  {
+   "k": "tanggal",
+   "fase": "sebelum",
+   "label": "Tanggal kelas fix",
+   "tim": "product",
+   "due": "reach",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Tanggal kelas yang disepakati",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "jadwal",
+   "langkah": [
+    "Sepakati tanggal dengan narasumber",
+    "Ubah progress kelas ke Fix di Jadwal Kelas"
+   ]
+  },
+  {
+   "k": "slot",
+   "fase": "sebelum",
+   "label": "Slot jadwal & Zoom dicek (tidak bentrok)",
+   "tim": "ops",
+   "due": "reach",
+   "auto": false,
+   "claude": "",
+   "input": {
+    "label": "Slot Zoom/Tim 364 tersedia di tanggal kelas?",
+    "tipe": "pilih",
+    "opsi": [
+     "Tersedia",
+     "Bentrok, perlu geser",
+     "Belum dicek"
+    ],
+    "aksi": "chk"
+   },
+   "go": "jadwal",
+   "langkah": [
+    "Cek kalender Tim 364 & kelas lain di tanggal yang sama",
+    "Kabari Product kalau bentrok"
+   ]
+  },
+  {
+   "k": "tor",
+   "fase": "sebelum",
+   "label": "TOR kelas dibuat",
+   "tim": "product",
+   "due": "reach",
+   "auto": true,
+   "claude": "auto",
+   "input": {
+    "label": "Link dokumen TOR",
+    "tipe": "link",
+    "aksi": "chk"
+   },
+   "go": "tor",
+   "langkah": [
+    "Claude susun TOR dari data kelas",
+    "Cek & unduh PDF",
+    "Simpan link di Jadwal Kelas"
+   ]
+  },
+  {
+   "k": "tor_kirim",
+   "fase": "sebelum",
+   "label": "TOR dikirim ke narasumber",
+   "tim": "product",
+   "due": "reach",
+   "auto": false,
+   "claude": "bantu",
+   "input": {
+    "label": "Kapan TOR dikirim / respons narasumber",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "tor",
+   "langkah": [
+    "Claude siapkan pesan pengantar TOR",
+    "Kirim ke narasumber",
+    "Catat revisi kalau ada"
+   ]
+  },
+  {
+   "k": "pks",
+   "fase": "sebelum",
+   "label": "PKS narasumber dibuat",
+   "tim": "product",
+   "due": "reach",
+   "auto": true,
+   "claude": "auto",
+   "input": null,
+   "go": "sertnara",
+   "langkah": [
+    "Buat PKS otomatis (judul, fee, ketentuan)",
+    "Unduh PDF bertanda tangan Hcelerate"
+   ]
+  },
+  {
+   "k": "pks_kirim",
+   "fase": "sebelum",
+   "label": "PKS dikirim & ditandatangani narasumber",
+   "tim": "product",
+   "due": "mkt",
+   "auto": false,
+   "claude": "bantu",
+   "input": {
+    "label": "Link PKS bertanda tangan narasumber",
+    "tipe": "link",
+    "aksi": "narsum:pks"
+   },
+   "go": "sertnara",
+   "langkah": [
+    "Kirim PKS ke narasumber",
+    "Upload PKS yang sudah ditandatangani"
+   ]
+  },
+  {
+   "k": "finance",
+   "fase": "sebelum",
+   "label": "Hitung finance & BEP kelas",
+   "tim": "product",
+   "due": "reach",
+   "auto": true,
+   "claude": "auto",
+   "input": null,
+   "go": "finance",
+   "langkah": [
+    "Isi skenario harga & biaya",
+    "Cek BEP & minimal peserta per paket"
+   ]
+  },
+  {
+   "k": "budget",
+   "fase": "sebelum",
+   "label": "Budget iklan & target peserta disepakati",
+   "tim": "marketing",
+   "due": "reach",
+   "auto": false,
+   "claude": "bantu",
+   "input": {
+    "label": "Budget iklan & target peserta yang disetujui",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "finance",
+   "langkah": [
+    "Claude hitung target peserta dari BEP & CPR kelas sejenis",
+    "Sepakati budget iklan dengan CEO"
+   ]
+  },
+  {
+   "k": "angle",
+   "fase": "sebelum",
+   "label": "Angle iklan & target audiens dirumuskan",
+   "tim": "marketing",
+   "due": "reach",
+   "auto": false,
+   "claude": "auto",
+   "input": null,
+   "go": "topik",
+   "langkah": [
+    "Claude rumuskan 3 angle iklan & target audiens dari riset topik",
+    "Pilih angle utama untuk konten & iklan"
+   ]
+  },
+  {
+   "k": "brief",
+   "fase": "persiapan",
+   "label": "Brief halaman kelas / e-course",
+   "tim": "product",
+   "due": "mkt",
+   "auto": true,
+   "claude": "auto",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Halaman kelas terisi otomatis dari TOR & narasumber",
+    "Cek teks dan paket harga"
+   ]
+  },
+  {
+   "k": "lp",
+   "fase": "persiapan",
+   "label": "Halaman kelas tayang (link daftar aktif)",
+   "tim": "design",
+   "due": "mkt",
+   "auto": true,
+   "claude": "bantu",
+   "input": {
+    "label": "Link halaman kelas yang tayang",
+    "tipe": "link",
+    "aksi": "chk"
+   },
+   "go": "brief",
+   "langkah": [
+    "Lengkapi gambar & cek tampilan",
+    "Klik Publish di Design › Halaman Kelas",
+    "Tes tombol daftar"
+   ]
+  },
+  {
+   "k": "hero",
+   "fase": "persiapan",
+   "label": "Gambar hero / poster halaman kelas",
+   "tim": "design",
+   "due": "mkt",
+   "auto": true,
+   "claude": "bantu",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Salin prompt gambar",
+    "Buat gambar, pasang di halaman kelas"
+   ]
+  },
+  {
+   "k": "gambar_hasil",
+   "fase": "persiapan",
+   "label": "Gambar hasil kerja peserta di halaman kelas",
+   "tim": "design",
+   "due": "mkt",
+   "auto": true,
+   "claude": "bantu",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Gambar 1–3 hasil kerja peserta dari prompt/kelas",
+    "Pasang di halaman kelas"
+   ]
+  },
+  {
+   "k": "ig_strategi",
+   "fase": "persiapan",
+   "label": "Strategi konten Instagram",
+   "tim": "design",
+   "due": "mkt",
+   "auto": true,
+   "claude": "auto",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Salin prompt strategi ke ChatGPT",
+    "Tempel hasil → katalog konten terbentuk"
+   ]
+  },
+  {
+   "k": "ig_konten",
+   "fase": "persiapan",
+   "label": "Konten IG minimal 4 carousel + 2 reels terjadwal",
+   "tim": "design",
+   "due": "h14",
+   "auto": true,
+   "claude": "auto",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Salin prompt Claude per konten",
+    "Tempel hasil → slide ter-render",
+    "Jadwalkan & upload ke Instagram"
+   ]
+  },
+  {
+   "k": "ig_poster",
+   "fase": "persiapan",
+   "label": "Poster kelas + CTA (IG) terjadwal",
+   "tim": "design",
+   "due": "mkt",
+   "auto": true,
+   "claude": "auto",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Render poster CTA (katalog c12)",
+    "Jadwalkan posting"
+   ]
+  },
+  {
+   "k": "iklan",
+   "fase": "persiapan",
+   "label": "Iklan Meta jalan & CPR dipantau",
+   "tim": "marketing",
+   "due": "mkt",
+   "auto": true,
+   "claude": "bantu",
+   "input": {
+    "label": "CPR terkini (Rp) & catatan iklan",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "cpr",
+   "langkah": [
+    "Upload screenshot Meta Ads ke CPR Tools",
+    "Claude baca status & action plan",
+    "Eksekusi action plan hari ini"
+   ]
+  },
+  {
+   "k": "voucher_kode",
+   "fase": "persiapan",
+   "label": "Kode diskon & kuota disiapkan",
+   "tim": "marketing",
+   "due": "mkt",
+   "auto": false,
+   "claude": "",
+   "input": {
+    "label": "Kode diskon & kuota",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "brief",
+   "langkah": [
+    "Tentukan kode & kuota di halaman kelas",
+    "Bagikan ke komunitas"
+   ]
+  },
+  {
+   "k": "bc_komunitas",
+   "fase": "persiapan",
+   "label": "Broadcast komunitas & status WA",
+   "tim": "marketing",
+   "due": "mkt",
+   "auto": false,
+   "claude": "auto",
+   "input": {
+    "label": "Sudah dibagikan ke grup mana saja",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "core",
+   "langkah": [
+    "Claude siapkan teks broadcast + status WA",
+    "Kirim ke komunitas & status"
+   ]
+  },
+  {
+   "k": "pendaftar",
+   "fase": "persiapan",
+   "label": "Pendaftar masuk & sudah bayar",
+   "tim": "marketing",
+   "due": "prep",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Jumlah pendaftar lunas hari ini",
+    "tipe": "angka",
+    "aksi": "chk"
+   },
+   "go": "daftar",
+   "langkah": [
+    "Cek pendaftar & status bayar",
+    "Follow up yang belum bayar"
+   ]
+  },
+  {
+   "k": "grup",
+   "fase": "persiapan",
+   "label": "Link Grup WhatsApp kelas",
+   "tim": "ops",
+   "due": "mkt",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Link grup WhatsApp kelas",
+    "tipe": "link",
+    "aksi": "aset:grup"
+   },
+   "go": "ops",
+   "langkah": [
+    "Buat grup WA kelas",
+    "Tempel link di Operasional"
+   ]
+  },
+  {
+   "k": "zoom_req",
+   "fase": "persiapan",
+   "label": "Request Zoom & playlist ke Tim 364",
+   "tim": "ops",
+   "due": "konf",
+   "auto": false,
+   "claude": "bantu",
+   "input": {
+    "label": "Sudah dikirim ke Tim 364? (tanggal/respons)",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "ops",
+   "langkah": [
+    "Claude siapkan request (agenda, tanggal, jam, kuota)",
+    "Kirim ke Tim 364"
+   ]
+  },
+  {
+   "k": "zoom",
+   "fase": "persiapan",
+   "label": "Link Zoom kelas",
+   "tim": "ops",
+   "due": "prep",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Link Zoom kelas",
+    "tipe": "link",
+    "aksi": "aset:zoom"
+   },
+   "go": "ops",
+   "langkah": [
+    "Terima link dari Tim 364",
+    "Tempel di Operasional"
+   ]
+  },
+  {
+   "k": "materi",
+   "fase": "persiapan",
+   "label": "Materi narasumber diterima",
+   "tim": "product",
+   "due": "prepEnd",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Link materi narasumber",
+    "tipe": "link",
+    "aksi": "aset:materi"
+   },
+   "go": "ops",
+   "langkah": [
+    "Minta materi ke narasumber (H-3)",
+    "Upload/tempel link di Operasional"
+   ]
+  },
+  {
+   "k": "modul",
+   "fase": "persiapan",
+   "label": "Modul & data latihan",
+   "tim": "product",
+   "due": "prepEnd",
+   "auto": true,
+   "claude": "auto",
+   "input": {
+    "label": "Link modul dasar / data latihan",
+    "tipe": "link",
+    "aksi": "aset:modul"
+   },
+   "go": "ebook",
+   "langkah": [
+    "Claude susun Modul Dasar (prompt rapikan)",
+    "Pasang screenshot asli",
+    "Terbitkan ke LMS"
+   ]
+  },
+  {
+   "k": "pretest",
+   "fase": "persiapan",
+   "label": "Pretest",
+   "tim": "ops",
+   "due": "prepEnd",
+   "auto": true,
+   "claude": "auto",
+   "input": {
+    "label": "Link form pretest",
+    "tipe": "link",
+    "aksi": "aset:pretest"
+   },
+   "go": "ops",
+   "langkah": [
+    "Form dibuat otomatis dari Operasional",
+    "Cek soal & aktifkan"
+   ]
+  },
+  {
+   "k": "lms_kelas",
+   "fase": "persiapan",
+   "label": "Kelas dibuat di LMS & status Live",
+   "tim": "ops",
+   "due": "prepEnd",
+   "auto": true,
+   "claude": "",
+   "input": null,
+   "go": "lms",
+   "langkah": [
+    "Kelas dibuat di LMS",
+    "Ubah status ke Live H-3"
+   ]
+  },
+  {
+   "k": "akses_lms",
+   "fase": "persiapan",
+   "label": "Akses LMS & kode kelas diterima peserta",
+   "tim": "ops",
+   "due": "prepEnd",
+   "auto": false,
+   "claude": "auto",
+   "input": null,
+   "go": "ops",
+   "langkah": [
+    "Email akses LMS terkirim otomatis setelah bayar",
+    "Kirim ulang ke peserta yang belum login (cek Report Kelas)"
+   ]
+  },
+  {
+   "k": "grup_cek",
+   "fase": "persiapan",
+   "label": "Semua peserta sudah masuk grup WA",
+   "tim": "ops",
+   "due": "prepEnd",
+   "auto": false,
+   "claude": "bantu",
+   "input": {
+    "label": "Berapa peserta sudah masuk grup / yang belum",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "lms",
+   "langkah": [
+    "Cocokkan daftar peserta LMS dengan anggota grup",
+    "Claude siapkan pesan japri untuk yang belum masuk"
+   ]
+  },
+  {
+   "k": "konf",
+   "fase": "persiapan",
+   "label": "Konfirmasi ulang narasumber (H-7) & technical meeting",
+   "tim": "product",
+   "due": "konf",
+   "auto": false,
+   "claude": "bantu",
+   "input": {
+    "label": "Hasil konfirmasi H-7 & jadwal technical meeting",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "narasumber",
+   "langkah": [
+    "Claude siapkan pesan konfirmasi H-7",
+    "Kirim & jadwalkan technical meeting"
+   ]
+  },
+  {
+   "k": "tanya_narsum",
+   "fase": "persiapan",
+   "label": "Pertanyaan peserta (pretest) diteruskan ke narasumber",
+   "tim": "ops",
+   "due": "prepEnd",
+   "auto": false,
+   "claude": "bantu",
+   "input": {
+    "label": "Pertanyaan peserta sudah diteruskan ke narasumber?",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "ops",
+   "langkah": [
+    "Claude rangkum pertanyaan dari form pretest & grup",
+    "Kirim ke narasumber sebelum kelas"
+   ]
+  },
+  {
+   "k": "bc_pra",
+   "fase": "persiapan",
+   "label": "Broadcast reminder H-1 ke peserta",
+   "tim": "ops",
+   "due": "prepEnd",
+   "auto": false,
+   "claude": "auto",
+   "input": null,
+   "go": "ops",
+   "langkah": [
+    "Salin broadcast H-1 dari Operasional",
+    "Kirim ke grup peserta"
+   ]
+  },
+  {
+   "k": "host",
+   "fase": "ongoing",
+   "label": "Host/moderator & rundown siap",
+   "tim": "ops",
+   "due": "run",
+   "auto": false,
+   "claude": "",
+   "input": {
+    "label": "Host/moderator & link rundown",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "",
+   "langkah": [
+    "Tentukan host",
+    "Siapkan rundown & slide pembuka"
+   ]
+  },
+  {
+   "k": "rekam",
+   "fase": "ongoing",
+   "label": "Zoom direkam",
+   "tim": "ops",
+   "due": "run",
+   "auto": false,
+   "claude": "",
+   "input": null,
+   "go": "",
+   "langkah": [
+    "Mulai rekam cloud di awal sesi",
+    "Cek rekaman tersimpan"
+   ]
+  },
+  {
+   "k": "presensi",
+   "fase": "ongoing",
+   "label": "Link presensi & feedback dibagikan",
+   "tim": "ops",
+   "due": "runEnd",
+   "auto": true,
+   "claude": "auto",
+   "input": {
+    "label": "Link form presensi",
+    "tipe": "link",
+    "aksi": "aset:presensi"
+   },
+   "go": "ops",
+   "langkah": [
+    "Bagikan link presensi saat kelas",
+    "Ingatkan di akhir sesi"
+   ]
+  },
+  {
+   "k": "dokumentasi",
+   "fase": "ongoing",
+   "label": "Dokumentasi kelas",
+   "tim": "design",
+   "due": "runEnd",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Link folder dokumentasi",
+    "tipe": "link",
+    "aksi": "aset:dokumentasi"
+   },
+   "go": "ops",
+   "langkah": [
+    "Screenshot sesi & peserta",
+    "Upload ke Drive, ganti nama file"
+   ]
+  },
+  {
+   "k": "peserta",
+   "fase": "ongoing",
+   "label": "Jumlah peserta aktual tercatat",
+   "tim": "ops",
+   "due": "runEnd",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Jumlah peserta aktual",
+    "tipe": "angka",
+    "aksi": "kelas:peserta"
+   },
+   "go": "jadwal",
+   "langkah": [
+    "Hitung peserta hadir",
+    "Isi di sini"
+   ]
+  },
+  {
+   "k": "iklan_stop",
+   "fase": "ongoing",
+   "label": "Iklan dihentikan setelah pendaftaran tutup",
+   "tim": "marketing",
+   "due": "run",
+   "auto": false,
+   "claude": "",
+   "input": null,
+   "go": "cpr",
+   "langkah": [
+    "Matikan iklan setelah pendaftaran tutup",
+    "Catat spend akhir di CPR"
+   ]
+  },
+  {
+   "k": "youtube",
+   "fase": "setelah",
+   "label": "Rekaman YouTube diunggah",
+   "tim": "ops",
+   "due": "after3",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Link rekaman YouTube",
+    "tipe": "link",
+    "aksi": "aset:youtube"
+   },
+   "go": "ops",
+   "langkah": [
+    "Upload rekaman (unlisted) / playlist Tim 364",
+    "Tempel link di Operasional"
+   ]
+  },
+  {
+   "k": "rekaman_potong",
+   "fase": "setelah",
+   "label": "Rekaman dirapikan & dipotong per sesi",
+   "tim": "ops",
+   "due": "after3",
+   "auto": false,
+   "claude": "bantu",
+   "input": {
+    "label": "Link rekaman yang sudah dipotong per sesi/topik",
+    "tipe": "link",
+    "aksi": "aset:youtube"
+   },
+   "go": "ops",
+   "langkah": [
+    "Potong bagian kosong/istirahat",
+    "Bagi per sesi atau topik",
+    "Upload unlisted / ke playlist"
+   ]
+  },
+  {
+   "k": "benefit",
+   "fase": "setelah",
+   "label": "Benefit materi, notulensi & e-certificate",
+   "tim": "ops",
+   "due": "after3",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Link benefit / notulensi",
+    "tipe": "link",
+    "aksi": "aset:benefit"
+   },
+   "go": "ops",
+   "langkah": []
+  },
+  {
+   "k": "qna",
+   "fase": "setelah",
+   "label": "QnA sepekan dibuka",
+   "tim": "ops",
+   "due": "after3",
+   "auto": true,
+   "claude": "",
+   "input": null,
+   "go": "ops",
+   "langkah": []
+  },
+  {
+   "k": "posttest",
+   "fase": "setelah",
+   "label": "Posttest",
+   "tim": "ops",
+   "due": "after3",
+   "auto": true,
+   "claude": "auto",
+   "input": {
+    "label": "Link form posttest",
+    "tipe": "link",
+    "aksi": "aset:posttest"
+   },
+   "go": "ops",
+   "langkah": [
+    "Form otomatis dari Operasional",
+    "Bagikan setelah kelas"
+   ]
+  },
+  {
+   "k": "remind_post",
+   "fase": "setelah",
+   "label": "Reminder posttest, feedback & presensi (H+1)",
+   "tim": "ops",
+   "due": "after3",
+   "auto": false,
+   "claude": "auto",
+   "input": null,
+   "go": "ops",
+   "langkah": [
+    "Claude siapkan broadcast H+1: posttest, feedback, presensi",
+    "Kirim ke grup; ulangi H+3 untuk yang belum"
+   ]
+  },
+  {
+   "k": "sert_peserta",
+   "fase": "setelah",
+   "label": "Sertifikat peserta terbit di LMS",
+   "tim": "ops",
+   "due": "after7",
+   "auto": false,
+   "claude": "",
+   "input": null,
+   "go": "lms",
+   "langkah": [
+    "Cek peserta yang memenuhi syarat",
+    "Pastikan sertifikat terbit di LMS"
+   ]
+  },
+  {
+   "k": "ebook",
+   "fase": "setelah",
+   "label": "E-book",
+   "tim": "product",
+   "due": "after7",
+   "auto": true,
+   "claude": "auto",
+   "input": {
+    "label": "Link ebook",
+    "tipe": "link",
+    "aksi": "aset:ebook"
+   },
+   "go": "ebook",
+   "langkah": [
+    "Claude susun ebook di Ebook Studio",
+    "Cek & terbitkan ke LMS"
+   ]
+  },
+  {
+   "k": "voucher",
+   "fase": "setelah",
+   "label": "Voucher kelas berikutnya",
+   "tim": "marketing",
+   "due": "after7",
+   "auto": true,
+   "claude": "",
+   "input": {
+    "label": "Link/kode voucher kelas berikutnya",
+    "tipe": "link",
+    "aksi": "aset:voucher"
+   },
+   "go": "ops",
+   "langkah": []
+  },
+  {
+   "k": "ecourse",
+   "fase": "setelah",
+   "label": "Link e-course",
+   "tim": "design",
+   "due": "after7",
+   "auto": true,
+   "claude": "auto",
+   "input": null,
+   "go": "ops",
+   "langkah": [
+    "Klik \"Buat E-course otomatis\" di Operasional",
+    "Cek gambar → Publish"
+   ]
+  },
+  {
+   "k": "ecourse_gambar",
+   "fase": "setelah",
+   "label": "Gambar & profil di halaman e-course lengkap",
+   "tim": "design",
+   "due": "after7",
+   "auto": false,
+   "claude": "bantu",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Buka Design › E-course",
+    "Salin prompt gambar → pasang 3 gambar hasil kerja",
+    "Cek foto & profil narasumber"
+   ]
+  },
+  {
+   "k": "ecourse_publish",
+   "fase": "setelah",
+   "label": "Halaman e-course dipublish & paket E-course aktif di LMS",
+   "tim": "design",
+   "due": "after7",
+   "auto": true,
+   "claude": "auto",
+   "input": {
+    "label": "Link halaman e-course",
+    "tipe": "link",
+    "aksi": "chk"
+   },
+   "go": "brief",
+   "langkah": [
+    "Klik Publish di Design › E-course",
+    "Cek paket \"E-course\" & harga di LMS",
+    "Tes beli → masuk LMS"
+   ]
+  },
+  {
+   "k": "ecourse_promo",
+   "fase": "setelah",
+   "label": "Promosi e-course (konten & rekomendasi)",
+   "tim": "marketing",
+   "due": "after7",
+   "auto": false,
+   "claude": "auto",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Claude siapkan konten promo e-course (carousel/reels)",
+    "Rekomendasi e-course serupa dipasang",
+    "Iklan e-course (opsional)"
+   ]
+  },
+  {
+   "k": "konten_pasca",
+   "fase": "setelah",
+   "label": "Konten testimoni / dokumentasi pasca kelas",
+   "tim": "design",
+   "due": "after7",
+   "auto": false,
+   "claude": "bantu",
+   "input": null,
+   "go": "brief",
+   "langkah": [
+    "Konten testimoni/dokumentasi pasca kelas",
+    "Jadwalkan posting"
+   ]
+  },
+  {
+   "k": "bc_pasca",
+   "fase": "setelah",
+   "label": "Broadcast benefit pasca kelas terkirim",
+   "tim": "ops",
+   "due": "after3",
+   "auto": false,
+   "claude": "auto",
+   "input": null,
+   "go": "ops",
+   "langkah": [
+    "Salin broadcast benefit pasca kelas",
+    "Kirim ke grup peserta"
+   ]
+  },
+  {
+   "k": "feedback",
+   "fase": "setelah",
+   "label": "Rekap feedback peserta",
+   "tim": "product",
+   "due": "after7",
+   "auto": true,
+   "claude": "",
+   "input": null,
+   "go": "ops",
+   "langkah": []
+  },
+  {
+   "k": "report",
+   "fase": "setelah",
+   "label": "Report kelas + ringkasan masukan",
+   "tim": "product",
+   "due": "after7",
+   "auto": true,
+   "claude": "auto",
+   "input": null,
+   "go": "ops",
+   "langkah": [
+    "Buka Report Kelas",
+    "Salin prompt ringkasan → tempel hasil",
+    "Unduh PDF interaktif"
+   ]
+  },
+  {
+   "k": "review",
+   "fase": "setelah",
+   "label": "Review kelas internal",
+   "tim": "product",
+   "due": "after7",
+   "auto": true,
+   "claude": "bantu",
+   "input": {
+    "label": "Review singkat kelas (apa yang dipertahankan/diubah)",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "jadwal",
+   "langkah": []
+  },
+  {
+   "k": "fee",
+   "fase": "setelah",
+   "label": "Fee narasumber dibayar",
+   "tim": "marketing",
+   "due": "after7",
+   "auto": false,
+   "claude": "",
+   "input": {
+    "label": "Tanggal & nominal fee dibayar",
+    "tipe": "teks",
+    "aksi": "chk"
+   },
+   "go": "",
+   "langkah": []
+  },
+  {
+   "k": "sert",
+   "fase": "setelah",
+   "label": "Sertifikat narasumber dikirim",
+   "tim": "product",
+   "due": "after7",
+   "auto": false,
+   "claude": "auto",
+   "input": null,
+   "go": "sertnara",
+   "langkah": [
+    "Buat sertifikat narasumber otomatis",
+    "Kirim ke narasumber"
+   ]
+  },
+  {
+   "k": "laporan",
+   "fase": "setelah",
+   "label": "Laporan finance aktual (laba/rugi)",
+   "tim": "marketing",
+   "due": "after7",
+   "auto": false,
+   "claude": "auto",
+   "input": null,
+   "go": "finance",
+   "langkah": [
+    "Isi biaya aktual (iklan, fee)",
+    "Cek laba/rugi vs BEP"
+   ]
+  }
+ ]
+}
