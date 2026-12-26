@@ -246,7 +246,7 @@ ${ATURAN}
 
 ${ATURAN_REELS}
 
-TEMPLATE VISUAL (isi "template" per slide dengan salah satu): ${PKT.names.join(', ')}. Variasikan; jangan semua slide pakai template yang sama.
+TEMPLATE VISUAL (isi "template" per slide dengan salah satu): ${window.PKT.names.join(', ')}. Variasikan; jangan semua slide pakai template yang sama.
 
 FORMAT JAWABAN
 Balas HANYA dengan satu blok kode berlabel pakarify-ig berisi JSON valid (tanpa komentar):
@@ -321,7 +321,7 @@ FORMAT
  "caption":"…","hashtag":["#…"],"kredit":["Foto: …"],"sumberData":["…"],"catatan":"…"}
 \`\`\`
 
-${PKT.DOC}
+${window.PKT.DOC}
 
 ${COPY}
 
@@ -469,10 +469,10 @@ async function preflight(parts) {
   return errs;
 }
 async function slideHtml(c, h, reels) {
-  await PKT.loadEmoji(BASE()); h = JSON.parse(JSON.stringify(h)); await resolveUrls(h.slides);
+  await window.PKT.loadEmoji(BASE()); h = JSON.parse(JSON.stringify(h)); await resolveUrls(h.slides);
   const out = [];
   for (const s of h.slides) {
-    let html = typeof s === 'string' ? decorate(prepHtml(s, c), reels) : (() => { const r = PKT.render(s, {base:BASE(), reel:reels}); return r.raw ? decorate(prepHtml(r.html, c), reels) : prepHtml(r.html, c); })();
+    let html = typeof s === 'string' ? decorate(prepHtml(s, c), reels) : (() => { const r = window.PKT.render(s, {base:BASE(), reel:reels}); return r.raw ? decorate(prepHtml(r.html, c), reels) : prepHtml(r.html, c); })();
     const cuts = [...html.matchAll(/data-cut="1" src="([^"]+)"/g)].map(m => m[1]).slice(0, 2);
     for (const u of cuts) { toast('Menghapus latar foto… (sekali saja, ±20 detik)', 'info'); const b = await cutBg(u.replace(/&amp;/g, '&')); html = html.split(u).join(b); }
     out.push(html);
@@ -483,16 +483,25 @@ async function renderPng(c, r) {
   const h = r.d.hasil; if (!h) return [];
   const sig = r.id + '|' + JSON.stringify(h).length + '|' + (r.d.hasilAt || ''); if (st.png[r.id] && st.png[r.id].sig === sig) return st.png[r.id].list;
   const reels = r.jenis === 'Reels', W = h.w, H = h.h, parts = await slideHtml(c, h, reels), errs = await preflight(parts);
-  const doc = `<!doctype html><html><head><meta charset="utf-8"><base href="${BASE()}"><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${KIT_CSS}${PKT.CSS}${prepHtml(h.css || '', c)}</style></head><body>${parts.map(p => `<div class="pk-frame" style="width:${W}px;height:${H}px">${p}</div>`).join('')}<script src="assets/vendor/html-to-image.js"><\/script></body></html>`;
+  const doc = `<!doctype html><html><head><meta charset="utf-8"><base href="${BASE()}"><link rel="stylesheet" href="assets/fonts/fonts.css"><style>${KIT_CSS}${window.PKT.CSS}${prepHtml(h.css || '', c)}</style></head><body>${parts.map(p => `<div class="pk-frame" style="width:${W}px;height:${H}px">${p}</div>`).join('')}<script src="assets/vendor/html-to-image.js"><\/script></body></html>`;
   const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;border:0;opacity:0;pointer-events:none`; fr.srcdoc = doc; document.body.appendChild(fr);
   try {
     await new Promise(ok => fr.onload = ok);
     const w = fr.contentWindow, d = fr.contentDocument; await d.fonts.ready;
     await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; setTimeout(ok, 15000); })));
-    try { w.eval(PKT.FIT_JS); } catch (e) { console.warn(e); }
+    try { w.eval(window.PKT.FIT_JS); } catch (e) { console.warn(e); }
     await new Promise(ok => setTimeout(ok, 200));
     if (window.__igAudit) { try { window.__igAuditRes = window.__igAudit(d, W, H); } catch (e) { window.__igAuditRes = String(e); } }
-    const list = []; for (const f of d.querySelectorAll('.pk-frame')) { try { list.push(await w.htmlToImage.toPng(f, {width:W, height:H, pixelRatio:1, cacheBust:false, skipAutoScale:true})); } catch (e) { console.warn(e); list.push(null); } }
+    const list = [], gagal = [];
+    for (const f of d.querySelectorAll('.pk-frame')) {
+      let png = null;
+      for (let t = 0; t < 3 && !png; t++) {
+        try { png = await w.htmlToImage.toPng(f, {width:W, height:H, pixelRatio:1, cacheBust:false, skipAutoScale:true, ...(t ? {skipFonts:t === 2, imagePlaceholder:FALLBACK} : {})}); }
+        catch (e) { console.warn('render slide', e); gagal.push(String(e && (e.message || e.type) || e)); await new Promise(ok => setTimeout(ok, 300)); }
+      }
+      list.push(png);
+    }
+    if (!list.some(Boolean) && gagal.length) throw new Error(gagal[0]);
     const bad = [...d.images].filter(im => !im.naturalWidth).length;
     st.png[r.id] = {sig, list, bad, errs}; return list;
   } finally { fr.remove(); }
@@ -600,7 +609,7 @@ function postCard(c, r) {
   if (!h) return `${head(k)}<div class="igs-wait"><b>Tempel jawaban Claude</b><p>Blok \`\`\`pakarify-slides … \`\`\` dari Claude.</p><textarea class="igs-ta" data-igpastebox="${esc(r.id)}" placeholder="Tempel di sini"></textarea><label class="btn ghost sm igs-file">atau unggah file .json / .txt<input type="file" accept=".json,.txt,.md,application/json,text/plain" data-igfile="${esc(r.id)}" hidden></label><div class="igs-row" style="justify-content:center"><button class="btn pri sm" data-igsavehasil="${esc(r.id)}">Simpan & render</button><button class="btn sec sm" data-igcopy="claude:${esc(r.key)}">Salin prompt Claude lagi</button></div></div>`;
   const P = st.png[r.id], n = st.slide[r.id] || 0, N = h.slides.length, img = P && P.list[n];
   const cap = h.caption ? [h.caption, (h.hashtag || []).join(' ')].filter(Boolean).join('\n\n') : capText(r.d.gpt || {});
-  return `${head(k)}<div class="igs-media">${img ? `<img src="${img}" alt="Slide ${n + 1}">` : `<div class="igs-load">${P ? 'Slide ini gagal dirender' : 'Merender slide…'}</div>`}${N > 1 ? `<button class="nv l" data-igsl="${esc(r.id)}|-1" aria-label="Sebelumnya">‹</button><button class="nv r" data-igsl="${esc(r.id)}|1" aria-label="Berikutnya">›</button><span class="ct">${n + 1}/${N}</span>` : ''}${img ? `<button class="fs" data-igfull="${esc(r.id)}" aria-label="Layar penuh" title="Layar penuh">⛶</button>` : ''}</div>
+  return `${head(k)}<div class="igs-media">${img ? `<img src="${img}" alt="Slide ${n + 1}">` : `<div class="igs-load">${P ? `<span>Slide ini gagal dirender${P.err ? `<br><small style="opacity:.7">${esc(P.err.slice(0, 160))}</small>` : ''}</span><button class="btn sec sm" data-igrerender="${esc(r.id)}" style="margin-top:10px">Coba render ulang</button>` : 'Merender slide…'}</div>`}${N > 1 ? `<button class="nv l" data-igsl="${esc(r.id)}|-1" aria-label="Sebelumnya">‹</button><button class="nv r" data-igsl="${esc(r.id)}|1" aria-label="Berikutnya">›</button><span class="ct">${n + 1}/${N}</span>` : ''}${img ? `<button class="fs" data-igfull="${esc(r.id)}" aria-label="Layar penuh" title="Layar penuh">⛶</button>` : ''}</div>
   ${N > 1 ? `<div class="igs-dots">${h.slides.map((_, j) => `<i class="${j === n ? 'on' : ''}"></i>`).join('')}</div>` : ''}
   <div class="igs-act"><span>♡</span><span>💬</span><span>➤</span><span style="margin-left:auto">🔖</span></div>
   <div class="igs-cap"><b>pakarify</b> ${esc(cap)}</div>
@@ -634,7 +643,7 @@ function reelCard(c, r) {
 async function paintResults(c) {
   for (const r of postsOf(c.id).filter(x => x.status !== 'Ide' && x.d.hasil && x.jenis !== 'Reels')) {
     if (st.busy[r.id]) continue; st.busy[r.id] = true;
-    try { await renderPng(c, r); } catch (e) { console.warn(e); st.png[r.id] = {sig:'x', list:[], bad:0}; }
+    try { await renderPng(c, r); } catch (e) { console.warn(e); st.png[r.id] = {sig:'x', list:[], bad:0, err:String(e && e.message || e)}; }
     st.busy[r.id] = false; const box = document.getElementById('box-' + r.id); if (box) box.innerHTML = postCard(c, rowsOf(c.id).find(x => x.id === r.id));
   }
 }
@@ -698,10 +707,11 @@ ${COPY}
 Balas dengan: 1) VOICEOVER (paragraf polos siap tempel ElevenLabs, boleh tag emosi [..], tanpa durasi), 2) teks layar per adegan, 3) arahan adegan, 4) musik, 5) caption + maks 5 hashtag, 6) sumber data.`;
 }
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-igstep],[data-igskip],[data-igcopy],[data-igview],[data-igsave],[data-igfil],[data-igdet],[data-igpaste],[data-igsavehasil],[data-igredo],[data-igsl],[data-igdl],[data-igdl1],[data-igsch],[data-igcal],[data-igopen],[data-ignew],[data-igcusave],[data-igvid],[data-igtab],[data-igfull],[data-igfsx],[data-igfsn],[data-igvosave],[data-igvoedit]');
+  const t = e.target.closest('[data-igstep],[data-igskip],[data-igcopy],[data-igview],[data-igsave],[data-igfil],[data-igdet],[data-igpaste],[data-igsavehasil],[data-igredo],[data-igsl],[data-igdl],[data-igdl1],[data-igsch],[data-igcal],[data-igopen],[data-ignew],[data-igcusave],[data-igvid],[data-igtab],[data-igfull],[data-igfsx],[data-igfsn],[data-igvosave],[data-igvoedit],[data-igrerender]');
   if (!t) { if (st.fs && e.target.id === 'igsFull') fullClose(); return; }
   const d = t.dataset;
   if ('igfsx' in d) return fullClose();
+  if (d.igrerender) { delete st.png[d.igrerender]; st.busy[d.igrerender] = false; const c = cls(); if (c) { const b = document.getElementById('box-' + d.igrerender); if (b) b.innerHTML = postCard(c, rowsOf(c.id).find(x => x.id === d.igrerender)); paintResults(c); } return; }
   if (d.igfsn) return full(st.fs, (st.slide[st.fs] || 0) + +d.igfsn);
   if (d.igcal) { st.calM = new Date(st.calM.getFullYear(), st.calM.getMonth() + +d.igcal, 1); return renderBrief(); }
   if (d.igopen) { window.BF_PEND = 'ig'; st.cid = null; bfOpen(d.igopen, 'ig'); st.step = 4; return renderBrief(); }
@@ -849,7 +859,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .igs-vo{white-space:pre-wrap;background:#F7F5FF;border-radius:12px;padding:12px;font:13px/1.6 var(--f);max-height:320px;overflow:auto;margin:0}
 .igs-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,420px));gap:18px}
 .igs-post{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(20,15,58,.08);overflow:hidden;padding-bottom:12px}
-.igs-load{padding:30px;text-align:center;color:var(--ink3)}
+.igs-load{padding:30px;text-align:center;color:var(--ink3);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .igs-ph{display:flex;align-items:center;gap:8px;padding:10px 12px}.igs-ph img{width:32px;height:32px;border-radius:50%;object-fit:contain;background:#F7F5FF;padding:3px}.igs-ph span{margin-left:auto;font-size:11px;color:var(--ink3)}
 .igs-media{position:relative;aspect-ratio:4/5;background:#111}.igs-media.v{aspect-ratio:9/16}
 .igs-media img,.igs-media video{width:100%;height:100%;object-fit:cover;display:block}

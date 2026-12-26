@@ -6081,7 +6081,7 @@ function opsReportBlock(c) {
   if (!j && !OPS.repBusy) { OPS.repBusy = 1; lmsCall('adm_report', {id:c.id}).then(x => { OPS.rep[c.id] = x; }, e => { OPS.rep[c.id] = {err:e.message}; }).finally(() => { OPS.repBusy = 0; renderOps(); }); }
   if (!j) return '<p class="muted">Menyusun report kelas…</p>';
   if (j.err) return `<p class="tbad">${esc(j.err)}</p>`;
-  return `<div class="autoa"><button class="btn pri sm" data-repcetak>⬇ Unduh PDF</button><button class="btn sec sm" data-repulang>↻ Perbarui</button></div><div id="repBox">${repHtml(j)}</div>`;
+  return `<div class="autoa"><button class="btn pri sm" data-rppdf>⬇ Unduh PDF interaktif</button><button class="btn sec sm" data-repulang title="Ambil ulang data peserta, nilai, dan jawaban form terbaru">↻ Perbarui data</button></div><div id="repBox">${window.RPT ? RPT.html(j, c) : repHtml(j)}</div>`;
 }
 function repHtml(j) {
   const r = j.ringkas || {}, n = j.nilai || {}, fb = j.feedback || {}, rp = x => 'Rp' + Math.round(x || 0).toLocaleString('id-ID');
@@ -8650,7 +8650,7 @@ const PKT_DOCS = [
     files:[{jenis:'PPTX', file:'assets/docs/Template-Presentasi-Narasumber-Pakarify.pptx', drive:'https://drive.google.com/file/d/1bIgc7enLaEmBLAsCVhFvLJclN3EMAC-A/view'},
            {jenis:'PDF', file:'assets/docs/Template-Presentasi-Narasumber-Pakarify.pdf', drive:'https://drive.google.com/file/d/1Lg4tjS3fY4Hpw-VfFpgnFy-WFJv6MZF1/view'}]}
 ];
-const PKT = {set:store.get('pkt-paket-set', {sapa:'Bapak/Ibu', dari:'Ali', zoom:''}), done:store.get('pkt-paket-done', {})};
+const PKN = {set:store.get('pkt-paket-set', {sapa:'Bapak/Ibu', dari:'Ali', zoom:''}), done:store.get('pkt-paket-done', {})};
 const pktLink = f => (store.get('pkt-paket-drive', {})[f.file]) || f.drive;
 function pktTgl(d) { return d ? `${SN_HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}` : '[tanggal kelas]'; }
 function pktVars(c) {
@@ -8658,8 +8658,8 @@ function pktVars(c) {
   const sesi = Math.max(1, +c.sesi || 1), tgl = sesi > 1 && d ? `${pktTgl(d)} (${sesi} sesi, berturut-turut)` : pktTgl(d);
   const nama = (String(c.pembicara || '').split(/\s*(?:&|\/|;|\n|\bdan\b)\s*/i)[0] || '').trim() || '[Nama Narasumber]';
   const docLine = id => { const doc = PKT_DOCS.find(x => x.id === id); return doc.files.map(f => `${f.jenis}: ${pktLink(f)}`).join('\n'); };
-  return {nama, sapa:PKT.set.sapa || 'Bapak/Ibu', dari:PKT.set.dari || 'Tim Pakarify', kelas:snBersih(c.judul || '[Judul Kelas]'), tgl, jam:'19.00–21.00 WIB',
-    h7:mund(7), h2:mund(2), h1:mund(1), zoom:PKT.set.zoom || '[link Zoom]', tot:docLine('tot'), tpl:docLine('tpl'), form:(pktFormRow(c) || {}).link || '[link form feedback narasumber]'};
+  return {nama, sapa:PKN.set.sapa || 'Bapak/Ibu', dari:PKN.set.dari || 'Tim Pakarify', kelas:snBersih(c.judul || '[Judul Kelas]'), tgl, jam:'19.00–21.00 WIB',
+    h7:mund(7), h2:mund(2), h1:mund(1), zoom:PKN.set.zoom || '[link Zoom]', tot:docLine('tot'), tpl:docLine('tpl'), form:(pktFormRow(c) || {}).link || '[link form feedback narasumber]'};
 }
 const PKT_CHAT = [
   {id:'pks', judul:'1 · Kirim PKS', kapan:'Setelah narasumber setuju', teks:v => `Halo ${v.sapa} ${v.nama}, perkenalkan saya ${v.dari} dari Tim Pakarify 🙏
@@ -8731,11 +8731,11 @@ function renderPaket() {
   const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')), nos = noMap();
   if (!list.find(c => c.id === SN.cid)) SN.cid = (list[0] || {}).id || '';
   $('#pktKls').innerHTML = list.map(c => `<option value="${esc(c.id)}" ${c.id === SN.cid ? 'selected' : ''}>${nos.get(c.id)}. ${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${c.pembicara ? ' · ' + esc(c.pembicara) : ''}</option>`).join('');
-  ['sapa', 'dari', 'zoom'].forEach(k => { const el = $('#pkt-' + k); if (el && document.activeElement !== el) el.value = PKT.set[k] || ''; });
+  ['sapa', 'dari', 'zoom'].forEach(k => { const el = $('#pkt-' + k); if (el && document.activeElement !== el) el.value = PKN.set[k] || ''; });
   $('#pktDocs').innerHTML = PKT_DOCS.map(doc => `<div class="card pktdoc"><div><h3>${esc(doc.judul)}</h3><p>${esc(doc.desk)}</p></div><div class="pktfiles">${doc.files.map(f => `<div class="pktf"><b>${f.jenis}</b><a class="btn soft sm" href="${f.file}" download>Unduh</a><button class="btn sec sm" data-pktcopy="${esc(pktLink(f))}">Salin link Drive</button><a class="btn ghost sm" href="${esc(pktLink(f))}" target="_blank" rel="noopener">Buka</a></div>`).join('')}</div></div>`).join('');
   const c = S.classes.find(x => x.id === SN.cid);
   if (!c) { host.innerHTML = '<div class="card empty"><h4>Belum ada kelas</h4></div>'; return; }
-  const v = pktVars(c), wa = pktWa(c), done = PKT.done[c.id] || {};
+  const v = pktVars(c), wa = pktWa(c), done = PKN.done[c.id] || {};
   pktFormRender(c);
   $('#pktSt').innerHTML = `Narasumber: <b>${esc(v.nama)}</b> · Kelas: <b>${esc(v.tgl)}</b>` + (wa ? ` · WhatsApp ditemukan di Database Narasumber` : ' · <span class="tbad">Nomor WhatsApp belum ada di Database Narasumber</span>, salin teksnya saja');
   host.innerHTML = PKT_CHAT.map(t => { const kapan = typeof t.kapan === 'function' ? t.kapan(v) : t.kapan, teks = t.teks(v);
@@ -8793,11 +8793,11 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   if (e.target.id === 'pktKls') { SN.cid = e.target.value; store.set('pkt-sn-cid', SN.cid); return renderPaket(); }
   const d = e.target.dataset && e.target.dataset.pktdone;
-  if (d) { const o = PKT.done[SN.cid] = PKT.done[SN.cid] || {}; o[d] = e.target.checked; store.set('pkt-paket-done', PKT.done); e.target.closest('.pktchat').classList.toggle('done', e.target.checked); }
+  if (d) { const o = PKN.done[SN.cid] = PKN.done[SN.cid] || {}; o[d] = e.target.checked; store.set('pkt-paket-done', PKN.done); e.target.closest('.pktchat').classList.toggle('done', e.target.checked); }
 });
 document.addEventListener('input', e => {
   const m = (e.target.id || '').match(/^pkt-(sapa|dari|zoom)$/); if (!m) return;
-  PKT.set[m[1]] = e.target.value.trim(); store.set('pkt-paket-set', PKT.set); clearTimeout(PKT.t); PKT.t = setTimeout(renderPaket, 250);
+  PKN.set[m[1]] = e.target.value.trim(); store.set('pkt-paket-set', PKN.set); clearTimeout(PKN.t); PKN.t = setTimeout(renderPaket, 250);
 });
 
 /* =====================================================================
@@ -8875,10 +8875,11 @@ setSheetSize(S.sheetSize);
 $$('#calSort button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cs === S.cal.sort));
 boot();
 </script>
-<script src="assets/ig-templates.js"></script>
-<script src="assets/ig-studio.js"></script>
+<script src="assets/ig-templates.js?v=20261226"></script>
+<script src="assets/ig-studio.js?v=20261226"></script>
 <script src="assets/core-checklist.js"></script>
 <script src="assets/ebook-contoh.js"></script>
 <script src="assets/ebook-studio.js?v=20261225s"></script>
+<script src="assets/report-kelas.js?v=20261226b"></script>
 </body>
 </html>
