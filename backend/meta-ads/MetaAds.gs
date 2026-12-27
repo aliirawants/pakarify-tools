@@ -46,7 +46,8 @@ function metaGraph_(cfg, method, path, params, token) {
   if (res.getResponseCode() >= 300 || body.error) {
     var e = body.error || {};
     var msg = e.error_user_msg || e.error_user_title || e.message || ('HTTP ' + res.getResponseCode());
-    throw new Error('Meta: ' + msg + (e.code ? ' (kode ' + e.code + (e.error_subcode ? '/' + e.error_subcode : '') + ')' : ''));
+    var err = new Error('Meta: ' + msg + (e.code ? ' (kode ' + e.code + (e.error_subcode ? '/' + e.error_subcode : '') + ')' : ''));
+    err.meta = e; throw err;
   }
   return body;
 }
@@ -165,10 +166,22 @@ function metaAdsBuat_(req) {
     var adsetP = {name: nama, campaign_id: camp.id, status: 'PAUSED', billing_event: 'IMPRESSIONS', optimization_goal: 'OFFSITE_CONVERSIONS',
       promoted_object: {pixel_id: cfg.pixel, custom_event_type: 'PURCHASE'}, targeting: tgt,
       start_time: metaAdsWaktu_(req.mulai, '06:00'), end_time: metaAdsWaktu_(req.selesai, '18:00')};
-    var adset;
-    try { adset = metaGraph_(cfg, 'post', cfg.acc + '/adsets', adsetP); }
-    catch (e) {   // sebagian akun menolak age_range sebagai saran: ulangi tanpa saran umur
-      if (!tgt.age_range) throw e; delete tgt.age_range; adset = metaGraph_(cfg, 'post', cfg.acc + '/adsets', adsetP);
+    var adset, coba = 0;
+    while (!adset) {
+      try { adset = metaGraph_(cfg, 'post', cfg.acc + '/adsets', adsetP); }
+      catch (e) {
+        if (++coba > 4) throw e;
+        var txt = JSON.stringify((e.meta && (e.meta.error_user_msg || e.meta.message)) || e.message || '');
+        var usang = (txt.match(/deprecated_interest_id\\?":\\?"?(\d+)/g) || []).map(function (x) { return x.replace(/\D/g, ''); });
+        if (usang.length && tgt.flexible_spec) {   // minat sudah dihentikan Meta: buang lalu ulangi
+          var sisa = tgt.flexible_spec[0].interests.filter(function (m) { return usang.indexOf(String(m.id)) < 0; });
+          if (sisa.length) tgt.flexible_spec[0].interests = sisa; else delete tgt.flexible_spec;
+          dibuat.catatan = (dibuat.catatan ? dibuat.catatan + ' ' : '') + 'Minat yang sudah dihentikan Meta dibuang (' + usang.length + ').';
+          continue;
+        }
+        if (tgt.age_range) { delete tgt.age_range; continue; }   // sebagian akun menolak saran umur
+        throw e;
+      }
     }
     dibuat.adsetId = adset.id;
 
