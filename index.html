@@ -4324,7 +4324,7 @@ function lpRuntime(root, CFG, preview) {
       const q = new URLSearchParams(location.search), utm = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'fbclid'].filter(k => q.get(k)).map(k => k + '=' + q.get(k)).join('&');
       const body = {kelasId: CFG.kelasId, paket: p.nama, mode: mode === 'kolektif' ? (tempo() ? 'tempo' : 'kolektif') : 'sendiri', idToken: gTok,
         pembeli: {nama, jabatan, email, hp, instansi: kol ? String($('#pk-ins').value || '').trim() : '', alamat: kol ? String($('#pk-al').value || '').trim() : ''},
-        peserta, kode, halaman: location.href.split('?')[0], utm, meta: pxMeta()};
+        peserta, kode, halaman: location.href.split('?')[0], utm, meta: pxMeta(), ec: !!CFG.ec};
       tampil('<b>Menyiapkan pembayaran…</b>Harga dan promo dihitung ulang oleh sistem.');
       px('InitiateCheckout', pxIsi({value: totNow, num_items: jumlah()}));
       loadSnap().catch(() => {});
