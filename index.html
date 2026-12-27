@@ -542,6 +542,7 @@ details.fold[open] summary{margin-bottom:12px}
 #dList .c-dc.docs{grid-template-columns:1fr;gap:5px}#dList .c-dc .doc{min-height:0;padding:5px 9px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:2px 6px}
 #dList .c-dc .doc b{font-size:10px}#dList .c-dc .doc .doclink{font-size:10.5px}
 .ns-av{width:34px;height:34px;border-radius:50%;object-fit:cover;float:left;margin:0 10px 4px 0;background:var(--bg2)}
+.ns-av.ini{display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:var(--blue-d);background:var(--bg2);flex:none}
 .nsfoto{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .nsfoto figure{margin:0;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--bg2);border:2px solid transparent}
 .nsfoto figure.utama{border-color:var(--blue)}.nsfoto img{width:100%;height:100%;object-fit:cover;display:block}
@@ -2453,7 +2454,7 @@ function renderKandidat() {
   else $('#kList').innerHTML = `<div class="lrow head"><span></span><span>Nama & jabatan</span><span>Pengalaman</span><span>Kelayakan</span><span>Tipe</span><span>LinkedIn</span><span>Catatan</span><span style="text-align:right">Aksi</span></div>` +
     rows.map(({k, s}, i) => `<div class="lrow st-${k.status}" data-kid="${k.id}" style="animation-delay:${Math.min(i, 12) * 25}ms">
       <span class="c-st"><em class="rno">${i + 1}</em><span class="stdot ${k.status}">${k.status === 'centang' ? ICON.check : k.status === 'tentative' ? ICON.q : ICON.dot}</span></span>
-      <span class="c-who who"><b>${esc(k.nama)}${dupBadge(narsumMatches(k))}</b><span>${esc(k.jabatan)}${k.perusahaan ? ' · ' + esc(k.perusahaan) : ''}</span>${!f.batch && k.batch ? `<span class="bchip">${esc(k.batch)}</span>` : ''}${s.gem ? `<span class="tags"><span class="gem">${ICON.gem}Permata</span></span>` : ''}</span>
+      <span class="c-who who">${kAvatar(k)}<b>${esc(k.nama)}${dupBadge(narsumMatches(k))}</b><span>${esc(k.jabatan)}${k.perusahaan ? ' · ' + esc(k.perusahaan) : ''}</span>${!f.batch && k.batch ? `<span class="bchip">${esc(k.batch)}</span>` : ''}${s.gem ? `<span class="tags"><span class="gem">${ICON.gem}Permata</span></span>` : ''}</span>
       <span class="c-lv">${lvlBadge(s.L.level)}<div class="muted" style="font-size:11.5px;margin-top:3px">${k.tahun != null ? k.tahun + ' thn' : 'tahun ?'}${k.dosen ? ' · dosen' : ''}</div></span>
       <span class="c-sc score"><span class="top"><b class="num">${s.total}</b><span class="${s.grade[1]}">${s.grade[0]}</span></span><span class="meter"><i style="width:${s.total}%"></i></span><span class="muted" style="font-size:11px">Fee: ${s.F.v}</span></span>
       <span class="c-tp typecell">${(k.tipe || []).map(t => `<span class="chip blue">${esc(t)}</span>`).join('') || '<button class="btn soft xs" data-tipe="' + k.id + '">+ Tipe</button>'}</span>
@@ -2469,10 +2470,17 @@ function renderKandidat() {
   $('#bulk').innerHTML = `<span><b>${n} kandidat dicentang</b> · masukkan ke Database Narasumber dengan tipe dan rekomendasi kelas</span><span style="display:flex;gap:8px"><button class="btn sec sm" id="bulkTipe">Atur tipe</button><button class="btn pri sm" id="bulkDB">${ICON.db} Masukkan ke Database</button></span>`;
 }
 
+// Foto kandidat: satu link di kolom Foto (dari foto_url hasil riset atau ditempel manual). Tanpa foto: inisial.
+const kFoto = k => (u => /^https?:\/\//.test(u) ? u : '')(String((k && k.foto) || '').split(/\s*[\n|]\s*/)[0].trim());
+const kInisial = k => String(k.nama || '?').replace(/[^A-Za-z\u00C0-\u024F ]/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+function kAvatar(k, big) {
+  const u = kFoto(k), st = big ? ' style="width:64px;height:64px;font-size:20px;margin:0 14px 0 0"' : '';
+  return u ? `<img class="ns-av" src="${esc(u)}" alt="" referrerpolicy="no-referrer" loading="lazy"${st} onerror="this.outerHTML='<span class=&quot;ns-av ini&quot;${big ? ' style=&quot;width:64px;height:64px;font-size:20px;margin:0 14px 0 0&quot;' : ''}>${esc(kInisial(k))}</span>'">` : `<span class="ns-av ini"${st}>${esc(kInisial(k))}</span>`;
+}
 function openKandidat(id) {
   const k = S.kandidat.find(x => x.id === id); if (!k) return; const s = scoreK(k);
   openDrawer(`
-    <div class="dr-h"><div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${lvlBadge(s.L.level)}${s.gem ? `<span class="gem">${ICON.gem}Permata</span>` : ''}<span class="chip ${s.F.v === 'Cocok' ? 'ok' : s.F.v === 'Mungkin' ? 'warn' : 'bad'}">Fee: ${s.F.v}</span></div><h3>${esc(k.nama)}</h3><p>${esc(k.jabatan)}${k.perusahaan ? ' · ' + esc(k.perusahaan) : ''}</p></div><button class="icon-btn" data-close aria-label="Tutup">${ICON.x}</button></div>
+    <div class="dr-h"><div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${lvlBadge(s.L.level)}${s.gem ? `<span class="gem">${ICON.gem}Permata</span>` : ''}<span class="chip ${s.F.v === 'Cocok' ? 'ok' : s.F.v === 'Mungkin' ? 'warn' : 'bad'}">Fee: ${s.F.v}</span></div><div style="display:flex;align-items:center">${kAvatar(k, true)}<div style="min-width:0"><h3>${esc(k.nama)}</h3><p>${esc(k.jabatan)}${k.perusahaan ? ' · ' + esc(k.perusahaan) : ''}</p></div></div></div><button class="icon-btn" data-close aria-label="Tutup">${ICON.x}</button></div>
     <div class="dr-b">
       ${(() => { const m = narsumMatches(k); return m.length ? `<div class="dupbar"><span class="dupx">!</span><span><b>Data dobel.</b> ${m.map(x => `Sudah ada di ${esc(x.where)} (${esc(x.by)}): <b>${esc(x.nama)}</b>`).join('<br>')}</span></div>` : ''; })()}
       <div class="blk"><h5>Skor kelayakan · ${s.total}/100 · <span class="${s.grade[1]}">${s.grade[0]}</span></h5><div class="brk">${s.parts.map(([l, v, m]) => `<div><span>${l}</span><span class="meter"><i style="width:${v / m * 100}%"></i></span><b class="num">${v}/${m}</b></div>`).join('')}</div></div>
@@ -2481,11 +2489,13 @@ function openKandidat(id) {
       <div class="blk"><h5>Kelayakan menjadi narasumber</h5><p><b style="color:var(--ink)">Cocok karena:</b> ${esc(k.alasan || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Risiko:</b> ${esc(k.risiko || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Bukti berbagi:</b> ${esc(k.buktiBerbagi || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Fee:</b> ${esc(s.F.why)}</p><p style="margin-top:4px"><b style="color:var(--ink)">Bidang:</b> ${esc(k.bidang || '–')}</p></div>
       <div class="blk"><h5>Tipe narasumber</h5>${typePicker(k.tipe || [], 'k:' + k.id)}</div>
       <div class="blk"><h5>Tautan</h5>${liOk(k.linkedin) ? `<a href="${esc(k.linkedin)}" target="_blank" rel="noopener" class="btn sec sm">${ICON.li.replace('<svg', '<svg width="15" height="15"')} Buka LinkedIn</a>` : '<span class="chip bad">LinkedIn kosong atau tidak valid: verifikasi manual</span>'}${(k.sumber || []).length ? `<ul style="margin-top:8px">${k.sumber.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 60))}</a></li>`).join('')}</ul>` : ''}</div>
+      <div class="blk"><h5>Foto</h5><div class="fld"><input id="drFoto" type="url" value="${esc(kFoto(k))}" placeholder="Tempel link foto (situs kampus, kantor, poster webinar…); foto LinkedIn biasanya tidak bisa dipakai"></div><p class="muted" style="font-size:12px;margin-top:4px">${kFoto(k) ? 'Foto ini ikut diimpor ke galeri saat kandidat masuk Database.' : 'Riset belum menemukan foto publik. Tempel link kalau kamu punya.'}</p></div>
       <div class="blk"><h5>Catatan</h5><div class="fld"><textarea id="drNote" style="font-family:var(--f);min-height:90px">${esc(k.catatan)}</textarea></div></div>
       <p class="muted" style="font-size:12px">Batch: ${esc(k.batch || '–')} · data dari ChatGPT adalah perkiraan; cek LinkedIn sebelum mencentang.</p>
     </div>
     <div class="dr-f"><button class="btn ghost" data-del="${k.id}">${ICON.trash} Hapus</button><button class="btn sec" data-st="tentative" data-id="${k.id}">${ICON.q} Tentative</button><button class="btn sec" data-st="centang" data-id="${k.id}">${ICON.check} Centang</button><button class="btn pri" data-todb="${k.id}">${ICON.db} Ke Database</button></div>`);
   $('#drNote').addEventListener('input', e => { k.catatan = e.target.value; debounceSave('kandidat', k); });
+  $('#drFoto').addEventListener('change', e => { const v = e.target.value.trim(); if (v && !/^https?:\/\//.test(v)) return toast('Link foto harus diawali https://', 'err'); k.foto = v; debounceSave('kandidat', k); renderKandidat(); openKandidat(k.id); });
 }
 
 /* type picker (shared) */
