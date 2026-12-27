@@ -2477,6 +2477,17 @@ function kAvatar(k, big) {
   const u = kFoto(k), st = big ? ' style="width:64px;height:64px;font-size:20px;margin:0 14px 0 0"' : '';
   return u ? `<img class="ns-av" src="${esc(u)}" alt="" referrerpolicy="no-referrer" loading="lazy"${st} onerror="this.outerHTML='<span class=&quot;ns-av ini&quot;${big ? ' style=&quot;width:64px;height:64px;font-size:20px;margin:0 14px 0 0&quot;' : ''}>${esc(kInisial(k))}</span>'">` : `<span class="ns-av ini"${st}>${esc(kInisial(k))}</span>`;
 }
+// Link foto luar (LinkedIn media.licdn.com kedaluwarsa ±beberapa minggu) disalin ke Drive lewat fotoImpor supaya permanen
+const kFotoDrive = u => /^https:\/\/(lh3\.googleusercontent\.com\/d\/|drive\.google\.com\/)/.test(u);
+const kFotoCoba = new Set();
+async function kFotoPermanen(k, diam) {
+  const u = kFoto(k); if (!u || kFotoDrive(u) || !isLive() || kFotoCoba.has(k.id + u)) return; kFotoCoba.add(k.id + u);
+  try { if (!diam) toast('Menyimpan foto ke Drive…', 'info');
+    const r = await call('fotoImpor', {id:k.id, nama:k.nama, url:u});
+    if (r && r.url) { k.foto = r.url; await api.save('kandidat', k); renderKandidat(); if (!diam) toast('Foto tersimpan permanen di Drive'); }
+  } catch (e) { if (!diam) toast('Foto tidak bisa diambil: ' + e.message + '. Link tetap dipakai apa adanya.', 'err'); }
+}
+async function kFotoPermanenSemua(list) { for (const k of list) if (kFoto(k)) await kFotoPermanen(k, true); }
 function openKandidat(id) {
   const k = S.kandidat.find(x => x.id === id); if (!k) return; const s = scoreK(k);
   openDrawer(`
@@ -2489,13 +2500,14 @@ function openKandidat(id) {
       <div class="blk"><h5>Kelayakan menjadi narasumber</h5><p><b style="color:var(--ink)">Cocok karena:</b> ${esc(k.alasan || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Risiko:</b> ${esc(k.risiko || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Bukti berbagi:</b> ${esc(k.buktiBerbagi || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Fee:</b> ${esc(s.F.why)}</p><p style="margin-top:4px"><b style="color:var(--ink)">Bidang:</b> ${esc(k.bidang || '–')}</p></div>
       <div class="blk"><h5>Tipe narasumber</h5>${typePicker(k.tipe || [], 'k:' + k.id)}</div>
       <div class="blk"><h5>Tautan</h5>${liOk(k.linkedin) ? `<a href="${esc(k.linkedin)}" target="_blank" rel="noopener" class="btn sec sm">${ICON.li.replace('<svg', '<svg width="15" height="15"')} Buka LinkedIn</a>` : '<span class="chip bad">LinkedIn kosong atau tidak valid: verifikasi manual</span>'}${(k.sumber || []).length ? `<ul style="margin-top:8px">${k.sumber.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 60))}</a></li>`).join('')}</ul>` : ''}</div>
-      <div class="blk"><h5>Foto</h5><div class="fld"><input id="drFoto" type="url" value="${esc(kFoto(k))}" placeholder="Tempel link foto (situs kampus, kantor, poster webinar…); foto LinkedIn biasanya tidak bisa dipakai"></div><p class="muted" style="font-size:12px;margin-top:4px">${kFoto(k) ? 'Foto ini ikut diimpor ke galeri saat kandidat masuk Database.' : 'Riset belum menemukan foto publik. Tempel link kalau kamu punya.'}</p></div>
+      <div class="blk"><h5>Foto</h5><div class="fld"><input id="drFoto" type="url" value="${esc(kFoto(k))}" placeholder="Tempel alamat gambar foto (LinkedIn, situs kampus, kantor, poster webinar…)"></div><p class="muted" style="font-size:12px;margin-top:4px">${kFoto(k) ? (kFotoDrive(kFoto(k)) ? 'Tersimpan permanen di Drive. Ikut masuk galeri saat kandidat masuk Database.' : 'Link luar: otomatis disalin ke Drive supaya tidak kedaluwarsa.') : 'Belum ada foto. Dari LinkedIn: buka profilnya, klik kanan foto profil → Salin alamat gambar, lalu tempel di sini.'}</p></div>
       <div class="blk"><h5>Catatan</h5><div class="fld"><textarea id="drNote" style="font-family:var(--f);min-height:90px">${esc(k.catatan)}</textarea></div></div>
       <p class="muted" style="font-size:12px">Batch: ${esc(k.batch || '–')} · data dari ChatGPT adalah perkiraan; cek LinkedIn sebelum mencentang.</p>
     </div>
     <div class="dr-f"><button class="btn ghost" data-del="${k.id}">${ICON.trash} Hapus</button><button class="btn sec" data-st="tentative" data-id="${k.id}">${ICON.q} Tentative</button><button class="btn sec" data-st="centang" data-id="${k.id}">${ICON.check} Centang</button><button class="btn pri" data-todb="${k.id}">${ICON.db} Ke Database</button></div>`);
   $('#drNote').addEventListener('input', e => { k.catatan = e.target.value; debounceSave('kandidat', k); });
-  $('#drFoto').addEventListener('change', e => { const v = e.target.value.trim(); if (v && !/^https?:\/\//.test(v)) return toast('Link foto harus diawali https://', 'err'); k.foto = v; debounceSave('kandidat', k); renderKandidat(); openKandidat(k.id); });
+  $('#drFoto').addEventListener('change', async e => { const v = e.target.value.trim(); if (v && !fotoBersih(v)) return toast('Tempel alamat file gambarnya (klik kanan foto → Salin alamat gambar), bukan link halaman profil', 'err'); k.foto = v; await saveRec('kandidat', k); renderKandidat(); openKandidat(k.id); if (v) await kFotoPermanen(k); if ($('#drFoto')) openKandidat(k.id); });
+  kFotoPermanen(k, true);
 }
 
 /* type picker (shared) */
@@ -4888,7 +4900,7 @@ Aturan:
 3. tahun_pengalaman dan lama_di_perusahaan_sekarang dalam tahun (angka). Perkiraan terbaik dari riwayat kerja; jika tidak tahu, null.
 4. aktif_berbagi: "rutin" (posting/mengajar minimal bulanan), "jarang", atau "tidak".
 5. indikasi_fee: "rendah" (dosen/rutin berbagi), "sedang", atau "tinggi" (direktur, VP, konsultan premium).
-6. foto_url hanya jika benar-benar foto orang itu dan URL-nya langsung ke file gambar yang bisa dibuka publik. Kalau ragu, null.
+6. foto_url hanya jika benar-benar foto orang itu dan URL-nya langsung ke file gambar yang bisa dibuka publik. Foto profil LinkedIn boleh dan diutamakan: pakai alamat file gambarnya (https://media.licdn.com/dms/image/...profile-displayphoto...), bukan link halaman profil. Kalau tidak ada LinkedIn, pakai foto dari situs kampus, kantor, media, atau poster webinar. Kalau ragu, null.
 7. Jawab HANYA dengan satu blok kode berlabel pakarify-narsum berisi array JSON, tanpa teks lain.
 
 \`\`\`pakarify-narsum
@@ -4910,7 +4922,7 @@ Aturan:
     "bidang": "tool & topik yang dikuasai",
     "alasan_cocok": "",
     "profil_singkat": "2-3 kalimat orang ketiga untuk halaman kelas: peran sekarang, pengalaman utama, hal yang paling relevan dengan topik",
-    "foto_url": "URL langsung file gambar foto wajah (jpg/png/webp) dari sumber publik seperti situs kampus, kantor, media, atau poster webinar; BUKAN halaman LinkedIn; null jika tidak ada",
+    "foto_url": "URL langsung file gambar foto wajah: utamakan foto profil LinkedIn (https://media.licdn.com/dms/image/...), atau dari situs kampus, kantor, media, poster webinar; BUKAN link halaman profil (linkedin.com/in/...); null jika tidak ada",
     "risiko": "",
     "indikasi_fee": "rendah | sedang | tinggi",
     "sumber": ["url"]
@@ -5290,6 +5302,8 @@ function extractJSON(txt) {
   }
   return null;
 }
+// foto_url dari ChatGPT: harus link https; link halaman LinkedIn/Instagram (bukan file gambar) dibuang
+const fotoBersih = v => { const u = String(v || '').trim(); return /^https?:\/\//.test(u) && !/(^https?:\/\/([a-z]+\.)?linkedin\.com\/(in|pub|company)\/|instagram\.com\/[^/]+\/?$)/i.test(u) ? u : ''; };
 const pick1 = (o, ...ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; };
 function normNarsum(o, batch) {
   const sh = String(pick1(o, 'aktif_berbagi', 'berbagi', 'aktif') || '').toLowerCase();
@@ -5299,7 +5313,7 @@ function normNarsum(o, batch) {
     berbagi:/rutin|sering/.test(sh) ? 'rutin' : /jarang|kadang/.test(sh) ? 'jarang' : sh ? 'tidak' : '', buktiBerbagi:pick1(o, 'bukti_berbagi') || '',
     profilJelas:pick1(o, 'profil_jelas') == null ? null : yes(o.profil_jelas), magang:yes(pick1(o, 'hanya_magang', 'magang')),
     linkedin:pick1(o, 'linkedin_url', 'linkedin') || '', bidang:pick1(o, 'bidang', 'keahlian') || '', alasan:pick1(o, 'alasan_cocok', 'alasan', 'kelayakan') || '', risiko:pick1(o, 'risiko') || '',
-    profil:pick1(o, 'profil_singkat', 'profil', 'bio') || '', foto:(u => /^https?:\/\//.test(u) ? u : '')(String(pick1(o, 'foto_url', 'foto', 'photo') || '').trim()),
+    profil:pick1(o, 'profil_singkat', 'profil', 'bio') || '', foto:fotoBersih(pick1(o, 'foto_url', 'foto', 'photo')),
     indikasiFee:String(pick1(o, 'indikasi_fee', 'fee') || '').toLowerCase(), sumber:listOf(pick1(o, 'sumber', 'sources')), tipe:[], status:'baru', catatan:'', batch, dibuat:iso(new Date())};
 }
 function normTopik(o, batch) {
@@ -5370,7 +5384,8 @@ function openPaste(kind) {
     rows = toSave(); rows.forEach(r => r.batch = batch);
     S[tab].push(...rows); if (!isN) S.tf.batch = batch; else { S.kf.batch = batch; S.kf.dup = false; store.set('pkt-kf2', S.kf); }
     closeModal(); renderAll(); if (!isN) location.hash = 'topik';
-    try { if (isLive()) await call('bulk', {sheet:TABS[tab].sheet, records:rows.map(r => toSheet(tab, r))}); else persistDemo(); toast(`${rows.length} ${isN ? 'kandidat' : 'topik'} tersimpan`); } catch (e) { toast('Gagal menyimpan: ' + e.message, 'err'); }
+    try { if (isLive()) await call('bulk', {sheet:TABS[tab].sheet, records:rows.map(r => toSheet(tab, r))}); else persistDemo(); toast(`${rows.length} ${isN ? 'kandidat' : 'topik'} tersimpan`); } catch (e) { return toast('Gagal menyimpan: ' + e.message, 'err'); }
+    if (isN) { const f = rows.filter(r => kFoto(r)); if (f.length && isLive()) { toast(`Menyalin ${f.length} foto ke Drive…`, 'info'); await kFotoPermanenSemua(f); toast(`${f.length} foto kandidat tersimpan di Drive`); } }
   };
   setTimeout(() => $('#pasteIn').focus(), 50);
 }
