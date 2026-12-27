@@ -956,6 +956,10 @@ body.sheetmax{overflow:hidden}
 .fu span{font-size:12px;color:var(--ink3)}
 .fu .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .fulist{display:grid;gap:8px}
+.fu2{align-items:start}.fu-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fu-h b{display:inline}.fu-h .muted{font-size:11.5px}
+.fu-d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-top:6px}.fu-d>div{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--ink2)}.fu-d i{font-style:normal;width:18px;flex:none}.fu-d span{font-size:12.5px!important;color:var(--ink2)!important;min-width:0;overflow-wrap:anywhere}.fu-d small{display:block;font-size:11.5px;color:var(--ink3)}
+.fu-l{margin-top:6px;font-size:12px}.fu-l a{color:var(--blue-d);font-weight:600;overflow-wrap:anywhere}.fu2 .a{flex-direction:column;align-items:stretch}
+@media(max-width:720px){.fu-d{grid-template-columns:1fr}}
 .dft-pv{font-size:12.5px;color:var(--ink2);display:grid;gap:4px}
 .dft-map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:12px;color:var(--ink3);background:var(--bg2);border-radius:12px;padding:8px 12px}
 .dft-map b{color:var(--ink);font-weight:600}
@@ -7697,7 +7701,7 @@ const DFT_ST = ['Belum bayar', 'Sudah bayar', 'Batal', 'Dobel', 'Tes'];
 const DFT_STC = {'Belum bayar':'warn', 'Sudah bayar':'ok', 'Batal':'', 'Dobel':'bad', 'Tes':'bad'};
 const DFT_OUT = new Set(['Dobel', 'Tes']);   // tidak dihitung
 const DFT_DEF = {closing:60, adsWarn:70, gapWarn:5, lainnya:15,
-  tpl:'Halo Kak {nama}, terima kasih sudah daftar kelas {kelas} di Pakarify 🙌\nPaket yang dipilih: {paket} ({harga}).\nUntuk mengamankan kursi, silakan selesaikan pembayarannya ya. Kalau ada kendala atau pertanyaan, balas pesan ini saja.\nTerima kasih!'};
+  tpl:'Halo Kak {nama}, terima kasih sudah daftar kelas {kelas} di Pakarify 🙌\nPaket yang dipilih: {paket} ({harga}).\nUntuk mengamankan kursi, selesaikan pembayarannya langsung di halaman kelasnya ya: {link}\nKalau ada kendala atau pertanyaan, balas pesan ini saja.\nTerima kasih!'};
 const dftCfg = () => ({...DFT_DEF, ...store.get('pkt-dftcfg', {})});
 let DFT = {kelas:store.get('pkt-dftkelas', null), tab:'ringkas', q:'', st:'aktif', src:'', seg:''};
 let xlsxLoading;
@@ -7939,16 +7943,48 @@ function dftAutoMaybe(force) {
   }).catch(e => { DFA.msg = 'Sinkron otomatis gagal: ' + e.message; }).finally(() => { DFA.busy = false; renderDaftar(); });
 }
 document.addEventListener('click', e => { if (e.target.closest('#dftAutoGo')) { e.preventDefault(); dftAutoMaybe(true); } });
-function dftMsg(r) { const c = dftCfg(); return c.tpl.replace(/\{nama\}/g, String(r.nama).split(' ')[0]).replace(/\{kelas\}/g, r.kelas).replace(/\{paket\}/g, r.paket || '-').replace(/\{harga\}/g, r.harga ? rupiah(r.harga) : '-'); }
+function dftMsg(r) { const c = dftCfg(), lk = dftLink(r); let t = c.tpl; if (lk && !/\{link\}/.test(t)) t += '\nSelesaikan pembayaran di sini: {link}'; return t.replace(/\{link\}/g, lk || 'halaman kelas Pakarify').replace(/\{nama\}/g, String(r.nama).split(' ')[0]).replace(/\{kelas\}/g, r.kelas).replace(/\{paket\}/g, r.paket || '-').replace(/\{harga\}/g, r.harga ? rupiah(r.harga) : '-'); }
+/* Follow-up belum bayar: detail order (jam, harga, promo, status, sumber) + link kembali ke halaman kelas untuk menyelesaikan pembayaran */
+const DFO = {map:null, busy:false, at:0};
+function dftOrdLoad() {
+  if (DFO.busy || !(typeof LMSX !== 'undefined' && LMSX.pass) || Date.now() - DFO.at < 3 * 6e4) return;
+  DFO.busy = true; DFO.at = Date.now();
+  lmsCall('adm_order_list').then(j => { DFO.map = {}; (j.orders || []).forEach(o => { DFO.map[o.id] = o; }); }).catch(() => {}).finally(() => { DFO.busy = false; if (DFT.tab === 'fu') renderDftFu(); });
+}
+const dftOrd = r => (DFO.map && r.entryId && DFO.map[r.entryId]) || null;
+function dftLink(r) {
+  const o = dftOrd(r); let u = o && o.halaman ? o.halaman : '';
+  if (!u) { const c = S.classes.find(x => x.id === r.kelasId); try { const lp = c && (JSON.parse(c.brief || '{}').lp || {}); if (lp.url && (!/e-?course/i.test(r.paket || '') || lp.ec)) u = lp.url; } catch (_) {} }
+  return u && /^https:\/\/([a-z0-9-]+\.)*pakarify\.com\//i.test(u) ? u.split('#')[0] + '#daftar' : '';
+}
+function dftLalu(s) { const d = parseIso(String(s).slice(0, 10)); if (!d) return ''; const t = String(s).slice(11, 16), ms = new Date(String(s).slice(0, 10) + 'T' + (t || '00:00') + ':00+07:00').getTime(), m = Math.round((Date.now() - ms) / 6e4);
+  return m < 1 ? 'baru saja' : m < 60 ? m + ' menit lalu' : m < 1440 ? Math.round(m / 60) + ' jam lalu' : Math.round(m / 1440) + ' hari lalu'; }
+const DFO_ST = {'Menunggu bayar':['gold', 'Menunggu bayar'], 'Kedaluwarsa':['bad', 'Kedaluwarsa'], 'Batal':['bad', 'Batal'], 'Gagal':['bad', 'Gagal'], 'Lunas':['ok', 'Lunas']};
 function renderDftFu() {
+  dftOrdLoad();
   const L = dftRows().filter(r => r.status === 'Belum bayar').sort((a, b) => String(b.tglDaftar).localeCompare(String(a.tglDaftar)));
-  $('#dt-fu').innerHTML = `<div class="dft-grid"><div class="cpr-card"><h3>Pendaftar belum bayar <small>${L.length} orang · terbaru di atas</small></h3>
+  const kartu = r => { const o = dftOrd(r), lk = dftLink(r), st = o ? (DFO_ST[o.status] || [/^Tempo/.test(o.status) ? 'blue' : '', o.status]) : null, jam = String(r.tglDaftar).slice(11, 16);
+    const det = [
+      ['🕒', `${fmtDT(r.tglDaftar)}${jam ? ' · ' + jam.replace(':', '.') + ' WIB' : ''}`, dftLalu(r.tglDaftar)],
+      ['💳', `${esc(r.paket || '–')}${r.harga ? ' · <b>' + rupiah(r.harga) + '</b>' : ''}`, o ? [o.mode && o.mode !== 'sendiri' ? esc(o.mode) + ' · ' + o.jumlah + ' peserta' : '', o.promo ? esc(o.promo) : '', o.kode ? 'kode ' + esc(o.kode) : '', o.metode ? esc(o.metode) : ''].filter(Boolean).join(' · ') : ''],
+      ['📣', esc(r.sumber || '–'), ''],
+      ['📱', r.wa ? esc(waShow(r.wa)) : '–', r.email ? esc(r.email) : ''],
+      ...(r.instansi || r.pekerjaan ? [['🏢', esc(r.instansi || r.pekerjaan), r.instansi && r.pekerjaan ? esc(r.pekerjaan) : '']] : []),
+      ['🧾', esc(r.entryId || '–'), o && o.catatan ? esc(String(o.catatan).slice(0, 80)) : ''],
+    ];
+    return `<div class="fu fu2"><div><div class="fu-h"><b>${esc(r.nama)}${r.duplikat ? `<span class="dupx amber" title="${esc(r.duplikat)}">!</span>` : ''}</b>${st ? `<span class="chip ${st[0]}">${esc(st[1])}</span>` : ''}${!DFT.kelas ? `<span class="muted">${esc(r.kelas)}</span>` : ''}</div>
+      <div class="fu-d">${det.map(([i, a, b]) => `<div><i>${i}</i><span>${a}${b ? `<small>${b}</small>` : ''}</span></div>`).join('')}</div>
+      ${lk ? `<div class="fu-l">🔗 <a href="${esc(lk)}" target="_blank" rel="noopener">${esc(lk.replace(/^https:\/\//, '').replace(/#daftar$/, ''))}</a></div>` : ''}</div>
+      <div class="a">${r.wa ? `<a class="btn sec xs" href="https://wa.me/${esc(r.wa)}?text=${encodeURIComponent(dftMsg(r))}" target="_blank" rel="noopener">Kirim WA + link bayar</a>` : ''}${lk ? `<button class="btn ghost xs" data-dftlink="${esc(lk)}">Salin link bayar</button>` : ''}<button class="btn pri xs" data-dftpaid="${r.id}">Sudah bayar</button></div></div>`; };
+  $('#dt-fu').innerHTML = `<div class="dft-grid"><div class="cpr-card"><h3>Pendaftar belum bayar <small>${L.length} orang · terbaru di atas${DFO.busy && !DFO.map ? ' · memuat detail order…' : ''}</small></h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn soft xs" id="dftCopyWa">Salin semua nomor WA</button><button class="btn soft xs" id="dftCopyMail">Salin semua email</button></div>
-      <div class="fulist">${L.map(r => `<div class="fu"><div><b>${esc(r.nama)}${r.duplikat ? `<span class="dupx amber" title="${esc(r.duplikat)}">!</span>` : ''}</b><span>${esc(r.paket || '')} · daftar ${fmtDT(r.tglDaftar)} · ${esc(waShow(r.wa) || r.email || 'tanpa kontak')}</span></div><div class="a">${r.wa ? `<a class="btn sec xs" href="https://wa.me/${esc(r.wa)}?text=${encodeURIComponent(dftMsg(r))}" target="_blank" rel="noopener">Kirim WA</a>` : ''}<button class="btn pri xs" data-dftpaid="${r.id}">Sudah bayar</button></div></div>`).join('') || '<p class="muted">Semua pendaftar sudah ditandai. 🎉</p>'}</div></div>
+      <div class="fulist">${L.map(kartu).join('') || '<p class="muted">Semua pendaftar sudah ditandai. 🎉</p>'}</div></div>
     <div class="cpr-card"><h3>Tandai sudah bayar sekaligus</h3><p class="muted" style="font-size:12.5px">Tempel daftar email, nomor WA, atau nama dari data pembayaran (satu per baris). Yang cocok ditandai <b>Sudah bayar</b>.</p>
       <div class="fld"><textarea id="dftPaidIn" style="min-height:140px;font-family:var(--f)" placeholder="budi@gmail.com&#10;0812xxxx&#10;Siti Aminah"></textarea></div><div class="parse wait" id="dftPaidOut">Menunggu daftar…</div><div><button class="btn pri sm" id="dftPaidGo" disabled>Tandai sudah bayar</button></div>
-      <h3 style="margin-top:6px">Template pesan WA <small>{nama} {kelas} {paket} {harga}</small></h3><div class="fld"><textarea id="dftTpl" style="min-height:130px;font-family:var(--f)">${esc(dftCfg().tpl)}</textarea></div></div></div>`;
+      <h3 style="margin-top:6px">Template pesan WA <small>{nama} {kelas} {paket} {harga} {link}</small></h3><div class="fld"><textarea id="dftTpl" style="min-height:130px;font-family:var(--f)">${esc(dftCfg().tpl)}</textarea></div>
+      <p class="muted" style="font-size:12px">{link} = halaman kelas tempat dia daftar (langsung ke bagian Daftar), jadi pembeli bisa menyelesaikan pembayaran di kelas yang sama. Kalau template tidak memakai {link}, link ditambahkan di akhir pesan.</p></div></div>`;
 }
+document.addEventListener('click', async e => { const b = e.target.closest('[data-dftlink]'); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.dftlink); toast('Link pembayaran disalin'); } catch (_) { prompt('Salin link:', b.dataset.dftlink); } });
 function renderDftSet() {
   const c = dftCfg(); const f = (k, l, s) => `<div class="fld"><label>${l}</label><input type="number" data-dftset="${k}" value="${c[k]}"><span class="muted" style="font-size:11.5px">${s}</span></div>`;
   $('#dt-atur').innerHTML = `<div class="cpr-card"><h3>Pengaturan analisis <small>tersimpan di browser ini</small></h3><div class="grid3">${f('closing', 'Target closing (%)', 'pendaftar → bayar')}${f('adsWarn', 'Batas ketergantungan iklan (%)', 'di atas ini diberi peringatan')}${f('gapWarn', 'Hari tanpa pendaftar baru', 'di atas ini dianggap melambat')}${f('lainnya', 'Batas sumber "Lainnya" (%)', 'tanda opsi form kurang lengkap')}</div>
