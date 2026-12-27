@@ -956,6 +956,7 @@ body.sheetmax{overflow:hidden}
 .fu span{font-size:12px;color:var(--ink3)}
 .fu .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .fulist{display:grid;gap:8px}
+.oaw{display:flex;flex-direction:column;gap:3px;margin-top:4px}.oa{font-size:11.5px;font-weight:600;line-height:1.35}.oa.ok{color:#15803D}.oa.bad{color:#BE123C}.oa.wait{color:#B45309}.oa.link{color:var(--blue-d);text-decoration:none}.oa.link:hover{text-decoration:underline}
 .fu2{align-items:start}.fu-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fu-h b{display:inline}.fu-h .muted{font-size:11.5px}
 .fu-d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-top:6px}.fu-d>div{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--ink2)}.fu-d i{font-style:normal;width:18px;flex:none}.fu-d span{font-size:12.5px!important;color:var(--ink2)!important;min-width:0;overflow-wrap:anywhere}.fu-d small{display:block;font-size:11.5px;color:var(--ink3)}
 .fu-l{margin-top:6px;font-size:12px}.fu-l a{color:var(--blue-d);font-weight:600;overflow-wrap:anywhere}.fu2 .a{flex-direction:column;align-items:stretch}
@@ -6822,7 +6823,7 @@ document.addEventListener('click', async e => {
 /* ===== Order (Midtrans) & bayar tempo ===== */
 async function lmsMuatOrder(force) {
   if (LMSX.ord && !force) return;
-  try { const j = await lmsCall('adm_order_list'); LMSX.ord = j.orders; } catch (e) { LMSX.ord = {err:e.message}; }
+  try { const j = await lmsCall('adm_order_list'); LMSX.ord = j.orders; LMSX.ordCek = j.cekAt || ''; } catch (e) { LMSX.ord = {err:e.message}; }
   renderLms();
 }
 function lmsOrders(host) {
@@ -6836,7 +6837,7 @@ function lmsOrders(host) {
   const lunas = all.filter(o => o.status === 'Lunas'), nAksi = all.filter(aksi).length;
   const chip = st => `<span class="lp-chip ${st === 'Lunas' ? 'ok' : /ditolak|Batal|Kedaluwarsa/.test(st) ? 'no' : 'wr'}" style="font-size:11px">${esc(st)}</span>`;
   const wa = o => `https://wa.me/${esc(o.hp)}?text=${encodeURIComponent(`Halo ${o.nama}, ini admin Pakarify terkait pesanan ${o.id} (${o.kelas}).`)}`;
-  host.innerHTML = `<div class="card opsc"><div class="uhead"><div><h3>Order pembayaran</h3><p class="sub">${lunas.length} lunas · ${rpx(lunas.reduce((a, o) => a + o.total, 0))} · ${nAksi} perlu tindakan</p></div>
+  host.innerHTML = `<div class="card opsc"><div class="uhead"><div><h3>Order pembayaran</h3><p class="sub">${lunas.length} lunas · ${rpx(lunas.reduce((a, o) => a + o.total, 0))} · ${nAksi} perlu tindakan</p><p class="sub" style="font-size:12px">${ordCekInfo()}</p></div>
     <div class="uact"><input class="lmsq" id="lmsOq" type="search" placeholder="Cari order, nama, instansi…" value="${esc(LMSX.oq || '')}"><button class="btn sec sm" data-ordx="refresh">↻ Refresh</button></div></div>
     <div class="seg" style="margin:6px 0 12px">${[['aksi', 'Perlu tindakan'], ['menunggu', 'Menunggu bayar'], ['lunas', 'Lunas'], ['semua', 'Semua']].map(([k, l]) => `<button data-ordf="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
     <div class="utw"><table class="jt ut"><thead><tr><th>Waktu</th><th>Pembeli</th><th>Kelas</th><th style="text-align:right">Total</th><th>Status</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
@@ -6844,7 +6845,7 @@ function lmsOrders(host) {
       <td><b>${esc(o.instansi || o.nama)}</b>${o.instansi ? `<br><small>${esc(o.nama)}${o.jabatan ? ' · ' + esc(o.jabatan) : ''}</small>` : o.jabatan ? `<br><small>${esc(o.jabatan)}</small>` : ''}<br><small class="muted">${esc(o.email)} · ${esc(o.hp)}</small></td>
       <td>${esc(o.kelas)}<br><small class="muted">${esc(o.paket)} · ${o.jumlah} peserta${o.mode !== 'sendiri' ? ' · ' + esc(o.mode) : ''}</small>${o.peserta.length > 1 ? `<details style="font-size:12px"><summary class="muted">Lihat peserta</summary>${o.peserta.map(p => esc(p.nama + ' · ' + p.email + ' · ' + p.hp)).join('<br>')}</details>` : ''}</td>
       <td style="text-align:right;white-space:nowrap"><b>${rpx(o.total)}</b>${o.promo ? `<br><small class="muted">${esc(o.promo)}</small>` : ''}${o.kode ? `<br><small class="lp-chip ok" style="font-size:10.5px">kode ${esc(o.kode)}</small>` : ''}</td>
-      <td>${chip(o.status)}${o.metode ? `<br><small class="muted">${esc(o.metode)}</small>` : ''}${o.jatuhTempo && /^Tempo/.test(o.status) ? `<br><small class="muted">jatuh tempo ${new Date(o.jatuhTempo).toLocaleDateString('id-ID')}</small>` : ''}${o.catatan ? `<br><small class="tbad">${esc(o.catatan)}</small>` : ''}</td>
+      <td>${chip(o.status)}${ordAktual(o)}${o.metode ? `<br><small class="muted">${esc(o.metode)}</small>` : ''}${o.jatuhTempo && /^Tempo/.test(o.status) ? `<br><small class="muted">jatuh tempo ${new Date(o.jatuhTempo).toLocaleDateString('id-ID')}</small>` : ''}${o.catatan ? `<br><small class="tbad">${esc(o.catatan)}</small>` : ''}</td>
       <td style="text-align:right;white-space:nowrap">${o.status === 'Tempo: menunggu persetujuan' ? `<button class="btn pri sm" data-ord="setuju|${esc(o.id)}">Setujui</button> <button class="btn sec sm" data-ord="tolak|${esc(o.id)}">Tolak</button><br>` : ''}${o.status === 'Tempo: disetujui' ? `<button class="btn sec sm" data-ord="lunas|${esc(o.id)}">Tandai lunas</button> <button class="btn sec sm" data-ord="tolak|${esc(o.id)}">Cabut</button><br>` : ''}
         ${o.invoice ? `<a class="btn sec sm" href="${esc(o.invoice)}" target="_blank" rel="noopener">Invoice</a>` : ''} <a class="btn sec sm" href="${wa(o)}" target="_blank" rel="noopener">WA</a></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada order di filter ini.</td></tr>'}
     </tbody></table></div></div>`;
@@ -7937,13 +7938,33 @@ function dftAutoMaybe(force) {
   DFA.busy = true; DFA.last = Date.now(); dftAutoInfo();
   lmsCall('adm_daftar_sinkron').then(async j => {
     DFA.at = j.at || DFA.at;
-    const n = (j.baru || 0), b = (j.bayar || 0) + (j.cocok || 0);
-    DFA.msg = n || b ? [n ? n + ' pendaftar baru' : '', b ? b + ' jadi sudah bayar' : ''].filter(Boolean).join(', ') : '';
-    if (n || b || force) { const r = await call('load', {sheets:[TABS.daftar.sheet]}); S.daftar = (r.data[TABS.daftar.sheet] || []).map(x => fixDaftar(fromSheet('daftar', x))); }
+    const n = (j.baru || 0), b = (j.bayar || 0) + (j.cocok || 0), d = j.dobel || 0;
+    DFA.msg = n || b || d ? [n ? n + ' pendaftar baru' : '', b ? b + ' jadi sudah bayar' : '', d ? d + ' checkout ulang ditandai dobel' : ''].filter(Boolean).join(', ') : '';
+    if (n || b || d || force) { const r = await call('load', {sheets:[TABS.daftar.sheet]}); S.daftar = (r.data[TABS.daftar.sheet] || []).map(x => fixDaftar(fromSheet('daftar', x))); }
   }).catch(e => { DFA.msg = 'Sinkron otomatis gagal: ' + e.message; }).finally(() => { DFA.busy = false; renderDaftar(); });
 }
 document.addEventListener('click', e => { if (e.target.closest('#dftAutoGo')) { e.preventDefault(); dftAutoMaybe(true); } });
 function dftMsg(r) { const c = dftCfg(), lk = dftLink(r); let t = c.tpl; if (lk && !/\{link\}/.test(t)) t += '\nSelesaikan pembayaran di sini: {link}'; return t.replace(/\{link\}/g, lk || 'halaman kelas Pakarify').replace(/\{nama\}/g, String(r.nama).split(' ')[0]).replace(/\{kelas\}/g, r.kelas).replace(/\{paket\}/g, r.paket || '-').replace(/\{harga\}/g, r.harga ? rupiah(r.harga) : '-'); }
+/* Order LMS: pembayaran aktual + status di menu Pendaftar (satu sumber data: LMS Leads/Order → tab Pendaftar Kelas) */
+function ordCekInfo() {
+  const t = LMSX.ordCek ? new Date(LMSX.ordCek) : null, m = t ? Math.round((Date.now() - t) / 6e4) : null;
+  if (m === null) return 'Status bayar dicek otomatis ke Midtrans oleh Worker (cron). Belum ada catatan cek.';
+  return `${m <= 20 ? '🟢' : '🔴'} Status bayar dicek otomatis ke Midtrans tiap ±10 menit · terakhir dicek ${m < 1 ? 'barusan' : m < 60 ? m + ' menit lalu' : t.toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}${m > 20 ? ' (cron Worker sepertinya berhenti, cek Cloudflare)' : ''}`;
+}
+function ordAktual(o) {
+  const tg = t => new Date(t).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}).replace(',', '');
+  let a;
+  if (o.status === 'Lunas') a = `<span class="oa ok">✓ Uang masuk ${rupiah(o.total)}${o.dibayar ? ' · ' + tg(o.dibayar) : ''}${o.metode ? ' · ' + esc(o.metode) : ''}</span>`;
+  else if (/PERIKSA/.test(o.catatan || '')) a = `<span class="oa bad">⚠ Nominal Midtrans tidak cocok, cek manual di dashboard Midtrans</span>`;
+  else if (o.status === 'Menunggu bayar') a = o.snap || o.midtransId ? `<span class="oa wait">Belum ada pembayaran masuk · dicek otomatis${o.metode ? ' · pilih ' + esc(o.metode) : ''}</span>` : `<span class="oa wait">Belum sampai buka halaman bayar Midtrans</span>`;
+  else if (o.status === 'Kedaluwarsa') a = `<span class="oa bad">Tidak dibayar sampai batas waktu</span>`;
+  else if (/^Tempo/.test(o.status)) a = `<span class="oa wait">${o.dibayar ? 'Uang masuk ' + tg(o.dibayar) : 'Belum ada pembayaran (tempo)'}</span>`;
+  else a = '';
+  const d = (S.daftar || []).find(r => r.entryId === o.id);
+  const p = d ? `<a class="oa link" href="#daftar" data-ordpd="${esc(d.kelas)}">Pendaftar: ${esc(d.status)}${d.status === 'Dobel' && d.duplikat ? ' (' + esc(String(d.duplikat).slice(0, 40)) + ')' : ''} ↗</a>` : '';
+  return a || p ? `<div class="oaw">${a}${p}</div>` : '';
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-ordpd]'); if (!a) return; try { DFT.kelas = a.dataset.ordpd; } catch (_) {} });
 /* Follow-up belum bayar: detail order (jam, harga, promo, status, sumber) + link kembali ke halaman kelas untuk menyelesaikan pembayaran */
 const DFO = {map:null, busy:false, at:0};
 function dftOrdLoad() {
