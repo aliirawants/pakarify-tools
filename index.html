@@ -425,6 +425,9 @@ details.fold[open] summary{margin-bottom:12px}
 .trow:hover{background:#FAFCFF}
 .trow.head{border-top:0;background:var(--bg2);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);cursor:default;padding-block:10px;animation:none}
 .trow.gugur{opacity:.6}
+.rw-note{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:12px;padding:8px 12px;font-size:12.5px}.rw-h{margin:14px 0 8px;font-size:14px;color:var(--blue-d)}
+.rw-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(220px,1fr));gap:10px;overflow-x:auto}.rw-col{background:var(--bg2);border-radius:14px;padding:10px 12px}.rw-col h5{margin:0 0 6px;font-size:12.5px;color:var(--ink2)}.rw-col ol{margin:0;padding-left:18px;display:grid;gap:4px;font-size:12.5px}.rw-col li.top{font-weight:700;color:var(--blue-d)}.rw-col li.kira{opacity:.75}.rw-col li b{display:inline-block;min-width:24px;color:var(--ink)}
+.rw-t{min-width:760px}.rw-t td{vertical-align:top;font-size:12.5px;padding:8px!important;min-width:180px}.rw-t td.beda{background:#FFFBEB}.rw-t td.out{opacity:.6}.rw-t .rw-s{font-weight:800;font-size:14px;margin-right:6px}.rw-t td>div{margin:3px 0 5px}.rw-cur{font-weight:700;max-width:240px}
 .trow .rk2{width:32px;height:32px;border-radius:10px;background:var(--bg3);display:grid;place-items:center;font-weight:800;font-size:13px}
 .trow.top .rk2{background:var(--blue);color:#fff}
 .trow .ttl b{display:block;font-weight:800;line-height:1.3}
@@ -2667,7 +2670,7 @@ function renderTopik() {
   if (S.tf.batch && !batches.includes(S.tf.batch)) S.tf.batch = '';
   if (!S.tf.batch && batches.length) S.tf.batch = batches[batches.length - 1];
   const w = W();
-  $('#tFilters').innerHTML = `<span class="lbl">Batch riset</span><select class="sel" id="tBatch">${batches.map(b => `<option ${S.tf.batch === b ? 'selected' : ''}>${esc(b)}</option>`).join('') || '<option>–</option>'}</select><button class="tog" id="tGugur" aria-pressed="${S.tf.showGugur}"><span class="dot"></span>Tampilkan yang gugur</button><select class="sel" id="tLevel" aria-label="Filter level">${[['', 'Semua level'], ...LEVELS.map(l => [l, l])].map(([v, l]) => `<option value="${v}" ${S.tf.level === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted" style="font-size:12.5px;margin-left:auto">Wajib: tool spesifik, alternatif gratis, target ads jelas (skor ≥ 3)</span>${rvSummary(batchTopics())}`;
+  $('#tFilters').innerHTML = `<span class="lbl">Batch riset</span><select class="sel" id="tBatch">${batches.map(b => `<option ${S.tf.batch === b ? 'selected' : ''}>${esc(b)}</option>`).join('') || '<option>–</option>'}</select><button class="tog" id="tGugur" aria-pressed="${S.tf.showGugur}"><span class="dot"></span>Tampilkan yang gugur</button><select class="sel" id="tLevel" aria-label="Filter level">${[['', 'Semua level'], ...LEVELS.map(l => [l, l])].map(([v, l]) => `<option value="${v}" ${S.tf.level === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted" style="font-size:12.5px;margin-left:auto">Wajib: tool spesifik, alternatif gratis, target ads jelas (skor ≥ 3)</span>${rvSummary(batchTopics())}${rvRonde(batchTopics()) ? '<button class="btn soft xs" id="tRiwayat">🕘 Riwayat & bandingkan ronde</button>' : ''}`;
   $('#weights').innerHTML = CRIT.map(c => `<div class="wt"><label for="w-${c.k}">${esc(c.l)}${c.wajib ? ' <span class="chip blue" style="padding:0 7px;font-size:10.5px">wajib</span>' : ''}</label><b class="num" id="wv-${c.k}">${w[c.k]}</b><input type="range" min="0" max="30" step="1" id="w-${c.k}" data-w="${c.k}" value="${w[c.k]}"></div>`).join('') + `<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Skor total = rata-rata berbobot (0–100). Bobot tersimpan di browser ini.</span><button class="btn ghost sm" id="wReset">Kembalikan bobot awal</button></div>`;
   const r = ranked();
   if (!r.length) { $('#podium').innerHTML = ''; $('#cmp').innerHTML = ''; $('#tList').innerHTML = `<div class="empty"><h4>Belum ada riset topik</h4><p>Salin prompt, minta ChatGPT meriset 30 topik, lalu tempel hasilnya.</p><button class="btn pri" data-open="paste-topik">Tempel hasil ChatGPT</button></div>`; return; }
@@ -4865,7 +4868,7 @@ function levelPrompt(level) {
 }
 function rvOut(t) { const r = tRv(t); return !!(r && (r.keputusan === 'ganti' || r.keputusan === 'buang')); }
 function rvPerlu(t) { const r = tRv(t); return !r || ['revisi', 'pengganti', 'baru'].includes(r.keputusan); }
-function rvRonde(list) { return list.reduce((m, t) => Math.max(m, +(tRv(t) || {}).ronde || 0), 0); }
+function rvRonde(list) { return list.reduce((m, t) => Math.max(m, +(tRv(t) || {}).ronde || 0, ...((t.skor && t.skor._versi) || []).map(v => +v.r || 0)), 0); }   // _versi ikut dihitung supaya pemulihan tidak mengurangi nomor ronde
 function topikDataInternal() {
   const cls = S.classes.filter(c => String(c.judul || '').trim());
   if (!cls.length) return 'Data internal: Google Earth Engine 115 peserta, Carbon Accounting 45, QGIS Essentials 42; kelas karier umum (Remote Work 15, Dashboard 8) kurang laku.';
@@ -5039,6 +5042,66 @@ function rvSummary(list) {
   const out = list.filter(rvOut).length, perlu = list.filter(t => rvPerlu(t) && !rvOut(t)).length;
   return `<span class="rvsum"><span class="chip blue">Review ronde ${rvRonde(list)}</span><span class="chip">${rv.length} dicek</span>${out ? `<span class="chip bad">${out} dibuang/diganti</span>` : ''}${perlu ? `<span class="chip gold" title="Belum direview, hasil revisi, atau usulan reviewer">${perlu} perlu dicek lagi</span>` : ''}</span>`;
 }
+/* ---------- Riwayat ronde review: lihat, bandingkan, pulihkan ----------
+   Sebelum tiap ronde review, keadaan topik disimpan di skor._versi [{r, tgl, judul, f, sk}] (r = keadaan setelah ronde r).
+   Topik usulan reviewer mencatat skor._lahir = ronde kemunculannya. */
+const T_FIELDS = ['judul', 'tool', 'alternatif', 'kategori', 'pembeli', 'targetAds', 'output', 'alasan', 'risiko', 'kompetitor', 'lanjutan', 'momen'];
+function rwSimpan(t, r, tgl) {
+  const sk = {...(t.skor || {})}; delete sk._versi;
+  const f = {}; T_FIELDS.forEach(k => { f[k] = t[k] || ''; });
+  return [...((t.skor && t.skor._versi) || []), {r, tgl, judul:t.judul, f, sk}].slice(-10);
+}
+function rwLahir(t) {
+  const s = t.skor || {}; if (s._lahir != null) return +s._lahir;
+  const v0 = (s._versi || [])[0], r0 = v0 && v0.sk && v0.sk._review, r = tRv(t), lahir = x => x && /^(baru|pengganti)$/.test(x.keputusan) ? +x.ronde || 1 : null;
+  return lahir(r0) ?? lahir(r) ?? 0;
+}
+function rwState(t, X) {   // keadaan topik setelah ronde X (0 = sebelum review)
+  if (rwLahir(t) > X) return null;
+  const v = ((t.skor && t.skor._versi) || []).filter(v => +v.r >= X).sort((a, b) => a.r - b.r)[0];
+  if (v) return {t:{...t, judul:v.judul, ...v.f, skor:{...v.sk}}, ada:true};
+  const r = tRv(t);
+  if (r && +r.ronde > X) return {t:{...t, judul:r.judulLama || t.judul}, ada:false, kira:true};   // review lama sebelum riwayat ada
+  return {t, ada:true, kini:true};
+}
+function rwModal() {
+  const b = S.tf.batch, all = batchTopics(), R = rvRonde(all); if (!R) return toast('Batch ini belum direview.', 'info');
+  const rs = Array.from({length:R + 1}, (_, i) => i), lbl = x => x === 0 ? 'Sebelum review' : 'Setelah R' + x;
+  const peringkat = x => all.map(t => rwState(t, x)).filter(Boolean).map(z => ({z, s:scoreT(z.t)})).filter(o => o.s.lolos && !rvOut(o.z.t)).sort((p, q) => q.s.total - p.s.total).slice(0, 10);
+  const kolom = rs.map(x => `<div class="rw-col"><h5>${lbl(x)}</h5><ol>${peringkat(x).map((o, i) => `<li class="${i < 3 ? 'top' : ''}${o.z.kira ? ' kira' : ''}"><b>${o.s.total}</b> ${esc(shortT(o.z.t.judul, 64))}</li>`).join('') || '<li class="muted">—</li>'}</ol></div>`).join('');
+  const baris = all.slice().sort((p, q) => (rvOut(p) - rvOut(q)) || scoreT(q).total - scoreT(p).total).map(t => `<tr><td class="rw-cur">${esc(shortT(t.judul, 70))}${rvChip(t)}</td>${rs.map(x => { const z = rwState(t, x); if (!z) return '<td class="muted">belum ada</td>';
+      const sc = scoreT(z.t), out = rvOut(z.t), beda = !z.kini && (normJudul(z.t.judul) !== normJudul(t.judul) || sc.total !== scoreT(t).total || out !== rvOut(t));
+      return `<td class="${out ? 'out' : ''} ${beda ? 'beda' : ''}"><span class="rw-s">${sc.total}</span>${out ? '<span class="chip bad">gugur</span>' : ''}${z.kira ? '<span class="chip" title="Ronde ini direview sebelum riwayat disimpan; hanya judul lama yang tercatat">judul lama</span>' : ''}<div>${esc(shortT(z.t.judul, 60))}</div>${beda && z.ada && x < R ? `<button class="btn ghost xs" data-rwp="${t.id}:${x}">Pulihkan versi ini</button>` : ''}</td>`; }).join('')}</tr>`).join('');
+  const legacy = all.some(t => rs.some(x => (rwState(t, x) || {}).kira));
+  openModal(`<div class="mh"><div><h3>Riwayat review · ${esc(b || 'semua')}</h3><p>Bandingkan hasil tiap ronde review, lalu pulihkan topik ke versi sebelumnya kalau versi lama lebih bagus. Setiap pemulihan juga menyimpan versi sekarang, jadi bisa dibalik lagi.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb">${legacy ? '<p class="rw-note">Ronde yang sudah direview sebelum fitur ini ada hanya menyimpan judul lama (tanda "judul lama"). Ronde berikutnya tersimpan lengkap: judul, isi, dan skor.</p>' : ''}
+      <h4 class="rw-h">Top 10 per ronde</h4><div class="rw-cols" style="--n:${rs.length}">${kolom}</div>
+      <h4 class="rw-h">Per topik</h4><div class="xscroll"><table class="ct rw-t"><thead><tr><th>Sekarang</th>${rs.map(x => `<th>${lbl(x)}</th>`).join('')}</tr></thead><tbody>${baris}</tbody></table></div></div>
+    <div class="mf"><span class="muted" style="font-size:12.5px;margin-right:auto">Pulihkan seluruh batch ke:</span><select class="sel" id="rwAll">${rs.slice(0, -1).map(x => `<option value="${x}">${lbl(x)}</option>`).join('')}</select><button class="btn sec" id="rwAllGo" ${R ? '' : 'disabled'}>Pulihkan batch</button><button class="btn pri" data-mclose>Selesai</button></div>`);
+  $('#mbox').classList.add('wide');
+  const go = $('#rwAllGo'); if (go) go.onclick = () => { const x = +$('#rwAll').value; if (!confirm(`Pulihkan semua topik batch ini ke "${lbl(x)}"? Versi sekarang tetap disimpan di riwayat.`)) return; rwPulih(all, x, true); };
+}
+async function rwPulih(list, X, semua) {
+  const all = batchTopics(), R = rvRonde(all), tgl = iso(new Date()), ubah = [];
+  list.forEach(t => {
+    const z = rwState(t, X);
+    if (!z) { if (semua && !rvOut(t)) { t.skor = {...(t.skor || {}), _versi:rwSimpan(t, R, tgl), _review:{ronde:R, tgl, keputusan:'buang', catatan:`Belum ada di ronde ${X}; disembunyikan saat batch dipulihkan`}}; ubah.push(t); } return; }
+    if (!z.ada || z.kini) return;
+    const versi = rwSimpan(t, R, tgl), v = z.t;
+    T_FIELDS.forEach(k => { t[k] = v[k] || ''; });
+    t.skor = {...(v.skor || {}), _versi:versi, _pulih:{dari:X, tgl}};
+    ubah.push(t);
+  });
+  if (!ubah.length) return toast('Tidak ada yang berubah.', 'info');
+  closeModal(); renderAll();
+  if (!isLive()) { persistDemo(); return toast(`${ubah.length} topik dipulihkan`, 'ok'); }
+  try { for (const t of ubah) await api.save('topics', t); toast(`${ubah.length} topik dipulihkan ke ${X ? 'ronde ' + X : 'sebelum review'}`, 'ok'); } catch (e) { toast('Gagal menyimpan: ' + e.message, 'err'); }
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#tRiwayat')) return rwModal();
+  const p = e.target.closest('[data-rwp]'); if (!p) return;
+  const [id, x] = p.dataset.rwp.split(':'), t = S.topics.find(z => String(z.id) === id); if (t) rwPulih([t], +x, false);
+});
 function rvDrawer(t) {
   const r = tRv(t), inf = tInfo(t), li = a => a.filter(Boolean).map(x => `<li>${x}</li>`).join('');
   const lnk = u => linkOk(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(shortT(String(u).replace(/^https?:\/\/(www\.)?/, ''), 60))}</a>` : '';
@@ -5106,19 +5169,20 @@ function openReviewPaste() {
 }
 async function applyReview(plan, batch) {
   const ronde = rvRonde(S.topics.filter(t => t.batch === batch)) + 1, tgl = iso(new Date()), ubah = [], baru = [];
-  const FIELDS = ['judul', 'tool', 'alternatif', 'kategori', 'pembeli', 'targetAds', 'output', 'alasan', 'risiko', 'kompetitor', 'lanjutan', 'momen'];
+  const FIELDS = T_FIELDS;
   plan.forEach(({o, k, t, top}) => {
+    const versi = t ? rwSimpan(t, ronde - 1, tgl) : null;   // riwayat: keadaan topik sebelum ronde ini
     const rv = {ronde, tgl, keputusan:k, catatan:shortT(pick1(o, 'catatan_review', 'catatan') || '', 900), risiko:shortT(pick1(o, 'risiko_gagal') || '', 500), belum:shortT(pick1(o, 'belum_terverifikasi') || '', 400), fakta:rvFakta(o.fakta_dicek)};
     const n = top ? normTopik(top, batch) : null;
-    if (k === 'baru') { n.skor._review = rv; baru.push(n); return; }
-    if (k === 'ganti') { n.skor._review = {...rv, keputusan:'pengganti', menggantikan:shortT(t.judul, 160)}; rv.pengganti = shortT(n.judul, 160); baru.push(n); }
+    if (k === 'baru') { n.skor._review = rv; n.skor._lahir = ronde; baru.push(n); return; }
+    if (k === 'ganti') { n.skor._review = {...rv, keputusan:'pengganti', menggantikan:shortT(t.judul, 160)}; n.skor._lahir = ronde; rv.pengganti = shortT(n.judul, 160); baru.push(n); }
     if ((k === 'pertahankan' || k === 'revisi') && n) {
       if (normJudul(n.judul) !== normJudul(t.judul)) rv.judulLama = shortT(t.judul, 160);
       FIELDS.forEach(f => { if (n[f]) t[f] = n[f]; });
       const info = {...tInfo(t), ...(n.skor._info || {})}, sk = {}; CRIT.forEach(c => sk[c.k] = n.skor[c.k]);
       t.skor = Object.keys(info).length ? {...sk, _info:info} : sk;
     }
-    t.skor = {...(t.skor || {}), _review:rv}; ubah.push(t);
+    t.skor = {...(t.skor || {}), _review:rv, _versi:versi}; ubah.push(t);
   });
   S.topics.push(...baru); S.tf.batch = batch || S.tf.batch; renderAll();
   if (!isLive()) { persistDemo(); return toast(`Review ronde ${ronde} tersimpan: ${ubah.length} topik diperbarui, ${baru.length} topik baru`, 'ok'); }
