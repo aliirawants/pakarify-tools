@@ -1591,7 +1591,7 @@ tr.kd-use td{padding-top:0;border-top:0}
       <div class="fld"><label for="torCls">TOR untuk kelas</label><select id="torCls"></select></div>
       <div class="fld"><label for="torKode">Kode TOR</label><input id="torKode" placeholder="#Pakarify18"></div>
       <div class="fld" style="grid-column:1/-1"><label for="torFokus">Fokus / catatan untuk ChatGPT (opsional)</label><textarea id="torFokus" style="min-height:60px;font-family:var(--f)" placeholder="mis. fokus studi kasus Kalimantan, peserta banyak dari BPBD, tekankan output peta siap laporan"></textarea></div>
-      <div class="torst" id="torSt"></div>
+      <div class="torst" id="torSt"></div><div id="torRekom"></div>
     </div>
     <div class="torscroll"><div class="torpages" id="torPages"></div></div>
   </div>
@@ -2965,8 +2965,24 @@ function torOpen(cid) {
   renderTor();
 }
 function torDraft() { if (TOR) { store.set('pkt-tor-' + TOR.cid, TOR.d); TOR.fromDraft = true; torStatus(); } }
+// Rekomendasi 1 vs 2 hari dari ChatGPT/Claude (TOR Data.rekomDurasi); tampil di halaman TOR saja, tidak ikut PDF
+function torRekom(r) {
+  if (!r) return null; if (typeof r !== 'object') r = {hari:r};
+  const h = parseInt(String(r.hari ?? r.durasi ?? r.sesi ?? '').match(/\d/) || '', 10);
+  return h === 1 || h === 2 ? {hari:h, alasan:String(r.alasan || ''), catatan:String(r.catatan || '')} : null;
+}
+function torRekomBox() {
+  const box = $('#torRekom'); if (!box) return; const c = TOR && S.classes.find(x => x.id === TOR.cid), r = TOR && torRekom(TOR.d.rekomDurasi);
+  if (!c || !r) { box.innerHTML = ''; return; }
+  const n = Math.max(1, +c.sesi || 1), beda = r.hari !== n;
+  box.innerHTML = `<div class="tor-rv" style="margin-top:10px;${beda ? 'border-color:#F5C26B;background:#FFF8EA' : ''}"><div class="tor-rv-h"><b>🗓️ Rekomendasi durasi: ${r.hari} hari (${r.hari} × 2 jam)</b><span class="chip ${beda ? 'warn' : 'ok'}">${beda ? `Jadwal sekarang ${n} hari` : 'Sudah sesuai jadwal'}</span></div>
+    ${r.alasan ? `<p style="margin:6px 0 0">${esc(r.alasan)}</p>` : ''}${r.catatan ? `<p class="muted" style="margin:4px 0 0">${esc(r.catatan)}</p>` : ''}
+    ${beda ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri xs" id="torRekomPakai">Ubah jadwal jadi ${r.hari} hari</button><span class="muted" style="font-size:12px">Setelah diubah, salin prompt lagi supaya pembagian modul per sesi ikut menyesuaikan.</span></div>` : ''}</div>`;
+  if ($('#torRekomPakai')) $('#torRekomPakai').onclick = async () => { c.sesi = r.hari; await saveRec('classes', c, `Jadwal kelas diubah jadi ${r.hari} hari`); renderKelasTable(); renderJadwal(); renderTor(); };
+}
 function torStatus() {
   if (!TOR) return; const c = S.classes.find(x => x.id === TOR.cid);
+  torRekomBox();
   if (c && c.torUrl && !c.torData && !TOR.fromDraft) { $('#torSt').innerHTML = 'Kelas ini sudah punya dokumen TOR di kolom Link TOR. <button class="btn soft xs" id="torImportBtn">Impor dari Link TOR</button> supaya modulnya dipakai apa adanya.'; return; }
   $('#torSt').textContent = TOR.fromDraft ? 'Ada perubahan yang baru tersimpan di browser ini. Tekan "Simpan ke Database Kelas" atau "Unduh PDF" untuk menyimpannya ke Sheet.' : c && c.torData ? 'TOR ini sudah tersimpan di Database Kelas (kolom TOR Data).' : 'TOR baru: salin prompt ke ChatGPT lalu tempel hasilnya.';
 }
@@ -3083,6 +3099,12 @@ ATURAN PANJANG (wajib, supaya Pendahuluan + Tujuan + Rundown muat dalam 1 halama
 - peserta: 1 kalimat dengan format "Peserta kelas ini adalah masyarakat umum, khususnya ...".
 - modul: ${n >= 2 ? '4 modul (modul 1–2 untuk sesi 1, modul 3–4 untuk sesi 2)' : '2–3 modul'}, berurutan dari dasar hingga output akhir. Tiap modul 2–4 sub-topik. Tiap sub-topik: judul singkat (maks 8 kata), isi 45–70 kata (apa yang dipraktikkan dan mengapa penting), output 1 kalimat yang diawali "Peserta menghasilkan ...".
 
+REKOMENDASI DURASI (wajib, untuk keputusan tim, tidak masuk dokumen TOR)
+- Nilai apakah kelas ini idealnya 1 hari (1 sesi × 2 jam) atau 2 hari (2 sesi × 2 jam), terlepas dari format yang tercantum di DATA KELAS.
+- Pertimbangkan: luas materi sampai output akhir, level peserta (orang awam butuh waktu instalasi & dasar), jumlah praktik yang realistis dalam 2 jam, kebutuhan jeda untuk mengerjakan/menyiapkan data di antara sesi, dan harga ±Rp149.000 (peserta harus merasa sepadan; 1 hari lebih mudah dijual & biaya narasumber lebih rendah, 2 hari cocok bila output butuh beberapa tahap).
+- Isi field "rekomendasi_durasi": "hari" (1 atau 2), "alasan" (2–3 kalimat konkret), "catatan" (1 kalimat: kalau tim tetap memakai format ${n} hari, apa yang perlu dipangkas atau ditambah).
+- Bagian lain (modul, tujuan) tetap ditulis untuk format ${n} sesi di DATA KELAS.
+
 GAYA
 - Bahasa Indonesia formal dan lugas seperti TOR resmi. Tanpa klaim berlebihan, tanpa emoji, tanpa markdown di dalam teks.
 - Tekankan praktik langsung dan output kerja yang bisa dipakai (peta, tabel, dashboard, laporan, dsb. sesuai topik).
@@ -3097,6 +3119,7 @@ Balas HANYA dengan satu blok kode berlabel pakarify-tor berisi JSON valid:
   "tujuan": ["...", "..."],
   "peserta": "Peserta kelas ini adalah masyarakat umum, khususnya ...",
   "jawab_review": ["Risiko ... dijawab di modul 2: ...", "..."],
+  "rekomendasi_durasi": {"hari": 1, "alasan": "...", "catatan": "..."},
   "modul": [
     {"judul": "Judul modul", "sub": [
       {"judul": "Judul sub-topik", "isi": "...", "output": "Peserta menghasilkan ..."}
@@ -3140,7 +3163,7 @@ function openTorPaste() {
     o = parseTor(e.target.value); const out = $('#pasteOut');
     if (!o) { out.className = 'parse bad'; out.textContent = 'Format belum terbaca. Salin seluruh blok kode dari ChatGPT, termasuk tanda { dan }.'; $('#pasteSave').disabled = true; return; }
     const nSub = (o.modul || []).reduce((s, m) => s + (m.sub || m.subtopik || []).length, 0);
-    out.className = 'parse ok'; out.textContent = `Terbaca: ${(o.pendahuluan || []).length} paragraf pendahuluan · ${(o.tujuan || []).length} tujuan · ${(o.modul || []).length} modul / ${nSub} sub-topik${(o.jawab_review || []).length ? ' · ' + o.jawab_review.length + ' catatan review dijawab' : ''}.`; $('#pasteSave').disabled = false;
+    out.className = 'parse ok'; out.textContent = `Terbaca: ${(o.pendahuluan || []).length} paragraf pendahuluan · ${(o.tujuan || []).length} tujuan · ${(o.modul || []).length} modul / ${nSub} sub-topik${(o.jawab_review || []).length ? ' · ' + o.jawab_review.length + ' catatan review dijawab' : ''}${torRekom(o.rekomendasi_durasi) ? ' · rekomendasi ' + torRekom(o.rekomendasi_durasi).hari + ' hari' : ''}.`; $('#pasteSave').disabled = false;
   });
   $('#pasteSave').onclick = () => {
     const d = TOR.d, arr = v => Array.isArray(v) ? v.map(String) : String(v || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
@@ -3149,6 +3172,7 @@ function openTorPaste() {
     if (o.peserta) d.peserta = String(o.peserta);
     if (o.subjudul && !d.subjudul) d.subjudul = String(o.subjudul);
     if (Array.isArray(o.jawab_review)) d.jawabReview = o.jawab_review.map(String);
+    if (torRekom(o.rekomendasi_durasi)) d.rekomDurasi = torRekom(o.rekomendasi_durasi);
     if (Array.isArray(o.modul)) d.modul = o.modul.map(m => ({judul:String(m.judul || ''), sub:(m.sub || m.subtopik || []).map(s => ({judul:String(s.judul || ''), isi:String(s.isi || s.deskripsi || ''), output:String(s.output || '')}))}));
     closeModal(); torDraft(); renderTor(); toast('Hasil ChatGPT masuk ke TOR. Cek & edit di preview.');
   };
