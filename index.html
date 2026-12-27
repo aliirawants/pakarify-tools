@@ -551,6 +551,9 @@ details.fold[open] summary{margin-bottom:12px}
 .kode-used ul{list-style:none;margin:6px 0 0;padding:6px;max-height:180px;overflow:auto;border:1px solid var(--line2);border-radius:10px;background:#fff}
 .kode-used li{display:grid;grid-template-columns:96px 1fr;gap:6px;padding:3px 4px;border-radius:6px}.kode-used li b{color:var(--ink)}.kode-used li.ini{background:#EEF3FF}.kode-used li.dobel em{color:#B4231B;font-style:normal;font-weight:700}
 .kode-warn{margin-top:6px;font-size:12px;color:#8A4B00;background:#FFF4DE;border-radius:8px;padding:5px 8px}
+.ma-img{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.ma-img label{position:relative;border:2px solid var(--line2);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--bg2)}
+.ma-img label.on{border-color:var(--blue)}.ma-img img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.ma-img input{position:absolute;top:6px;left:6px}.ma-img span{display:block;font-size:11px;padding:3px 6px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ma-minat{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px}.ma-minat small{color:var(--ink3)}
 .ns-av.ini{display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:var(--blue-d);background:var(--bg2);flex:none}
 .nsfoto{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .nsfoto figure{margin:0;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--bg2);border:2px solid transparent}
@@ -1778,7 +1781,7 @@ tr.kd-use td{padding-top:0;border-top:0}
   <div class="wrap">
     <div class="vhead">
       <div><h1>CPR <em>Tools</em></h1><p>Upload screenshot laporan CPR Meta Ads atau isi manual. Status, tren, dan action plan untuk tim Product, Design, dan Marketing dihitung otomatis dengan aturan yang bisa diatur. Setiap update tersimpan sebagai log per kelas.</p></div>
-      <div class="acts"><button class="btn sec" id="cprNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Update baru</button><button class="btn pri" id="cprPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload screenshot</button></div>
+      <div class="acts"><button class="btn sec" data-metaads="pilih" title="Buat draft iklan (Paused) di Meta Ads Manager dari data kelas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-7-7 18-2-8-9-3z"/></svg>Draft iklan Meta</button><button class="btn sec" id="cprNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Update baru</button><button class="btn pri" id="cprPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload screenshot</button></div>
     </div>
     <div class="tabs2" role="tablist">
       <button role="tab" data-ct="analisis" aria-selected="true">Analisis update</button>
@@ -4638,7 +4641,7 @@ function lpEditor() {
         <span class="sp"></span>
         <div class="lp-dev">${['desktop', 'hp'].map(v => `<button data-lpdev="${v}" aria-pressed="${LPX.dev === v}">${v === 'hp' ? 'HP' : 'Desktop'}</button>`).join('')}</div>
         ${!(typeof LMSX !== 'undefined' && LMSX.pass) ? '<button class="btn sec" id="lpConn">Hubungkan LMS</button>' : ''}
-        <button class="btn pri" id="lpPubBtn">${live ? 'Update halaman' : 'Publish ke pakarify.com'}</button></div></div>`;
+        ${live ? '<button class="btn sec" data-metaads="" title="Buat draft iklan (Paused) di Meta Ads Manager">Draft iklan Meta</button>' : ''}<button class="btn pri" id="lpPubBtn">${live ? 'Update halaman' : 'Publish ke pakarify.com'}</button></div></div>`;
   }
   return h + `<div class="lp-frame ${LPX.dev}" id="lpFrame"><div class="pkl" id="pklPrev">${lpHTML(d, X, ed)}</div></div>`;
 }
@@ -4841,7 +4844,7 @@ async function lpPublish(status) {
     bfDraft(); await bfSave(); closeModal(); renderBrief();
     openModal(`<div class="mh"><div><h3>${j.status === 'draft' ? 'Draft tersimpan di WordPress' : j.baru ? 'Halaman sudah tayang' : 'Halaman sudah diperbarui'}</h3><p>${esc(j.url)}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
       <div class="mb"><p style="font-size:13.5px">${j.status === 'draft' ? 'Buka wp-admin → Halaman untuk melihat dan menerbitkan.' : 'Cek di HP sekali, lalu pakai link ini di iklan dan bio Instagram.'} ${X.pay ? 'Pesanan masuk ke Sheet tab <b>LMS Order</b> dan menu <b>LMS → Order</b> di Tools; harga paket sudah disalin ke tab <b>LMS Harga</b>.' : 'Nomor WhatsApp dari form masuk ke Sheet tab <b>LMS Leads</b>.'}</p></div>
-      <div class="mf"><button class="btn sec" data-mclose>Tutup</button><a class="btn pri" href="${esc(j.url)}" target="_blank" rel="noopener">Buka halaman ↗</a></div>`);
+      <div class="mf"><button class="btn sec" data-mclose>Tutup</button><a class="btn sec" href="${esc(j.url)}" target="_blank" rel="noopener">Buka halaman ↗</a>${j.status !== 'draft' ? `<button class="btn pri" data-metaads="${esc(c.id)}">Buat draft iklan Meta</button>` : ''}</div>`);
   } catch (err) { toast('Publish gagal: ' + err.message, 'err'); $$('#lpGo,#lpDraft').forEach(b => { b.disabled = false; }); const g = $('#lpGo'); if (g) g.textContent = 'Coba lagi'; }
 }
 function lpDownload() {
@@ -9577,5 +9580,6 @@ boot();
 <script src="assets/report-kelas.js?v=20261226b"></script>
 <script src="assets/core-daily.js?v=20261227"></script>
 <script src="assets/core-ps.js?v=20261227"></script>
+<script src="assets/meta-ads.js?v=20261227"></script>
 </body>
 </html>
