@@ -177,7 +177,12 @@ function metaAdsBuat_(req) {
       var spec = {page_id: pageId, link_data: {link: url + utm, message: String(req.teks || ''), name: String(req.judul || '').slice(0, 255),
         description: String(req.deskripsi || '').slice(0, 255), image_hash: h, call_to_action: {type: req.cta || 'LEARN_MORE', value: {link: url + utm}}}};
       if (igId) spec.instagram_user_id = igId;
-      var cr = metaGraph_(cfg, 'post', cfg.acc + '/adcreatives', {name: nama + ' · ' + (i + 1), object_story_spec: spec});
+      var cr;
+      try { cr = metaGraph_(cfg, 'post', cfg.acc + '/adcreatives', {name: nama + ' · ' + (i + 1), object_story_spec: spec}); }
+      catch (e) {   // Instagram belum di-assign ke system user: pakai identitas Page untuk penempatan Instagram
+        if (!spec.instagram_user_id) throw e; delete spec.instagram_user_id; igId = null; dibuat.catatan = 'Instagram belum bisa dipakai token ini; iklan IG memakai identitas Page.';
+        cr = metaGraph_(cfg, 'post', cfg.acc + '/adcreatives', {name: nama + ' · ' + (i + 1), object_story_spec: spec});
+      }
       var ad = metaGraph_(cfg, 'post', cfg.acc + '/ads', {name: nama + (i ? ' – ' + (i + 1) : ''), adset_id: adset.id, creative: {creative_id: cr.id}, status: 'PAUSED',
         tracking_specs: [{'action.type': ['offsite_conversion'], 'fb_pixel': [cfg.pixel]}]});
       dibuat.iklan.push(ad.id);
