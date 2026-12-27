@@ -2957,11 +2957,27 @@ async function torImport(c) {
     return true;
   } catch (e) { toast('Gagal membaca Link TOR: ' + e.message, 'err'); return false; }
 }
+// Jadwal Kelas adalah sumber utama: judul, kode, tanggal (Tanggal Mulai/Tanggal Kelas FIX + Jumlah Sesi) selalu ikut halaman Jadwal,
+// walau TOR Data yang tersimpan berisi nilai lama. Isi TOR lain (pendahuluan, modul, rundown, waktu, tempat) tetap dari TOR.
+function torSyncJadwal(d, c) {
+  if (!d || !c) return [];
+  const b = torBase(c), ganti = [];
+  const set = (k, v, label) => { if (v && d[k] !== v) { d[k] = v; ganti.push(label); } };
+  set('judul', b.judul, 'judul');
+  if (b.subjudul) set('subjudul', b.subjudul, 'subjudul');
+  set('kode', b.kode, 'kode TOR');
+  d.tglJadwal = !!startOf(c);
+  if (d.tglJadwal) set('tanggal', b.tanggal, 'tanggal');
+  d.sesi = Math.max(1, +c.sesi || 1);
+  return ganti;
+}
 function torOpen(cid) {
   const c = S.classes.find(x => x.id === cid); if (!c) { TOR = null; return renderTor(); }
   let saved = null; try { saved = c.torData ? JSON.parse(c.torData) : null; } catch (_) {}
   const draft = store.get('pkt-tor-' + cid, null);
   TOR = {cid, d:{...torBase(c), ...(draft || saved || {})}, fromDraft:!!draft};
+  const g = torSyncJadwal(TOR.d, c);
+  if (g.length && (saved || draft)) { TOR.dariJadwal = g; if (draft) store.set('pkt-tor-' + cid, TOR.d); }
   renderTor();
 }
 function torDraft() { if (TOR) { store.set('pkt-tor-' + TOR.cid, TOR.d); TOR.fromDraft = true; torStatus(); } }
@@ -2983,9 +2999,12 @@ function torRekomBox() {
 function torStatus() {
   if (!TOR) return; const c = S.classes.find(x => x.id === TOR.cid);
   torRekomBox();
+  const jd = TOR.dariJadwal && TOR.dariJadwal.length ? ` Disesuaikan dengan Jadwal: ${TOR.dariJadwal.join(', ')}${c && c.torData && !TOR.fromDraft ? ' (tekan "Simpan ke Database Kelas" supaya TOR Data ikut terbarui)' : ''}.` : '';
+  setTimeout(() => { const st = $('#torSt'); if (st && jd && !st.textContent.includes('Disesuaikan dengan Jadwal')) st.append(jd); }, 0);
   if (c && c.torUrl && !c.torData && !TOR.fromDraft) { $('#torSt').innerHTML = 'Kelas ini sudah punya dokumen TOR di kolom Link TOR. <button class="btn soft xs" id="torImportBtn">Impor dari Link TOR</button> supaya modulnya dipakai apa adanya.'; return; }
   $('#torSt').textContent = TOR.fromDraft ? 'Ada perubahan yang baru tersimpan di browser ini. Tekan "Simpan ke Database Kelas" atau "Unduh PDF" untuk menyimpannya ke Sheet.' : c && c.torData ? 'TOR ini sudah tersimpan di Database Kelas (kolom TOR Data).' : 'TOR baru: salin prompt ke ChatGPT lalu tempel hasilnya.';
 }
+const torTgl = d => d.tglJadwal ? `<span title="Tanggal mengikuti halaman Jadwal. Ubah di Jadwal supaya TOR ikut berubah.">${esc(d.tanggal || '')}</span>` : torEd('tanggal', d.tanggal);
 const torEd = (path, val, tag = 'span', cls = '') => `<${tag} class="${cls}" contenteditable="plaintext-only" spellcheck="false" data-tp="${path}">${esc(val ?? '')}</${tag}>`;
 function torBlocks(d) {
   const B = [], sh = i => `<div class="tsh"><span class="no">0${i + 1}</span><div><h2>${TOR_SEC[i][0]}</h2><small>${TOR_SEC[i][1]}</small></div></div>`;
@@ -2995,7 +3014,7 @@ function torBlocks(d) {
   list('pendahuluan', (p, i) => torEd('pendahuluan.' + i, p, 'p', 'tp'));
   B.push({keep:1, h:sh(1) + '<p class="tp">Adapun tujuan dari pelaksanaan kelas ini adalah:</p>'});
   list('tujuan', (t, i) => `<div class="tli"><span class="n">${String(i + 1).padStart(2, '0')}</span>${torEd('tujuan.' + i, t)}</div>`);
-  B.push({h:sh(2) + `<div class="tinfo"><b>Hari, tanggal</b>${torEd('tanggal', d.tanggal)}<b>Waktu</b>${torEd('waktu', d.waktu)}<b>Tempat</b>${torEd('tempat', d.tempat)}</div>`});
+  B.push({h:sh(2) + `<div class="tinfo"><b>Hari, tanggal</b>${torTgl(d)}<b>Waktu</b>${torEd('waktu', d.waktu)}<b>Tempat</b>${torEd('tempat', d.tempat)}</div>`});
   const last = d.rundown.length - 1;
   B.push({h:`<table class="trun"><thead><tr><th style="width:38%">Waktu</th><th>Kegiatan</th></tr></thead><tbody>${d.rundown.map((r, i) => `<tr><td>${torEd(`rundown.${i}.0`, r[0])}</td><td>${torEd(`rundown.${i}.1`, r[1])}</td></tr>`).join('')}</tbody></table>${ctl('rundown.' + last, last > 0 ? 'rundown.' + last : '')}`});
   B.push({h:sh(3) + torEd('peserta', d.peserta, 'p', 'tp')});
@@ -3014,10 +3033,11 @@ function torCover(d) {
   return `<div class="tpage tcover"><span class="ln"></span><span class="dia a"></span><span class="dia b"></span>
     <div class="top"><div class="tlogo"><img src="assets/pakarify-logo.png" alt="Pakarify" onerror="this.outerHTML='<span class=mk></span>pakarify'"></div><span class="tpill">Term of Reference · ${torEd('kode', d.kode || '#Pakarify')}</span></div>
     <div class="mid"><div class="tof">term of</div><div class="tref">reference</div>${torEd('judul', d.judul, 'h1')}${torEd('subjudul', d.subjudul, 'div', 'sub')}<span class="tpill">Diselenggarakan oleh Pakarify × Hcelerate</span></div>
-    <div class="foot"><div><b>Hari, tanggal</b>${torEd('tanggal', d.tanggal)}</div><div><b>Waktu</b>${torEd('waktu', d.waktu)}</div><div><b>Tempat</b>${torEd('tempat', d.tempat)}</div></div></div>`;
+    <div class="foot"><div><b>Hari, tanggal</b>${torTgl(d)}</div><div><b>Waktu</b>${torEd('waktu', d.waktu)}</div><div><b>Tempat</b>${torEd('tempat', d.tempat)}</div></div></div>`;
 }
 function renderTor() {
   const host = $('#torPages'); if (!host || $('#v-tor').hidden) return;
+  if (TOR) { const g = torSyncJadwal(TOR.d, S.classes.find(x => x.id === TOR.cid)); if (g.length) TOR.dariJadwal = [...new Set([...(TOR.dariJadwal || []), ...g])]; }
   $('#torCls').innerHTML = '<option value="">Pilih kelas dari Database Kelas…</option>' + ordered().map((c, i) => `<option value="${c.id}" ${TOR && TOR.cid === c.id ? 'selected' : ''}>${i + 1}. ${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${c.torData ? '  ✓ TOR' : ''}</option>`).join('');
   if (!TOR) { host.innerHTML = `<div class="card empty" style="width:794px"><h4>Pilih kelas dulu</h4><p>TOR terhubung ke baris kelas itu di Database Kelas, jadi bisa dibuka dan diedit lagi kapan saja.</p></div>`; $('#torSt').textContent = ''; $('#torKode').value = ''; $('#torFokus').value = ''; return; }
   const d = TOR.d; $('#torKode').value = d.kode || ''; if (document.activeElement !== $('#torFokus')) $('#torFokus').value = d.fokus || '';
