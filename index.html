@@ -542,6 +542,11 @@ details.fold[open] summary{margin-bottom:12px}
 #dList .c-dc.docs{grid-template-columns:1fr;gap:5px}#dList .c-dc .doc{min-height:0;padding:5px 9px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:2px 6px}
 #dList .c-dc .doc b{font-size:10px}#dList .c-dc .doc .doclink{font-size:10.5px}
 .ns-av{width:34px;height:34px;border-radius:50%;object-fit:cover;float:left;margin:0 10px 4px 0;background:var(--bg2)}
+.fotolb{position:fixed;inset:0;z-index:9999;background:rgba(8,14,28,.88);display:grid;place-items:center;overflow:hidden;touch-action:none}
+.fotolb img{max-width:92vw;max-height:84vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);user-select:none;transition:transform .12s ease-out;background:#fff}
+.fotolb-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.95);border-radius:999px;padding:6px 8px;box-shadow:0 6px 24px rgba(0,0,0,.25);font:600 13px var(--f)}
+.fotolb-bar button,.fotolb-bar a{border:0;background:transparent;color:#0B1A33;font:700 15px var(--f);min-width:34px;height:32px;border-radius:999px;cursor:pointer;padding:0 10px;text-decoration:none;display:inline-grid;place-items:center}
+.fotolb-bar a{font-size:12.5px}.fotolb-bar button:hover,.fotolb-bar a:hover{background:#EEF3FF}.fotolb-bar span{color:#55627A;padding:0 4px}
 .ns-av.ini{display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:var(--blue-d);background:var(--bg2);flex:none}
 .nsfoto{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .nsfoto figure{margin:0;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--bg2);border:2px solid transparent}
@@ -2473,9 +2478,36 @@ function renderKandidat() {
 // Foto kandidat: satu link di kolom Foto (dari foto_url hasil riset atau ditempel manual). Tanpa foto: inisial.
 const kFoto = k => (u => /^https?:\/\//.test(u) ? u : '')(String((k && k.foto) || '').split(/\s*[\n|]\s*/)[0].trim());
 const kInisial = k => String(k.nama || '?').replace(/[^A-Za-z\u00C0-\u024F ]/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+// Lihat foto besar: klik/scroll untuk zoom, geser saat di-zoom, panah kiri/kanan kalau ada beberapa foto, Esc untuk tutup
+const fotoBesar = u => String(u).replace(/(lh3\.googleusercontent\.com\/d\/[^=?#]+)=[\w-]+$/, '$1=s0');
+function lihatFoto(list, i = 0) {
+  list = [].concat(list).filter(Boolean); if (!list.length) return;
+  let z = 1, x = 0, y = 0, drag = null;
+  const ov = document.createElement('div'); ov.className = 'fotolb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Foto');
+  ov.innerHTML = `<img alt="" referrerpolicy="no-referrer" draggable="false"><div class="fotolb-bar">${list.length > 1 ? '<button type="button" data-lb="prev" aria-label="Sebelumnya">‹</button><span></span><button type="button" data-lb="next" aria-label="Berikutnya">›</button>' : ''}<button type="button" data-lb="out" aria-label="Perkecil">−</button><button type="button" data-lb="in" aria-label="Perbesar">+</button><a target="_blank" rel="noopener">Buka asli</a><button type="button" data-lb="x" aria-label="Tutup">✕</button></div>`;
+  const im = ov.querySelector('img'), lbl = ov.querySelector('.fotolb-bar span'), a = ov.querySelector('a');
+  const apply = () => { im.style.transform = `translate(${x}px,${y}px) scale(${z})`; im.style.cursor = z > 1 ? (drag ? 'grabbing' : 'grab') : 'zoom-in'; };
+  const show = () => { z = 1; x = y = 0; im.src = fotoBesar(list[i]); a.href = fotoBesar(list[i]); if (lbl) lbl.textContent = `${i + 1}/${list.length}`; apply(); };
+  const zoom = (nz, cx, cy) => { nz = Math.max(1, Math.min(5, nz)); const r = im.getBoundingClientRect(), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2); x -= ox * (nz / z - 1); y -= oy * (nz / z - 1); z = nz; if (z === 1) x = y = 0; apply(); };
+  const close = () => { ov.remove(); document.removeEventListener('keydown', key, true); };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'ArrowRight' && list.length > 1) { i = (i + 1) % list.length; show(); } else if (e.key === 'ArrowLeft' && list.length > 1) { i = (i - 1 + list.length) % list.length; show(); } };
+  ov.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); e.stopPropagation();
+    if (b) { const c = innerWidth / 2, d = innerHeight / 2; ({prev:() => { i = (i - 1 + list.length) % list.length; show(); }, next:() => { i = (i + 1) % list.length; show(); }, in:() => zoom(z * 1.5, c, d), out:() => zoom(z / 1.5, c, d), x:close})[b.dataset.lb](); return; }
+    if (e.target === im) { if (im._moved) return; z > 1 ? zoom(1, e.clientX, e.clientY) : zoom(2.5, e.clientX, e.clientY); return; }
+    if (e.target === ov) close(); });
+  ov.addEventListener('wheel', e => { e.preventDefault(); zoom(z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, {passive:false});
+  im.addEventListener('pointerdown', e => { if (z <= 1) return; drag = {sx:e.clientX - x, sy:e.clientY - y}; im._moved = false; im.setPointerCapture(e.pointerId); apply(); });
+  im.addEventListener('pointermove', e => { if (!drag) return; x = e.clientX - drag.sx; y = e.clientY - drag.sy; im._moved = true; apply(); });
+  im.addEventListener('pointerup', () => { drag = null; apply(); setTimeout(() => { im._moved = false; }, 0); });
+  document.addEventListener('keydown', key, true); document.body.appendChild(ov); show();
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-lihat]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  const g = t.closest('[data-nsgal]'), n = g && S.db.find(x => x.id === g.dataset.nsgal);
+  if (n) { const f = fotoList(n); return lihatFoto(f, Math.max(0, f.indexOf(t.dataset.lihat))); }
+  lihatFoto(t.dataset.lihat); }, true);
 function kAvatar(k, big) {
-  const u = kFoto(k), st = big ? ' style="width:64px;height:64px;font-size:20px;margin:0 14px 0 0"' : '';
-  return u ? `<img class="ns-av" src="${esc(u)}" alt="" referrerpolicy="no-referrer" loading="lazy"${st} onerror="this.outerHTML='<span class=&quot;ns-av ini&quot;${big ? ' style=&quot;width:64px;height:64px;font-size:20px;margin:0 14px 0 0&quot;' : ''}>${esc(kInisial(k))}</span>'">` : `<span class="ns-av ini"${st}>${esc(kInisial(k))}</span>`;
+  const u = kFoto(k), st = big ? ' style="width:72px;height:72px;font-size:22px;margin:0 14px 0 0"' : '', sti = big ? ' style="width:72px;height:72px;margin:0 14px 0 0;cursor:zoom-in"' : ' style="cursor:zoom-in"';
+  return u ? `<img class="ns-av" data-lihat="${esc(u)}" title="Lihat foto besar"${sti} src="${esc(u)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<span class=&quot;ns-av ini&quot;${big ? ' style=&quot;width:72px;height:72px;font-size:22px;margin:0 14px 0 0&quot;' : ''}>${esc(kInisial(k))}</span>'">` : `<span class="ns-av ini"${st}>${esc(kInisial(k))}</span>`;
 }
 // Link foto luar (LinkedIn media.licdn.com kedaluwarsa ±beberapa minggu) disalin ke Drive lewat fotoImpor supaya permanen
 const kFotoDrive = u => /^https:\/\/(lh3\.googleusercontent\.com\/d\/|drive\.google\.com\/)/.test(u);
@@ -2500,7 +2532,7 @@ function openKandidat(id) {
       <div class="blk"><h5>Kelayakan menjadi narasumber</h5><p><b style="color:var(--ink)">Cocok karena:</b> ${esc(k.alasan || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Risiko:</b> ${esc(k.risiko || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Bukti berbagi:</b> ${esc(k.buktiBerbagi || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Fee:</b> ${esc(s.F.why)}</p><p style="margin-top:4px"><b style="color:var(--ink)">Bidang:</b> ${esc(k.bidang || '–')}</p></div>
       <div class="blk"><h5>Tipe narasumber</h5>${typePicker(k.tipe || [], 'k:' + k.id)}</div>
       <div class="blk"><h5>Tautan</h5>${liOk(k.linkedin) ? `<a href="${esc(k.linkedin)}" target="_blank" rel="noopener" class="btn sec sm">${ICON.li.replace('<svg', '<svg width="15" height="15"')} Buka LinkedIn</a>` : '<span class="chip bad">LinkedIn kosong atau tidak valid: verifikasi manual</span>'}${(k.sumber || []).length ? `<ul style="margin-top:8px">${k.sumber.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 60))}</a></li>`).join('')}</ul>` : ''}</div>
-      <div class="blk"><h5>Foto</h5><div class="fld"><input id="drFoto" type="url" value="${esc(kFoto(k))}" placeholder="Tempel alamat gambar foto (LinkedIn, situs kampus, kantor, poster webinar…)"></div><p class="muted" style="font-size:12px;margin-top:4px">${kFoto(k) ? (kFotoDrive(kFoto(k)) ? 'Tersimpan permanen di Drive. Ikut masuk galeri saat kandidat masuk Database.' : 'Link luar: otomatis disalin ke Drive supaya tidak kedaluwarsa.') : 'Belum ada foto. Dari LinkedIn: buka profilnya, klik kanan foto profil → Salin alamat gambar, lalu tempel di sini.'}</p></div>
+      <div class="blk"><h5>Foto</h5><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><label class="btn sec sm" style="cursor:pointer">${ICON.up.replace('<svg', '<svg width="14" height="14"')} ${kFoto(k) ? 'Ganti dengan upload' : 'Upload foto'}<input type="file" class="sr" accept="image/jpeg,image/png,image/webp" id="drFotoUp"></label>${kFoto(k) ? `<button type="button" class="btn sec sm" data-lihat="${esc(kFoto(k))}">Lihat besar</button><button type="button" class="btn ghost sm" id="drFotoDel">Hapus foto</button>` : ''}</div><div class="fld"><input id="drFoto" type="url" value="${esc(kFoto(k))}" placeholder="Tempel alamat gambar foto (LinkedIn, situs kampus, kantor, poster webinar…)"></div><p class="muted" style="font-size:12px;margin-top:4px">${kFoto(k) ? (kFotoDrive(kFoto(k)) ? 'Tersimpan permanen di Drive. Ikut masuk galeri saat kandidat masuk Database.' : 'Link luar: otomatis disalin ke Drive supaya tidak kedaluwarsa.') : 'Belum ada foto. Dari LinkedIn: buka profilnya, klik kanan foto profil → Salin alamat gambar, lalu tempel di sini.'}</p></div>
       <div class="blk"><h5>Catatan</h5><div class="fld"><textarea id="drNote" style="font-family:var(--f);min-height:90px">${esc(k.catatan)}</textarea></div></div>
       <p class="muted" style="font-size:12px">Batch: ${esc(k.batch || '–')} · data dari ChatGPT adalah perkiraan; cek LinkedIn sebelum mencentang.</p>
     </div>
@@ -2508,6 +2540,11 @@ function openKandidat(id) {
   $('#drNote').addEventListener('input', e => { k.catatan = e.target.value; debounceSave('kandidat', k); });
   $('#drFoto').addEventListener('change', async e => { const v = e.target.value.trim(); if (v && !fotoBersih(v)) return toast('Tempel alamat file gambarnya (klik kanan foto → Salin alamat gambar), bukan link halaman profil', 'err'); k.foto = v; await saveRec('kandidat', k); renderKandidat(); openKandidat(k.id); if (v) await kFotoPermanen(k); if ($('#drFoto')) openKandidat(k.id); });
   kFotoPermanen(k, true);
+  $('#drFotoUp').onchange = async e => { const f0 = e.target.files[0]; e.target.value = ''; if (!f0 || !/^image\//.test(f0.type)) return;
+    try { toast('Mengunggah foto…', 'info'); const f = await fotoKecil(f0); const r = await api.upload(f, {nama:k.nama, id:k.id, kind:'Foto'});
+      k.foto = r.demo ? URL.createObjectURL(f) : r.url; await saveRec('kandidat', k, 'Foto kandidat diganti'); renderKandidat(); openKandidat(k.id);
+    } catch (err) { toast('Upload foto gagal: ' + err.message, 'err'); } };
+  if ($('#drFotoDel')) $('#drFotoDel').onclick = async () => { k.foto = ''; await saveRec('kandidat', k, 'Foto kandidat dihapus'); renderKandidat(); openKandidat(k.id); };
 }
 
 /* type picker (shared) */
@@ -2531,7 +2568,7 @@ function renderDB() {
     const hist = hc.length ? `<span class="hist"><span class="hs">${hc.length} kelas${pes ? ' · ' + pes + ' peserta' : ''}</span>${hc.map(c => { const d = startOf(c); return `<span class="hc" style="background:${colorOf(c.progress, 'var(--bg2)')}" title="${esc(c.judul)} · ${esc(c.progress || '')}"><span>${esc(c.judul.replace(/^Masterclass\s*/i, ''))}</span><i>${d ? BLN[d.getMonth()] + ' ' + d.getFullYear() : ''}${c.peserta ? ' · ' + esc(c.peserta) + ' org' : ''}${/cancel/i.test(c.progress) ? ' · batal' : ''}</i></span>`; }).join('')}</span>` : '<span class="muted" style="font-size:12.5px">Belum pernah</span>';
     return `<div class="drow" data-did="${n.id}" style="animation-delay:${Math.min(i, 12) * 25}ms">
       <span class="c-no rno">${i + 1}</span>
-      <span class="c-who who">${fotoList(n)[0] ? `<img class="ns-av" src="${esc(fotoList(n)[0])}" alt="" referrerpolicy="no-referrer">` : ''}<b>${esc(n.nama)}${dupBadge(S.db.filter(x => x.id !== n.id && ((normNama(x.nama) && normNama(x.nama) === normNama(n.nama)) || (liSlug(n.linkedin) && liSlug(x.linkedin) === liSlug(n.linkedin)))).map(x => ({where:'Database Narasumber', by:'nama/LinkedIn sama', nama:x.nama})))}</b><span>${esc(n.jabatan || '')}</span><span style="color:var(--ink3)">${esc(n.keterangan || '')}</span></span>
+      <span class="c-who who">${fotoList(n)[0] ? `<img class="ns-av" data-lihat="${esc(fotoList(n)[0])}" title="Lihat foto besar" style="cursor:zoom-in" src="${esc(fotoList(n)[0])}" alt="" referrerpolicy="no-referrer">` : ''}<b>${esc(n.nama)}${dupBadge(S.db.filter(x => x.id !== n.id && ((normNama(x.nama) && normNama(x.nama) === normNama(n.nama)) || (liSlug(n.linkedin) && liSlug(x.linkedin) === liSlug(n.linkedin)))).map(x => ({where:'Database Narasumber', by:'nama/LinkedIn sama', nama:x.nama})))}</b><span>${esc(n.jabatan || '')}</span><span style="color:var(--ink3)">${esc(n.keterangan || '')}</span></span>
       <span class="c-dc docs" data-stop>${docSlot(n, 'PKS')}${docSlot(n, 'Dokumen')}${fotoSlot(n)}</span>
       <span class="c-lv">${lvlBadge(+n.level || 0)}</span>
       <span class="c-tp typecell">${(n.tipe || []).map(t => `<span class="chip blue">${esc(t)}</span>`).join('') || '<span class="chip">–</span>'}</span>
@@ -2604,7 +2641,7 @@ async function fotoHapusBg(id, i) {
 }
 function fotoGaleri(n) {
   const f = fotoList(n);
-  return `<div class="nsfoto" data-nsgal="${n.id}">${f.map((u, i) => `<figure class="${i ? '' : 'utama'}">${i ? '' : '<span class="tag">Utama</span>'}<img src="${esc(u)}" alt="Foto ${i + 1}" referrerpolicy="no-referrer" loading="lazy"><figcaption><button type="button" data-nsbg="${i}" title="Hapus background otomatis, hasilnya jadi foto baru (PNG transparan)">Hapus BG</button>${i ? `<button type="button" data-nsutama="${i}">Jadikan utama</button>` : ''}<a href="${esc(u)}" target="_blank" rel="noopener"><button type="button">Lihat</button></a><button type="button" data-nshapus="${i}">Hapus</button></figcaption></figure>`).join('')}
+  return `<div class="nsfoto" data-nsgal="${n.id}">${f.map((u, i) => `<figure class="${i ? '' : 'utama'}">${i ? '' : '<span class="tag">Utama</span>'}<img src="${esc(u)}" data-lihat="${esc(u)}" style="cursor:zoom-in" alt="Foto ${i + 1}" referrerpolicy="no-referrer" loading="lazy"><figcaption><button type="button" data-nsbg="${i}" title="Hapus background otomatis, hasilnya jadi foto baru (PNG transparan)">Hapus BG</button>${i ? `<button type="button" data-nsutama="${i}">Jadikan utama</button>` : ''}<button type="button" data-lihat="${esc(u)}">Lihat</button><button type="button" data-nshapus="${i}">Hapus</button></figcaption></figure>`).join('')}
     <label class="add">+ Upload foto<br><small style="font-weight:500;color:var(--ink3)">bisa pilih beberapa</small><input type="file" class="sr" accept="image/jpeg,image/png,image/webp" multiple data-nsfoto="${n.id}"></label></div>
     <div class="fld" style="display:flex;gap:8px;margin-top:8px;flex-direction:row"><input id="nsUrl" style="flex:1;min-width:0" placeholder="Tempel link foto dari internet (situs kampus, kantor, poster webinar…)"><button type="button" class="btn sec sm" data-nsimpor="${n.id}">Ambil foto</button></div>`;
 }
@@ -2680,10 +2717,10 @@ async function toDB(list) {
     const s = scoreK(k);
     const n = {id:uid('d'), nama:k.nama, perusahaan:k.perusahaan || '', jabatan:k.jabatan || '', level:s.L.level, tipe:k.tipe || [], bidang:k.bidang || '', linkedin:k.linkedin || '', kontak:'', reachout:'Belum', keterangan:[k.catatan, `Skor ${s.total} · ${s.grade[0]}`].filter(Boolean).join(' · '), pks:'', dokumen:'', folder:''};
     n.rekom = rekomFor(n).map(r => r.judul).join(' | ');
-    n.profil = k.profil || ''; n.foto = '';
+    n.profil = k.profil || ''; n.foto = kFotoDrive(kFoto(k)) ? kFoto(k) : '';   // foto kandidat yang sudah di Drive langsung jadi foto utama
     S.db.push(n); k.status = 'db';
     await api.save('db', n); await api.save('kandidat', k);
-    if (k.foto) fotoImpor(n.id, k.foto, true);
+    if (kFoto(k) && !n.foto) fotoImpor(n.id, kFoto(k), true);
   }
   toast(`${list.length} narasumber masuk ke Database`); renderAll();
 }
