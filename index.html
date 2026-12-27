@@ -1385,6 +1385,7 @@ tr.kd-use td{padding-top:0;border-top:0}
 .gb-it img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;display:block}.gb-it.hero img{aspect-ratio:16/8.5}
 .gb-it label{display:flex;gap:6px;align-items:flex-start;padding:8px 10px;font-size:12px;line-height:1.35;cursor:pointer}.gb-it label input{margin-top:2px;accent-color:#5C39DC}
 .gb-it .gb-st{font-size:11px;padding:0 10px 8px;color:#8E89A0}.gb-it .gb-st.ok{color:#1F9D6B}.gb-it .gb-st.no{color:#D2453B}
+.tor-rv{border:1px solid #E3E8F2;border-radius:12px;padding:10px 12px;margin:10px 0;background:#F8FAFF;font-size:12.5px;line-height:1.5}.tor-rv-h{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}.tor-rv-h .sel{max-width:320px;font-size:12px;padding:4px 8px}.tor-rv p{margin:4px 0}.tor-rv-b{border-radius:8px;padding:6px 9px;margin-top:6px}.tor-rv-b.risk{background:rgba(229,57,70,.12);border-left:3px solid #E53946;color:#8A1C26}.tor-rv-b.belum{background:rgba(245,140,30,.14);border-left:3px solid #F08A1C;color:#7A4306}
 </style>
 </head>
 <body>
@@ -2975,6 +2976,37 @@ function torAdd(path) {
   arr.splice(i + 1, 0, tpl); torDraft(); renderTor();
 }
 function torDel(path) { const [arr, i] = torArr(path); arr.splice(i, 1); torDraft(); renderTor(); }
+// Catatan review Riset Topik untuk TOR: topik sumber dicari dari judul (atau pilihan manual d.topikId)
+function torTopik(c, d) {
+  if (d && d.topikId === '-') return null;
+  if (d && d.topikId) { const t = S.topics.find(x => String(x.id) === String(d.topikId)); if (t) return t; }
+  const k = normJudul(c.judul); if (!k) return null;
+  const judulT = t => [t.judul, ((t.skor || {})._review || {}).judulLama, ...(((t.skor || {})._versi) || []).map(v => v.judul)].filter(Boolean).map(normJudul);
+  const cocok = S.topics.filter(t => judulT(t).some(j => j && (j === k || (j.length > 20 && (k.startsWith(j) || j.startsWith(k))))));
+  return cocok.sort((a, b) => (!!b.masukKelas - !!a.masukKelas) || ((tRv(b) ? 1 : 0) - (tRv(a) ? 1 : 0)))[0] || null;
+}
+function torReview(t) {   // semua ronde review topik, urut ronde
+  if (!t || !t.skor) return [];
+  const m = new Map();
+  ((t.skor._versi) || []).forEach(v => { const r = v.sk && v.sk._review; if (r && r.ronde) m.set(+r.ronde, r); });
+  const r = t.skor._review; if (r && r.ronde) m.set(+r.ronde, r);
+  return [...m.values()].sort((a, b) => +a.ronde - +b.ronde);
+}
+function torReviewTeks(t) {
+  const rs = torReview(t); if (!rs.length) return '';
+  const fst = x => /salah|keliru|tidak benar|false/i.test(x) ? 'SALAH' : /belum|tidak pasti|ragu|sebagian/i.test(x) ? 'BELUM TERVERIFIKASI' : /benar|terverifikasi|valid|ya/i.test(x) ? 'BENAR' : 'BELUM TERVERIFIKASI';
+  const isi = rs.map(r => [`- Ronde ${r.ronde} (${RW_K[r.keputusan] || r.keputusan || 'direview'})${r.catatan ? ': ' + r.catatan : ''}`,
+    r.judulLama ? `  Judul lama: ${r.judulLama}` : '', r.risiko ? `  Risiko gagal: ${r.risiko}` : '', r.belum ? `  Belum terverifikasi: ${r.belum}` : '',
+    ...((r.fakta || []).map(f => `  Fakta [${fst(f.status || '')}]: ${f.klaim || ''}${f.sumber ? ' (sumber: ' + f.sumber + ')' : ''}`))].filter(Boolean).join('\n')).join('\n');
+  return `\n\nCATATAN REVIEW TOPIK (hasil cek fakta & risiko saat riset topik "${t.judul}". WAJIB jadi pertimbangan)
+${isi}
+
+Cara memakai catatan review:
+- Ikuti arah revisi terakhir reviewer (judul/fokus terbaru), bukan judul lama.
+- Pendahuluan hanya memakai fakta berstatus BENAR. Klaim berstatus SALAH tidak boleh ditulis. Klaim BELUM TERVERIFIKASI cek ulang lewat web search; kalau tetap tidak ada sumber, jangan ditulis sebagai fakta.
+- Setiap risiko gagal harus dijawab dalam rancangan kelas: nilai tambah yang jelas di paragraf 3 pendahuluan, plus modul dan output yang tidak bisa didapat dari tutorial gratis.
+- Isi field "jawab_review" berupa daftar singkat: tiap risiko/catatan dijawab di bagian TOR mana.`;
+}
 function promptTor(c, d) {
   const n = Math.max(1, +c.sesi || 1);
   return `Kamu adalah penyusun Term of Reference (TOR) kelas online Pakarify, platform upskilling di bawah ekosistem Hcelerate. Gunakan web search untuk riset singkat topik ini (konteks Indonesia, kebutuhan kerja nyata, tools/data terbaru yang relevan), lalu tulis isi TOR.
@@ -2984,7 +3016,7 @@ DATA KELAS
 - Kategori: ${c.kategori || '-'}
 - Narasumber: ${c.pembicara || '-'}
 - Format: ${n} sesi online (Zoom), tiap sesi 2 jam (19.00–21.00 WIB), pendekatan step-by-step dan project-based
-- Tanggal: ${d.tanggal}${d.fokus ? `\n- Fokus khusus dari tim: ${d.fokus}` : ''}
+- Tanggal: ${d.tanggal}${d.fokus ? `\n- Fokus khusus dari tim: ${d.fokus}` : ''}${torReviewTeks(torTopik(c, d))}
 
 ATURAN PANJANG (wajib, supaya Pendahuluan + Tujuan + Rundown muat dalam 1 halaman A4)
 - pendahuluan: TEPAT 4 paragraf, masing-masing 40–55 kata. Alur: (1) isu atau kebutuhan di lapangan, (2) tantangan yang dihadapi target peserta, (3) bagaimana tool/metode di kelas ini menjawabnya (sebut fitur/teknik spesifik), (4) "Melalui kelas ini, peserta menghasilkan ..." berisi output konkret.
@@ -3005,6 +3037,7 @@ Balas HANYA dengan satu blok kode berlabel pakarify-tor berisi JSON valid:
   "pendahuluan": ["paragraf 1", "paragraf 2", "paragraf 3", "paragraf 4"],
   "tujuan": ["...", "..."],
   "peserta": "Peserta kelas ini adalah masyarakat umum, khususnya ...",
+  "jawab_review": ["Risiko ... dijawab di modul 2: ...", "..."],
   "modul": [
     {"judul": "Judul modul", "sub": [
       {"judul": "Judul sub-topik", "isi": "...", "output": "Peserta menghasilkan ..."}
@@ -3017,9 +3050,18 @@ function openTorPrompt() {
   if (!TOR) return toast('Pilih kelas dulu', 'err');
   const c = S.classes.find(x => x.id === TOR.cid);
   openModal(`<div class="mh"><div><h3>Prompt ChatGPT · TOR</h3><p>Atur fokus bila perlu, salin, lalu tempel di ChatGPT dengan web search aktif.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
-    <div class="mb"><div class="fld"><label for="tpF">Fokus / catatan (opsional)</label><textarea id="tpF" style="min-height:70px;font-family:var(--f)" placeholder="mis. studi kasus Kalimantan, peserta banyak dari BPBD">${esc(TOR.d.fokus || '')}</textarea></div><div class="promptbox" id="pBox"></div></div>
+    <div class="mb"><div class="fld"><label for="tpF">Fokus / catatan (opsional)</label><textarea id="tpF" style="min-height:70px;font-family:var(--f)" placeholder="mis. studi kasus Kalimantan, peserta banyak dari BPBD">${esc(TOR.d.fokus || '')}</textarea></div><div class="tor-rv" id="tpRv"></div><div class="promptbox" id="pBox"></div></div>
     <div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn sec" id="tpPaste">Sudah, tempel hasil</button><button class="btn pri" id="pCopy">Salin prompt</button></div>`);
+  const rvBox = () => {
+    const t = torTopik(c, TOR.d), rs = torReview(t), pil = S.topics.filter(x => torReview(x).length).sort((a, b) => String(a.judul).localeCompare(String(b.judul)));
+    const last = rs[rs.length - 1] || {}, nF = rs.reduce((n, r) => n + (r.fakta || []).length, 0);
+    $('#tpRv').innerHTML = `<div class="tor-rv-h"><b>📝 Catatan review topik</b><select class="sel" id="tpRvSel"><option value="">Otomatis dari judul</option><option value="-" ${TOR.d.topikId === '-' ? 'selected' : ''}>Tanpa catatan review</option>${pil.map(x => `<option value="${esc(x.id)}" ${String(TOR.d.topikId) === String(x.id) ? 'selected' : ''}>${esc(shortT(x.judul, 70))}</option>`).join('')}</select></div>`
+      + (t && rs.length ? `<p>Dari topik <b>${esc(t.judul)}</b> · ${rs.length} ronde review${nF ? ' · ' + nF + ' fakta dicek' : ''}. Semua ikut masuk prompt dan wajib dipertimbangkan.</p>${last.risiko ? `<div class="tor-rv-b risk"><b>⚠️ Risiko gagal:</b> ${esc(last.risiko)}</div>` : ''}${last.belum ? `<div class="tor-rv-b belum"><b>❓ Belum terverifikasi:</b> ${esc(last.belum)}</div>` : ''}`
+        : t ? `<p class="muted">Topik <b>${esc(t.judul)}</b> belum pernah direview.</p>` : `<p class="muted">${TOR.d.topikId === '-' ? 'Prompt dibuat tanpa catatan review.' : 'Topik sumber tidak ketemu dari judul kelas. Pilih manual kalau kelas ini berasal dari Riset Topik.'}</p>`);
+    $('#tpRvSel').onchange = e => { TOR.d.topikId = e.target.value; torDraft(); rvBox(); upd(); };
+  };
   const upd = () => { TOR.d.fokus = $('#tpF').value; $('#pBox').textContent = promptTor(c, TOR.d); };
+  rvBox();
   $('#tpF').addEventListener('input', () => { upd(); torDraft(); }); upd();
   $('#tpPaste').onclick = () => { closeModal(); setTimeout(openTorPaste, 10); };
   $('#pCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#pBox').textContent); toast('Prompt disalin. Tempel di ChatGPT.'); } catch (_) { const r = document.createRange(); r.selectNodeContents($('#pBox')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Teks sudah dipilih. Tekan Ctrl/Cmd + C.', 'info'); } };
@@ -3039,7 +3081,7 @@ function openTorPaste() {
     o = parseTor(e.target.value); const out = $('#pasteOut');
     if (!o) { out.className = 'parse bad'; out.textContent = 'Format belum terbaca. Salin seluruh blok kode dari ChatGPT, termasuk tanda { dan }.'; $('#pasteSave').disabled = true; return; }
     const nSub = (o.modul || []).reduce((s, m) => s + (m.sub || m.subtopik || []).length, 0);
-    out.className = 'parse ok'; out.textContent = `Terbaca: ${(o.pendahuluan || []).length} paragraf pendahuluan · ${(o.tujuan || []).length} tujuan · ${(o.modul || []).length} modul / ${nSub} sub-topik.`; $('#pasteSave').disabled = false;
+    out.className = 'parse ok'; out.textContent = `Terbaca: ${(o.pendahuluan || []).length} paragraf pendahuluan · ${(o.tujuan || []).length} tujuan · ${(o.modul || []).length} modul / ${nSub} sub-topik${(o.jawab_review || []).length ? ' · ' + o.jawab_review.length + ' catatan review dijawab' : ''}.`; $('#pasteSave').disabled = false;
   });
   $('#pasteSave').onclick = () => {
     const d = TOR.d, arr = v => Array.isArray(v) ? v.map(String) : String(v || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
@@ -3047,6 +3089,7 @@ function openTorPaste() {
     if (o.tujuan) d.tujuan = arr(o.tujuan);
     if (o.peserta) d.peserta = String(o.peserta);
     if (o.subjudul && !d.subjudul) d.subjudul = String(o.subjudul);
+    if (Array.isArray(o.jawab_review)) d.jawabReview = o.jawab_review.map(String);
     if (Array.isArray(o.modul)) d.modul = o.modul.map(m => ({judul:String(m.judul || ''), sub:(m.sub || m.subtopik || []).map(s => ({judul:String(s.judul || ''), isi:String(s.isi || s.deskripsi || ''), output:String(s.output || '')}))}));
     closeModal(); torDraft(); renderTor(); toast('Hasil ChatGPT masuk ke TOR. Cek & edit di preview.');
   };
