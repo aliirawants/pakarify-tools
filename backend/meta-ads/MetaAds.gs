@@ -59,6 +59,7 @@ function metaAds_(req) {
   if (a === 'metaAdsMinat') return metaAdsMinat_(req);
   if (a === 'metaAdsBuat') return metaAdsBuat_(req);
   if (a === 'metaAdsRiwayat') return {riwayat: metaAdsRiwayat_(req.kelasId)};
+  if (a === 'metaAdsHapus') return metaAdsHapus_(req);
   throw new Error('Aksi Meta Ads tidak dikenal: ' + a);
 }
 
@@ -208,6 +209,20 @@ function metaAdsBuat_(req) {
   dibuat.link = 'https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=' + cfg.acc.replace('act_', '') + '&selected_campaign_ids=' + camp.id;
   metaAdsCatat_(dibuat);
   return dibuat;
+}
+
+// Hapus draft yang DIBUAT TOOLS (ada di META_ADS_LOG) dan masih belum pernah tayang. Campaign lain tidak bisa dihapus dari sini.
+function metaAdsHapus_(req) {
+  var cfg = metaAdsCfg_(); if (!cfg.token) throw new Error('Token Meta belum dipasang.');
+  var id = String(req.campaignId || '').replace(/\D/g, '');
+  var p = PropertiesService.getScriptProperties(), L = [];
+  try { L = JSON.parse(p.getProperty('META_ADS_LOG') || '[]'); } catch (e) {}
+  if (!id || !L.some(function (x) { return x.campaignId === id; })) throw new Error('Campaign ini bukan draft yang dibuat Tools.');
+  var c = metaGraph_(cfg, 'get', id, {fields: 'effective_status,spend_cap'});
+  try { var ins = metaGraph_(cfg, 'get', id + '/insights', {fields: 'spend', date_preset: 'maximum'}).data || []; if (ins.length && +ins[0].spend > 0) throw new Error('Campaign ini sudah pernah tayang (ada biaya). Hapus manual di Ads Manager.'); } catch (e) { if (/sudah pernah tayang/.test(e.message)) throw e; }
+  metaGraph_(cfg, 'post', id, {status: 'DELETED'});
+  p.setProperty('META_ADS_LOG', JSON.stringify(L.filter(function (x) { return x.campaignId !== id; })));
+  return {dihapus: id, statusSebelum: c.effective_status};
 }
 
 // Riwayat draft per kelas di Script Properties (META_ADS_LOG), maks 40 entri terbaru (batas 9 KB per property).
