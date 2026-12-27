@@ -547,6 +547,10 @@ details.fold[open] summary{margin-bottom:12px}
 .fotolb-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.95);border-radius:999px;padding:6px 8px;box-shadow:0 6px 24px rgba(0,0,0,.25);font:600 13px var(--f)}
 .fotolb-bar button,.fotolb-bar a{border:0;background:transparent;color:#0B1A33;font:700 15px var(--f);min-width:34px;height:32px;border-radius:999px;cursor:pointer;padding:0 10px;text-decoration:none;display:inline-grid;place-items:center}
 .fotolb-bar a{font-size:12.5px}.fotolb-bar button:hover,.fotolb-bar a:hover{background:#EEF3FF}.fotolb-bar span{color:#55627A;padding:0 4px}
+.kode-used{margin-top:6px;font-size:12px;color:var(--ink3)}.kode-used summary{cursor:pointer;display:flex;gap:6px;align-items:center;flex-wrap:wrap;list-style:none}.kode-used summary::before{content:'▸';font-size:10px}.kode-used[open] summary::before{content:'▾'}
+.kode-used ul{list-style:none;margin:6px 0 0;padding:6px;max-height:180px;overflow:auto;border:1px solid var(--line2);border-radius:10px;background:#fff}
+.kode-used li{display:grid;grid-template-columns:96px 1fr;gap:6px;padding:3px 4px;border-radius:6px}.kode-used li b{color:var(--ink)}.kode-used li.ini{background:#EEF3FF}.kode-used li.dobel em{color:#B4231B;font-style:normal;font-weight:700}
+.kode-warn{margin-top:6px;font-size:12px;color:#8A4B00;background:#FFF4DE;border-radius:8px;padding:5px 8px}
 .ns-av.ini{display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:var(--blue-d);background:var(--bg2);flex:none}
 .nsfoto{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .nsfoto figure{margin:0;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--bg2);border:2px solid transparent}
@@ -1589,7 +1593,7 @@ tr.kd-use td{padding-top:0;border-top:0}
     </div>
     <div class="torbar card">
       <div class="fld"><label for="torCls">TOR untuk kelas</label><select id="torCls"></select></div>
-      <div class="fld"><label for="torKode">Kode TOR</label><input id="torKode" placeholder="#Pakarify18"></div>
+      <div class="fld"><label for="torKode">Kode TOR</label><input id="torKode" placeholder="#Pakarify"><div id="torKodeInfo"></div></div>
       <div class="fld" style="grid-column:1/-1"><label for="torFokus">Fokus / catatan untuk ChatGPT (opsional)</label><textarea id="torFokus" style="min-height:60px;font-family:var(--f)" placeholder="mis. fokus studi kasus Kalimantan, peserta banyak dari BPBD, tekankan output peta siap laporan"></textarea></div>
       <div class="torst" id="torSt"></div><div id="torRekom"></div>
     </div>
@@ -2971,6 +2975,26 @@ function torSyncJadwal(d, c) {
   d.sesi = Math.max(1, +c.sesi || 1);
   return ganti;
 }
+// Kode TOR yang sudah dipakai kelas lain (dari TOR Data atau teks Link TOR), plus saran nomor berikutnya
+function torKodeDipakai() {
+  const m = new Map();
+  S.classes.forEach(c => { const t = torOfClass(c) || {}, k = String(t.kode || (String(c.tor || '').match(/#Pakarify\s*\d+/i) || [''])[0]).replace(/\s+/g, '');
+    const n = +((k.match(/\d+/) || [])[0]); if (!n) return; const key = '#Pakarify' + n; if (!m.has(key)) m.set(key, {kode:key, n, kelas:[]}); m.get(key).kelas.push(c); });
+  return [...m.values()].sort((a, b) => a.n - b.n);
+}
+function torKodeInfo() {
+  const box = $('#torKodeInfo'); if (!box) return;
+  const all = torKodeDipakai(), cur = TOR && String(TOR.d.kode || '').replace(/\s+/g, ''), curN = +((cur || '').match(/\d+/) || [])[0];
+  const next = '#Pakarify' + ((all.length ? all[all.length - 1].n : 0) + 1);
+  $('#torKode').placeholder = next;
+  const bentrok = TOR && curN ? (all.find(x => x.n === curN) || {kelas:[]}).kelas.filter(c => c.id !== TOR.cid) : [];
+  const judul = c => esc(shortT(String(c.judul || '').replace(/^Masterclass\s*/i, ''), 60));
+  box.innerHTML = !all.length ? '' : `${bentrok.length ? `<div class="kode-warn">⚠️ ${esc(cur)} sudah dipakai: ${bentrok.map(judul).join(', ')}</div>` : ''}
+    <details class="kode-used"><summary>${all.length} kode sudah dipakai · berikutnya <b>${next}</b>${TOR && !cur ? ` <button type="button" class="btn soft xs" data-kodepakai="${next}">Pakai</button>` : ''}</summary>
+    <ul>${all.map(x => `<li class="${TOR && x.kelas.some(c => c.id === TOR.cid) ? 'ini' : ''}${x.kelas.length > 1 ? ' dobel' : ''}"><b>${x.kode}</b><span>${x.kelas.map(judul).join(' · ')}${x.kelas.length > 1 ? ' <em>(dobel)</em>' : ''}</span></li>`).join('')}</ul></details>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-kodepakai]'); if (!b || !TOR) return; e.preventDefault(); e.stopPropagation();
+  const inp = $('#torKode'); inp.value = b.dataset.kodepakai; inp.dispatchEvent(new Event('input', {bubbles:true})); }, true);
 function torOpen(cid) {
   const c = S.classes.find(x => x.id === cid); if (!c) { TOR = null; return renderTor(); }
   let saved = null; try { saved = c.torData ? JSON.parse(c.torData) : null; } catch (_) {}
@@ -3039,8 +3063,8 @@ function renderTor() {
   const host = $('#torPages'); if (!host || $('#v-tor').hidden) return;
   if (TOR) { const g = torSyncJadwal(TOR.d, S.classes.find(x => x.id === TOR.cid)); if (g.length) TOR.dariJadwal = [...new Set([...(TOR.dariJadwal || []), ...g])]; }
   $('#torCls').innerHTML = '<option value="">Pilih kelas dari Database Kelas…</option>' + ordered().map((c, i) => `<option value="${c.id}" ${TOR && TOR.cid === c.id ? 'selected' : ''}>${i + 1}. ${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${c.torData ? '  ✓ TOR' : ''}</option>`).join('');
-  if (!TOR) { host.innerHTML = `<div class="card empty" style="width:794px"><h4>Pilih kelas dulu</h4><p>TOR terhubung ke baris kelas itu di Database Kelas, jadi bisa dibuka dan diedit lagi kapan saja.</p></div>`; $('#torSt').textContent = ''; $('#torKode').value = ''; $('#torFokus').value = ''; return; }
-  const d = TOR.d; $('#torKode').value = d.kode || ''; if (document.activeElement !== $('#torFokus')) $('#torFokus').value = d.fokus || '';
+  if (!TOR) { host.innerHTML = `<div class="card empty" style="width:794px"><h4>Pilih kelas dulu</h4><p>TOR terhubung ke baris kelas itu di Database Kelas, jadi bisa dibuka dan diedit lagi kapan saja.</p></div>`; $('#torSt').textContent = ''; $('#torKode').value = ''; $('#torFokus').value = ''; torKodeInfo(); return; }
+  const d = TOR.d; $('#torKode').value = d.kode || ''; torKodeInfo(); if (document.activeElement !== $('#torFokus')) $('#torFokus').value = d.fokus || '';
   host.innerHTML = torCover(d);
   let pg = 1, body;
   const newPage = () => { pg++; const p = document.createElement('div'); p.className = 'tpage tcontent'; p.innerHTML = `<div class="tbody"></div><div class="tfoot"><span>Term of Reference - ${esc(d.judul)}</span><b>${pg}</b></div>`; host.appendChild(p); body = p.firstChild; };
@@ -3224,7 +3248,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey
 document.addEventListener('change', e => { if (e.target.id === 'torCls') torOpen(e.target.value); });
 document.addEventListener('input', e => {
   if (!TOR) return;
-  if (e.target.id === 'torKode') { TOR.d.kode = e.target.value.trim(); torDraft(); const k = $('#torPages [data-tp="kode"]'); if (k) k.textContent = TOR.d.kode || '#Pakarify'; }
+  if (e.target.id === 'torKode') { TOR.d.kode = e.target.value.trim(); torDraft(); torKodeInfo(); const k = $('#torPages [data-tp="kode"]'); if (k) k.textContent = TOR.d.kode || '#Pakarify'; }
   if (e.target.id === 'torFokus') { TOR.d.fokus = e.target.value; torDraft(); }
 });
 
