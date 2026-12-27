@@ -134,7 +134,7 @@
       try {
         const r = await call('metaAdsBuat', p);
         openModal(`<div class="mh"><div><h3>Draft iklan sudah dibuat</h3><p>${esc(r.nama)} · ${r.iklan.length} iklan · status Paused</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
-          <div class="mb"><p style="font-size:13.5px">Belum ada biaya yang keluar. Cek gambar, teks, Page/Instagram, dan budget di Ads Manager, lalu aktifkan campaign-nya kalau sudah oke.</p></div>
+          <div class="mb"><p style="font-size:13.5px">Belum ada biaya yang keluar. Cek gambar, teks, Page/Instagram, dan budget di Ads Manager, lalu aktifkan campaign-nya kalau sudah oke.</p>${r.catatan ? `<p class="muted" style="font-size:12.5px;margin-top:8px">Catatan: ${esc(r.catatan)}</p>` : ''}</div>
           <div class="mf"><button class="btn sec" data-mclose>Tutup</button><a class="btn pri" href="${esc(r.link)}" target="_blank" rel="noopener">Buka di Ads Manager ↗</a></div>`);
         toast('Draft iklan Meta dibuat (Paused)');
       } catch (e) { toast(e.message, 'err'); b.disabled = false; b.textContent = 'Coba lagi'; }
