@@ -4033,6 +4033,47 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-btn.w:hover{background:rgba(255,255,255,.2);border-color:#fff}
 .pkl .pk-btn.w .pk-ico{width:18px;height:18px}
 @container pkl (max-width:760px){.pkl .pk-ctab{justify-content:flex-start}.pkl .pk-ctab .pk-btn{flex:1 1 200px;justify-content:center}}
+/* paket v2: benefit pintar (centang biru, popup e-course, voucher) */
+.pkl .pk-vf{width:17px;height:17px;flex:none;margin:1px 0 0 4px;vertical-align:-3px;display:inline-block}
+.pkl .pk-inc li.pk-fv.pk-vgrey{color:var(--ink3)}.pkl .pk-inc li.pk-fv.pk-vgrey::before{filter:grayscale(1);opacity:.55}
+.pkl .pk-inc li.pk-fv.pk-vgrey::after{content:"menyusul";font-size:10.5px;font-weight:600;background:var(--grey);color:var(--ink3);border-radius:100px;padding:1px 8px;margin-left:6px;align-self:center;white-space:nowrap}
+.pkl .pk-ecx{position:relative;cursor:help;border-bottom:1.5px dotted var(--pri);outline:0}
+.pkl .pk-ecx>i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--pri);color:#fff;font-size:10px;font-style:normal;font-weight:700;margin-left:5px;vertical-align:1px}
+.pkl .pk-pop{display:none;position:absolute;left:-8px;bottom:calc(100% + 10px);z-index:30;width:min(300px,78vw);background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 18px 40px rgba(38,0,111,.2);font-size:12.5px;line-height:1.45;color:var(--ink2);cursor:default}
+.pkl .pk-pop::after{content:"";position:absolute;left:22px;bottom:-7px;width:12px;height:12px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.pkl .pk-pop>b{display:block;color:var(--deep);font-size:13.5px;margin-bottom:3px}
+.pkl .pk-ecx:hover .pk-pop,.pkl .pk-ecx:focus .pk-pop,.pkl .pk-ecx.on .pk-pop{display:block}
+.pkl .pk-pops{display:flex;gap:10px;margin-top:10px;overflow-x:auto}
+.pkl .pk-popb{flex:0 0 92px;display:grid;gap:3px}
+.pkl .pk-popb img,.pkl .pk-popb>i{width:92px;height:120px;object-fit:cover;border-radius:8px;background:var(--lav);box-shadow:0 4px 12px rgba(38,0,111,.12)}
+.pkl .pk-popb em{font-style:normal;font-weight:600;color:var(--deep);font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pkl .pk-popb small{font-size:10.5px;color:var(--ink3)}
+.pkl .pk-hset{display:inline-flex;margin-left:10px;border:1.5px dashed #C9BDF5;background:#FAF8FF;color:var(--pri);border-radius:100px;padding:3px 10px;font:600 11.5px Poppins,sans-serif;cursor:pointer;vertical-align:middle}
+.pkl .pk-sisa{font-style:normal;font-weight:700;color:var(--bad)}
+.pkl .pk-sisa2{display:inline-flex;align-self:start;justify-self:start;font-size:11.5px;font-weight:700;color:var(--bad);background:#FDECEA;border-radius:100px;padding:3px 10px;margin-top:-6px}
+.pkl .pk-who{font-size:13px;line-height:1.5;color:var(--ink2)}
+.pkl .pk-swipe{display:none}
+.pkl .pk-opt small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pkl .pk-mbar{transition:transform .25s,opacity .25s}
+.pkl .pk-mbar.pk-mbh{transform:translateY(110%);opacity:0;pointer-events:none}
+/* HP: geser horizontal untuk fakta, hasil kerja, paket, testimoni */
+@container pkl (max-width:560px){
+.pkl .pk-h1{font-size:27px;line-height:1.12}
+.pkl .pk-facts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
+.pkl .pk-facts::-webkit-scrollbar,.pkl .pk-outs::-webkit-scrollbar,.pkl .pk-pks::-webkit-scrollbar,.pkl .pk-tq::-webkit-scrollbar{display:none}
+.pkl .pk-fact{flex:0 0 58%;scroll-snap-align:start}
+.pkl .pk-outs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-16px;padding:0 16px 8px;scrollbar-width:none}
+.pkl .pk-ou{flex:0 0 72%;scroll-snap-align:start}
+.pkl .pk-pks,.pkl .pk-pks.pk-pks3{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:-16px;padding:20px 16px 10px;scrollbar-width:none;max-width:none}
+.pkl .pk-pk{flex:0 0 84%;scroll-snap-align:center;padding:20px}
+.pkl .pk-swipe{display:block;text-align:center;font-size:12px;font-weight:600;color:var(--ink3);margin-top:4px}
+.pkl .pk-tq{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-16px;padding:0 16px 8px;scrollbar-width:none}
+.pkl .pk-tq>*{flex:0 0 82%;scroll-snap-align:start}
+.pkl .pk-ph4{max-width:180px}
+.pkl .pk-pop{left:auto;right:-40px;width:min(280px,84vw)}.pkl .pk-pop::after{left:auto;right:56px}
+.pkl .pk-sec{padding-block:44px}
+.pkl .pk-opt small{-webkit-line-clamp:1}
+}
 `;
 
 const LP_ICO = {
@@ -4082,7 +4123,53 @@ function lpRp(s) { const t = String(s || '').toLowerCase().replace(/\s/g, ''); c
 const lpFmt = n => n ? (n % 1000 ? 'Rp' + n.toLocaleString('id-ID') : 'Rp' + (n / 1000) + 'rb') : '';
 // paket Exclusive (emas): tampil hanya bila diaktifkan di editor; bonusnya akses gratis ke satu e-course (kelas lain)
 const lpEx = d => { const x = (d.lp || {}).ex; return x && x.aktif && String(x.nama || '').trim() ? [Object.assign({}, x, {ex:true, rek:false, fitur:(x.fitur || []).filter(Boolean), lynk:''})] : []; };
-const lpPaket = d => (d.paket || []).filter(p => String(p.nama || '').trim()).concat(lpEx(d));
+const lpPaket = d => (d.paket || []).filter(p => String(p.nama || '').trim() && !p.off).concat(lpEx(d));
+// Paket standar kelas live (Des 2026): Starter · Professional · Exclusive (opsional). Harga diatur di tab Pengaturan Harga (sumber harga Midtrans).
+const LP_PK = {
+  starter:{nama:'Starter', untuk:'Cara paling hemat ikut kelas live: praktik bareng praktisi, lalu ulangi kapan saja lewat rekaman.', fitur:['Akses kelas live', 'Grup WhatsApp kelas', 'Materi spesial kelas', 'Recording kelas', 'Ebook Starterpack kelas'], cta:'Pilih Starter', normal:199000, eb:149000},
+  professional:{nama:'Professional', untuk:'Untuk yang serius naik level: ada e-course, sertifikat terverifikasi, dan cashback untuk kelas berikutnya.', fitur:['Semua isi paket Starter', 'E-course spesial kelas', 'Sertifikat kelas terverifikasi', 'Voucher cashback senilai Rp39.000'], cta:'Pilih Professional', normal:278000, eb:199000},
+  exclusive:{nama:'Exclusive', untuk:'Paket terlengkap: belajar lanjut dengan e-course pilihan dan ebook kelas.', fitur:['Semua isi paket Starter', '1 e-course gratis pilihan', '1 ebook kelas'], cta:'Pilih Exclusive', normal:329000, eb:0}};
+const LP_PKK = ['starter', 'professional'];
+function lpPaketV2(d) {
+  if (!d || !d.lp || d.lp.ec || d.lp.pv2) return;
+  const old = Array.isArray(d.paket) ? d.paket : [], H = {};
+  const dari = (p, k) => { const a = lpRp(p && p.harga), b = lpRp(p && p.coret), on = b > a; /* harga coret lama = harga normal, harga tampil = harga early bird */ H[k] = {normal:on ? b : (a || LP_PK[k].normal), eb:on ? a : (p ? 0 : LP_PK[k].eb), kuota:0}; };
+  dari(old[0], 'starter'); dari(old[1], 'professional'); dari(d.lp.ex && lpRp(d.lp.ex.harga) ? d.lp.ex : null, 'exclusive'); if (!lpRp((d.lp.ex || {}).harga)) H.exclusive = {normal:LP_PK.exclusive.normal, eb:0, kuota:0};
+  const rk = old.findIndex(p => p && p.rek);
+  d.paket = LP_PKK.map((k, i) => ({key:k, nama:LP_PK[k].nama, untuk:LP_PK[k].untuk, fitur:LP_PK[k].fitur.slice(), tidak:[''], cta:LP_PK[k].cta, rek:rk >= 0 ? rk === i : i === 1, lynk:'', off:false}));
+  d.lp.ex = Object.assign({}, d.lp.ex || {}, {key:'exclusive', nama:LP_PK.exclusive.nama, untuk:LP_PK.exclusive.untuk, fitur:LP_PK.exclusive.fitur.slice(), cta:LP_PK.exclusive.cta});
+  d.lp.harga = Object.assign({eb:d.lp.earlyBird || ''}, H, d.lp.harga || {});
+  d.lp.pv2 = 1;
+}
+const lpPkKey = p => p.key || (p.ex ? 'exclusive' : /starter|individual/i.test(p.nama || '') ? 'starter' : /pro/i.test(p.nama || '') ? 'professional' : '');
+// tulis harga tampil (harga/coret) dan tanggal early bird dari Pengaturan Harga
+function lpHargaTerap(d) {
+  if (!d || !d.lp || d.lp.ec || !d.lp.harga) return;
+  const H = d.lp.harga, tg = /^\d{4}-\d{2}-\d{2}$/.test(H.eb || '') ? H.eb : '';
+  let adaEb = false;
+  const set = (p, k) => { const h = H[k] || (H[k] = {normal:LP_PK[k].normal, eb:0, kuota:0}), n = Math.round(+h.normal || 0), e = Math.round(+h.eb || 0), on = !!tg && e > 0 && e < n;
+    if (on && !p.off && (k !== 'exclusive' || (d.lp.ex || {}).aktif)) adaEb = true;
+    p.harga = lpFmt(on ? e : n); p.coret = on ? lpFmt(n) : ''; };
+  (d.paket || []).forEach(p => { const k = lpPkKey(p); if (k) set(p, k); });
+  if (d.lp.ex) set(d.lp.ex, 'exclusive');
+  d.lp.earlyBird = adaEb ? tg : '';
+}
+// daftar harga untuk LMS Harga (dipakai saat Simpan harga dan saat Publish)
+function lpHargaList(d) {
+  const H = d.lp.harga || {}, tg = d.lp.earlyBird || '', out = [];
+  const row = (p, k, extra) => { const h = H[k] || {}, n = Math.round(+h.normal || 0), e = Math.round(+h.eb || 0), on = !!tg && e > 0 && e < n;
+    return Object.assign({nama:String(p.nama || '').trim(), harga:on ? e : n, normal:n, kuota:on ? Math.max(0, Math.round(+h.kuota || 0)) : 0, aktif:1}, extra || {}); };
+  (d.paket || []).forEach(p => { const k = lpPkKey(p); if (!String(p.nama || '').trim()) return; if (p.off) out.push({nama:p.nama.trim(), nonaktif:true}); else if (k && lpRp(p.harga)) out.push(row(p, k)); else if (lpRp(p.harga)) out.push({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga)), aktif:1}); });
+  const ex = d.lp.ex || {};
+  if (String(ex.nama || '').trim()) out.push(ex.aktif ? row(ex, 'exclusive', {ex:true, bonusId:ex.bonusId || '', bonusJudul:ex.bonusJudul || ''}) : {nama:ex.nama.trim(), nonaktif:true});
+  return out.filter(x => x.nonaktif || x.harga > 0);
+}
+// benefit "pintar": e-course (popup isi dari LMS), sertifikat terverifikasi (centang biru), voucher cashback (nilai dari Operasional/LMS)
+const LP_VF = '<svg class="pk-vf" viewBox="0 0 24 24" aria-label="Terverifikasi"><path fill="#1D9BF0" d="M22.5 12.5c0-1.58-.88-2.95-2.18-3.65.15-.44.23-.91.23-1.4 0-2.21-1.71-4-3.82-4-.47 0-.92.08-1.34.24C14.81 2.36 13.49 1.5 12 1.5s-2.8.86-3.38 2.19c-.42-.16-.87-.24-1.34-.24-2.11 0-3.82 1.79-3.82 4 0 .49.08.96.23 1.4-1.3.7-2.18 2.07-2.18 3.65 0 1.5.8 2.8 1.98 3.52-.02.15-.03.3-.03.46 0 2.21 1.71 4 3.82 4 .47 0 .92-.08 1.34-.24.58 1.33 1.89 2.19 3.38 2.19s2.81-.86 3.38-2.19c.42.16.87.24 1.34.24 2.11 0 3.82-1.79 3.82-4 0-.16-.01-.31-.03-.46 1.18-.72 1.98-2.02 1.98-3.52z"/><path fill="#fff" d="M10.54 16.2 6.8 12.46l1.41-1.41 2.33 2.33 5.2-5.2 1.42 1.41z"/></svg>';
+const lpFitJenis = x => /voucher|cashback/i.test(x) ? 'v' : /sertifikat|certificate/i.test(x) && /verif/i.test(x) ? 's' : /e-?course/i.test(x) && /spesial|kelas ini|terkait|kelas$/i.test(x) && !/gratis|pilihan|bonus/i.test(x) ? 'e' : '';
+const lpFitLi = x => { const j = lpFitJenis(x), t = lpEsc(x);
+  return j === 'v' ? `<li class="pk-fv pk-vgrey" data-pkv>${t}</li>` : j === 's' ? `<li>${t}${LP_VF}</li>` : j === 'e' ? `<li class="pk-fe"><span class="pk-ecx" data-pkec tabindex="0">${t}<i>i</i><span class="pk-pop" data-pkpop><b>Isi e-course kelas ini</b><span>Rekaman lengkap kelas, modul, dan ebook kelas di LMS Pakarify. Bisa ditonton ulang kapan saja.</span></span></span></li>` : `<li>${t}</li>`; };
+const lpFitList = arr => (arr || []).filter(x => String(x || '').trim()).map(lpFitLi).join('');
 
 // lengkapi data brief "kelas" lama dengan field yang dibutuhkan halaman tayang
 // E-course memakai isi Halaman Kelas yang sudah ada (hasil kerja + gambarnya, narasumber, gambar hero) supaya langsung terisi
@@ -4141,6 +4228,7 @@ function lpNorm(d, c) {
     d.paket.forEach(p => { p.fitur = ecFitur(p.fitur, c); if (/^\s*$/.test(p.untuk || '')) p.untuk = 'Akses rekaman seumur hidup'; }); }
   d.lp.ex = Object.assign({aktif:false, nama:'Exclusive', untuk:'Kelas + e-course gratis untuk belajar lanjut', harga:'Rp229rb', coret:'', fitur:['Semua isi Professional', 'Akses e-course seumur hidup'], cta:'Pilih Exclusive', bonusId:'', bonusJudul:''}, d.lp.ex || {});
   if (!Array.isArray(d.lp.ex.fitur) || !d.lp.ex.fitur.length) d.lp.ex.fitur = [''];
+  if (!ec) { lpPaketV2(d); lpHargaTerap(d); }
   if (!d.lp.faqPlus) { d.faq = (d.faq || []).concat(LP_FAQ_PLUS.filter(f => !(d.faq || []).some(x => x.q === f.q)).map(x => ({...x}))); d.lp.faqPlus = 1; }
   (d.paket || []).forEach((p, i) => { p.lynk = p.lynk || ''; p.untuk = p.untuk ?? ''; p.tidak = Array.isArray(p.tidak) && p.tidak.length ? p.tidak : ['']; if (p.rek == null) p.rek = i === d.paket.length - 1 && d.paket.length > 1; });
   if ((!Array.isArray(d.materi) || !d.materi.length) && c) d.materi = materiFrom(c, ec ? 'ecourse' : 'kelas');
@@ -4176,7 +4264,7 @@ function lpHTML(d, X, ed) {
   const has = v => ed || String(v ?? '').trim() !== '';
   const L = (key, arr, li = 'li', extra = '') => (arr || []).map((x, i) => has(x) ? `<${li}${extra}>${E(key + '.' + i, x)}${C(key + '.' + i, arr.length > 1 ? key + '.' + i : '')}</${li}>` : '').join('');
   const IMG = (path, url, alt, ph) => ed ? `<div class="lp-up" data-lpimg="${path}" title="Klik untuk upload gambar">${url ? `<img src="${lpEsc(url)}" alt="">` : ph}<span class="lp-upb">${url ? 'Ganti gambar' : 'Upload gambar'}</span></div>` : (url ? `<img src="${lpEsc(url)}" alt="${lpEsc(alt)}" loading="lazy">` : ph);
-  const lp = d.lp, ec = !!lp.ec, t = ec ? [] : X.tgl, P = (d.paket || []).filter(p => has(p.nama)).concat(ec ? [] : lpEx(d)), rec = Math.max(0, P.findIndex(p => p.rek)), ex = lp.ex || {};
+  const lp = d.lp, ec = !!lp.ec, t = ec ? [] : X.tgl, P = (d.paket || []).filter(p => has(p.nama) && !p.off).concat(ec ? [] : lpEx(d)), rec = Math.max(0, P.findIndex(p => p.rek)), ex = lp.ex || {};
   const save = p => { const a = lpRp(p.harga), b = lpRp(p.coret); return b > a ? `<span class="pk-save" data-pksave>${lpI('tag')}Hemat ${lpFmt(b - a)}</span>` : ''; };
   const p0 = P[rec] || {}, n0 = lpRp(p0.harga), c0 = lpRp(p0.coret), outs = (d.outputs || []).filter(o => ed || o.judul);
   const tglTxt = lpTglRange(t), hari = lpHari(t), eb = lp.earlyBird ? new Date(lp.earlyBird + 'T23:59:59+07:00') : null, ebTxt = eb ? `${eb.getDate()} ${LP_BLN[eb.getMonth()]}` : '';
@@ -4207,7 +4295,7 @@ ${eb ? `<div class="pk-eb" data-pkebbar><span>${lpI('clock')} <b>Early bird</b> 
 <div class="pk-in">
 ${P.length > 1 ? `<div class="pk-seg" data-pkseg>${P.map((p, i) => `<button type="button" aria-pressed="${i === rec}" data-pki="${i}">${lpEsc(p.nama)}<small>${lpEsc(p.harga)}</small></button>`).join('')}</div>` : ''}
 <div><div class="pk-big" data-pkbprice>${priceHTML(p0)}</div>${eb && c0 > n0 ? `<div class="pk-fine" style="margin-top:6px" data-pkebnote>Harga normal ${lpEsc(p0.coret)} setelah ${ebTxt}.</div>` : ''}</div>
-<ul class="pk-inc" data-pkbinc>${(p0.fitur || []).filter(Boolean).map(x => `<li>${lpEsc(x)}</li>`).join('')}</ul>
+<ul class="pk-inc" data-pkbinc>${lpFitList(p0.fitur)}</ul>
 <a class="pk-btn p lg full" href="#daftar" data-pkbcta>Daftar ${lpEsc(p0.nama || '')} · ${lpEsc(p0.harga || '')}</a>
 <div class="pk-pays">${(X.pay ? ['QRIS', 'GoPay', 'VA BNI · BRI · Mandiri'] : ['QRIS', 'VA Bank', 'GoPay', 'OVO', 'DANA']).map(x => `<span>${x}</span>`).join('')}</div>
 <p class="pk-fine" style="text-align:center;margin-top:-6px">Pembayaran aman diproses oleh <b style="color:var(--deep)">${X.pay ? 'Midtrans' : 'Lynk.id'}</b></p>
@@ -4226,21 +4314,21 @@ ${P.length > 1 ? `<div class="pk-seg" data-pkseg>${P.map((p, i) => `<button type
   if (has(nm.nama)) h += `<section class="pk-sec" id="narasumber"><div class="pk-ct"><div class="pk-kick">Narasumber</div><h2 class="pk-h2">Belajar dari praktisi yang memakainya setiap hari</h2>
 <div class="pk-spk"><div class="pk-ph4">${IMG('narsum.foto', nm.foto, nm.nama, `<span class="pk-ini">${lpEsc(ini)}</span>`)}</div><div>${E('narsum.nama', nm.nama, 'h3')}${E('narsum.jabatan', nm.jabatan, 'span', 'pk-rl')}
 <ul>${(nm.bullets || []).map((x, i) => has(x) ? `<li><i>${lpI(LP_PTS[i % 4])}</i>${E('narsum.bullets.' + i, x)}${C('narsum.bullets.' + i, nm.bullets.length > 1 ? 'narsum.bullets.' + i : '')}</li>` : '').join('')}</ul>${has(nm.profil) ? E('narsum.profil', nm.profil, 'p', 'pk-prof') : ''}</div></div></div></section>`;
-  if (P.length) { const exOn = !!ex.aktif, exShow = ed || exOn, nCard = (d.paket || []).filter(p => has(p.nama)).length + (exShow ? 1 : 0);
+  if (P.length) { const exOn = !!ex.aktif, exShow = ed || exOn, nCard = (d.paket || []).filter(p => has(p.nama) && !p.off).length + (exShow ? 1 : 0);
     const kelasEc = ed && typeof S !== 'undefined' ? S.classes.filter(c => c.id !== X.kelasId && !/^(ide kelas|cancelled)$/i.test(c.progress || '')) : [];
-    const exCard = !exShow ? '' : `<div class="pk-pk pk-exc${exOn ? '' : ' pk-exoff'}">${exOn ? '<span class="pk-badge">Exclusive</span>' : ''}${exOn ? save(ex) : ''}
+    const exCard = !exShow ? '' : `<div class="pk-pk pk-exc${exOn ? '' : ' pk-exoff'}"${exOn ? ` data-pkcard="${P.length - 1}"` : ''}>${exOn ? '<span class="pk-badge">Exclusive</span>' : ''}${exOn ? save(ex) : ''}
 ${!exOn ? `<div class="pk-exo"><b>Paket Exclusive belum aktif</b><span>Hanya muncul di halaman kalau ditambahkan. Bonusnya akses gratis ke satu e-course.</span><button type="button" class="pk-btn gd md" data-lpex="1">+ Tambahkan Exclusive</button></div>` : ''}
 ${E('lp.ex.nama', ex.nama, 'h3')}${has(ex.untuk) ? E('lp.ex.untuk', ex.untuk, 'span', 'pk-who') : ''}
-<div class="pk-big">${ed ? `<b>${E('lp.ex.harga', ex.harga)}</b><s>${E('lp.ex.coret', ex.coret)}</s>` : priceHTML(ex, true)}</div>
-<ul class="pk-inc">${L('lp.ex.fitur', ex.fitur)}</ul>
+<div class="pk-big" data-pkcp>${priceHTML(ex, true)}${ed ? '<button type="button" class="pk-hset" data-lptab="harga">Atur harga</button>' : ''}</div>
+<ul class="pk-inc">${ed ? L('lp.ex.fitur', ex.fitur) : lpFitList(ex.fitur)}</ul>
 ${ed ? `<label class="pk-gift">${lpI('gift')}<span><b>Bonus e-course gratis</b><select data-lpf="lp.ex.bonusId"><option value="">Pilih e-course…</option>${kelasEc.map(c => `<option value="${lpEsc(c.id)}" ${c.id === ex.bonusId ? 'selected' : ''}>${lpEsc(c.judul.replace(/^Masterclass\s*/i, ''))}</option>`).join('')}</select></span></label>`
   : ex.bonusJudul ? `<div class="pk-gift">${lpI('gift')}<span><b>Gratis e-course</b>${lpEsc(ex.bonusJudul)}</span></div>` : ''}
 <a class="pk-btn gd md full" href="#daftar" data-pkpick="${P.length - 1}">${E('lp.ex.cta', ex.cta || 'Pilih Exclusive')}</a>${ed && exOn ? `<button type="button" class="pk-exx" data-lpex="0" title="Sembunyikan paket Exclusive">Nonaktifkan</button>` : ''}</div>`;
     h += `<section class="pk-sec pk-g" id="paket"><div class="pk-ct"><div class="pk-kick">Paket</div><h2 class="pk-h2">Pilih paket belajarmu</h2>
-<div class="pk-pks${nCard > 2 ? ' pk-pks3' : ''}">${(d.paket || []).map((p, i) => has(p.nama) ? `<div class="pk-pk${p.rek ? ' pk-rec' : ''}">${p.rek ? '<span class="pk-badge">Paling banyak dipilih</span>' : ''}${save(p)}${E(`paket.${i}.nama`, p.nama, 'h3')}${has(p.untuk) ? E(`paket.${i}.untuk`, p.untuk, 'span', 'pk-who') : ''}
-<div class="pk-big">${ed ? `<b>${E(`paket.${i}.harga`, p.harga)}</b><s>${E(`paket.${i}.coret`, p.coret)}</s>` : priceHTML(p, true)}</div>
-<ul class="pk-inc">${L(`paket.${i}.fitur`, p.fitur)}${L(`paket.${i}.tidak`, p.tidak, 'li', ' class="no"')}</ul>
-<a class="pk-btn ${p.rek ? 'p' : 'o'} md full" href="#daftar" data-pkpick="${P.indexOf(p)}">${E(`paket.${i}.cta`, p.cta || 'Pilih paket')}</a>${C('paket.' + i, d.paket.length > 1 ? 'paket.' + i : '')}</div>` : '').join('')}${exCard}</div>
+<div class="pk-pks${nCard > 2 ? ' pk-pks3' : ''}">${(d.paket || []).map((p, i) => has(p.nama) && !p.off ? `<div class="pk-pk${p.rek ? ' pk-rec' : ''}" data-pkcard="${P.indexOf(p)}">${p.rek ? '<span class="pk-badge">Paling banyak dipilih</span>' : ''}${save(p)}${E(`paket.${i}.nama`, p.nama, 'h3')}${has(p.untuk) ? E(`paket.${i}.untuk`, p.untuk, 'span', 'pk-who') : ''}
+<div class="pk-big" data-pkcp>${priceHTML(p, true)}${ed ? '<button type="button" class="pk-hset" data-lptab="harga">Atur harga</button>' : ''}</div>
+<ul class="pk-inc">${ed ? L(`paket.${i}.fitur`, p.fitur) : lpFitList(p.fitur)}${L(`paket.${i}.tidak`, p.tidak, 'li', ' class="no"')}</ul>
+<a class="pk-btn ${p.rek ? 'p' : 'o'} md full" href="#daftar" data-pkpick="${P.indexOf(p)}">${E(`paket.${i}.cta`, p.cta || 'Pilih paket')}</a></div>` : '').join('')}${exCard}</div>${nCard > 1 ? '<p class="pk-swipe">Geser untuk membandingkan paket →</p>' : ''}
 ${eb ? `<div class="pk-ebn" data-pkebbar>${lpI('clock')}<span>Harga <b>early bird</b> berlaku sampai <b>${ebTxt}</b>. Setelah itu kembali ke harga normal.</span></div>` : ''}</div></section>`; }
   h += `<section class="pk-sec" id="daftar"><div class="pk-ct"><div class="pk-kick">Cara daftar</div><h2 class="pk-h2">Selesai dalam satu menit</h2><div class="pk-reg">
 ${X.pay ? `<ol class="pk-steps"><li><span class="pk-sn">1</span><div><b>Pilih paket, sendiri atau kolektif</b><p>Masuk dengan Google atau isi email dan WhatsApp. Daftar bareng tim atau kantor? Pilih Daftar kolektif: isi data PIC lalu daftar semua peserta, ada promonya.</p></div></li>
@@ -4320,20 +4408,54 @@ function lpRuntime(root, CFG, preview) {
   const pxIsi = x => Object.assign({content_name: CFG.judul || '', content_ids: [String(CFG.kelasId || '')], content_type: 'product', content_category: CFG.ec ? 'E-course' : 'Kelas live', currency: 'IDR'}, x || {});
   const pxOrder = id => String(id || '').replace(/-\d+$/, '');
   // Kelas sudah berjalan: tutup pendaftaran otomatis (status dari LMS; bisa dibuka lagi dari Tools → Operasional)
-  if (!preview && !CFG.ec && CFG.api && CFG.kelasId) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'lms_lp_status', kelasId: CFG.kelasId})}).then(r => r.json()).then(j => {
-    if (!j || !j.selesai) return;
+  if (!CFG.ec && CFG.api && CFG.kelasId) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'lms_lp_status', kelasId: CFG.kelasId})}).then(r => r.json()).then(j => {
+    try { info(j); } catch (_) {}
+    if (preview || !j || !j.selesai) return;
     const box = $('#daftar .pk-ct');
     if (box) box.innerHTML = `<div class="pk-kick">Pendaftaran ditutup</div><h2 class="pk-h2">Kelas ini sudah berjalan</h2><p style="max-width:60ch;margin:10px 0 18px">Kelas live ${j.tanggal ? 'pada ' + j.tanggal + ' ' : ''}sudah terlaksana, jadi pendaftaran ditutup. Lihat jadwal kelas Pakarify berikutnya atau tanya admin untuk akses rekamannya.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pk-btn y lg" href="https://pakarify.com/kelas/">Lihat kelas lainnya</a><a class="pk-btn o lg" href="https://wa.me/6285190654750?text=${encodeURIComponent('Halo admin Pakarify, saya tertarik dengan kelas ' + (CFG.judul || '') + '. Apakah ada rekaman/e-course-nya?')}" target="_blank" rel="noopener">Hubungi Kami</a></div>`;
     $$('a[href="#daftar"]').forEach(x => { x.textContent = 'Kelas sudah berjalan'; });
     const mb = $('.pk-mbar'); if (mb) mb.style.display = 'none';
   }).catch(() => {});
   const harga = p => ebOver() && rp(p.coret) > rp(p.harga) ? p.coret : p.harga;
+  // ---------- info hidup dari LMS: harga & kuota early bird (LMS Harga = harga Midtrans), voucher cashback, ebook kelas ----------
+  const low = s => String(s || '').toLowerCase().trim(), es2 = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  let VC = null, EBK = [];
+  const fitJ = x => /voucher|cashback/i.test(x) ? 'v' : /sertifikat|certificate/i.test(x) && /verif/i.test(x) ? 's' : /e-?course/i.test(x) && /spesial|kelas ini|terkait|kelas$/i.test(x) && !/gratis|pilihan|bonus/i.test(x) ? 'e' : '';
+  const popIsi = () => `<b>Isi e-course kelas ini</b><span>Rekaman lengkap kelas, modul, dan bahan belajar di LMS Pakarify. Bisa ditonton ulang kapan saja.</span>` + (EBK.length ? `<span class="pk-pops">${EBK.map(b => `<span class="pk-popb">${b.cover ? `<img src="${es2(b.cover)}" alt="" loading="lazy">` : '<i></i>'}<em>${es2(b.judul)}</em><small>${es2(b.kategori)}${b.halaman ? ' · ' + es2(b.halaman) + ' hlm' : ''}</small></span>`).join('')}</span>` : '');
+  const vTxt = () => VC ? 'Voucher cashback senilai ' + VC.label : '';
+  const fitL = arr => (arr || []).filter(x => String(x || '').trim()).map(x => { const j = fitJ(x), t = es2(x);
+    if (j === 'v') return `<li class="pk-fv${VC ? '' : ' pk-vgrey'}" data-pkv>${VC ? es2(vTxt()) : t}</li>`;
+    if (j === 's') return `<li>${t}${CFG.vf || ''}</li>`;
+    if (j === 'e') return `<li class="pk-fe"><span class="pk-ecx" data-pkec tabindex="0">${t}<i>i</i><span class="pk-pop" data-pkpop>${popIsi()}</span></span></li>`;
+    return `<li>${t}</li>`; }).join('');
+  const hemat = p => (ebOver() ? 0 : Math.max(0, rp(p.coret) - rp(p.harga))) + (VC && VC.nilai && (p.fitur || []).some(x => fitJ(x) === 'v') ? VC.nilai : 0);
+  function info(j) {
+    if (!j || !j.ok) return;
+    VC = j.voucher && (j.voucher.nilai || j.voucher.persen) ? j.voucher : null; EBK = Array.isArray(j.ebook) ? j.ebook : [];
+    const H = Array.isArray(j.harga) ? j.harga : [];
+    H.forEach(h => { const p = P.find(q => low(q.nama) === low(h.paket)); if (!p) return; p.harga = fmt(h.harga); p.coret = h.harga < h.normal ? fmt(h.normal) : ''; p._sisa = h.ebAktif && h.sisa != null ? h.sisa : null; });
+    if (H.length && !H.some(h => h.ebAktif)) $$('[data-pkebbar],[data-pkebnote]').forEach(e => e.remove());
+    const sisa = P.map(p => p._sisa).filter(x => x != null), bar = $('.pk-eb[data-pkebbar]>span');
+    if (bar && sisa.length && !bar.querySelector('.pk-sisa')) bar.insertAdjacentHTML('beforeend', ` <em class="pk-sisa">· sisa ${Math.min.apply(null, sisa)} kursi</em>`);
+    P.forEach((p, i) => {
+      const card = root.querySelector(`[data-pkcard="${i}"]`);
+      if (card) { const cp = card.querySelector('[data-pkcp]'); if (cp) { const btn = cp.querySelector('.pk-hset'); cp.innerHTML = `<b>${es2(p.harga)}</b>${rp(p.coret) > rp(p.harga) ? `<s>${es2(p.coret)}</s>` : ''}`; if (btn) cp.appendChild(btn); }
+        const hm = hemat(p), sv = card.querySelector('.pk-save'), sh = `${CFG.ico.tag || ''}Hemat ${fmt(hm)}`;
+        if (hm > 0) { if (sv) sv.innerHTML = sh; else card.insertAdjacentHTML('afterbegin', `<span class="pk-save" data-pksave>${sh}</span>`); } else if (sv) sv.remove();
+        if (p._sisa != null && !card.querySelector('.pk-sisa2')) { const b = card.querySelector('[data-pkcp]'); if (b) b.insertAdjacentHTML('afterend', `<span class="pk-sisa2">Sisa ${p._sisa} kursi harga early bird</span>`); } }
+      const o = root.querySelector(`[data-pkoph="${i}"]`); if (o) o.innerHTML = `${es2(p.harga)}${rp(p.coret) > rp(p.harga) ? `<s>${es2(p.coret)}</s>` : ''}`;
+      const sb = root.querySelector(`[data-pkseg] button[data-pki="${i}"] small`); if (sb) sb.textContent = p.harga;
+    });
+    $$('[data-pkv]').forEach(li => { li.classList.toggle('pk-vgrey', !VC); if (VC) li.textContent = vTxt(); });
+    $$('[data-pkpop]').forEach(x => { x.innerHTML = popIsi(); });
+    paint();
+  }
   let sel = Math.max(0, P.findIndex(p => p.rek));
   px('ViewContent', pxIsi({value: rp(harga(P[sel] || P[0] || {}))}));
   function paint() {
-    const p = P[sel]; if (!p) return; const a = rp(harga(p)), b = rp(p.coret), showS = !ebOver() && b > a;
-    const bp = $('[data-pkbprice]'); if (bp) bp.innerHTML = `<b>${harga(p)}</b>${showS ? `<s>${p.coret}</s><span class="pk-off">Hemat ${fmt(b - a)}</span>` : ''}`;
-    const inc = $('[data-pkbinc]'); if (inc) inc.innerHTML = (p.fitur || []).filter(Boolean).map(x => `<li>${x.replace(/</g, '&lt;')}</li>`).join('');
+    const p = P[sel]; if (!p) return; const a = rp(harga(p)), b = rp(p.coret), showS = !ebOver() && b > a, hm = hemat(p);
+    const bp = $('[data-pkbprice]'); if (bp) bp.innerHTML = `<b>${harga(p)}</b>${showS ? `<s>${p.coret}</s>` : ''}${hm > 0 ? `<span class="pk-off">Hemat ${fmt(hm)}</span>` : ''}`;
+    const inc = $('[data-pkbinc]'); if (inc) inc.innerHTML = fitL(p.fitur);
     const cta = $('[data-pkbcta]'); if (cta) cta.textContent = `Daftar ${p.nama} · ${harga(p)}`;
     $$('[data-pkseg] button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.pki === sel));
     const r = root.querySelector(`input[name=pk][value="${sel}"]`); if (r) r.checked = true;
@@ -4344,7 +4466,11 @@ function lpRuntime(root, CFG, preview) {
     const s = e.target.closest('[data-pkseg] button'); if (s) { sel = +s.dataset.pki; paint(); }
     const k = e.target.closest('[data-pkpick]'); if (k) { sel = +k.dataset.pkpick; paint(); }
     const t = e.target.closest('[data-pkptabs] span'); if (t) tab(+t.dataset.pkt);
+    const ec = e.target.closest('[data-pkec]'); $$('[data-pkec].on').forEach(x => { if (x !== ec) x.classList.remove('on'); }); if (ec) ec.classList.toggle('on');
   });
+  // bar harga bawah (HP) disembunyikan saat kotak daftar / pilihan paket sedang terlihat
+  try { const mb = $('.pk-mbar'), tg = ['.pk-buy', '#paket', '#daftar'].map(x => $(x)).filter(Boolean);
+    if (mb && tg.length && 'IntersectionObserver' in window) { const vis = new Set(), io = new IntersectionObserver(es => { es.forEach(x => x.isIntersecting ? vis.add(x.target) : vis.delete(x.target)); mb.classList.toggle('pk-mbh', vis.size > 0); }, {root:preview ? root.closest('.lp-frame') : null, threshold:0.15}); tg.forEach(x => io.observe(x)); } } catch (_) {}
   root.addEventListener('change', e => { if (e.target.name === 'pk') { sel = +e.target.value; paint(); } });
   const tick = () => { const el = $$('[data-pkcd]'); if (!eb || !el.length) return; const ms = eb - Date.now(); if (ms <= 0) { if (!preview) location.reload(); return; }
     const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60, z = n => String(n).padStart(2, '0');
@@ -4536,7 +4662,7 @@ function lpCfg(d, X) {
   const P = lpPaket(d);
   return {kelasId:X.kelasId, ec:!!d.lp.ec, judul:d.judul, earlyBird:d.lp.earlyBird || '', jam:d.lp.jam, api:X.api, gcid:X.gcid, pay:X.pay || '', waF:X.waF || X.wa, course:'https://pakarify.com/course/',
     paket:P.map(p => ({nama:p.nama, harga:p.harga, coret:p.coret, fitur:(p.fitur || []).filter(Boolean).concat(p.ex && p.bonusJudul ? ['Gratis e-course: ' + p.bonusJudul] : []), lynk:p.lynk, rek:!!p.rek, ex:!!p.ex})),
-    ico:Object.fromEntries(['key', 'pen', 'chat', 'video', 'check', 'file', 'play', 'award', 'book', 'ticket'].map(k => [k, lpI(k)]))};
+    ico:Object.fromEntries(['key', 'pen', 'chat', 'video', 'check', 'file', 'play', 'award', 'book', 'ticket', 'tag', 'clock'].map(k => [k, lpI(k)])), vf:LP_VF};
 }
 // isi halaman untuk WordPress (dibungkus wp:html di backend). JS dikirim base64 karena WordPress meng-encode "&".
 function lpPage(d, X) {
@@ -4550,7 +4676,7 @@ function lpPage(d, X) {
 
 
 /* ---------- Brief LP · Halaman Kelas: editor, upload gambar, publish ke pakarify.com ---------- */
-const LPX = {cfg:{googleClientId:'', wpReady:null, parent:'kelas', payUrl:'', waFaktur:''}, dev:store.get('pkt-lp-dev', 'desktop'), cfgLoaded:false};
+const LPX = {cfg:{googleClientId:'', wpReady:null, parent:'kelas', payUrl:'', waFaktur:''}, dev:store.get('pkt-lp-dev', 'desktop'), cfgLoaded:false, tab:store.get('pkt-lp-tab', 'halaman'), hs:{}};
 document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
 #bfPrev .lp-panel{background:#fff;border:1px solid var(--line,#E8E5F0);border-radius:16px;padding:16px 18px;margin-bottom:14px;display:grid;gap:12px}
 #bfPrev .lp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
@@ -4584,6 +4710,31 @@ document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
 #bfPrev .pkl .bctl{margin-left:6px}
 #bfPrev .lp-warn{font-size:12.5px;color:#55516A}
 #bfPrev .lp-warn summary{cursor:pointer;font-weight:600;color:#8A6A00}
+#bfPrev .lp-pkt{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #DDD6F5;border-radius:100px;padding:4px 12px 4px 8px;cursor:pointer;font-weight:600;background:#fff}
+#bfPrev .lp-pkt.on{border-color:#5C39DC;background:#F2EEFF;color:#26006F}
+#bfPrev .lp-sep{width:1px;height:18px;background:#E8E5F0;margin:0 4px}
+#bfPrev .lp-tabs{display:flex;gap:4px;background:#F6F5FA;border-radius:12px;padding:4px;margin:0 0 12px;width:max-content;max-width:100%;overflow-x:auto}
+#bfPrev .lp-tabs button{border:0;background:transparent;border-radius:9px;padding:8px 16px;font:600 13px Poppins,sans-serif;color:#55516A;white-space:nowrap;cursor:pointer}
+#bfPrev .lp-tabs button[aria-pressed=true]{background:#fff;color:#26006F;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#bfPrev .lp-harga{background:#fff;border:1px solid #E8E5F0;border-radius:16px;padding:16px 18px;margin-bottom:14px;display:grid;gap:14px}
+#bfPrev .lp-hh{display:flex;gap:14px 24px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+#bfPrev .lp-hh>div{display:grid;gap:4px;max-width:620px}#bfPrev .lp-hh b{color:#26006F;font-size:15px}#bfPrev .lp-hh small{color:#8E89A0;font-size:12px;line-height:1.5}
+#bfPrev .lp-ebd{display:grid;gap:4px;font-size:12px;font-weight:600;color:#26006F}#bfPrev .lp-ebd small{font-weight:400;color:#8E89A0}
+#bfPrev .lp-harga input{font:inherit;font-size:13px;padding:8px 10px;border:1.5px solid #DDD6F5;border-radius:9px;min-width:0;width:100%;background:#fff}
+#bfPrev .lp-harga input:focus{outline:0;border-color:#5C39DC}
+#bfPrev .lp-ht{display:grid;gap:10px}
+#bfPrev .lp-hr{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:10px 12px;align-items:end;border:1px solid #EEEAF8;border-radius:12px;padding:12px}
+#bfPrev .lp-hr.off{opacity:.55;background:#FAFAFC}
+#bfPrev .lp-hn{display:grid;gap:4px;align-self:center;justify-items:start}#bfPrev .lp-hn b{color:#26006F}
+#bfPrev .lp-hr label{display:grid;gap:4px;font-size:11.5px;font-weight:600;color:#55516A}
+#bfPrev .lp-rp{display:flex;align-items:center;border:1.5px solid #DDD6F5;border-radius:9px;overflow:hidden;background:#fff}
+#bfPrev .lp-rp span{padding:0 8px;font-size:12px;color:#8E89A0;font-weight:600;background:#F6F5FA;align-self:stretch;display:grid;place-items:center}
+#bfPrev .lp-rp input{border:0!important;border-radius:0!important}
+#bfPrev .lp-hs{display:grid;gap:2px;font-size:11.5px;color:#55516A;align-self:center}#bfPrev .lp-hs b{color:#26006F}
+#bfPrev .lp-hb{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;border-top:1px dashed #E8E5F0;padding-top:12px}#bfPrev .lp-hb .sp{margin-right:auto}
+@media (max-width:860px){#bfPrev .lp-hr{grid-template-columns:1fr 1fr}#bfPrev .lp-hn,#bfPrev .lp-hs{grid-column:1/-1}#bfPrev .lp-hr label:nth-of-type(3){grid-column:1/-1}
+  #bfPrev .lp-panel,#bfPrev .lp-harga{padding:14px}#bfPrev .lp-bar,#bfPrev .lp-hb{gap:8px}#bfPrev .lp-bar .btn,#bfPrev .lp-hb .btn{flex:1 1 100%;justify-content:center}
+  #bfPrev .lp-frame{height:72vh}#bfPrev .lp-frame.hp{width:100%;border-width:6px;border-radius:24px}#bfPrev .lp-rek{gap:8px 10px}}
 #bfPrev .lp-warn ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px}
 .lp-chk{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13px}
 .lp-chk li{display:flex;gap:8px;line-height:1.45}.lp-chk li.e::before{content:"✕";color:#D2453B;font-weight:800}.lp-chk li.w::before{content:"!";color:#8A6A00;font-weight:800}.lp-chk li.k::before{content:"✓";color:#1F9D6B;font-weight:800}
@@ -4612,7 +4763,7 @@ function lpCheck(d, X, c) {
   if (!(d.narsum || {}).foto) w.push('Foto narasumber belum ada.'); else ok.push('Foto narasumber ada.');
   if (!(d.materi || []).length) w.push('Kurikulum kosong. Ambil dari TOR dulu.');
   if (!(d.materi || []).some(m => String(m.cek || '').trim())) w.push('Titik cek hasil per modul belum diisi.');
-  if (d.lp.earlyBird) { const eb = new Date(d.lp.earlyBird + 'T23:59:59+07:00'); if (eb < new Date()) w.push('Tanggal early bird sudah lewat: halaman langsung menampilkan harga normal.'); else if (X.tgl[0] && eb >= X.tgl[0]) w.push('Early bird berakhir setelah kelas dimulai.'); else ok.push('Early bird aktif sampai ' + d.lp.earlyBird + '. Ingat ubah harga produk Lynk saat early bird selesai.'); }
+  if (d.lp.earlyBird) { const eb = new Date(d.lp.earlyBird + 'T23:59:59+07:00'); if (eb < new Date()) w.push('Tanggal early bird sudah lewat: halaman langsung menampilkan harga normal.'); else if (X.tgl[0] && eb >= X.tgl[0]) w.push('Early bird berakhir setelah kelas dimulai.'); else ok.push('Early bird aktif sampai ' + d.lp.earlyBird + '. Setelah tanggal itu (atau kuota habis) Midtrans otomatis menagih harga normal.'); }
   if (!X.gcid) w.push('Tombol "Masuk dengan Google" belum tampil (GOOGLE_CLIENT_ID belum diisi).');
   ok.push('Pelacakan Meta otomatis: ViewContent, Lead, dan Purchase (dengan nilai rupiah). Status token di Marketing → Pendaftar → Pelacakan Meta.');
   if (X.pay) ok.push('Bayar langsung (Midtrans) aktif. Harga tiap paket ikut disalin ke Sheet tab LMS Harga saat publish, jadi tagihan selalu sama dengan halaman.');
@@ -4627,9 +4778,9 @@ function lpEditor() {
     h += `<div class="lp-panel"><div class="lp-row">
       <label>Alamat halaman<div class="lp-slug"><span>pakarify.com/${esc(LPX.cfg.parent || 'kelas')}/</span><input data-lpf="lp.slug" value="${esc(d.lp.slug)}" spellcheck="false"></div></label>
       <label>Tool utama <small>tampil di fakta & persiapan</small><input data-lpf="lp.tool" value="${esc(d.lp.tool)}" placeholder="mis. Google Earth Engine"></label>
-      <label>Early bird sampai <small>kosong = tanpa early bird</small><input type="date" data-lpf="lp.earlyBird" value="${esc(d.lp.earlyBird)}"></label>
+      ${d.lp.ec ? `<label>Early bird sampai <small>kosong = tanpa early bird</small><input type="date" data-lpf="lp.earlyBird" value="${esc(d.lp.earlyBird)}"></label>` : ''}
       <label>Kategori <small>tampil di breadcrumb</small><input data-lpf="lp.kategori" value="${esc(d.lp.kategori)}"></label></div>
-      ${X.pay ? `<div class="lp-rek"><span>Paket rekomendasi</span>${(d.paket || []).map((p, i) => `<label><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''}>${esc(p.nama || 'Paket ' + (i + 1))}</label>`).join('')}<span class="lp-exs ${d.lp.ex && d.lp.ex.aktif ? 'on' : ''}">Exclusive: ${d.lp.ex && d.lp.ex.aktif ? 'aktif' + (d.lp.ex.bonusJudul ? ' · bonus ' + esc(d.lp.ex.bonusJudul) : ' · pilih e-course bonus di kartu paket') : 'tidak ditampilkan'}</span></div>`
+      ${!d.lp.ec ? lpPaketBar(d) : X.pay ? `<div class="lp-rek"><span>Paket rekomendasi</span>${(d.paket || []).map((p, i) => `<label><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''}>${esc(p.nama || 'Paket ' + (i + 1))}</label>`).join('')}<span class="lp-exs ${d.lp.ex && d.lp.ex.aktif ? 'on' : ''}">Exclusive: ${d.lp.ex && d.lp.ex.aktif ? 'aktif' + (d.lp.ex.bonusJudul ? ' · bonus ' + esc(d.lp.ex.bonusJudul) : ' · pilih e-course bonus di kartu paket') : 'tidak ditampilkan'}</span></div>`
         : `<div class="lp-row">${(d.paket || []).map((p, i) => `<label>Link Lynk · ${esc(p.nama || 'Paket ' + (i + 1))} <small><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''} style="width:auto;margin:0 4px 0 0;vertical-align:-2px">rekomendasi</small><input data-lpf="paket.${i}.lynk" value="${esc(p.lynk)}" placeholder="https://lynk.id/pakarify/…" spellcheck="false"></label>`).join('')}</div>`}
       ${d.lp.ec ? (() => { const all = ecTayang().filter(x => x.id !== c.id), pil = ecRekom(d, c.id).map(x => x.id);
         return `<div class="lp-rek" style="flex-wrap:wrap"><span>Rekomendasi e-course sejenis</span>${all.length ? all.map(x => `<label title="${esc(x.kat)}"><input type="checkbox" data-ecrek="${esc(x.id)}" ${pil.includes(x.id) ? 'checked' : ''}>${esc(x.judul.slice(0, 48))}</label>`).join('') : '<span class="lp-exs">Belum ada e-course lain yang tayang. Setelah e-course lain dipublish, pilih di sini.</span>'}${Array.isArray(d.lp.rekom) ? '' : all.length ? '<span class="lp-exs">otomatis: kategori yang sama</span>' : ''}</div>`; })() : ''}
@@ -4643,7 +4794,55 @@ function lpEditor() {
         ${!(typeof LMSX !== 'undefined' && LMSX.pass) ? '<button class="btn sec" id="lpConn">Hubungkan LMS</button>' : ''}
         ${live ? '<button class="btn sec" data-metaads="" title="Buat draft iklan (Paused) di Meta Ads Manager">Draft iklan Meta</button>' : ''}<button class="btn pri" id="lpPubBtn">${live ? 'Update halaman' : 'Publish ke pakarify.com'}</button></div></div>`;
   }
+  if (ed && !d.lp.ec) h += `<div class="lp-tabs">${[['halaman', 'Halaman'], ['harga', 'Pengaturan Harga Kelas']].map(([k, l]) => `<button type="button" data-lptab="${k}" aria-pressed="${LPX.tab === k}">${l}</button>`).join('')}</div>` + (LPX.tab === 'harga' ? lpHargaPanel(d, c) : '');
   return h + `<div class="lp-frame ${LPX.dev}" id="lpFrame"><div class="pkl" id="pklPrev">${lpHTML(d, X, ed)}</div></div>`;
+}
+// baris "Paket aktif" + rekomendasi (paket aktif diatur di sini, harga di tab Pengaturan Harga Kelas)
+function lpPaketBar(d) {
+  const ex = d.lp.ex || {}, chip = (k, on, lbl) => `<label class="lp-pkt${on ? ' on' : ''}"><input type="checkbox" data-lppk="${esc(k)}" ${on ? 'checked' : ''}><span>${esc(lbl)}</span></label>`;
+  return `<div class="lp-rek"><span>Paket aktif</span>${(d.paket || []).map((p, i) => chip(String(i), !p.off, p.nama || 'Paket ' + (i + 1))).join('')}${chip('exclusive', !!ex.aktif, ex.nama || 'Exclusive')}
+    <span class="lp-sep"></span><span>Rekomendasi</span>${(d.paket || []).map((p, i) => p.off ? '' : `<label><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''}>${esc(p.nama || 'Paket ' + (i + 1))}</label>`).join('')}
+    ${ex.aktif ? `<span class="lp-exs on">Exclusive: ${ex.bonusJudul ? 'bonus ' + esc(ex.bonusJudul) : 'pilih e-course bonus di kartu paket'}</span>` : ''}</div>`;
+}
+function lpHargaBeda(d, st) {
+  const L = lpHargaList(d), S2 = (st && st.paket) || [];
+  return L.some(x => { const y = S2.find(z => z.paket.toLowerCase() === x.nama.toLowerCase());
+    if (x.nonaktif) return !!(y && y.aktif); if (!y || !y.aktif) return true;
+    return y.harga !== x.harga || Math.max(y.normal, y.harga) !== Math.max(x.normal, x.harga) || (y.kuota || 0) !== (x.kuota || 0) || (y.eb || '') !== (x.harga < x.normal ? (d.lp.earlyBird || '') : (y.eb || '')); });
+}
+function lpHargaPanel(d, c) {
+  const H = d.lp.harga || {}, st = c ? (LPX.hs || {})[c.id] : null, live = (st && st.paket) || [], ex = d.lp.ex || {};
+  const rows = (d.paket || []).map(p => [lpPkKey(p), p, !p.off]).filter(x => x[0]).concat([['exclusive', ex, !!ex.aktif]]);
+  const num = v => v ? Number(v).toLocaleString('id-ID') : '';
+  const lmsOk = typeof LMSX !== 'undefined' && LMSX.pass, beda = st ? lpHargaBeda(d, st) : false;
+  return `<div class="lp-harga">
+  <div class="lp-hh"><div><b>Pengaturan Harga Kelas</b><small>Sumber harga Midtrans. Setelah disimpan, halaman yang sudah tayang ikut memakai harga baru dalam ±1 menit tanpa publish ulang. Kuota early bird dihitung dari pesanan lunas + yang sedang menunggu bayar.</small></div>
+    <label class="lp-ebd">Early bird berlaku sampai<input type="date" data-lph="eb" value="${esc(H.eb || '')}"><small>kosong = tanpa early bird</small></label></div>
+  <div class="lp-ht">${rows.map(([k, p, on]) => { const h = H[k] || {}, s2 = live.find(x => x.paket.toLowerCase() === String(p.nama || '').trim().toLowerCase());
+    return `<div class="lp-hr${on ? '' : ' off'}"><div class="lp-hn"><b>${esc(p.nama || k)}</b><span class="lp-chip ${on ? 'ok' : ''}">${on ? 'aktif' : 'tidak aktif'}</span></div>
+      <label>Harga normal<div class="lp-rp"><span>Rp</span><input data-lph="${k}.normal" inputmode="numeric" value="${num(h.normal)}" placeholder="199.000"></div></label>
+      <label>Harga early bird<div class="lp-rp"><span>Rp</span><input data-lph="${k}.eb" inputmode="numeric" value="${num(h.eb)}" placeholder="tanpa early bird"></div></label>
+      <label>Kuota early bird<div class="lp-rp"><input data-lph="${k}.kuota" inputmode="numeric" value="${h.kuota || ''}" placeholder="tanpa batas"><span>orang</span></div></label>
+      <div class="lp-hs">${s2 && s2.aktif ? `<span>Di LMS sekarang <b>${lpFmt(s2.sekarang) || '–'}</b>${s2.ebAktif ? ' · early bird' : ''}</span>${s2.kuota ? `<span>Early bird terpakai <b>${s2.pakai}/${s2.kuota}</b></span>` : ''}<span>Lunas <b>${s2.lunas}</b> peserta · ${rupiah(s2.omzet)}</span>` : `<span class="muted">${st ? 'Belum ada di LMS Harga' : lmsOk ? 'Memuat status LMS…' : 'Hubungkan LMS untuk melihat status'}</span>`}</div></div>`; }).join('')}</div>
+  <div class="lp-hb"><span class="lp-chip ${!st ? '' : beda ? 'wr' : 'ok'}">${!st ? (lmsOk ? 'Status LMS belum dimuat' : 'LMS belum terhubung') : beda ? 'Ada perubahan yang belum disimpan ke LMS' : 'Sama dengan LMS Harga (harga Midtrans)'}</span><span class="sp"></span>
+    <button class="btn sec" type="button" id="lpHargaFin">Simulasikan di Finance</button><button class="btn pri" type="button" id="lpHargaSave">${lmsOk ? 'Simpan harga ke LMS & Midtrans' : 'Hubungkan LMS & simpan'}</button></div></div>`;
+}
+async function lpHargaMuat() {
+  const c = bfC(); if (!c || !(typeof LMSX !== 'undefined' && LMSX.pass)) return;
+  try { const j = await lmsCall('adm_harga_get', {kelasId:c.id}); LPX.hs = LPX.hs || {}; LPX.hs[c.id] = j; if (BF && BF.type === 'kelas' && LPX.tab === 'harga') renderBrief(); } catch (_) {}
+}
+async function lpHargaSimpan() {
+  const c = bfC(), d = BF.d; if (!c || !d) return;
+  if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => lpHargaSimpan());
+  document.activeElement?.blur?.(); lpHargaTerap(d);
+  const L = lpHargaList(d); if (!L.some(x => !x.nonaktif)) return toast('Isi harga minimal satu paket aktif', 'err');
+  const b = $('#lpHargaSave'); if (b) { b.disabled = true; b.textContent = 'Menyimpan…'; }
+  try {
+    const j = await lmsCall('adm_harga_simpan', {kelasId:c.id, earlyBird:d.lp.earlyBird || '', harga:L});
+    LPX.hs = LPX.hs || {}; LPX.hs[c.id] = j; bfDraft(); await bfSave();
+    toast('Harga tersimpan di LMS Harga. Midtrans dan halaman tayang memakai harga ini.');
+  } catch (err) { toast('Gagal menyimpan harga: ' + err.message, 'err'); }
+  renderBrief();
 }
 function lpAfter() {
   const c = bfC(), d = BF.d, X = lpCtx(c, d);
@@ -4662,6 +4861,9 @@ document.addEventListener('click', async e => {
   if (e.target.closest('#lpConn')) return lmsConnect(() => lpLoadCfg(true));
   if (e.target.closest('#lpPubBtn')) return lpPublishOpen();
   const up = BF.edit && e.target.closest('#pklPrev [data-lpimg]'); if (up) return lpPickImg(up.dataset.lpimg);
+  const tb = e.target.closest('[data-lptab]'); if (tb) { LPX.tab = tb.dataset.lptab; store.set('pkt-lp-tab', LPX.tab); if (LPX.tab === 'harga') lpHargaMuat(); renderBrief(); if (LPX.tab === 'harga') setTimeout(() => { const el = $('.lp-harga'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 50); return; }
+  if (e.target.closest('#lpHargaSave')) return lpHargaSimpan();
+  if (e.target.closest('#lpHargaFin')) { const c = bfC(); FIN.draft = finBlank(); FIN.draft.kelas = c ? c.judul : ''; FIN.pending = 'harga'; location.hash = 'finance'; return; }
   const xb = BF.edit && e.target.closest('#pklPrev [data-lpex]'); if (xb) { BF.d.lp.ex.aktif = xb.dataset.lpex === '1'; bfDraft(); renderBrief(); toast(BF.d.lp.ex.aktif ? 'Exclusive ditambahkan. Isi harga dan pilih e-course bonusnya.' : 'Exclusive disembunyikan dari halaman'); }
 });
 document.addEventListener('change', e => {
@@ -4671,6 +4873,19 @@ document.addEventListener('change', e => {
     if (t.dataset.lpf === 'lp.ex.bonusId') { const bc = S.classes.find(x => x.id === v); BF.d.lp.ex.bonusJudul = bc ? bc.judul.replace(/^Masterclass\s*/i, '') : ''; }
     bfDraft(); renderBrief(); }
   if (t.dataset.lprek != null) { BF.d.paket.forEach((p, i) => p.rek = i === +t.dataset.lprek); bfDraft(); renderBrief(); }
+  if (t.dataset.lppk != null) {
+    const k = t.dataset.lppk, d = BF.d;
+    if (k === 'exclusive') d.lp.ex.aktif = t.checked; else { const p = d.paket[+k]; if (p) p.off = !t.checked; }
+    if (!d.paket.some(p => !p.off) && !d.lp.ex.aktif) { if (k === 'exclusive') d.lp.ex.aktif = true; else d.paket[+k].off = false; toast('Minimal satu paket aktif', 'err'); }
+    if (!d.paket.some(p => p.rek && !p.off)) { d.paket.forEach(p => p.rek = false); const f = d.paket.filter(p => !p.off); if (f.length) f[f.length - 1].rek = true; }
+    lpHargaTerap(d); bfDraft(); renderBrief();
+  }
+  if (t.dataset.lph != null) {
+    const d = BF.d, H = d.lp.harga = d.lp.harga || {}, [k, f] = t.dataset.lph.split('.');
+    if (k === 'eb') H.eb = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : '';
+    else { const v = Math.round(+String(t.value || '').replace(/[^\d]/g, '') || 0); H[k] = H[k] || {}; H[k][f] = v; }
+    lpHargaTerap(d); bfDraft(); renderBrief();
+  }
 });
 function lpResize(file, max = 1600) {
   return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
@@ -4838,8 +5053,8 @@ async function lpPublish(status) {
   try {
     if (!(await bfSave())) throw new Error('Brief belum tersimpan');
     const j = await lmsCall('adm_lp_publish', {kelasId:c.id, jenis:d.lp.ec ? 'ecourse' : 'kelas', slug:d.lp.slug, title:`${d.lp.label ? d.lp.label + ': ' : ''}${d.judul}`, excerpt:d.subjudul, content:lpPage(d, X), status, pageId:d.lp.pageId || 0, mediaId:d.lp.heroImgId || 0,
-      earlyBird:d.lp.earlyBird || '', harga:lpPaket(d).filter(p => lpRp(p.harga)).map(p => ({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga)), ex:!!p.ex, bonusId:p.ex ? p.bonusId || '' : '', bonusJudul:p.ex ? p.bonusJudul || '' : ''}))
-        .concat(d.lp.ex && !d.lp.ex.aktif && String(d.lp.ex.nama || '').trim() ? [{nama:d.lp.ex.nama.trim(), nonaktif:true}] : [])});
+      earlyBird:d.lp.earlyBird || '', harga:d.lp.ec ? lpPaket(d).filter(p => lpRp(p.harga)).map(p => ({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga)), ex:!!p.ex, bonusId:p.ex ? p.bonusId || '' : '', bonusJudul:p.ex ? p.bonusJudul || '' : ''})) : lpHargaList(d)});
+    if (!d.lp.ec) lpHargaMuat();
     Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()});
     bfDraft(); await bfSave(); closeModal(); renderBrief();
     openModal(`<div class="mh"><div><h3>${j.status === 'draft' ? 'Draft tersimpan di WordPress' : j.baru ? 'Halaman sudah tayang' : 'Halaman sudah diperbarui'}</h3><p>${esc(j.url)}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
@@ -8454,7 +8669,8 @@ function renderFinCtx() {
   const c = (S.classes || []).find(x => x.judul === k); const dr = finDftRows(k), paid = dr.filter(r => r.status === 'Sudah bayar'); const cp = finCprLast(k);
   box.innerHTML = [c && c.pembicara ? `<span class="chip">🎤 ${esc(c.pembicara)}</span>` : '', c && c.mulai ? `<span class="chip">📅 ${esc(fmtDate(c.mulai))}</span>` : '', c && c.peserta ? `<span class="chip">Peserta aktual ${c.peserta}</span>` : '',
     dr.length ? `<span class="chip blue">${dr.length} pendaftar · ${paid.length} bayar</span><button class="btn soft xs" data-ffill="paid" ${paid.length ? '' : 'disabled title="Belum ada yang ditandai sudah bayar"'}>Isi paket dari yang sudah bayar</button><button class="btn ghost xs" data-ffill="proj">Proyeksi pendaftar × closing ${FIN_CFG().closing}%</button>` : '',
-    cp ? `<button class="btn ghost xs" data-ffill="cpr">Isi CPR dari log (${rupiah(cp.avg || cp.last)})</button>` : ''].join('') || '<span class="muted">Belum ada data pendaftar/CPR untuk kelas ini. Isi manual.</span>';
+    cp ? `<button class="btn ghost xs" data-ffill="cpr">Isi CPR dari log (${rupiah(cp.avg || cp.last)})</button>` : '',
+    (() => { const hk = finHargaKelas(k); return hk ? `<button class="btn soft xs" data-ffill="harga">Isi harga dari Pengaturan Harga (${Object.entries(hk).map(([x, v]) => ({starter:'Starter', professional:'Pro', exclusive:'Exclusive'})[x] + ' ' + rupiah(v)).join(' · ')})</button>` : ''; })()].join('') || '<span class="muted">Belum ada data pendaftar/CPR untuk kelas ini. Isi manual.</span>';
 }
 function finOpt(j, row, rows) {
   const others = rows.filter(r => r !== row);
@@ -8568,6 +8784,7 @@ function renderFinance() {
   if (!FIN.draft) FIN.draft = finBlank();
   const d = FIN.draft; $('#fNama').value = d.nama || ''; $('#fCat').value = d.catatan || '';
   renderFinKelas(); renderFinRows(); renderFinLogCount();
+  if (FIN.pending) { const m = FIN.pending; FIN.pending = null; finFill(m); }
 }
 function renderFinLogCount() { $('#cntFin').textContent = (S.fin || []).length; const gm = $('#gm-fin'); if (gm) gm.textContent = (S.fin || []).length ? `${(S.fin || []).length} simulasi` : 'Simulasi'; }
 function finTab(t) { $$('[data-ft]').forEach(b => b.setAttribute('aria-selected', b.dataset.ft === t)); ['sim', 'log', 'jenis'].forEach(k => $('#ft-' + k).hidden = k !== t); if (t === 'log') renderFinLog(); if (t === 'jenis') { renderFinJenis(); renderFinSet(); } }
@@ -8609,8 +8826,22 @@ async function saveFin(asNew) {
   renderFinLogCount(); renderFinOut(calc);
   await saveRec('fin', rec, asNew ? 'Disimpan sebagai skenario baru' : 'Simulasi tersimpan ke log');
 }
+// harga paket dari Design → Halaman Kelas → Pengaturan Harga Kelas (yang ditagih Midtrans saat ini)
+function finHargaKelas(kelas) {
+  const c = (S.classes || []).find(x => x.judul === kelas); let b = null; try { b = JSON.parse((c && c.briefData) || '{}').kelas; } catch (_) {}
+  if (!b || !b.lp || !b.lp.harga) return null;
+  const H = b.lp.harga, tg = H.eb && new Date(H.eb + 'T23:59:59+07:00') >= new Date() ? H.eb : '', out = {};
+  const ambil = (k, on) => { const h = H[k] || {}, n = +h.normal || 0, e = +h.eb || 0; if (on && n) out[k] = tg && e > 0 && e < n ? e : n; };
+  (b.paket || []).forEach(p => ambil(p.key || (/starter|individual/i.test(p.nama) ? 'starter' : 'professional'), !p.off)); ambil('exclusive', !!(b.lp.ex || {}).aktif);
+  return Object.keys(out).length ? out : null;
+}
 function finFill(mode) {
   const d = FIN.draft, k = d.kelas;
+  if (mode === 'harga') { const hk = finHargaKelas(k); if (!hk) return toast('Kelas ini belum punya Pengaturan Harga Kelas (Design → Halaman Kelas)', 'err');
+    const map = {starter:'e-paket-starter', professional:'e-paket-pro', exclusive:'e-paket-exc'}, J = finJenis();
+    d.rows = d.rows.filter(r => !(r.grup === 'total') && !(Object.values(map).includes(r.jid) && !Object.keys(hk).some(x => map[x] === r.jid)));
+    Object.keys(hk).forEach(x => { let r = d.rows.find(y => y.jid === map[x]); if (!r) { const j = J.find(y => y.id === map[x]); if (!j) return; r = finRowFrom(j); d.rows.unshift(r); } r.harga = hk[x]; });
+    renderFinRows(); return toast('Harga paket diisi dari Pengaturan Harga Kelas'); }
   if (mode === 'cpr') { const cp = finCprLast(k); if (!cp) return; const v = Math.round(cp.avg || cp.last); let r = d.rows.find(x => x.jid === 'e-cpr' || /cpr/i.test(x.nama)); if (!r) { const j = finJenis().find(x => x.id === 'e-cpr'); r = j ? finRowFrom(j) : {jid:'e-cpr', nama:'Biaya CPR (iklan per peserta)', tipe:'Pengeluaran', harga:0, mult:'', basis:'peserta', hitung:false, grup:'', satuan:'peserta'}; d.rows.push(r); } r.harga = v; r.mult = ''; renderFinRows(); return toast(`CPR diisi ${rupiah(v)} dari log ${fmtDate(cp.tanggal)}`); }
   const all = finDftRows(k), src = mode === 'paid' ? all.filter(r => r.status === 'Sudah bayar') : all; if (!src.length) return toast('Tidak ada data pendaftar', 'err');
   const cl = mode === 'proj' ? Math.max(1, FIN_CFG().closing) / 100 : 1;
