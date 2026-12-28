@@ -20,7 +20,9 @@
   function kelasBrief(c) { try { return (JSON.parse(c.briefData || '{}') || {}).kelas || null; } catch (_) { return null; } }
   function rpK(n) { n = Math.round(+n || 0); if (!n) return ''; return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace(/\.0$/, '') + 'K' : String(n); }
   function hargaOf(k) {
-    if (!k || !k.lp || !k.lp.harga) return {harga:'[HARGA]K', coret:'[CORET]K'};
+    const rp = v => { const m = String(v || '').toLowerCase().replace(/\s/g, '').match(/(\d+(?:[.,]\d+)*)(rb|k|jt)?/); if (!m) return 0; let n = +m[1].replace(/[.,]/g, ''); if (m[2] === 'rb' || m[2] === 'k') n *= 1000; if (m[2] === 'jt') n *= 1e6; return n; };
+    if (!k || !k.lp || !k.lp.harga) { const P = ((k && k.paket) || []).filter(p => p && !p.off && rp(p.harga) > 0).map(p => ({tampil:rp(p.harga), normal:rp(p.coret)})).sort((a, b) => a.tampil - b.tampil)[0];
+      return P ? {harga:rpK(P.tampil), coret:P.normal > P.tampil ? rpK(P.normal) : ''} : {harga:'[HARGA]K', coret:'[CORET]K'}; }
     const H = k.lp.harga, tg = /^\d{4}-\d{2}-\d{2}$/.test(H.eb || k.lp.earlyBird || '') ? (H.eb || k.lp.earlyBird) : '';
     const rows = ['starter', 'professional'].map(x => H[x]).filter(Boolean).map(h => { const n = +h.normal || 0, e = +h.eb || 0, on = !!tg && e > 0 && e < n; return {tampil:on ? e : n, normal:n}; }).filter(r => r.tampil > 0);
     if (!rows.length) return {harga:'[HARGA]K', coret:'[CORET]K'};
