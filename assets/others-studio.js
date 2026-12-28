@@ -1,0 +1,344 @@
+/* =====================================================================
+   DESIGN › OTHERS — 4 desain otomatis dari data kelas:
+   Poster 4:5, Thumbnail LMS 16:9, Virtual Background Zoom, Cover Rekaman Zoom.
+   Data: Jadwal Kelas + brief Halaman Kelas (judul, narasumber, harga, hasil kerja, gambar)
+   + Database Narasumber (foto). Semua teks bisa diedit; disimpan di browser per kelas.
+   Poster: 2 gambar melayang (upload) yang bisa digeser, diubah ukuran, hapus latar,
+   bayangan, dan efek melayang. Render PNG di browser (assets/vendor/html-to-image.js).
+   VBG bisa dikirim ke LMS (item "Virtual Background Zoom" di tahap Saat Kelas).
+   ===================================================================== */
+(function () {
+  const SIZE = {poster:[1080, 1350], thumb:[1280, 720], vbg:[1920, 1080], cover:[1920, 1080]};
+  const LBL = {poster:'Poster 4:5', thumb:'Thumbnail LMS', vbg:'Virtual Background Zoom', cover:'Cover Rekaman Zoom'};
+  const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const ST = {cid:'', tab:store.get('pkt-oth-tab', 'poster'), cut:{}, busy:{}, drag:null};
+  const BASE = () => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+  const e2 = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[m]));
+  const PROXY = u => /^https?:\/\//i.test(u || '') && !String(u).startsWith(location.origin) && !/wsrv\.nl|^blob:|^data:/.test(u) ? 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=2000&we' : u;
+
+  /* ---------- data otomatis dari kelas ---------- */
+  function kelasBrief(c) { try { return (JSON.parse(c.briefData || '{}') || {}).kelas || null; } catch (_) { return null; } }
+  function rpK(n) { n = Math.round(+n || 0); if (!n) return ''; return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace(/\.0$/, '') + 'K' : String(n); }
+  function hargaOf(k) {
+    if (!k || !k.lp || !k.lp.harga) return {harga:'[HARGA]K', coret:'[CORET]K'};
+    const H = k.lp.harga, tg = /^\d{4}-\d{2}-\d{2}$/.test(H.eb || k.lp.earlyBird || '') ? (H.eb || k.lp.earlyBird) : '';
+    const rows = ['starter', 'professional'].map(x => H[x]).filter(Boolean).map(h => { const n = +h.normal || 0, e = +h.eb || 0, on = !!tg && e > 0 && e < n; return {tampil:on ? e : n, normal:n}; }).filter(r => r.tampil > 0);
+    if (!rows.length) return {harga:'[HARGA]K', coret:'[CORET]K'};
+    const m = rows.sort((a, b) => a.tampil - b.tampil)[0];
+    return {harga:rpK(m.tampil), coret:m.normal > m.tampil ? rpK(m.normal) : ''};
+  }
+  function tanggalOf(c) {
+    const d = typeof startOf === 'function' ? startOf(c) : null; const t = typeof torTanggal === 'function' ? torTanggal(c) : '';
+    if (!d) return t || 'Tanggal menyusul';
+    const n = Math.max(1, +c.sesi || 1), e = new Date(d); e.setDate(e.getDate() + n - 1);
+    return (n > 1 ? `${HARI[d.getDay()]}–${HARI[e.getDay()]}` : HARI[d.getDay()]) + ', ' + t;
+  }
+  const pendek = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const t = s.slice(0, n); return t.slice(0, Math.max(t.lastIndexOf(' '), n - 12)).replace(/[,;:\s]+$/, '') + '…'; };
+  function auto(c) {
+    const k = kelasBrief(c) || {}, n = typeof narsumOf === 'function' ? narsumOf(c) : null, judulPenuh = String(c.judul || '');
+    const label = /:/.test(judulPenuh) ? judulPenuh.split(':')[0].trim() : 'Masterclass';
+    const judul = String(k.judul || (/:/.test(judulPenuh) ? judulPenuh.split(':').slice(1).join(':') : judulPenuh.replace(/^Masterclass\s*/i, ''))).trim();
+    const ns = k.narsum || {}, h = hargaOf(k), outs = (k.outputs || []).filter(o => o && String(o.judul || '').trim() && !/^output\s*\d+$/i.test(o.judul));
+    const url = String((k.lp && k.lp.url) || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const ilus = (k.lp && k.lp.heroImg) || ((k.outputs || []).find(o => o && o.img) || {}).img || '';
+    return {
+      tag:String(c.kategori || 'Kelas Live').toUpperCase(), label, judul,
+      tanggal:tanggalOf(c), jam:(typeof opsJam === 'function' && opsJam(c)) || '19.00 – 21.00 WIB',
+      harga:h.harga, coret:h.coret, benefit:'Dapatkan Recording Kelas, Ebook Modul hingga Sertifikat Terverifikasi!',
+      link:url || 'pakarify.com/kelas', narsum:ns.nama || (n && n.nama) || c.pembicara || '[Nama narasumber]',
+      peran:ns.peran || ns.jabatan || (n && n.jabatan) || '', foto:ns.foto || (n && typeof fotoList === 'function' && fotoList(n)[0]) || '',
+      hashtag:'#UpgradeSkillbersamaPakar', tahun:String((typeof startOf === 'function' && startOf(c) || new Date()).getFullYear()),
+      hasil:(outs.length ? outs : [{judul:'Hasil kerja 1'}, {judul:'Hasil kerja 2'}, {judul:'Hasil kerja 3'}]).slice(0, 6).map(o => ({t:String(o.judul).trim(), d:pendek(o.deskripsi, 58)})),
+      ilus};
+  }
+  /* ---------- simpanan per kelas (browser) ---------- */
+  const KEY = cid => 'pkt-oth-' + cid;
+  function cfg(cid) { const s = store.get(KEY(cid), null) || {}; return Object.assign({teks:{}, fl:[null, null], ilus:{src:'', rmbg:false, shadow:true, float:true}, fotoCut:true}, s); }
+  function simpan(cid, o) { try { store.set(KEY(cid), o); } catch (e) { toast('Penyimpanan browser penuh: gambar terlalu besar. Pakai gambar yang lebih kecil.', 'err'); } }
+  function dataFor(c) { const a = auto(c), o = cfg(c.id); const d = Object.assign({}, a, o.teks || {}); d.hasil = (o.teks && Array.isArray(o.teks.hasil)) ? o.teks.hasil : a.hasil; d.ilusSrc = o.ilus.src || a.ilus; return {d, o, a}; }
+
+  /* ---------- CSS bersama (pratinjau & render) ---------- */
+  const F = 'assets/fonts/poppins/poppins-latin-';
+  const CSS = `@font-face{font-family:'PoppinsO';font-weight:400;src:url('${F}400-normal.woff2') format('woff2')}@font-face{font-family:'PoppinsO';font-weight:500;src:url('${F}500-normal.woff2') format('woff2')}@font-face{font-family:'PoppinsO';font-weight:600;src:url('${F}600-normal.woff2') format('woff2')}@font-face{font-family:'PoppinsO';font-weight:700;src:url('${F}700-normal.woff2') format('woff2')}@font-face{font-family:'PoppinsO';font-weight:800;src:url('${F}800-normal.woff2') format('woff2')}@font-face{font-family:'PoppinsO';font-weight:800;font-style:italic;src:url('${F}800-italic.woff2') format('woff2')}@font-face{font-family:'PoppinsO';font-weight:500;font-style:italic;src:url('${F}700-italic.woff2') format('woff2')}
+.ot{position:relative;overflow:hidden;font-family:PoppinsO,Poppins,sans-serif;color:#2A0A5C;box-sizing:border-box}.ot *{box-sizing:border-box}.ot .ab{position:absolute}
+.ot .grad{background:linear-gradient(90deg,#F2546B 0%,#D9467F 45%,#9B3FD6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ot .fx{position:relative;perspective:1200px;display:flex;align-items:center;justify-content:center}.ot .fx .art{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.ot .fx .art img{max-width:100%;max-height:100%;object-fit:contain;display:block}.ot .fx.shd .art img{filter:drop-shadow(0 22px 20px rgba(59,15,122,.32))}
+.ot .fx.f3d .art{transform:rotateX(12deg) rotateY(-12deg) translateY(-14px)}.ot .fx .floor{display:none;position:absolute;left:18%;right:18%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(ellipse,rgba(59,15,122,.28) 0%,rgba(59,15,122,0) 70%)}.ot .fx.shd .floor,.ot .fx.f3d .floor{display:block}
+.ot .fl{position:absolute;z-index:6}.ot .fl img{width:100%;height:auto;display:block}.ot .fl.shd img{filter:drop-shadow(0 16px 16px rgba(30,10,70,.32))}.ot .fl.f3d img{transform:perspective(900px) rotateX(10deg) rotateY(-14deg) translateY(-8px)}
+.ot .ph{display:flex;align-items:center;justify-content:center;background:#EFE7FA;border:3px dashed #C9B6EC;border-radius:18px;color:#6B5A86;font-weight:600;text-align:center;padding:12px}
+.ot .ck{flex:none}.ot .nw{white-space:nowrap}
+@media screen{.oth-anim .fx.f3d .art{animation:othFl 4.5s ease-in-out infinite}.oth-anim .fl.f3d img{animation:othFl2 4.5s ease-in-out infinite}}
+@keyframes othFl{0%,100%{transform:rotateX(12deg) rotateY(-12deg) translateY(-14px)}50%{transform:rotateX(12deg) rotateY(-12deg) translateY(-28px)}}
+@keyframes othFl2{0%,100%{transform:perspective(900px) rotateX(10deg) rotateY(-14deg) translateY(-8px)}50%{transform:perspective(900px) rotateX(10deg) rotateY(-14deg) translateY(-20px)}}
+@media (prefers-reduced-motion:reduce){.oth-anim .fx.f3d .art,.oth-anim .fl.f3d img{animation:none}}`;
+  // perkecil huruf sampai muat: data-fit="w" (satu baris) atau "h" (kotak tinggi tetap)
+  const FIT = `(function(root){root.querySelectorAll('[data-fit]').forEach(function(el){var mx=+el.dataset.max||+parseFloat(getComputedStyle(el).fontSize),mn=+el.dataset.min||12,box=el.parentElement,s=mx;el.style.fontSize=s+'px';var cs=getComputedStyle(box),room=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),hroom=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);var over=function(){return el.dataset.fit==='h'?el.scrollHeight>hroom+1:el.scrollWidth>room+1};while(over()&&s>mn){s-=1;el.style.fontSize=s+'px'}})})`;
+  function fit(root) { try { (0, eval)(FIT)(root); } catch (e) { console.warn(e); } }
+
+  /* ---------- ikon kecil ---------- */
+  const IC = {
+    cal:c => `<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+    clock:c => `<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    zoom:'<svg width="26" height="26" viewBox="0 0 26 26"><rect width="26" height="26" rx="7" fill="#2D8CFF"/><rect x="5" y="8.5" width="11" height="9" rx="2.2" fill="#fff"/><path d="M17 11.5l4-2.6v8.2l-4-2.6z" fill="#fff"/></svg>',
+    ig:c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="${c}"/></svg>`,
+    web:c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>`,
+    check:'<svg class="ck" width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#FFD84D"/><path d="M7 12.5l3.2 3.2 6.3-6.7" fill="none" stroke="#2A0A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    blue:'<svg width="1.25em" height="1.25em" viewBox="0 0 24 24" style="vertical-align:-.28em;margin-right:.35em"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.4l3.3 3.3 6.7-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+  const contour = (w, h, col, op) => `<svg class="ab" aria-hidden="true" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="2" style="inset:0">${[0.16, 0.2, 0.8, 0.84].map(f => `<path d="M-20 ${h * f} C ${w * .16} ${h * f - 60}, ${w * .3} ${h * f + 70}, ${w * .47} ${h * f} S ${w * .78} ${h * f - 80}, ${w + 20} ${h * f - 10}"/>`).join('')}</svg>`;
+  const L = n => BASE() + 'assets/logo/' + n + '.png';
+
+  // ilustrasi kelas: otomatis dari gambar Halaman Kelas, atau upload sendiri; efek hapus latar/bayangan/melayang
+  function ilusHtml(d, o, w, h, label) {
+    const src = o.ilus.rmbg && ST.cut[d.ilusSrc] ? ST.cut[d.ilusSrc] : d.ilusSrc;
+    const cls = ['fx', src && o.ilus.shadow ? 'shd' : '', src && o.ilus.float ? 'f3d' : ''].join(' ');
+    return `<div class="${cls}" style="width:${w}px;height:${h}px"><div class="floor"></div><div class="art">${src ? `<img src="${e2(src)}" alt="">` : `<div class="ph" style="width:100%;height:100%;font-size:${Math.round(h / 12)}px">${label || 'Ilustrasi kelas'}</div>`}</div></div>`;
+  }
+  const fotoSrc = (d, o) => d.foto ? (o.fotoCut && ST.cut[d.foto] ? ST.cut[d.foto] : d.foto) : '';
+
+  /* ---------- 1. Poster 4:5 (versi gabungan) ---------- */
+  function tPoster(d, o) {
+    const foto = fotoSrc(d, o);
+    const fl = (o.fl || []).map((f, i) => f && f.src ? `<div class="fl ${f.shadow ? 'shd' : ''} ${f.float ? 'f3d' : ''}" data-fl="${i}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px"><img src="${e2(f.rmbg && f.cut ? f.cut : f.src)}" alt=""></div>` : '').join('');
+    return `<div class="ot" style="width:1080px;height:1350px;background:#F7F5FB">
+${contour(1080, 1350, '#E4DAF2', 1)}
+<div class="ab" style="right:-180px;top:220px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,rgba(155,63,214,.16) 0%,rgba(155,63,214,0) 70%)"></div>
+${foto ? `<img class="ab" src="${e2(foto)}" alt="" style="right:0;top:140px;width:520px;height:840px;object-fit:contain;object-position:bottom right">` : `<div class="ab ph" style="right:40px;top:200px;width:420px;height:620px;font-size:26px">Foto narasumber belum ada</div>`}
+<div class="ab" style="right:0;top:22px;height:70px;padding:0 48px 0 40px;background:#3B0F7A;border-radius:35px 0 0 35px;display:flex;align-items:center"><img src="${L('logo-white')}" alt="" style="width:76px;height:48px"></div>
+<div class="ab" style="left:56px;top:40px"><span style="font-size:20px;font-weight:700;background:#FFD84D;padding:5px 16px;border-radius:8px">${e2(d.tag)}</span></div>
+<div class="ab" style="left:56px;top:100px;width:690px">
+<div style="width:690px;overflow:hidden"><div class="nw" data-fit="w" data-max="34" data-min="20" style="font-size:34px;font-weight:700;line-height:1.2;display:inline-block">${e2(d.label)}:</div></div>
+<div style="width:690px;height:170px;margin-top:6px;overflow:hidden"><h1 class="grad" data-fit="h" data-max="50" data-min="28" style="margin:0;font-size:50px;font-weight:800;line-height:1.08;letter-spacing:-.5px">${e2(d.judul)}</h1></div>
+</div>
+<div class="ab" style="left:70px;top:330px">${ilusHtml(d, o, 460, 265)}</div>
+<div class="ab" style="left:56px;top:612px;width:520px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#fff;border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:16px;box-shadow:0 6px 18px rgba(59,15,122,.10)">
+<div style="width:60px;height:60px;flex:none;border-radius:14px;background:#3B0F7A;display:flex;align-items:center;justify-content:center"><div style="width:32px;height:32px">${IC.cal('#fff')}</div></div>
+<div style="display:flex;flex-direction:column;gap:4px;min-width:0"><div style="overflow:hidden;width:400px"><span class="nw" data-fit="w" data-max="21" data-min="14" style="display:inline-block;font-size:21px;font-weight:700;border-bottom:3px solid #FFD84D;padding-bottom:3px">${e2(d.tanggal)}</span></div>
+<span style="font-size:19px;font-weight:600;display:flex;align-items:center;gap:14px"><span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;display:inline-block">${IC.clock('#2A0A5C')}</span>${e2(d.jam)}</span><span style="display:flex;align-items:center;gap:7px;font-weight:700;color:#2D8CFF">${IC.zoom}Zoom Meeting</span></span></div></div>
+<div style="background:#EFE7FA;border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:17px;font-weight:600;color:#6B5A86">Pilih HTM Sendiri, mulai</span>
+<div style="display:flex;align-items:baseline;gap:16px"><span class="grad" style="font-size:38px;font-weight:800;line-height:1.1">${e2(d.harga)}</span>${d.coret ? `<span style="font-size:38px;font-weight:700;line-height:1.1;color:#9A8FB0;text-decoration:line-through;text-decoration-thickness:3px">${e2(d.coret)}</span>` : ''}</div>
+<div style="overflow:hidden"><div class="nw" data-fit="w" data-max="17" data-min="11" style="display:inline-block;font-size:17px;font-weight:600;line-height:1.4">${IC.blue}${e2(d.benefit)}</div></div></div></div>
+<div class="ab" style="left:40px;top:920px;width:1000px;background:#fff;border-radius:24px;padding:64px 36px 18px;box-shadow:0 10px 30px rgba(59,15,122,.12)">
+<div class="ab" style="left:28px;top:-22px;background:#FFD84D;font-size:21px;font-weight:700;padding:8px 24px;border-radius:22px">Hasil yang Kamu Bawa Pulang</div>
+<div class="ab" style="right:28px;top:-46px;background:#3B0F7A;border-radius:18px;padding:10px 22px 12px;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1px;box-shadow:0 8px 20px rgba(59,15,122,.22);max-width:520px">
+<span style="font-size:14px;font-weight:700;color:#FFD84D;letter-spacing:1px">PEMATERI</span>
+<div style="overflow:hidden;max-width:476px"><span class="nw" data-fit="w" data-max="26" data-min="16" style="display:inline-block;font-size:26px;font-weight:800;color:#fff;line-height:1.2">${e2(d.narsum)}</span></div>
+${d.peran ? `<span style="font-size:17px;font-weight:500;color:#E4DAF2">${e2(d.peran)}</span>` : ''}</div>
+<div style="height:178px;overflow:hidden"><div data-fit="h" data-max="18" data-min="12" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;row-gap:12px;font-size:18px">
+${d.hasil.map(x => `<div style="display:flex;gap:12px;align-items:flex-start">${IC.check}<div style="font-size:1em;line-height:1.4"><b>${e2(x.t)}</b> ${e2(x.d || '')}</div></div>`).join('')}</div></div></div>
+<div class="ab" style="left:0;right:0;top:1198px;display:flex;flex-direction:column;align-items:center;gap:6px">
+<div style="display:flex;align-items:center;gap:16px"><span style="font-size:28px;font-weight:800">DAFTAR SEKARANG DI</span><span style="font-size:28px;font-weight:700;color:#fff;background:linear-gradient(90deg,#F2546B,#D9467F);padding:6px 28px;border-radius:36px">${e2(d.link)}</span></div>
+<span style="font-size:16px;font-weight:500;color:#4A3A66">atau akses link di Bio dan website kami!</span></div>
+<div class="ab" style="left:0;right:0;bottom:0;height:52px;background:#3B0F7A;display:flex;align-items:center;justify-content:center;gap:18px;color:#fff;font-size:19px;font-weight:500">
+<span style="display:flex;align-items:center;gap:8px">${IC.ig('#fff')}Pakarify</span><span style="opacity:.6">|</span><span style="display:flex;align-items:center;gap:8px">${IC.web('#fff')}Pakarify.com</span></div>
+${fl}</div>`;
+  }
+  /* ---------- 2. Thumbnail LMS 16:9 ---------- */
+  function tThumb(d, o) {
+    return `<div class="ot" style="width:1280px;height:720px;background:#F7F5FB">
+${contour(1280, 720, '#E4DAF2', 1)}
+<img class="ab" src="${L('logo-black')}" alt="" style="left:579px;top:20px;width:122px;height:77px">
+<div class="ab" style="left:0;right:0;top:110px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+<span style="font-size:16px;font-weight:700;background:#FFD84D;padding:4px 14px;border-radius:8px">${e2(d.tag)}</span>
+<div style="max-width:1160px;overflow:hidden"><div class="nw" data-fit="w" data-max="30" data-min="18" style="display:inline-block;font-size:30px;font-weight:700;line-height:1.2">${e2(d.label)}:</div></div>
+<div style="width:1100px;height:108px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center"><h1 class="grad" data-fit="h" data-max="44" data-min="26" style="margin:0;font-size:44px;font-weight:800;line-height:1.12;text-wrap:balance">${e2(d.judul)}</h1></div></div>
+<div class="ab" style="left:360px;top:318px">${ilusHtml(d, o, 560, 280)}</div>
+<div class="ab" style="left:0;right:0;top:618px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<span style="font-size:16px;font-weight:500;color:#6B5A86">Bersama</span>
+<div style="max-width:1100px;overflow:hidden"><span class="nw" data-fit="w" data-max="26" data-min="16" style="display:inline-block;font-size:26px;font-weight:800;line-height:1.2">${e2(d.narsum)}</span></div>
+${d.peran ? `<span style="font-size:16px;font-weight:500;color:#4A3A66">${e2(d.peran)}</span>` : ''}</div></div>`;
+  }
+  /* ---------- 3. Virtual Background Zoom ---------- */
+  function tVbg(d, o) {
+    return `<div class="ot" style="width:1920px;height:1080px;background:#F7F5FB">
+<div class="ab" style="left:-260px;top:280px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(242,84,107,.10) 0%,rgba(242,84,107,0) 70%)"></div>
+<div class="ab" style="right:-260px;top:120px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(155,63,214,.13) 0%,rgba(155,63,214,0) 70%)"></div>
+${contour(1920, 1080, '#E4DAF2', 1)}
+<img class="ab" src="${L('logo-black')}" alt="" style="left:96px;top:70px;width:190px;height:120px">
+<div class="ab" style="right:96px;top:110px;font-size:24px;color:#1A1A1A"><b>${e2(d.hashtag.replace(/^(#\S*?)(bersama\S*)$/i, '$1'))}</b>${e2((d.hashtag.match(/(bersama\S*)$/i) || [, ''])[1])}</div>
+<div class="ab" style="left:140px;right:140px;top:40px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+${ilusHtml(d, o, 320, 185, 'Ikon kelas')}
+<div style="display:flex;align-items:center;gap:16px"><span style="font-size:22px;font-weight:700;background:#FFD84D;padding:5px 16px;border-radius:10px">${e2(d.tag)}</span><span style="font-size:26px;font-weight:700">${e2(d.label)}</span></div>
+<div style="width:100%;overflow:hidden;text-align:center"><h1 class="grad nw" data-fit="w" data-max="72" data-min="28" style="display:inline-block;margin:0;font-size:72px;font-weight:800;line-height:1.12;letter-spacing:-1px">${e2(d.judul)}</h1></div></div>
+<div class="ab" style="right:96px;bottom:64px;font-size:22px;font-weight:600;color:#3B0F7A">pakarify.com</div></div>`;
+  }
+  /* ---------- 4. Cover Rekaman Zoom ---------- */
+  function tCover(d, o) {
+    const foto = fotoSrc(d, o);
+    return `<div class="ot" style="width:1920px;height:1080px;background:linear-gradient(120deg,#101D52 0%,#22186A 45%,#6A34C0 100%);color:#fff">
+<div class="ab" style="right:-200px;top:-240px;width:1000px;height:1000px;border-radius:50%;background:radial-gradient(circle,rgba(242,84,107,.30) 0%,rgba(242,84,107,0) 65%)"></div>
+<div class="ab" style="left:-300px;bottom:-400px;width:1000px;height:1000px;border-radius:50%;background:radial-gradient(circle,rgba(45,140,255,.22) 0%,rgba(45,140,255,0) 65%)"></div>
+${contour(1920, 1080, '#FFFFFF', .07)}
+<div class="ab" style="right:240px;top:110px;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.20) 0%,rgba(255,255,255,0) 66%)"></div>
+${foto ? `<img class="ab" src="${e2(foto)}" alt="" style="right:160px;top:130px;width:720px;height:760px;object-fit:contain;object-position:bottom center">` : `<div class="ab ph" style="right:260px;top:200px;width:520px;height:500px;font-size:28px;background:rgba(255,255,255,.1);color:#fff">Foto narasumber belum ada</div>`}
+<img class="ab" src="${L('logo-white')}" alt="" style="left:110px;top:70px;width:170px;height:107px">
+<div class="ab" style="left:110px;top:240px;width:880px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">
+<div style="max-width:880px;overflow:hidden"><span class="nw" data-fit="w" data-max="26" data-min="16" style="display:inline-block;font-size:26px;font-weight:700;letter-spacing:.5px;border:3px solid #fff;padding:8px 26px;border-radius:40px">${e2(String(d.label).toUpperCase())}</span></div>
+<div style="width:880px;height:236px;display:flex;align-items:center;overflow:hidden"><h1 data-fit="h" data-max="70" data-min="34" style="margin:0;font-size:70px;font-weight:800;line-height:1.12;letter-spacing:-.5px;color:#fff">${e2(d.judul)}</h1></div></div>
+<div class="ab" style="left:110px;top:630px;display:flex;flex-direction:column;gap:20px">
+${[['cal', 'Tanggal Pelaksanaan', d.tanggal], ['clock', 'Waktu Pelaksanaan', d.jam]].map(([ic, l, v]) => `<div style="display:flex;align-items:center;gap:18px"><div style="width:72px;height:72px;flex:none;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center"><div style="width:38px;height:38px">${IC[ic]('#3B0F7A')}</div></div><div style="display:flex;flex-direction:column"><span style="font-size:19px;font-weight:500;color:#C9BEF0">${l}</span><span style="font-size:28px;font-weight:700">${e2(v)}</span></div></div>`).join('')}</div>
+<div class="ab" style="right:100px;top:720px;width:860px;background:linear-gradient(110deg,#5B21C9 0%,#7E3FE0 100%);border-radius:26px;padding:28px 44px 32px;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:4px;box-shadow:0 20px 50px rgba(10,5,40,.45)">
+<span style="font-size:30px;font-style:italic;font-weight:500;color:#FFD84D">Our Expert</span>
+<div style="max-width:772px;overflow:hidden"><span class="nw" data-fit="w" data-max="58" data-min="28" style="display:inline-block;font-size:58px;font-weight:800;line-height:1.15">${e2(d.narsum)}</span></div>
+${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2">${e2(d.peran)}</span>` : ''}</div>
+<div class="ab" style="left:110px;right:100px;bottom:34px;display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:12px;font-size:21px;font-weight:500;color:#E4DAF2">${IC.ig('#E4DAF2')}<span>Pakarify</span><span style="opacity:.5">|</span>${IC.web('#E4DAF2')}<span>Pakarify.com</span></div>
+<div style="display:flex;gap:16px"><span style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;border:2px solid rgba(255,255,255,.7);padding:6px 18px;border-radius:30px"><span style="width:12px;height:12px;border-radius:50%;background:#F2546B;display:inline-block"></span>This Zoom meeting is recorded · All rights reserved</span><span style="font-size:17px;font-weight:600;border:2px solid rgba(255,255,255,.7);padding:6px 18px;border-radius:30px">MASTERCLASS OF <b>${e2(d.tahun)}</b></span></div></div></div>`;
+  }
+  const TPL = {poster:tPoster, thumb:tThumb, vbg:tVbg, cover:tCover};
+
+  /* ---------- hapus latar (AI di browser) ---------- */
+  async function potong(src) {
+    if (!src) return ''; if (ST.cut[src]) return ST.cut[src];
+    if (ST.busy[src]) return ST.busy[src];
+    ST.busy[src] = (async () => {
+      try { const m = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'); const fn = m.removeBackground || m.default;
+        const blob = await fn(/^data:|^blob:/.test(src) ? src : PROXY(src), {output:{format:'image/png'}});
+        const url = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+        ST.cut[src] = url; return url; }
+      catch (e) { console.warn('hapus latar', e); toast('Hapus latar gagal: ' + (e.message || e), 'err'); ST.cut[src] = src; return ''; }
+      finally { delete ST.busy[src]; }
+    })();
+    return ST.busy[src];
+  }
+  async function siapkanCut(d, o) {
+    const job = [];
+    if (o.fotoCut && d.foto && !ST.cut[d.foto] && (ST.tab === 'poster' || ST.tab === 'cover')) job.push(d.foto);
+    if (o.ilus.rmbg && d.ilusSrc && !ST.cut[d.ilusSrc] && ST.tab !== 'cover') job.push(d.ilusSrc);
+    if (!job.length) return false;
+    toast('Menghapus latar gambar… (pertama kali ±30 detik)', 'info');
+    for (const s of job) await potong(s);
+    return true;
+  }
+  const kecilkan = (file, max = 1000) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/png')); }; im.onerror = no; im.src = r.result; }; r.onerror = no; r.readAsDataURL(file); });
+
+  /* ---------- tampilan ---------- */
+  function ensureCss() { if (document.getElementById('othCss')) return; const s = document.createElement('style'); s.id = 'othCss'; s.textContent = CSS + `
+.oth-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.oth-wrap{grid-template-columns:1fr}}
+.oth-side{display:flex;flex-direction:column;gap:12px}.oth-side .card{padding:14px}.oth-side h4{margin:0 0 8px;font-size:14px}.oth-side label{font-size:12px;font-weight:600;color:var(--ink2,#555);display:block;margin:8px 0 3px}
+.oth-side input[type=text],.oth-side textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line,#ddd);border-radius:8px;background:var(--bg,#fff);color:inherit}
+.oth-side textarea{min-height:64px;resize:vertical}.oth-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.oth-chk{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500!important;margin:4px 0!important;cursor:pointer}
+.oth-stage{background:var(--soft,#f1eef8);border-radius:14px;padding:12px;position:relative}.oth-box{position:relative;margin:0 auto;overflow:hidden;border-radius:6px;box-shadow:0 4px 20px rgba(0,0,0,.12);background:#fff;touch-action:none}
+.oth-box>.ot{transform-origin:0 0;position:absolute;left:0;top:0}.oth-tabs{margin-bottom:12px;flex-wrap:wrap}.oth-warn{background:#FFF4D6;border:1px solid #F2D27A;color:#6B4E00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.oth-box .fl{cursor:grab;outline:2px dashed transparent;outline-offset:4px}.oth-box .fl:hover,.oth-box .fl.sel{outline-color:#7E3FE0}.oth-box .fl .rz{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:50%;background:#7E3FE0;border:3px solid #fff;cursor:nwse-resize;display:none}.oth-box .fl:hover .rz,.oth-box .fl.sel .rz{display:block}
+.oth-fl{border:1px solid var(--line,#e5e5e5);border-radius:10px;padding:10px;margin-top:8px}.oth-fl img{max-width:64px;max-height:48px;object-fit:contain;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:6px}
+.oth-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}`; document.head.appendChild(s); }
+
+  function render(host, c) {
+    ensureCss(); if (!c) { host.innerHTML = '<div class="card empty"><h4>Pilih kelas dulu</h4></div>'; return; }
+    ST.cid = c.id; const {d, o} = dataFor(c), t = ST.tab, nf = !d.foto && (t === 'poster' || t === 'cover');
+    const tabs = `<div class="seg oth-tabs">${Object.keys(LBL).map(k => `<button data-othtab="${k}" aria-pressed="${k === t}">${LBL[k]}</button>`).join('')}</div>`;
+    const fld = (k, l, ta) => `<label for="oth-${k}">${l}</label>${ta ? `<textarea id="oth-${k}" data-oth="${k}">${e2(d[k])}</textarea>` : `<input type="text" id="oth-${k}" data-oth="${k}" value="${e2(d[k])}">`}`;
+    const pakai = {poster:['tag', 'label', 'judul', 'tanggal', 'jam', 'harga', 'coret', 'benefit', 'narsum', 'peran', 'link'], thumb:['tag', 'label', 'judul', 'narsum', 'peran'], vbg:['tag', 'label', 'judul', 'hashtag'], cover:['label', 'judul', 'tanggal', 'jam', 'narsum', 'peran', 'tahun']}[t];
+    const NAMA = {tag:'Label kecil (kuning)', label:'Nama program (mis. Masterclass Google Earth Engine)', judul:'Judul kelas', tanggal:'Tanggal', jam:'Jam', harga:'Harga termurah (pakai K)', coret:'Harga coret (pakai K)', benefit:'Benefit (satu baris)', narsum:'Nama narasumber', peran:'Peran narasumber', link:'Link daftar', hashtag:'Hashtag', tahun:'Tahun'};
+    let side = `<div class="card"><h4>Isi otomatis dari kelas</h4><p class="muted" style="font-size:12px;margin:0">Diambil dari Jadwal Kelas, Halaman Kelas & Database Narasumber. Ubah kalau perlu; tersimpan di browser ini.</p>${pakai.map(k => fld(k, NAMA[k], k === 'judul')).join('')}
+      ${t === 'poster' ? `<label>Hasil yang dibawa pulang (satu baris = satu poin, pisahkan judul dan keterangan dengan " | ")</label><textarea data-othhasil style="min-height:120px">${e2(d.hasil.map(x => x.t + (x.d ? ' | ' + x.d : '')).join('\n'))}</textarea>` : ''}
+      <div class="oth-row" style="margin-top:10px"><button class="btn sec sm" data-othreset>Kembalikan ke data kelas</button></div></div>`;
+    if (t === 'poster' || t === 'cover') side += `<div class="card"><h4>Foto narasumber</h4><label for="oth-foto">Link foto (otomatis dari Halaman Kelas / Database Narasumber)</label><input type="text" id="oth-foto" data-oth="foto" value="${e2(d.foto)}"><label class="oth-chk"><input type="checkbox" data-othopt="fotoCut" ${o.fotoCut ? 'checked' : ''}> Hapus latar foto otomatis</label></div>`;
+    if (t !== 'cover') side += `<div class="card"><h4>${t === 'vbg' ? 'Ikon kelas' : 'Ilustrasi kelas'}</h4><p class="muted" style="font-size:12px;margin:0">Otomatis dari gambar Halaman Kelas, atau upload sendiri. Berlaku untuk Poster, Thumbnail & VBG.</p>
+      <div class="oth-row" style="margin-top:8px"><label class="btn sec sm" style="margin:0;cursor:pointer">Upload gambar<input type="file" accept="image/*" data-othilus hidden></label>${o.ilus.src ? '<button class="btn soft sm" data-othilusreset>Pakai gambar otomatis</button>' : ''}</div>
+      <label class="oth-chk"><input type="checkbox" data-othilus2="rmbg" ${o.ilus.rmbg ? 'checked' : ''}> Hapus latar</label><label class="oth-chk"><input type="checkbox" data-othilus2="shadow" ${o.ilus.shadow ? 'checked' : ''}> Bayangan</label><label class="oth-chk"><input type="checkbox" data-othilus2="float" ${o.ilus.float ? 'checked' : ''}> Efek 3D melayang</label></div>`;
+    if (t === 'poster') side += `<div class="card"><h4>Gambar melayang (maks. 2)</h4><p class="muted" style="font-size:12px;margin:0">Mis. logo tool (Google Earth Engine, Claude AI). Geser langsung di poster; tarik bulatan ungu untuk ubah ukuran.</p>
+      ${[0, 1].map(i => { const f = (o.fl || [])[i]; return `<div class="oth-fl">${f && f.src ? `<div class="oth-row"><img src="${e2(f.rmbg && f.cut ? f.cut : f.src)}" alt=""><b style="font-size:13px">Gambar ${i + 1}</b><button class="btn soft xs" data-othfldel="${i}" style="margin-left:auto">Hapus</button></div>
+        <label class="oth-chk"><input type="checkbox" data-othfl="${i}|rmbg" ${f.rmbg ? 'checked' : ''}> Hapus latar</label><label class="oth-chk"><input type="checkbox" data-othfl="${i}|shadow" ${f.shadow ? 'checked' : ''}> Bayangan</label><label class="oth-chk"><input type="checkbox" data-othfl="${i}|float" ${f.float ? 'checked' : ''}> Efek 3D melayang</label>` :
+        `<label class="btn sec sm" style="margin:0;cursor:pointer">+ Upload gambar ${i + 1}<input type="file" accept="image/*" data-othflup="${i}" hidden></label>`}</div>`; }).join('')}</div>`;
+    if (t === 'vbg') side += `<div class="card"><h4>Kirim ke LMS</h4><p class="muted" style="font-size:12px;margin:0">VBG diunggah ke pakarify.com lalu muncul di LMS sebagai item "Virtual Background Zoom" (tahap Saat Kelas), jadi peserta bisa mengunduhnya.</p>${(() => { const r = typeof asetRow === 'function' ? asetRow(c.id, 'vbg') : null; return r && r.link ? `<p style="font-size:12.5px;margin:8px 0 0">Sudah terkirim: <a href="${e2(r.link)}" target="_blank" rel="noopener">lihat gambar</a></p>` : ''; })()}<div class="oth-row" style="margin-top:8px"><button class="btn pri sm" data-othlms>Kirim VBG ke LMS</button></div></div>`;
+    const [W, H] = SIZE[t];
+    host.innerHTML = `${tabs}<div class="oth-wrap"><div class="oth-side">${side}</div><div><div class="oth-stage">${nf ? '<div class="oth-warn"><b>Foto narasumber belum ada.</b> Isi foto dulu (Database Narasumber atau Halaman Kelas) supaya desain ini bisa diunduh.</div>' : ''}<div class="oth-box oth-anim" id="othBox" style="width:100%;aspect-ratio:${W}/${H}">${TPL[t](d, o)}</div>
+      <div class="oth-acts"><button class="btn sec" data-othdl="all">Unduh semua (4 PNG)</button><button class="btn pri" data-othdl="${t}" ${nf ? 'disabled' : ''}>Unduh ${LBL[t]} (PNG)</button></div></div></div></div>`;
+    skala(); siapkanCut(d, o).then(ada => { if (ada && ST.cid === c.id && !$('#v-brief').hidden) render(host, c); });
+  }
+  function skala() {
+    const box = document.getElementById('othBox'); if (!box) return; const el = box.firstElementChild, [W] = SIZE[ST.tab];
+    const s = box.clientWidth / W; el.style.transform = `scale(${s})`; box.dataset.s = s;
+    fit(el); if (document.fonts) document.fonts.ready.then(() => fit(el));
+    if (ST.tab === 'poster') el.querySelectorAll('.fl').forEach(f => { if (!f.querySelector('.rz')) f.insertAdjacentHTML('beforeend', '<span class="rz" data-rz></span>'); });
+  }
+  addEventListener('resize', () => { if (document.getElementById('othBox')) skala(); });
+
+  /* ---------- render PNG ---------- */
+  async function toImage(t, c, type = 'png') {
+    const {d, o} = dataFor(c); const [W, H] = SIZE[t];
+    const st0 = ST.tab; ST.tab = t; await siapkanCut(d, o); ST.tab = st0;
+    let html = TPL[t](d, o).replace(/(src=")(https?:\/\/[^"]+)/g, (m, a, u) => a + PROXY(u.replace(/&amp;/g, '&')).replace(/&/g, '&amp;'));
+    const doc = `<!doctype html><html><head><meta charset="utf-8"><base href="${BASE()}"><style>html,body{margin:0}${CSS}</style></head><body>${html}<script src="assets/vendor/html-to-image.js"><\/script></body></html>`;
+    const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;left:-30000px;top:0;width:${W}px;height:${H}px;border:0;opacity:0;pointer-events:none`; fr.srcdoc = doc; document.body.appendChild(fr);
+    try {
+      await new Promise(ok => fr.onload = ok);
+      const w = fr.contentWindow, dd = fr.contentDocument; await dd.fonts.ready;
+      await Promise.all([...dd.images].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; setTimeout(ok, 15000); })));
+      w.eval(FIT + '(document)'); await new Promise(ok => setTimeout(ok, 150));
+      const node = dd.querySelector('.ot'), opt = {width:W, height:H, pixelRatio:1, cacheBust:false, skipAutoScale:true};
+      for (let i = 0; i < 3; i++) { try { return type === 'jpeg' ? await w.htmlToImage.toJpeg(node, {...opt, quality:.92, backgroundColor:'#ffffff'}) : await w.htmlToImage.toPng(node, opt); } catch (e) { console.warn(e); await new Promise(ok => setTimeout(ok, 300)); } }
+      throw new Error('Gambar gagal dibuat');
+    } finally { fr.remove(); }
+  }
+  const namaFile = (c, t, ext) => `${(typeof lpSlug === 'function' ? lpSlug(c.judul) : String(c.judul).toLowerCase().replace(/[^a-z0-9]+/g, '-')).slice(0, 50)}-${t}.${ext}`;
+  function unduh(url, nama) { const a = document.createElement('a'); a.href = url; a.download = nama; document.body.appendChild(a); a.click(); a.remove(); }
+  async function download(which, c) {
+    const {d} = dataFor(c), list = which === 'all' ? Object.keys(SIZE) : [which];
+    for (const t of list) {
+      if (!d.foto && (t === 'poster' || t === 'cover')) { toast(`${LBL[t]} dilewati: foto narasumber belum ada`, 'err'); continue; }
+      toast(`Membuat ${LBL[t]}…`, 'info');
+      try { unduh(await toImage(t, c), namaFile(c, t, 'png')); } catch (e) { toast(`${LBL[t]} gagal: ${e.message}`, 'err'); }
+    }
+  }
+  async function kirimLms(c) {
+    if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => kirimLms(c));
+    const btn = document.querySelector('[data-othlms]'); if (btn) { btn.disabled = true; btn.textContent = 'Membuat & mengunggah…'; }
+    try {
+      const jpg = await toImage('vbg', c, 'jpeg');
+      const j = await lmsCall('adm_lp_media', {b64:jpg.split(',')[1], mime:'image/jpeg', nama:namaFile(c, 'virtual-background', 'jpg'), alt:'Virtual background Zoom ' + c.judul});
+      if (!j || !j.url) throw new Error('Upload tidak mengembalikan link');
+      await saveAset(c.id, 'vbg', {link:j.url, status:'Ada', label:'Virtual Background Zoom'});
+      toast('VBG terkirim ke LMS: item "Virtual Background Zoom"', 'ok');
+    } catch (e) { toast('Kirim ke LMS gagal: ' + e.message, 'err'); }
+    finally { const h = $('#bfPrev'); if (h && ST.tab === 'vbg') render(h, c); }
+  }
+
+  /* ---------- interaksi ---------- */
+  const C = () => S.classes.find(x => x.id === ST.cid);
+  const ulang = () => { const c = C(), h = $('#bfPrev'); if (c && h) render(h, c); };
+  function ubah(fn) { const c = C(); if (!c) return; const o = cfg(c.id); fn(o, c); simpan(c.id, o); }
+  document.addEventListener('click', e => {
+    if (!ST.cid || $('#v-brief').hidden) return;
+    const tb = e.target.closest('[data-othtab]'); if (tb) { ST.tab = tb.dataset.othtab; store.set('pkt-oth-tab', ST.tab); return ulang(); }
+    const dl = e.target.closest('[data-othdl]'); if (dl) { const c = C(); return c && download(dl.dataset.othdl, c); }
+    if (e.target.closest('[data-othlms]')) { const c = C(); return c && kirimLms(c); }
+    if (e.target.closest('[data-othreset]')) { if (!confirm('Kembalikan semua teks ke data kelas?')) return; ubah(o => { o.teks = {}; }); return ulang(); }
+    if (e.target.closest('[data-othilusreset]')) { ubah(o => { o.ilus.src = ''; }); return ulang(); }
+    const fd = e.target.closest('[data-othfldel]'); if (fd) { ubah(o => { o.fl[+fd.dataset.othfldel] = null; }); return ulang(); }
+  });
+  document.addEventListener('change', async e => {
+    const t = e.target; if (!ST.cid || !t.closest || !t.closest('#bfPrev')) return;
+    if (t.dataset.oth) { const k = t.dataset.oth, v = t.value.trim(); ubah((o, c) => { const a = auto(c); if (v === String(a[k] || '')) delete o.teks[k]; else o.teks[k] = v; }); return ulang(); }
+    if (t.dataset.othhasil != null) { const L2 = t.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 6).map(s => { const [a, ...b] = s.split('|'); return {t:a.trim(), d:b.join('|').trim()}; }); ubah(o => { o.teks.hasil = L2; }); return ulang(); }
+    if (t.dataset.othopt) { ubah(o => { o[t.dataset.othopt] = t.checked; }); return ulang(); }
+    if (t.dataset.othilus2) { ubah(o => { o.ilus[t.dataset.othilus2] = t.checked; }); return ulang(); }
+    if (t.dataset.othilus != null && t.files && t.files[0]) { try { const u = await kecilkan(t.files[0], 1000); ubah(o => { o.ilus.src = u; }); ulang(); } catch (_) { toast('Gambar tidak bisa dibaca', 'err'); } return; }
+    if (t.dataset.othflup != null && t.files && t.files[0]) { const i = +t.dataset.othflup; try { const u = await kecilkan(t.files[0], 900); ubah(o => { o.fl = o.fl || [null, null]; o.fl[i] = {src:u, cut:'', rmbg:false, shadow:true, float:true, x:i ? 760 : 620, y:i ? 640 : 520, w:i ? 260 : 150}; }); ulang(); } catch (_) { toast('Gambar tidak bisa dibaca', 'err'); } return; }
+    if (t.dataset.othfl) { const [i, k] = t.dataset.othfl.split('|'); const on = t.checked; ubah(o => { o.fl[+i][k] = on; }); ulang();
+      if (k === 'rmbg' && on) { const c = C(), f = cfg(c.id).fl[+i]; if (f && !f.cut) { toast('Menghapus latar… (pertama kali ±30 detik)', 'info'); const u = await potong(f.src); if (u) { ubah(o => { if (o.fl[+i]) o.fl[+i].cut = u; }); ulang(); } } } }
+  });
+  // geser & ubah ukuran gambar melayang di pratinjau poster
+  document.addEventListener('pointerdown', e => {
+    const f = e.target.closest('#othBox .fl'); if (!f || ST.tab !== 'poster') return;
+    e.preventDefault(); const box = document.getElementById('othBox'), s = +box.dataset.s || 1, i = +f.dataset.fl, rz = !!e.target.closest('[data-rz]');
+    document.querySelectorAll('#othBox .fl').forEach(x => x.classList.toggle('sel', x === f));
+    ST.drag = {f, i, rz, s, x0:e.clientX, y0:e.clientY, l:parseFloat(f.style.left), t:parseFloat(f.style.top), w:parseFloat(f.style.width)};
+    f.setPointerCapture && f.setPointerCapture(e.pointerId);
+  });
+  document.addEventListener('pointermove', e => {
+    const g = ST.drag; if (!g) return; const dx = (e.clientX - g.x0) / g.s, dy = (e.clientY - g.y0) / g.s;
+    if (g.rz) g.f.style.width = Math.max(40, Math.min(1000, g.w + dx)) + 'px';
+    else { g.f.style.left = Math.round(Math.max(-200, Math.min(1080, g.l + dx))) + 'px'; g.f.style.top = Math.round(Math.max(-200, Math.min(1350, g.t + dy))) + 'px'; }
+  });
+  document.addEventListener('pointerup', () => {
+    const g = ST.drag; if (!g) return; ST.drag = null;
+    ubah(o => { const f = o.fl[g.i]; if (!f) return; f.x = Math.round(parseFloat(g.f.style.left)); f.y = Math.round(parseFloat(g.f.style.top)); f.w = Math.round(parseFloat(g.f.style.width)); });
+  });
+
+  window.OTH = {render, toImage, auto, LBL};
+})();

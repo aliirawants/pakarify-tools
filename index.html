@@ -1716,7 +1716,7 @@ tr.kd-use td{padding-top:0;border-top:0}
     <div class="vhead bf-ro" hidden><div><div class="eyebrow">Brief untuk tim · hanya baca</div><h1 id="bfRoTitle" style="font-size:clamp(22px,3vw,30px)">Brief Landing Page</h1></div><div class="acts"><button class="btn pri" id="bfDlBtn2">Unduh HTML</button></div></div>
     <div class="torbar card bf-edit">
       <div class="fld"><div class="bf-lrow"><label for="bfCls">Kelas (Sementara / Fix / Done)</label><button type="button" class="bf-back" id="bfBack" hidden title="Kembali ke daftar pilihan kelas">← Pilihan kelas</button></div><select id="bfCls"></select></div>
-      <div class="fld"><span class="l">Jenis halaman</span><div class="seg" id="bfType"><button data-bt2="ecourse" aria-pressed="true">E-course</button><button data-bt2="kelas" aria-pressed="false">Halaman Kelas</button><button data-bt2="ig" aria-pressed="false">Instagram</button><button data-bt2="cal" aria-pressed="false">Kalender</button></div></div>
+      <div class="fld"><span class="l">Jenis halaman</span><div class="seg" id="bfType"><button data-bt2="ecourse" aria-pressed="true">E-course</button><button data-bt2="kelas" aria-pressed="false">Halaman Kelas</button><button data-bt2="ig" aria-pressed="false">Instagram</button><button data-bt2="cal" aria-pressed="false">Kalender</button><button data-bt2="others" aria-pressed="false">Others</button></div></div>
       <div class="torst" id="bfSt"></div>
     </div>
     <div id="bfPrev"></div>
@@ -3313,7 +3313,7 @@ const BRIEF_CSS = `.bpage{max-width:1100px;margin:0 auto;background:#fff;border-
 .igcs{background:#fff;border:1px solid #EFEBFA;border-radius:12px;padding:8px 10px;font-size:12.5px;display:grid;gap:6px;align-content:start}.igcs b{font-size:11px;color:#5B2DB8}.igcs.cta{border-color:#F5C542;background:#FFFDF3}
 .igcs .bvis{font-size:11.5px}
 @media (max-width:820px){.bhero,.bfit,.bns{grid-template-columns:1fr}.bhero h1{font-size:32px}.bsec,.bhero{padding:28px 20px}.iggrid{grid-template-columns:repeat(2,1fr)}.igrow,.cv,.cvg,.igfull{grid-template-columns:1fr}.igcar{grid-template-columns:1fr 1fr}}`;
-const TYPE_LBL = {ecourse:'E-course', kelas:'Halaman Kelas', ig:'Instagram', cal:'Kalender'};
+const TYPE_LBL = {ecourse:'E-course', kelas:'Halaman Kelas', ig:'Instagram', cal:'Kalender', others:'Others'};
 // 6 postingan mengikuti funnel CAVAC: Reach → Problem → Education → Proof → Trust → Conversion
 const IG_FUNNEL = [['Reach', 'Edukasi', 'putih'], ['Problem', 'Edukasi', 'putih'], ['Education', 'Edukasi', 'putih'], ['Proof', 'Bukti', 'ungu'], ['Trust', 'Bukti', 'ungu'], ['Conversion', 'Penawaran', 'kuning']];
 const IG_WARNA = {Penawaran:'kuning', Edukasi:'putih', Bukti:'ungu'};
@@ -3466,7 +3466,7 @@ function bfOpen(cid, type, edit = true, raw = null, judul = '') {
   BF = {cid, type:TYPE_LBL[type] ? type : 'ecourse', all:{...saved, ...(draft || {})}, edit, fromDraft:!!draft, judul:judul || (c ? c.judul : '')};
   bfEnsure(); renderBrief();
 }
-function bfEnsure() { if (BF.type === 'ig' || BF.type === 'cal') { BF.d = null; return; } const c = bfC(); if (!BF.all[BF.type] && c && BF.edit) BF.all[BF.type] = bfBase(c, BF.type); BF.d = BF.all[BF.type] || null; }
+function bfEnsure() { if (BF.type === 'ig' || BF.type === 'cal' || BF.type === 'others') { BF.d = null; return; } const c = bfC(); if (!BF.all[BF.type] && c && BF.edit) BF.all[BF.type] = bfBase(c, BF.type); BF.d = BF.all[BF.type] || null; }
 function bfDraft() { if (BF && BF.edit) { store.set('pkt-brief-' + BF.cid, BF.all); BF.fromDraft = true; bfStatus(); } }
 function bfStatus() { if (!BF || !$('#bfSt')) return; const c = bfC(); $('#bfSt').textContent = BF.fromDraft ? 'Ada perubahan yang baru tersimpan di browser ini. Tekan "Simpan" supaya tersimpan ke Database Kelas dan link tim ikut ter-update.' : c && c.briefData ? 'Brief tersimpan di Database Kelas (kolom Brief Data).' : 'Brief baru: salin prompt ke ChatGPT lalu tempel hasilnya.'; }
 const bEd = (p, v, tag = 'span', cls = '') => `<${tag} class="${cls}"${BF.edit ? ` contenteditable="plaintext-only" spellcheck="false" data-bp="${p}"` : ''}>${esc(v ?? '')}</${tag}>`;
@@ -3500,10 +3500,11 @@ function renderBrief() {
   if (!BF || BF.edit) $('#bfCls').innerHTML = '<option value="">Pilih kelas dari Database Kelas…</option>' + bfKelasGrup(BF && BF.cid);
   const bfTy = BF ? BF.type : (window.BF_PEND || 'ecourse');
   $$('#bfType button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bt2 === bfTy));
-  $$('.vhead.bf-edit .acts').forEach(e => e.hidden = bfTy === 'ig' || bfTy === 'cal' || !BF);
+  $$('.vhead.bf-edit .acts').forEach(e => e.hidden = bfTy === 'ig' || bfTy === 'cal' || bfTy === 'others' || !BF);
   if ($('#bfBack')) $('#bfBack').hidden = !BF || !BF.edit || bfTy === 'cal';
   if (bfTy === 'cal' && window.IGS) { $('#bfSt').textContent = ''; return IGS.calendar(host); }
   if (bfTy === 'ig' && window.IGS && BF) { $('#bfSt').textContent = ''; return IGS.render(host); }
+  if (bfTy === 'others' && window.OTH && BF) { $('#bfSt').textContent = 'Poster, Thumbnail LMS, Virtual Background & Cover Rekaman dibuat otomatis dari data kelas ini.'; return OTH.render(host, bfC()); }
   if (!BF) { $('#bfSt').textContent = ''; host.innerHTML = bfPilihan(bfTy); return; }
   if (!BF.edit) $('#bfRoTitle').textContent = `Brief ${TYPE_LBL[BF.type]} · ${BF.judul.replace(/^Masterclass\s*/i, '')}`;
   const d = BF.d;
@@ -3661,7 +3662,7 @@ function bfKelasGrup(sel) {
   return ks.map(([n, l]) => `<optgroup label="${esc(n)}">${l.map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.judul.replace(/^Masterclass\s*/i, ''))} · ${esc(c.progress || '')}${c.briefData ? '  ✓' : ''}</option>`).join('')}</optgroup>`).join('');
 }
 function bfPilihan(ty) {
-  const kat = store.get('pkt-bf-kat', ''), semua = bfKatList(), L = semua.filter(([n]) => !kat || n === kat).flatMap(([, l]) => l), lbl = {ecourse:'LP E-course', kelas:'Halaman Kelas', ig:'Instagram'}[ty] || 'brief';
+  const kat = store.get('pkt-bf-kat', ''), semua = bfKatList(), L = semua.filter(([n]) => !kat || n === kat).flatMap(([, l]) => l), lbl = {ecourse:'LP E-course', kelas:'Halaman Kelas', ig:'Instagram', others:'desain Others (poster, thumbnail, VBG, cover rekaman)'}[ty] || 'brief';
   if (!semua.length) return `<div class="card empty"><h4>Belum ada kelas Sementara / Fix / Done</h4><p>Ubah status kelas di Jadwal Kelas, lalu kembali ke sini.</p></div>`;
   const kartu = c => { const bd = String(c.briefData || ''), ty2 = bfTayang(c);
       return `<button class="bf-card" data-bfpick="${esc(c.id)}"><small>${esc(typeof torTanggal === 'function' ? torTanggal(c) || 'Jadwal menyusul' : '')}</small><b>${esc(c.judul.replace(/^Masterclass\s*/i, ''))}</b>
@@ -6177,6 +6178,7 @@ const ASET_JENIS = [
   {k:'grup', l:'Grup WhatsApp Kelas', g:'Pra Kelas'},
   {k:'pretest', l:'Pretest', g:'Pra Kelas', opt:1},
   {k:'zoom', l:'Live Zoom Kelas', g:'Saat Kelas'},
+  {k:'vbg', l:'Virtual Background Zoom', g:'Saat Kelas', opt:1},
   {k:'materi', l:'Materi Narasumber', g:'Saat Kelas'},
   {k:'modul', l:'Modul Dasar & Data Latihan', g:'Saat Kelas'},
   {k:'youtube', l:'Akses Recording YouTube', g:'Pasca Kelas'},
@@ -6192,7 +6194,7 @@ const ASET_JENIS = [
 ];
 // item pendukung yang diedit di dalam item lain (tidak tampil sebagai item sendiri)
 // item yang belum pernah diatur dianggap "Tidak dipakai" (sama persis dengan aturan LMS di Apps Script)
-const ASET_DEFAULT_OFF = ['presensi', 'notulensi', 'pakar', 'dokumentasi', 'exclusive_akses'];
+const ASET_DEFAULT_OFF = ['presensi', 'notulensi', 'pakar', 'dokumentasi', 'exclusive_akses', 'vbg'];
 const ASET_SEMBUNYI = ['youtube2', 'youtube3', 'tambahan', 'qna', 'benefit', 'ecourse', 'feedback'];
 // item yang isinya bukan satu link (diatur lewat panel khusus)
 const ASET_TANPA_LINK = ['pakar', 'voucher', 'dokumentasi', 'exclusive_akses', 'report', 'ebook'];
@@ -6412,7 +6414,7 @@ function opsJam(c) {   // jam dari kolom "Tanggal Kelas FIX" di Jadwal, mis. "19
   return u.length === 1 ? u[0] : jam.map((x, i) => `Sesi ${i + 1}: ${x}`).join(' · ');
 }
 function opsLogo(jenis, link) {
-  return {grup:'wa', zoom:'zoom', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', materi:'drive', modul:'drive', notulensi:'drive', pakar:'li', ebook:'book', voucher:'gift', dokumentasi:'photo', exclusive_akses:'crown', report:'db'}[jenis] || brandLink(link, jenis);
+  return {grup:'wa', zoom:'zoom', vbg:'photo', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', materi:'drive', modul:'drive', notulensi:'drive', pakar:'li', ebook:'book', voucher:'gift', dokumentasi:'photo', exclusive_akses:'crown', report:'db'}[jenis] || brandLink(link, jenis);
 }
 function opsKurikulum(c) {
   const inf = LMSX.info[c.id], k = inf && inf.kelas;
@@ -7123,7 +7125,7 @@ function brandLink(url, jenis) {
   const u = String(url || '').toLowerCase();
   if (/youtu/.test(u)) return 'yt'; if (/chat\.whatsapp|wa\.me|whatsapp/.test(u)) return 'wa'; if (/zoom\.us/.test(u)) return 'zoom';
   if (/forms\.gle|docs\.google\.com\/forms/.test(u)) return 'form'; if (/drive\.google|docs\.google/.test(u)) return 'drive'; if (/s\.id\//.test(u)) return 'sid'; if (/lynk\.id/.test(u)) return 'lynk';
-  return {grup:'wa', zoom:'zoom', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', materi:'drive', modul:'drive', notulensi:'drive', pakar:'li', ebook:'book', voucher:'gift', dokumentasi:'photo', exclusive_akses:'crown', report:'db'}[jenis] || 'link';
+  return {grup:'wa', zoom:'zoom', vbg:'photo', youtube:'yt', presensi:'form', pretest:'form', posttest:'form', materi:'drive', modul:'drive', notulensi:'drive', pakar:'li', ebook:'book', voucher:'gift', dokumentasi:'photo', exclusive_akses:'crown', report:'db'}[jenis] || 'link';
 }
 const waUrl = hp => 'https://wa.me/' + String(hp || '').replace(/\D/g, '').replace(/^0/, '62');
 const LMS_INFO = {
@@ -9812,5 +9814,6 @@ boot();
 <script src="assets/core-daily.js?v=20261227"></script>
 <script src="assets/core-ps.js?v=20261227"></script>
 <script src="assets/meta-ads.js?v=20261227c"></script>
+<script src="assets/others-studio.js?v=20261228"></script>
 </body>
 </html>
