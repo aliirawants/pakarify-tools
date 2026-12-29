@@ -3775,6 +3775,7 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .pkl .pk-big b{font-size:38px;font-weight:800;color:var(--deep);line-height:1;letter-spacing:-.02em}
 .pkl .pk-big s{color:var(--ink3);font-size:15px}
+.pkl .pk-hm{display:flex;justify-content:space-between;gap:10px;background:#E8F7EE;color:#17663A;border-radius:8px;padding:6px 10px;margin-top:6px;font-size:12.5px;font-weight:700}.pkl .pk-hm small{font-weight:500;opacity:.85}
 .pkl .pk-off{background:#FDECEA;color:var(--bad);font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px}
 .pkl .pk-inc{list-style:none;display:grid;gap:7px;font-size:13.5px;color:#333}
 .pkl .pk-inc li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
@@ -4269,7 +4270,10 @@ function lpHTML(d, X, ed) {
   const L = (key, arr, li = 'li', extra = '') => (arr || []).map((x, i) => has(x) ? `<${li}${extra}>${E(key + '.' + i, x)}${C(key + '.' + i, arr.length > 1 ? key + '.' + i : '')}</${li}>` : '').join('');
   const IMG = (path, url, alt, ph) => ed ? `<div class="lp-up" data-lpimg="${path}" title="Klik untuk upload gambar">${url ? `<img src="${lpEsc(url)}" alt="">` : ph}<span class="lp-upb">${url ? 'Ganti gambar' : 'Upload gambar'}</span></div>` : (url ? `<img src="${lpEsc(url)}" alt="${lpEsc(alt)}" loading="lazy">` : ph);
   const lp = d.lp, ec = !!lp.ec, t = ec ? [] : X.tgl, P = (d.paket || []).filter(p => has(p.nama) && !p.off).concat(ec ? [] : lpEx(d)), rec = Math.max(0, P.findIndex(p => p.rek)), ex = lp.ex || {};
-  const save = p => { const a = lpRp(p.harga), b = lpRp(p.coret); return b > a ? `<span class="pk-save" data-pksave>${lpI('tag')}Hemat ${lpFmt(b - a)}</span>` : ''; };
+  // semua potongan masuk ke 'Hemat': selisih harga normal + cashback voucher yang tertulis di isi paket
+  const cbOf = p => { const t = (p.fitur || []).find(x => /voucher|cashback/i.test(x || '')); const m = t && String(t).match(/rp\s*([\d.,]+)\s*(rb|k)?/i); return m ? lpRp(m[1]) * (m[2] ? 1000 : 1) : 0; };
+  const hmOf = p => Math.max(0, lpRp(p.coret) - lpRp(p.harga)) + cbOf(p);
+  const save = p => { const h = hmOf(p); return h > 0 ? `<span class="pk-save" data-pksave>${lpI('tag')}Hemat ${lpFmt(h)}</span>` : ''; };
   const p0 = P[rec] || {}, n0 = lpRp(p0.harga), c0 = lpRp(p0.coret), outs = (d.outputs || []).filter(o => ed || o.judul);
   const tglTxt = lpTglRange(t), hari = lpHari(t), eb = lp.earlyBird ? new Date(lp.earlyBird + 'T23:59:59+07:00') : null, ebTxt = eb ? `${eb.getDate()} ${LP_BLN[eb.getMonth()]}` : '';
   // kuota early bird dari Pengaturan Harga Kelas (paket yang early bird-nya aktif); sisa hidupnya diisi dari LMS saat halaman dibuka
@@ -4278,7 +4282,7 @@ function lpHTML(d, X, ed) {
   // kelompokkan modul per malam (menit: "Malam 1 · Jumat, 18 Des")
   const nights = []; (d.materi || []).forEach((m, i) => { const k = +((String(m.menit).match(/Malam\s*(\d+)/i) || [0, 1])[1]) - 1; (nights[k] = nights[k] || []).push(i); });
   let no = 0, mn = 0;
-  const priceHTML = (p, small) => { const a = lpRp(p.harga), b = lpRp(p.coret); return `<b data-pkh>${lpEsc(p.harga)}</b>${b > a ? `<s data-pkc>${lpEsc(p.coret)}</s>${small ? '' : `<span class="pk-off" data-pko>Hemat ${lpFmt(b - a)}</span>`}` : ''}`; };
+  const priceHTML = (p, small) => { const a = lpRp(p.harga), b = lpRp(p.coret), h = hmOf(p); return `<b data-pkh>${lpEsc(p.harga)}</b>${b > a ? `<s data-pkc>${lpEsc(p.coret)}</s>` : ''}${!small && h > 0 ? `<span class="pk-off" data-pko>Hemat ${lpFmt(h)}</span>` : ''}`; };
   let h = `<div class="pk-c">
 <header class="pk-hd"><div class="pk-ct"><a class="pk-logo" href="https://pakarify.com/" aria-label="Pakarify"><img src="${LP_LOGO}" alt="Pakarify"></a>
 <nav class="pk-nav"><a href="#hasil">Hasil</a><a href="#kurikulum">Kurikulum</a><a href="#narasumber">Narasumber</a><a href="#paket">Paket</a><a href="#faq">FAQ</a></nav>
@@ -4434,7 +4438,10 @@ function lpRuntime(root, CFG, preview) {
     if (j === 's') return `<li>${t}${CFG.vf || ''}</li>`;
     if (j === 'e') return `<li class="pk-fe"><span class="pk-ecx" data-pkec tabindex="0">${t}<i>i</i><span class="pk-pop" data-pkpop>${popIsi()}</span></span></li>`;
     return `<li>${t}</li>`; }).join('');
-  const hemat = p => (ebOver() ? 0 : Math.max(0, rp(p.coret) - rp(p.harga))) + (VC && VC.nilai && (p.fitur || []).some(x => fitJ(x) === 'v') ? VC.nilai : 0);
+  // semua potongan masuk ke 'Hemat': early bird + cashback (voucher hidup dari LMS, kalau belum ada pakai nominal di isi paket)
+  const cbTxt = p => { const t = (p.fitur || []).find(x => fitJ(x) === 'v'); const m = t && String(t).match(/rp\s*([\d.,]+)\s*(rb|k)?/i); return m ? rp(m[1]) * (m[2] ? 1000 : 1) : 0; };
+  const cashback = p => (p.fitur || []).some(x => fitJ(x) === 'v') ? (VC && VC.nilai ? VC.nilai : cbTxt(p)) : 0;
+  const hemat = p => (ebOver() ? 0 : Math.max(0, rp(p.coret) - rp(p.harga))) + cashback(p);
   function info(j) {
     if (!j || !j.ok) return;
     VC = j.voucher && (j.voucher.nilai || j.voucher.persen) ? j.voucher : null; EBK = Array.isArray(j.ebook) ? j.ebook : [];
@@ -4555,7 +4562,7 @@ function lpRuntime(root, CFG, preview) {
         : n >= 8 ? `<b>Hemat ${rpF(dis)}!</b> ${lab}. Tambah ${10 - n} peserta lagi, 1 akun <b>GRATIS</b>.`
         : n >= 3 ? `<b>Hemat ${rpF(dis)}!</b> ${lab}. Tambah ${8 - n} peserta lagi untuk diskon 50%.`
         : `Tambah ${3 - n} peserta lagi, 1 akun langsung <b>diskon 10%</b>. Makin banyak makin hemat, 10 peserta dapat 1 akun gratis.`;
-      $('[data-pksum]').innerHTML = `<div><span>${n} × ${E(p.nama)} (${rpF(h)})</span><b>${rpF(h * n)}</b></div>${dis ? `<div class="pk-dis"><span>${/^Kode /.test(lab) ? '' : 'Promo: '}${E(lab)}</span><b>−${rpF(dis)}</b></div>` : ''}<div class="pk-tot"><span>Total</span><b>${rpF(tot)}</b></div>`;
+      $('[data-pksum]').innerHTML = `<div><span>${n} × ${E(p.nama)} (${rpF(h)})</span><b>${rpF(h * n)}</b></div>${dis ? `<div class="pk-dis"><span>${/^Kode /.test(lab) ? '' : 'Promo: '}${E(lab)}</span><b>−${rpF(dis)}</b></div>` : ''}<div class="pk-tot"><span>Total</span><b>${rpF(tot)}</b></div>${(() => { const ebH = !tempo() && !ebOver() ? Math.max(0, rp(p.coret) - rp(p.harga)) * n : 0, cbH = cashback(p) * n, all = ebH + dis + cbH, by = [ebH ? 'early bird' : '', dis ? (/^Kode /.test(lab) ? 'kode diskon' : 'promo kolektif') : '', cbH ? 'cashback' : ''].filter(Boolean).join(' + '); return all > 0 ? `<div class="pk-hm"><span>Total hemat <small>(${by})</small></span><b>${rpF(all)}</b></div>` : ''; })()}`;
       $('[data-pkgobtn]').textContent = tempo() ? 'Ajukan bayar tempo' : tot === 0 ? 'Daftar sekarang · gratis' : `Lanjut bayar · ${rpF(tot)}`;
     }
     const setMode = m => {
