@@ -8832,7 +8832,10 @@ async function saveFin(asNew) {
 }
 // harga paket dari Design → Halaman Kelas → Pengaturan Harga Kelas (yang ditagih Midtrans saat ini)
 function finHargaKelas(kelas) {
-  const c = (S.classes || []).find(x => x.judul === kelas); let b = null; try { b = JSON.parse((c && c.briefData) || '{}').kelas; } catch (_) {}
+  const c = (S.classes || []).find(x => x.judul === kelas); let b = null;
+  // harga yang sedang diatur di Halaman Kelas (belum disimpan) dipakai dulu, supaya bisa disimulasikan sebelum Simpan ke LMS
+  const bc = (typeof BF !== 'undefined' && BF && BF.type === 'kelas' && BF.d && BF.d.lp && BF.d.lp.harga && typeof bfC === 'function') ? bfC() : null;
+  if (bc && bc.judul === kelas) { b = BF.d; finHargaKelas.draft = true; } else { finHargaKelas.draft = false; try { b = JSON.parse((c && c.briefData) || '{}').kelas; } catch (_) {} }
   if (!b || !b.lp || !b.lp.harga) return null;
   const H = b.lp.harga, tg = H.eb && new Date(H.eb + 'T23:59:59+07:00') >= new Date() ? H.eb : '', out = {};
   const ambil = (k, on) => { const h = H[k] || {}, n = +h.normal || 0, e = +h.eb || 0; if (on && n) out[k] = tg && e > 0 && e < n ? e : n; };
@@ -8845,7 +8848,7 @@ function finFill(mode) {
     const map = {starter:'e-paket-starter', professional:'e-paket-pro', exclusive:'e-paket-exc'}, J = finJenis();
     d.rows = d.rows.filter(r => !(r.grup === 'total') && !(Object.values(map).includes(r.jid) && !Object.keys(hk).some(x => map[x] === r.jid)));
     Object.keys(hk).forEach(x => { let r = d.rows.find(y => y.jid === map[x]); if (!r) { const j = J.find(y => y.id === map[x]); if (!j) return; r = finRowFrom(j); d.rows.unshift(r); } r.harga = hk[x]; });
-    renderFinRows(); return toast('Harga paket diisi dari Pengaturan Harga Kelas'); }
+    renderFinRows(); return toast(finHargaKelas.draft ? 'Harga paket diisi dari Pengaturan Harga Kelas (versi yang belum disimpan ke LMS)' : 'Harga paket diisi dari Pengaturan Harga Kelas'); }
   if (mode === 'cpr') { const cp = finCprLast(k); if (!cp) return; const v = Math.round(cp.avg || cp.last); let r = d.rows.find(x => x.jid === 'e-cpr' || /cpr/i.test(x.nama)); if (!r) { const j = finJenis().find(x => x.id === 'e-cpr'); r = j ? finRowFrom(j) : {jid:'e-cpr', nama:'Biaya CPR (iklan per peserta)', tipe:'Pengeluaran', harga:0, mult:'', basis:'peserta', hitung:false, grup:'', satuan:'peserta'}; d.rows.push(r); } r.harga = v; r.mult = ''; renderFinRows(); return toast(`CPR diisi ${rupiah(v)} dari log ${fmtDate(cp.tanggal)}`); }
   const all = finDftRows(k), src = mode === 'paid' ? all.filter(r => r.status === 'Sudah bayar') : all; if (!src.length) return toast('Tidak ada data pendaftar', 'err');
   const cl = mode === 'proj' ? Math.max(1, FIN_CFG().closing) / 100 : 1;
