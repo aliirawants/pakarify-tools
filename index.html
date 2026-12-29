@@ -945,6 +945,14 @@ body.sheetmax{overflow:hidden}
 .g-lime .meta{color:rgba(11,26,51,.75)}.g-lime h3{color:#0B1A33;text-shadow:none}
 .dft-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .dft-bar .sel{min-width:220px}
+.dk{border:1px solid var(--line,#E3E6EF);border-radius:14px;background:#fff;padding:14px 16px;margin:14px 0;display:grid;gap:10px}
+.dk-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.dk-z{display:flex;gap:12px;align-items:center;flex:1;min-width:260px}.dk-e{font-size:26px;line-height:1}
+.dk-z small{display:block;font-size:11.5px;color:#667;text-transform:uppercase;letter-spacing:.04em}.dk-z b{display:block;font-size:17px}.dk-z span{font-size:13px;color:#555}
+.dk-batal{border-color:#F3B4B4;background:#FFF7F7}.dk-iqbal{border-color:#F2D28A;background:#FFFBEF}.dk-jalan{border-color:#A9DFC0;background:#F4FCF7}
+.dk-m{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#445}.dk-skala{display:flex;gap:6px;flex-wrap:wrap}.dk-skala span{font-size:11.5px;padding:4px 10px;border-radius:999px;background:#F1F2F6;color:#667}
+.dk-skala span.on.batal{background:#E5484D;color:#fff}.dk-skala span.on.iqbal{background:#E9A23B;color:#fff}.dk-skala span.on.jalan{background:#2F9E61;color:#fff}
+.dk-notes{border-top:1px dashed #DDD;padding-top:10px;display:grid;gap:8px}.dk-nh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dk-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dk-act .muted{flex:1;font-size:12px;min-width:220px}
+.dk-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #EEF0F4;padding-top:8px;font-size:13px}.dk-row .dk-e{font-size:18px}.dk-row b{flex:1;min-width:180px}.dk-t{font-weight:600}.dk-t.batal{color:#C4373C}.dk-t.iqbal{color:#B47A16}.dk-t.jalan{color:#23804D}
 #v-daftar .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:900px){#v-daftar .stats{grid-template-columns:1fr 1fr}}
 .dft-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -8374,6 +8382,7 @@ function renderDaftar() {
   const role = (k, ic, t, l) => `<div class="crole ${k}"><h4><em>${ic}</em>${t}</h4><ul class="finds">${l.length ? l.map(([a, b]) => `<li class="info"><i>✓</i><span><b style="color:var(--ink)">${esc(a)}</b><br>${esc(b)}</span></li>`).join('') : '<li class="good"><i>✓</i><span>Tidak ada catatan khusus.</span></li>'}</ul></div>`;
   $('#dt-ringkas').innerHTML = `<div class="stats">${stat('Pendaftar unik', A.n, `dari ${rows.length} baris`)}${stat('Sudah bayar', A.paid.length, `closing ${Math.round(A.closing)}% · target ${c.closing}%`)}${stat('Belum bayar', A.belum.length, A.batal.length ? `${A.batal.length} batal` : 'perlu follow-up')}${stat('Potensi omzet', rupiah(A.potensi).replace('Rp', 'Rp '), 'kalau semua bayar')}${stat('Omzet masuk', rupiah(A.masuk).replace('Rp', 'Rp '), 'dari yang sudah bayar')}</div>
     ${dupbar}
+    ${dkHtml(DFT.kelas)}
     <div class="dft-grid">
       <div class="cpr-card wide"><h3>Pendaftar per hari <small>batang = per hari · garis = kumulatif · tanpa dobel/tes</small></h3>${dftChart(A.daily)}</div>
       <div class="cpr-card wide"><h3>Yang ditunjukkan data ini <small><button class="btn soft xs" id="dftWa">Salin ringkasan WA</button></small></h3><ul class="finds">${A.finds.map(([k, t]) => `<li class="${k}"><i>${k === 'good' ? '✓' : k === 'bad' ? '!' : k === 'warn' ? '!' : 'i'}</i><span>${t}</span></li>`).join('')}</ul></div>
@@ -8385,6 +8394,96 @@ function renderDaftar() {
     </div>`;
   renderDftList(); renderDftFu(); renderDftSet();
 }
+/* ---------- Keputusan kelas (dari peserta SUDAH BAYAR, tanpa dobel/tes) ----------
+   < 10 → batalkan · 10–20 → minta keputusan Mas Iqbal maks 1×24 jam · > 20 → jalankan (walau mungkin boncos).
+   Notice bila ada angka yang melewati batas (CPR aktual > rencana, closing < target, proyeksi rugi). "Lanjutkan" =
+   simulasi Finance diperbarui dengan angka aktual dan disimpan sebagai skenario baru di log. */
+const DK_ATUR = {batal:10, jalan:20, jam:24};
+function dkZona(n) { return n < DK_ATUR.batal ? {k:'batal', e:'🔴', t:'Batalkan kelas', s:`Kurang dari ${DK_ATUR.batal} peserta bayar.`}
+  : n <= DK_ATUR.jalan ? {k:'iqbal', e:'🟡', t:`Minta keputusan Mas Iqbal (maks ${DK_ATUR.jam} jam)`, s:`${DK_ATUR.batal}–${DK_ATUR.jalan} peserta bayar: jalan atau batal diputuskan Mas Iqbal.`}
+  : {k:'jalan', e:'🟢', t:'Jalankan kelas', s:`Lebih dari ${DK_ATUR.jalan} peserta bayar: kelas tetap jalan walaupun mungkin boncos.`}; }
+function dkFinBase(kelas) {
+  const L = (S.fin || []).filter(x => x.kelas === kelas).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)) || String(b.dibuat).localeCompare(String(a.dibuat)));
+  return L[0] || null;
+}
+function dkCprRow(rows) { return rows.find(r => r.jid === 'e-cpr' || (r.tipe === 'Pengeluaran' && /cpr/i.test(r.nama || ''))); }
+// baris simulasi dengan angka aktual: paket dari peserta sudah bayar, CPR dari CPR Log terbaru
+function dkRowsAktual(kelas) {
+  const base = dkFinBase(kelas), d = base ? finDraftFromLog(base) : Object.assign(finBlank(), {kelas});
+  const paid = finDftRows(kelas).filter(r => r.status === 'Sudah bayar'), cp = finCprLast(kelas), cprA = cp ? Math.round(cp.avg || cp.last || 0) : 0;
+  if (paid.length) {
+    const grp = new Map(); paid.forEach(r => { const h = numOr(r.harga, 0), key = h + '|' + (r.paket || ''); const g = grp.get(key) || {h, paket:r.paket || '', n:0}; g.n++; grp.set(key, g); });
+    const J = finJenis().filter(j => j.tipe === 'Pemasukan' && j.grup === 'satuan');
+    const inc = [...grp.values()].sort((a, b) => a.h - b.h).map(g => { const j = J.find(x => x.harga === g.h) || J.find(x => g.paket && x.nama.toLowerCase().includes(g.paket.split(/[ +]/)[0].toLowerCase()));
+      const r = j ? finRowFrom(j) : {jid:'', nama:'Pembelian Kelas Paket ' + (g.paket || rupiah(g.h)), tipe:'Pemasukan', harga:g.h, mult:'', basis:'peserta', hitung:true, grup:'satuan', satuan:'peserta'}; r.harga = g.h || r.harga; r.mult = g.n; return r; });
+    d.rows = [...inc, ...d.rows.filter(r => !(r.tipe === 'Pemasukan' && r.hitung))];
+  }
+  const rc = dkCprRow(d.rows), cprPlan = rc ? +rc.harga || 0 : CPR_CFG().target;
+  if (cprA) { if (rc) rc.harga = cprA; else { const j = finJenis().find(x => x.id === 'e-cpr'); const r = j ? finRowFrom(j) : {jid:'e-cpr', nama:'Biaya CPR (iklan per peserta)', tipe:'Pengeluaran', harga:0, mult:'', basis:'peserta', hitung:false, grup:'', satuan:'peserta'}; r.harga = cprA; d.rows.push(r); } }
+  return {d, base, paid:paid.length, cprA, cprPlan, cp};
+}
+function dkAnalisa(kelas) {
+  const all = S.daftar.filter(r => r.kelas === kelas), L = all.filter(dftAktif), paid = L.filter(r => r.status === 'Sudah bayar').length, n = L.length;
+  const cls = S.classes.find(x => String(x.judul).toLowerCase() === String(kelas).toLowerCase()), kd = cls ? startOf(cls) : null, hari = kd ? Math.round((kd - today0()) / DAY) : null;
+  const z = dkZona(paid), cfg = dftCfg(), X = dkRowsAktual(kelas), calc = finCalc(X.d.rows), notes = [];
+  if (X.cprA && X.cprPlan && X.cprA > X.cprPlan) notes.push({k:'cpr', c:X.cprA > X.cprPlan * 1.5 ? 'bad' : 'warn', t:`<b>CPR aktual ${rupiah(X.cprA)}</b> di atas rencana ${rupiah(X.cprPlan)} (+${Math.round((X.cprA / X.cprPlan - 1) * 100)}%). Biaya iklan per peserta lebih mahal dari simulasi.`});
+  const closing = n ? paid / n * 100 : 0;
+  if (n >= 5 && closing < cfg.closing) notes.push({k:'closing', c:closing < cfg.closing * .6 ? 'bad' : 'warn', t:`<b>Closing ${Math.round(closing)}%</b> di bawah target ${cfg.closing}% (${paid} dari ${n} pendaftar bayar).`});
+  if (paid && (calc.inc > 0 || calc.out > 0) && calc.laba < 0) notes.push({k:'rugi', c:'bad', t:`<b>Proyeksi rugi ${rupiah(-calc.laba)}</b> dengan ${paid} peserta bayar${X.cprA ? ` dan CPR ${rupiah(X.cprA)}` : ''}. BEP ${isFinite(calc.tiers.impas) ? calc.tiers.impas + ' peserta' : 'tidak tercapai'}.`});
+  else if (paid && isFinite(calc.tiers.impas) && paid < calc.tiers.impas) notes.push({k:'bep', c:'warn', t:`Peserta bayar (${paid}) masih di bawah BEP ${calc.tiers.impas} peserta.`});
+  const sig = notes.map(x => x.k).join(',') + '|' + paid + '|' + X.cprA, ack = store.get('pkt-dk-ack', {})[kelas];
+  return {kelas, paid, n, hari, kd, z, notes, calc, X, sig, ack:ack && ack.sig === sig ? ack : null, ackOld:ack};
+}
+function dkBatas(kelas, zona) {   // mulai hitung 1×24 jam sejak kelas pertama kali masuk zona "minta keputusan"
+  const m = store.get('pkt-dk-iqbal', {}); let t = m[kelas];
+  if (zona === 'iqbal' && !t) { t = Date.now(); m[kelas] = t; store.set('pkt-dk-iqbal', m); }
+  if (zona !== 'iqbal' && t) { delete m[kelas]; store.set('pkt-dk-iqbal', m); t = null; }
+  return t ? t + DK_ATUR.jam * 36e5 : null;
+}
+function dkWaIqbal(a, batas) {
+  const c = a.calc, bt = batas ? new Date(batas).toLocaleString('id-ID', {weekday:'long', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+  return [`Mas Iqbal, mohon keputusan kelas *${a.kelas}*${a.kd ? ` (${fmtL(a.kd)}${a.hari != null ? `, H-${a.hari}` : ''})` : ''}.`, '',
+    `• Peserta sudah bayar: *${a.paid}* (dari ${a.n} pendaftar)`, a.X.cprA ? `• CPR aktual: ${rupiah(a.X.cprA)} (rencana ${rupiah(a.X.cprPlan)})` : null,
+    (c.inc > 0 || c.out > 0) ? `• Proyeksi ${c.laba >= 0 ? 'laba' : 'rugi'}: ${rupiah(Math.abs(c.laba))}${isFinite(c.tiers.impas) ? ` · BEP ${c.tiers.impas} peserta` : ''}` : null,
+    '', `Aturan: <${DK_ATUR.batal} batal, ${DK_ATUR.batal}–${DK_ATUR.jalan} keputusan Mas Iqbal, >${DK_ATUR.jalan} jalan.`, bt ? `Mohon dijawab jalan/batal paling lambat ${bt}. Terima kasih.` : 'Mohon dijawab jalan/batal dalam 1×24 jam. Terima kasih.'].filter(x => x !== null).join('\n');
+}
+function dkKartu(a) {
+  const batas = dkBatas(a.kelas, a.z.k), sisa = batas ? batas - Date.now() : null;
+  const sisaT = sisa == null ? '' : sisa > 0 ? `sisa ${Math.floor(sisa / 36e5)} jam ${Math.floor(sisa % 36e5 / 6e4)} menit` : '<b class="tbad">lewat batas 1×24 jam</b>';
+  const fin = a.calc.inc > 0 || a.calc.out > 0 ? `<span>Proyeksi ${a.calc.laba >= 0 ? 'laba' : 'rugi'} <b>${rupiah(Math.abs(a.calc.laba))}</b>${isFinite(a.calc.tiers.impas) ? ` · BEP ${a.calc.tiers.impas}` : ''}${a.X.base ? '' : ' · <span class="muted">simulasi default</span>'}</span>` : '';
+  const notes = a.notes.length ? `<div class="dk-notes"><div class="dk-nh"><b>Perlu diperhatikan</b>${a.ack ? `<span class="chip ok">Dilanjutkan ${esc(a.ack.tgl)} · simulasi diperbarui</span>` : ''}</div>
+      <ul class="finds">${a.notes.map(x => `<li class="${x.c}"><i>!</i><span>${x.t}</span></li>`).join('')}</ul>
+      ${a.ack ? '' : `<div class="dk-act"><span class="muted">Lanjutkan dengan angka ini? Simulasi Finance kelas ini diperbarui memakai peserta bayar & CPR aktual, lalu disimpan sebagai skenario baru.</span><button class="btn sec xs" data-dk="tahan" data-dkk="${esc(a.kelas)}">Tahan dulu</button><button class="btn pri xs" data-dk="lanjut" data-dkk="${esc(a.kelas)}">Lanjutkan & update simulasi</button></div>`}</div>` : '';
+  return `<div class="dk dk-${a.z.k}"><div class="dk-top"><div class="dk-z"><span class="dk-e">${a.z.e}</span><div><small>Keputusan kelas · ${a.paid} peserta bayar</small><b>${a.z.t}</b><span>${a.z.s}${a.z.k === 'jalan' && a.calc.laba < 0 ? ' Proyeksi masih rugi, catat sebagai kelas boncos.' : ''}</span></div></div>
+    <div class="dk-m">${a.kd ? `<span>Kelas ${fmtL(a.kd)}${a.hari != null ? ` · <b>H${a.hari >= 0 ? '-' + a.hari : '+' + (-a.hari)}</b>` : ''}</span>` : ''}${fin}${a.X.cprA ? `<span>CPR aktual <b>${rupiah(a.X.cprA)}</b></span>` : ''}${sisaT ? `<span>Batas keputusan: ${sisaT}</span>` : ''}</div>
+    ${a.z.k === 'iqbal' ? `<button class="btn pri xs" data-dk="iqbal" data-dkk="${esc(a.kelas)}">Salin pesan WA ke Mas Iqbal</button>` : ''}</div>
+    <div class="dk-skala">${[['batal', `<${DK_ATUR.batal}`, 'Batal'], ['iqbal', `${DK_ATUR.batal}–${DK_ATUR.jalan}`, 'Mas Iqbal 1×24 jam'], ['jalan', `>${DK_ATUR.jalan}`, 'Jalan']].map(([k, r, l]) => `<span class="${k}${a.z.k === k ? ' on' : ''}"><b>${r}</b> ${l}</span>`).join('')}</div>
+    ${notes}</div>`;
+}
+function dkHtml(kelas) {
+  if (kelas) return dkKartu(dkAnalisa(kelas));
+  const ks = dftKelasList().map(dkAnalisa).filter(a => a.hari == null || a.hari >= -1).slice(0, 8);
+  if (!ks.length) return '';
+  return `<div class="dk dk-all"><div class="dk-nh"><b>Keputusan kelas</b><small class="muted">dari peserta sudah bayar · &lt;${DK_ATUR.batal} batal · ${DK_ATUR.batal}–${DK_ATUR.jalan} Mas Iqbal 1×24 jam · &gt;${DK_ATUR.jalan} jalan</small></div>
+    ${ks.map(a => `<div class="dk-row"><span class="dk-e">${a.z.e}</span><b>${esc(a.kelas)}</b><span>${a.paid} bayar${a.hari != null ? ` · H-${a.hari}` : ''}</span><span class="dk-t ${a.z.k}">${a.z.t}</span>${a.notes.length && !a.ack ? `<span class="chip wr">${a.notes.length} notice</span>` : ''}<button class="btn soft xs" data-dk="buka" data-dkk="${esc(a.kelas)}">Lihat</button></div>`).join('')}</div>`;
+}
+async function dkLanjut(kelas) {
+  const a = dkAnalisa(kelas), d = a.X.d;
+  d.kelas = kelas; d.nama = 'Update aktual ' + fmt(today0()); d.tanggal = iso(today0());
+  d.catatan = ('Dilanjutkan dari notice Data Pendaftar: ' + a.notes.map(x => x.t.replace(/<[^>]+>/g, '')).join(' ') + (d.catatan ? ' | ' + d.catatan : '')).slice(0, 900);
+  FIN.draft = d; FIN.editId = null;
+  const m = store.get('pkt-dk-ack', {}); m[kelas] = {sig:a.sig, tgl:fmt(today0())}; store.set('pkt-dk-ack', m);
+  location.hash = 'finance';
+  setTimeout(async () => { try { renderFinance(); await saveFin(true); } catch (e) { toast('Simulasi belum tersimpan: ' + e.message, 'err'); } }, 400);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-dk]'); if (!b) return;
+  const k = b.dataset.dkk, act = b.dataset.dk;
+  if (act === 'buka') { DFT.kelas = k; store.set('pkt-dftkelas', k); return renderDaftar(); }
+  if (act === 'iqbal') { const a = dkAnalisa(k); try { await navigator.clipboard.writeText(dkWaIqbal(a, dkBatas(k, a.z.k))); toast('Pesan untuk Mas Iqbal disalin. Kirim lewat WA.'); } catch (_) { toast('Gagal menyalin', 'err'); } return; }
+  if (act === 'tahan') { toast('Ditahan. Notice tetap tampil sampai dilanjutkan.'); return; }
+  if (act === 'lanjut') return dkLanjut(k);
+});
 function renderDftList() {
   const rows = dftRows(); const q = DFT.q.toLowerCase();
   const srcs = [...new Set(rows.map(r => r.sumber).filter(Boolean))], segs = [...new Set(rows.map(r => r.segmen).filter(Boolean))];
