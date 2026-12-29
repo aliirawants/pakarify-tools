@@ -3622,7 +3622,7 @@ function openBriefPaste(jenis) {
     if (Array.isArray(o.faq) && o.faq.length) { const sys = (BF.type === 'ecourse' ? FAQ_EC : FAQ_KL).filter(f => /daftar|sertifikat|kolektif|tim atau kantor|bayar/i.test(f.q)); d.faq = [...o.faq.filter(f => f && f.q).map(f => ({q:S2(f.q), a:S2(f.a)})), ...sys.filter(f => !o.faq.some(x => x && S2(x.q) === f.q)).map(f => ({...f}))]; }
     if (Array.isArray(o.paket) && Array.isArray(d.paket)) o.paket.forEach((p, i) => { const q = d.paket[i]; if (!q || !p) return;  // harga, coret & early bird sengaja tidak disentuh
       if (p.nama) q.nama = S2(p.nama); if (p.untuk) q.untuk = S2(p.untuk); if (A(p.fitur).filter(Boolean).length) q.fitur = A(p.fitur).filter(Boolean); if (p.cta) q.cta = S2(p.cta); });
-    if (Array.isArray(o.cek) && Array.isArray(d.materi)) o.cek.forEach((x, i) => { if (d.materi[i]) d.materi[i].cek = S2(x); });
+    if (Array.isArray(o.cek) && Array.isArray(d.materi)) o.cek.forEach((x, i) => { if (d.materi[i]) d.materi[i].cek = cekBersih(S2(x)); });
     if (o.lanjutan && d.setelah) { d.setelah.soon.judul = S2(o.lanjutan.judul) || d.setelah.soon.judul; d.setelah.soon.deskripsi = S2(o.lanjutan.deskripsi) || d.setelah.soon.deskripsi; }
     closeModal(); bfDraft(); renderBrief(); toast('Hasil ChatGPT masuk ke brief. Cek & edit di preview.');
   };
@@ -4206,8 +4206,10 @@ function cekDariTor(c, m, i) {
   const tm = mods.find(x => k(x.judul) === k(m.judul)) || mods[i]; if (!tm) return '';
   const outs = (tm.sub || []).map(x => String(x.output || '').trim()).filter(Boolean).map(o => o.replace(/^peserta\s+(menghasilkan|mampu|dapat|bisa)\s+/i, '').replace(/[.\s]+$/, ''));
   const t = outs.length ? outs.slice(0, 2).join(' dan ') : String(tm.output || '').replace(/[.\s]+$/, '');
-  return t ? 'Di akhir modul ini: ' + t.charAt(0).toLowerCase() + t.slice(1) + '.' : '';
+  return t ? t.charAt(0).toLowerCase() + t.slice(1) + '.' : '';
 }
+// label "Di akhir modul ini:" ditulis tebal oleh template; teks cek disimpan tanpa awalan itu (atau "Titik cek hasil:")
+const cekBersih = s => String(s || '').replace(/^\s*(titik\s*cek\s*hasil\s*:\s*)?(di\s+akhir\s+modul\s+ini\s*[:,]\s*)?/i, '').trim();
 // fitur paket e-course: rekaman kelas live, tanpa "video QnA" / "N topik video"
 function ecFitur(list, c) {
   const n = Math.max(1, +(c && c.sesi) || 2);
@@ -4234,7 +4236,7 @@ function lpNorm(d, c) {
   (d.paket || []).forEach((p, i) => { p.lynk = p.lynk || ''; p.untuk = p.untuk ?? ''; p.tidak = Array.isArray(p.tidak) && p.tidak.length ? p.tidak : ['']; if (p.rek == null) p.rek = i === d.paket.length - 1 && d.paket.length > 1; });
   if ((!Array.isArray(d.materi) || !d.materi.length) && c) d.materi = materiFrom(c, ec ? 'ecourse' : 'kelas');
   if (!Array.isArray(d.materi)) d.materi = []; if (!Array.isArray(d.outputs)) d.outputs = [];
-  (d.materi || []).forEach(m => { if (m.cek == null) m.cek = ''; });
+  (d.materi || []).forEach(m => { if (m.cek == null) m.cek = ''; else m.cek = cekBersih(m.cek); });
   // titik cek hasil per modul diambil dari output sub-modul di TOR (kalau belum diisi)
   if (c) (d.materi || []).forEach((m, i) => { if (!String(m.cek || '').trim()) m.cek = cekDariTor(c, m, i); });
   // profil & foto narasumber dari Database Narasumber (kalau belum diisi)
@@ -4308,9 +4310,9 @@ ${P.length > 1 ? `<div class="pk-seg" data-pkseg>${P.map((p, i) => `<button type
   if (cy.length || ck.length) h += `<section class="pk-sec"><div class="pk-ct"><div class="pk-kick">Untuk siapa</div><h2 class="pk-h2">${ec ? 'E-course' : 'Kelas'} ini cocok kalau kamu…</h2>
 <div class="pk-fit"><div class="pk-yes"><h3>Cocok untuk kamu yang</h3><ul>${L('cocok', d.cocok)}</ul></div>${ck.length ? `<div class="pk-no"><h3>Kurang cocok kalau kamu</h3><ul>${L('kurang', d.kurang)}</ul></div>` : ''}</div></div></section>`;
   if ((d.materi || []).length) h += `<section class="pk-sec pk-g" id="kurikulum"><div class="pk-ct"><div class="pk-kick">Kurikulum</div><h2 class="pk-h2">${nights.filter(Boolean).length} ${ec ? 'sesi rekaman' : 'malam'}, ${d.materi.length} modul, ${d.materi.reduce((s, m) => s + (m.sub || []).length, 0)} materi</h2>
-<p class="pk-lead">Setiap modul ditutup dengan titik cek hasil, supaya tidak ada yang tertinggal sebelum lanjut.</p>
+<p class="pk-lead">Setiap modul ditutup dengan hasil yang jelas, supaya tidak ada yang tertinggal sebelum lanjut.</p>
 <div class="pk-nights">${nights.map((ix, k) => { if (!ix) return ''; const dt = t[k]; return `<div class="pk-night"><div class="pk-nh"><div><small>${ec ? 'Rekaman' : dt ? LP_HARI[dt.getDay()] + ', ' + dt.getDate() + ' ' + LP_BLN[dt.getMonth()] : 'Jadwal menyusul'}</small><b>${ec ? 'Sesi' : 'Malam'} ${k + 1}</b></div><span class="pk-t">${ec ? 'Video' : lpEsc(lp.jam)}</span></div>` +
-    ix.map(i => { const m = d.materi[i]; mn++; return `<div class="pk-mod"><h4><em>MODUL ${mn}</em>${E(`materi.${i}.judul`, m.judul)}${C('materi.' + i, d.materi.length > 1 ? 'materi.' + i : '')}</h4><ol>${(m.sub || []).map((s, j) => `<li><span>${String(++no).padStart(2, '0')}</span>${E(`materi.${i}.sub.${j}.judul`, s.judul)}${C(`materi.${i}.sub.${j}`, m.sub.length > 1 ? `materi.${i}.sub.${j}` : '')}</li>`).join('')}</ol>${has(m.cek) ? `<div class="pk-chk"><i>${lpI('check')}</i><span><b>Titik cek hasil:</b> ${E(`materi.${i}.cek`, m.cek)}</span></div>` : ''}</div>`; }).join('') + '</div>'; }).join('')}</div>
+    ix.map(i => { const m = d.materi[i]; mn++; return `<div class="pk-mod"><h4><em>MODUL ${mn}</em>${E(`materi.${i}.judul`, m.judul)}${C('materi.' + i, d.materi.length > 1 ? 'materi.' + i : '')}</h4><ol>${(m.sub || []).map((s, j) => `<li><span>${String(++no).padStart(2, '0')}</span>${E(`materi.${i}.sub.${j}.judul`, s.judul)}${C(`materi.${i}.sub.${j}`, m.sub.length > 1 ? `materi.${i}.sub.${j}` : '')}</li>`).join('')}</ol>${has(m.cek) ? `<div class="pk-chk"><i>${lpI('check')}</i><span><b>Di akhir modul ini:</b> ${E(`materi.${i}.cek`, cekBersih(m.cek))}</span></div>` : ''}</div>`; }).join('') + '</div>'; }).join('')}</div>
 <div class="pk-prep">${(lp.persiapan || []).map((p, i) => `<div><i>${lpI(['laptop', 'key', 'chat'][i % 3])}</i><span>${E(`lp.persiapan.${i}.t`, p.t, 'b')}${E(`lp.persiapan.${i}.s`, p.s)}</span></div>`).join('')}</div></div></section>`;
   if (has(nm.nama)) h += `<section class="pk-sec" id="narasumber"><div class="pk-ct"><div class="pk-kick">Narasumber</div><h2 class="pk-h2">Belajar dari praktisi yang memakainya setiap hari</h2>
 <div class="pk-spk"><div class="pk-ph4">${IMG('narsum.foto', nm.foto, nm.nama, `<span class="pk-ini">${lpEsc(ini)}</span>`)}</div><div>${E('narsum.nama', nm.nama, 'h3')}${E('narsum.jabatan', nm.jabatan, 'span', 'pk-rl')}
@@ -4763,7 +4765,7 @@ function lpCheck(d, X, c) {
   const noImg = (d.outputs || []).filter(o => o.judul && !o.img).length; if (noImg) w.push(`${noImg} hasil kerja belum punya gambar (screenshot output dari narasumber).`); else ok.push('Semua hasil kerja punya gambar.');
   if (!(d.narsum || {}).foto) w.push('Foto narasumber belum ada.'); else ok.push('Foto narasumber ada.');
   if (!(d.materi || []).length) w.push('Kurikulum kosong. Ambil dari TOR dulu.');
-  if (!(d.materi || []).some(m => String(m.cek || '').trim())) w.push('Titik cek hasil per modul belum diisi.');
+  if (!(d.materi || []).some(m => String(m.cek || '').trim())) w.push('Hasil di akhir tiap modul belum diisi.');
   if (d.lp.earlyBird) { const eb = new Date(d.lp.earlyBird + 'T23:59:59+07:00'); if (eb < new Date()) w.push('Tanggal early bird sudah lewat: halaman langsung menampilkan harga normal.'); else if (X.tgl[0] && eb >= X.tgl[0]) w.push('Early bird berakhir setelah kelas dimulai.'); else ok.push('Early bird aktif sampai ' + d.lp.earlyBird + '. Setelah tanggal itu (atau kuota habis) Midtrans otomatis menagih harga normal.'); }
   if (!X.gcid) w.push('Tombol "Masuk dengan Google" belum tampil (GOOGLE_CLIENT_ID belum diisi).');
   ok.push('Pelacakan Meta otomatis: ViewContent, Lead, dan Purchase (dengan nilai rupiah). Status token di Marketing → Pendaftar → Pelacakan Meta.');
