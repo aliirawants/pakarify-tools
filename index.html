@@ -9176,6 +9176,11 @@ $('#fKelas').onchange = e => { const v = e.target.value; if (v === '__lain') { $
 function finAutoKelas(k) {
   if (!k || FIN.editId) return;
   if (finHargaKelas(k)) finFill('harga');
+  else if (typeof LP_PK !== 'undefined') {   // kelas belum punya Pengaturan Harga: pakai harga bawaan Halaman Kelas, bukan harga lama Finance
+    const map = {'e-paket-starter':'starter', 'e-paket-pro':'professional', 'e-paket-exc':'exclusive'}; let n = 0;
+    FIN.draft.rows.forEach(r => { const p = map[r.jid] && LP_PK[map[r.jid]]; if (p && p.normal) { r.harga = p.normal; n++; } });
+    if (n) { renderFinRows(); toast('Harga paket diisi dari harga bawaan Halaman Kelas (kelas ini belum punya Pengaturan Harga)', 'info'); }
+  }
   const c = (S.classes || []).find(x => x.judul === k), pk = c && store.get('pkt-pks-' + c.id, null), fee = pk && pk.fee ? pkNum(pk.fee) : 0;
   const r = FIN.draft.rows.find(x => x.jid === 'e-narsum-fee');
   if (fee > 0 && r) { r.harga = fee; renderFinRows(); toast('Fee narasumber diisi dari PKS kelas ini (' + rupiah(fee) + ')'); }
