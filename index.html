@@ -1525,7 +1525,7 @@ tr.kd-use td{padding-top:0;border-top:0}
             <div><span class="lvl l3"><i><b class="on"></b><b class="on"></b><b class="on"></b><b></b></i>Level 3</span><span>Minimal 4 tahun; supervisor/manager bila di korporasi; ada bukti pernah menjadi narasumber atau mengisi materi.</span></div>
             <div><span class="lvl l4"><i><b class="on"></b><b class="on"></b><b class="on"></b><b class="on"></b></i>Level 4</span><span>Lebih dari 10 tahun, sudah S2 atau dosen, dan sering berbagi di bidangnya.</span></div>
           </div>
-          <p style="color:var(--ink3);font-size:12px;margin-top:12px">Skor kelayakan (0–100) = kedalaman praktik 30 · kebiasaan berbagi 25 · relevansi dengan tipe kelas 20 · bukti profil 15 · kecocokan fee 10.</p></div>
+          <p style="color:var(--ink3);font-size:12px;margin-top:12px">Skor kelayakan (0–100) = kebiasaan berbagi 35 (rutin posting, jumlah postingan 6 bulan, follower, pernah jadi pembicara) · kedalaman praktik 25 · relevansi dengan tipe kelas 15 · bukti profil 15 · kecocokan fee 10. Tanpa jejak berbagi, skor maksimal 54 (Pertimbangkan) walau pengalamannya 10+ tahun; tanpa postingan dan follower di bawah 300, maksimal 45.</p></div>
       </div>
     </div>
   </div>
@@ -2057,6 +2057,8 @@ const settings = store.get('pkt-settings', {url: CONFIG.APPS_SCRIPT_URL, pass: '
 if (!settings.url && CONFIG.APPS_SCRIPT_URL) settings.url = CONFIG.APPS_SCRIPT_URL;
 const isLive = () => !!(settings.url && settings.pass);
 async function call(action, payload = {}) {
+  // data di layar masih dari cache: tunda penulisan sampai data terbaru dari Sheet selesai dimuat, supaya tidak menimpa perubahan tim
+  if (S._stale && !/^(load|ping)$/.test(action)) throw new Error('Data terbaru masih dimuat, coba lagi beberapa detik lagi');
   const res = await fetch(settings.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action, passcode: settings.pass, ...payload})});
   const j = await res.json(); if (!j.ok) throw new Error(j.error || 'Gagal'); return j;
 }
@@ -2239,18 +2241,29 @@ function typeHits(text, typeNames) {
   return best;
 }
 const liOk = u => /linkedin\.com\/in\/[^/\s]+/i.test(u || '');
+// jejak berbagi dari hasil riset: "Follower ±800 · 4 post 6 bln · ..." di kolom Bukti Berbagi (null = belum diketahui)
+function kJejak(c) {
+  const b = String(c.buktiBerbagi || ''), f = b.match(/follower\s*[±~]?\s*([\d.,]+)\s*(rb|k)?/i), p = b.match(/(\d+)\s*post(?:ingan)?\s*6\s*bl?n/i);
+  const fol = f ? Math.round(parseFloat(f[1].replace(/\./g, '').replace(',', '.')) * (f[2] ? 1000 : 1)) : null;
+  return {fol: isNaN(fol) ? null : fol, post: p ? +p[1] : null};
+}
 function scoreK(c) {
-  const L = levelOf(c), F = feeFit(c), sh = (c.berbagi || '').toLowerCase();
-  const p1 = {0:5, 1:5, 2:15, 3:24, 4:30}[L.level];
-  const p2 = Math.min(25, (sh === 'rutin' ? 15 : sh === 'jarang' ? 7 : 0) + (c.dosen ? 5 : 0) + (c.pembicara ? 5 : 0));
+  const L = levelOf(c), F = feeFit(c), sh = (c.berbagi || '').toLowerCase(), J = kJejak(c);
+  // pengalaman panjang saja tidak cukup: kebiasaan berbagi diberi bobot terbesar (pola narasumber yang laku di Pakarify)
+  const p1 = {0:5, 1:5, 2:12, 3:20, 4:25}[L.level];
+  const p2 = Math.min(35, (sh === 'rutin' ? 18 : sh === 'jarang' ? 7 : 0) + (J.post == null ? 0 : J.post >= 6 ? 7 : J.post >= 2 ? 4 : 0) + (J.fol == null ? 0 : J.fol >= 2000 ? 5 : J.fol >= 500 ? 3 : 0) + (c.dosen ? 3 : 0) + (c.pembicara ? 5 : 0));
   const hits = typeHits([c.bidang, c.jabatan, c.alasan].join(' '), c.tipe);
-  const p3 = hits >= 2 ? 20 : hits === 1 ? 12 : 5;
+  const p3 = hits >= 2 ? 15 : hits === 1 ? 9 : 4;
   const p4 = (liOk(c.linkedin) ? 8 : 0) + ((c.sumber || []).length ? 4 : 0) + (c.profilJelas !== false ? 3 : 0);
   const p5 = F.v === 'Cocok' ? 10 : F.v === 'Mungkin' ? 5 : 0;
-  const total = p1 + p2 + p3 + p4 + p5;
+  let total = p1 + p2 + p3 + p4 + p5, cap = '';
+  // gerbang: tanpa jejak berbagi (bukan rutin, belum pernah jadi pembicara, tidak ada postingan) maksimal "Pertimbangkan"
+  const sepi = J.post === 0 && J.fol != null && J.fol < 300;
+  if (sepi && total > 45) { total = 45; cap = 'Tidak ada postingan & follower sedikit'; }
+  else if (sh !== 'rutin' && !c.pembicara && !(J.post >= 2) && total > 54) { total = 54; cap = 'Belum ada jejak rutin berbagi / jadi pembicara'; }
   const grade = total >= 75 ? ['Sangat layak','g-a'] : total >= 55 ? ['Layak','g-b'] : total >= 40 ? ['Pertimbangkan','g-c'] : ['Kurang','g-d'];
-  const gem = L.level === 4 && F.v !== 'Kurang' && sh === 'rutin';
-  return {L, F, total, grade, gem, parts:[['Kedalaman praktik', p1, 30], ['Kebiasaan berbagi', p2, 25], ['Relevansi tipe kelas', p3, 20], ['Bukti profil', p4, 15], ['Kecocokan fee', p5, 10]]};
+  const gem = L.level === 4 && F.v !== 'Kurang' && sh === 'rutin' && !sepi;
+  return {L, F, total, grade, gem, cap, jejak:J, parts:[['Kedalaman praktik', p1, 25], ['Kebiasaan berbagi', p2, 35], ['Relevansi tipe kelas', p3, 15], ['Bukti profil', p4, 15], ['Kecocokan fee', p5, 10]]};
 }
 const lvlBadge = n => n ? `<span class="lvl l${n}"><i>${[1,2,3,4].map(i => `<b class="${i <= n ? 'on' : ''}"></b>`).join('')}</i>Level ${n}</span>` : '<span class="chip">Belum dinilai</span>';
 
@@ -2400,7 +2413,7 @@ function renderHome() {
   const ql = []; if (CONFIG.SHEET_URL) ql.push(`<a href="${CONFIG.SHEET_URL}" target="_blank" rel="noopener">Google Sheet</a>`); if (CONFIG.DRIVE_URL) ql.push(`<a href="${CONFIG.DRIVE_URL}" target="_blank" rel="noopener">Folder Drive</a>`);
   $('#quickLinks').innerHTML = ql.join('') + '<a href="#jadwal">Kalender kelas</a><a href="#kalender-tim">Link tim</a>';
   railNav();
-  $('#statusTxt').textContent = isLive() ? 'Terhubung ke Sheet' : 'Mode contoh';
+  $('#statusTxt').textContent = S._stale ? 'Memperbarui data…' : isLive() ? 'Terhubung ke Sheet' : 'Mode contoh';
   $('#statusBtn').classList.toggle('live', isLive());
   $('#footMode').textContent = isLive() ? 'Terhubung: data tersimpan di Google Sheet & Drive' : 'Mode contoh: data hanya di browser ini';
 }
@@ -2476,7 +2489,7 @@ function renderKandidat() {
       <span class="c-st"><em class="rno">${i + 1}</em><span class="stdot ${k.status}">${k.status === 'centang' ? ICON.check : k.status === 'tentative' ? ICON.q : ICON.dot}</span></span>
       <span class="c-who who">${kAvatar(k)}<b>${esc(k.nama)}${dupBadge(narsumMatches(k))}</b><span>${esc(k.jabatan)}${k.perusahaan ? ' · ' + esc(k.perusahaan) : ''}</span>${!f.batch && k.batch ? `<span class="bchip">${esc(k.batch)}</span>` : ''}${s.gem ? `<span class="tags"><span class="gem">${ICON.gem}Permata</span></span>` : ''}</span>
       <span class="c-lv">${lvlBadge(s.L.level)}<div class="muted" style="font-size:11.5px;margin-top:3px">${k.tahun != null ? k.tahun + ' thn' : 'tahun ?'}${k.dosen ? ' · dosen' : ''}</div></span>
-      <span class="c-sc score"><span class="top"><b class="num">${s.total}</b><span class="${s.grade[1]}">${s.grade[0]}</span></span><span class="meter"><i style="width:${s.total}%"></i></span><span class="muted" style="font-size:11px">Fee: ${s.F.v}</span></span>
+      <span class="c-sc score"><span class="top"><b class="num">${s.total}</b><span class="${s.grade[1]}" ${s.cap ? `title="Dibatasi: ${esc(s.cap)}"` : ''}>${s.grade[0]}${s.cap ? ' ⚑' : ''}</span></span><span class="meter"><i style="width:${s.total}%"></i></span><span class="muted" style="font-size:11px">Fee: ${s.F.v}</span></span>
       <span class="c-tp typecell">${(k.tipe || []).map(t => `<span class="chip blue">${esc(t)}</span>`).join('') || '<button class="btn soft xs" data-tipe="' + k.id + '">+ Tipe</button>'}</span>
       <span class="c-li">${liOk(k.linkedin) ? `<a class="li-link" href="${esc(k.linkedin)}" target="_blank" rel="noopener" title="Buka LinkedIn" data-stop>${ICON.li}</a>` : `<span class="li-link miss" title="Link LinkedIn kosong atau tidak valid">!</span>`}</span>
       <span class="c-nt"><textarea class="note-in" rows="1" data-note="${k.id}" placeholder="Tulis catatan…" data-stop>${esc(k.catatan)}</textarea></span>
@@ -2541,7 +2554,7 @@ function openKandidat(id) {
     <div class="dr-h"><div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${lvlBadge(s.L.level)}${s.gem ? `<span class="gem">${ICON.gem}Permata</span>` : ''}<span class="chip ${s.F.v === 'Cocok' ? 'ok' : s.F.v === 'Mungkin' ? 'warn' : 'bad'}">Fee: ${s.F.v}</span></div><div style="display:flex;align-items:center">${kAvatar(k, true)}<div style="min-width:0"><h3>${esc(k.nama)}</h3><p>${esc(k.jabatan)}${k.perusahaan ? ' · ' + esc(k.perusahaan) : ''}</p></div></div></div><button class="icon-btn" data-close aria-label="Tutup">${ICON.x}</button></div>
     <div class="dr-b">
       ${(() => { const m = narsumMatches(k); return m.length ? `<div class="dupbar"><span class="dupx">!</span><span><b>Data dobel.</b> ${m.map(x => `Sudah ada di ${esc(x.where)} (${esc(x.by)}): <b>${esc(x.nama)}</b>`).join('<br>')}</span></div>` : ''; })()}
-      <div class="blk"><h5>Skor kelayakan · ${s.total}/100 · <span class="${s.grade[1]}">${s.grade[0]}</span></h5><div class="brk">${s.parts.map(([l, v, m]) => `<div><span>${l}</span><span class="meter"><i style="width:${v / m * 100}%"></i></span><b class="num">${v}/${m}</b></div>`).join('')}</div></div>
+      <div class="blk"><h5>Skor kelayakan · ${s.total}/100 · <span class="${s.grade[1]}">${s.grade[0]}</span></h5><div class="brk">${s.parts.map(([l, v, m]) => `<div><span>${l}</span><span class="meter"><i style="width:${v / m * 100}%"></i></span><b class="num">${v}/${m}</b></div>`).join('')}</div>${s.cap ? `<p class="muted" style="font-size:12px;margin-top:6px">⚑ Skor dibatasi: ${esc(s.cap)}.</p>` : ''}</div>
       <div class="blk"><h5>Kenapa Level ${s.L.level}</h5><ul>${s.L.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>${s.L.miss.length ? `<p style="margin-top:6px;font-size:12.5px;color:var(--ink3)">Untuk naik level: ${s.L.miss.map(esc).join(', ')}</p>` : ''}</div>
       <div class="kv"><div>Pengalaman<b>${k.tahun ?? '?'} tahun</b></div><div>Di perusahaan sekarang<b>${k.tahunPerusahaan ?? '?'} tahun</b></div><div>Pendidikan<b>${esc(k.pendidikan || '?')}${k.dosen ? ' · dosen' : ''}</b></div><div>Aktif berbagi<b>${esc(k.berbagi || '?')}${k.pembicara ? ' · pernah narasumber' : ''}</b></div></div>
       <div class="blk"><h5>Kelayakan menjadi narasumber</h5><p><b style="color:var(--ink)">Cocok karena:</b> ${esc(k.alasan || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Risiko:</b> ${esc(k.risiko || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Bukti berbagi:</b> ${esc(k.buktiBerbagi || '–')}</p><p style="margin-top:4px"><b style="color:var(--ink)">Fee:</b> ${esc(s.F.why)}</p><p style="margin-top:4px"><b style="color:var(--ink)">Bidang:</b> ${esc(k.bidang || '–')}</p></div>
@@ -3073,7 +3086,7 @@ function torCover(d) {
 function renderTor() {
   const host = $('#torPages'); if (!host || $('#v-tor').hidden) return;
   if (TOR) { const g = torSyncJadwal(TOR.d, S.classes.find(x => x.id === TOR.cid)); if (g.length) TOR.dariJadwal = [...new Set([...(TOR.dariJadwal || []), ...g])]; }
-  $('#torCls').innerHTML = '<option value="">Pilih kelas dari Database Kelas…</option>' + ordered().map((c, i) => `<option value="${c.id}" ${TOR && TOR.cid === c.id ? 'selected' : ''}>${i + 1}. ${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${c.torData ? '  ✓ TOR' : ''}</option>`).join('');
+  $('#torCls').innerHTML = '<option value="">Pilih kelas dari Database Kelas…</option>' + torKelasGrup(TOR && TOR.cid);
   if (!TOR) { host.innerHTML = `<div class="card empty" style="width:794px"><h4>Pilih kelas dulu</h4><p>TOR terhubung ke baris kelas itu di Database Kelas, jadi bisa dibuka dan diedit lagi kapan saja.</p></div>`; $('#torSt').textContent = ''; $('#torKode').value = ''; $('#torFokus').value = ''; torKodeInfo(); return; }
   const d = TOR.d; $('#torKode').value = d.kode || ''; torKodeInfo(); if (document.activeElement !== $('#torFokus')) $('#torFokus').value = d.fokus || '';
   host.innerHTML = torCover(d);
@@ -3665,6 +3678,14 @@ function bfDownload() {
 const BF_ST = c => ACTIVE(c) || c.progress === 'Done';
 function bfKatList() { const g = new Map(); ordered().filter(BF_ST).forEach(c => { const n = kelasKat(c); if (!g.has(n)) g.set(n, []); g.get(n).push(c); }); return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])); }
 function bfTayang(c) { const bd = String(c.briefData || ''); return {kelas:/"url":"https?:\/\/[^"]*\/kelas\/(?![^"]*-ecourse)/.test(bd), ecourse:/"url":"https?:\/\/[^"]*-ecourse/.test(bd)}; }
+// pilihan kelas TOR: hanya kelas Fix dan yang sudah berjalan (Done), dikelompokkan per kategori seperti di LMS
+function torKelasGrup(sel) {
+  const list = ordered().filter(c => /^(fix|done)$/i.test(String(c.progress || '').trim())), g = new Map();
+  list.forEach(c => { const n = kelasKat(c); if (!g.has(n)) g.set(n, []); g.get(n).push(c); });
+  const ks = [...g.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  if (sel && !list.some(c => c.id === sel)) { const c = S.classes.find(x => x.id === sel); if (c) ks.push(['Lainnya', [c]]); }
+  return ks.map(([n, l]) => `<optgroup label="${esc(n)}">${l.map(c => { const st = kelasStatus(c)[0]; return `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${st === 'Completed' ? ' · selesai' : st === 'Berlangsung' ? ' · berlangsung' : ' · Fix'}${c.torData ? '  ✓ TOR' : ''}</option>`; }).join('')}</optgroup>`).join('');
+}
 function bfKelasGrup(sel) {
   const ks = bfKatList(); if (sel && !ks.some(([, l]) => l.some(c => c.id === sel))) { const c = S.classes.find(x => x.id === sel); if (c) ks.push(['Lainnya', [c]]); }
   return ks.map(([n, l]) => `<optgroup label="${esc(n)}">${l.map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.judul.replace(/^Masterclass\s*/i, ''))} · ${esc(c.progress || '')}${c.briefData ? '  ✓' : ''}</option>`).join('')}</optgroup>`).join('');
@@ -5360,7 +5381,8 @@ Aturan:
 1. Hanya orang nyata yang bisa diverifikasi lewat sumber publik. Jangan mengarang nama, jabatan, atau URL. Jika tidak yakin, isi null.
 2. linkedin_url harus URL profil (linkedin.com/in/...). Jika tidak ditemukan, null.
 3. tahun_pengalaman dan lama_di_perusahaan_sekarang dalam tahun (angka). Perkiraan terbaik dari riwayat kerja; jika tidak tahu, null.
-4. aktif_berbagi: "rutin" (posting/mengajar minimal bulanan), "jarang", atau "tidak".
+4. aktif_berbagi: "rutin" HANYA jika kamu menemukan minimal 3 postingan, video, atau sesi mengajar tentang topik ini dalam 6 bulan terakhir (tulis contohnya di bukti_berbagi); "jarang" jika ada tapi lebih jarang; "tidak" jika tidak ada. Pengalaman kerja panjang bukan bukti berbagi.
+4b. follower_linkedin: perkiraan jumlah follower/koneksi LinkedIn yang tampil di profil (angka), null jika tidak terlihat. post_6_bulan: jumlah postingan/konten publik orang ini dalam 6 bulan terakhir (angka, 0 jika tidak ada), null jika tidak bisa dicek. Orang dengan 0 postingan dan follower sedikit tetap boleh dicantumkan, tapi jangan taruh di urutan atas.
 5. indikasi_fee: "rendah" (dosen/rutin berbagi), "sedang", atau "tinggi" (direktur, VP, konsultan premium).
 6. foto_url hanya jika benar-benar foto orang itu dan URL-nya langsung ke file gambar yang bisa dibuka publik. Foto profil LinkedIn boleh dan diutamakan: pakai alamat file gambarnya (https://media.licdn.com/dms/image/...profile-displayphoto...), bukan link halaman profil. Kalau tidak ada LinkedIn, pakai foto dari situs kampus, kantor, media, atau poster webinar. Kalau ragu, null.
 7. Jawab HANYA dengan satu blok kode berlabel pakarify-narsum berisi array JSON, tanpa teks lain.
@@ -5378,6 +5400,8 @@ Aturan:
     "pernah_jadi_pembicara": false,
     "aktif_berbagi": "rutin | jarang | tidak",
     "bukti_berbagi": "contoh postingan/kegiatan berbagi",
+    "follower_linkedin": null,
+    "post_6_bulan": null,
     "profil_jelas": true,
     "hanya_magang": false,
     "linkedin_url": "",
@@ -5423,20 +5447,30 @@ function topikDataInternal() {
   if (batal.length) o += `\nKelas yang batal: ${batal.map(nm).join('; ')}`;
   return o;
 }
+// topik baru yang praktis sama dengan topik lama (kata kunci judul mirip, atau tool sama + judul cukup mirip)
+function topikMirip(r) {
+  const a = toks(r.judul), tool = normJudul(r.tool).split(' ')[0] || ''; if (a.size < 2) return null;
+  let best = null, bs = 0;
+  for (const t of S.topics) { if (t === r) continue; const b = toks(t.judul); if (!b.size) continue;
+    const inter = [...a].filter(w => b.has(w)).length, j = inter / (a.size + b.size - inter), sameTool = tool && tool === (normJudul(t.tool).split(' ')[0] || '');
+    if ((j >= 0.55 || (sameTool && j >= 0.35)) && j > bs) { bs = j; best = t; } }
+  return best;
+}
 function topikSudahDiriset(maks, kecuali) {
   const seen = new Set(), list = [];
   for (let i = S.topics.length - 1; i >= 0; i--) { const t = S.topics[i]; if (kecuali && kecuali.has(t.id)) continue; const k = normJudul(t.judul); if (!k || seen.has(k)) continue; seen.add(k); list.push(t); }
   const tools = {}; S.topics.forEach(t => { const k = String(t.tool || '').trim(); if (k) tools[k] = (tools[k] || 0) + 1; });
   const ambil = maks ? list.slice(0, maks) : list;
   return {jumlah:list.length, tampil:ambil.length, tools:Object.entries(tools).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, n]) => `${k} (${n})`).join(', '),
-    judul:ambil.map(t => '- ' + shortT(t.judul, 90)).join('\n')};
+    judul:ambil.map(t => '- ' + shortT(t.judul, ambil.length > 120 ? 70 : 90)).join('\n')};
 }
 function topikDitolak(kecuali) {
-  return S.topics.filter(t => !(kecuali && kecuali.has(t.id)) && (rvOut(t) || (t.pilih === false && !t.masukKelas))).slice(-30)
-    .map(t => '- ' + shortT(t.judul, 90) + (rvOut(t) ? ` (${tRv(t).keputusan === 'ganti' ? 'diganti' : 'dibuang'} reviewer: ${shortT(tRv(t).catatan || tRv(t).keputusan, 110)})` : ' (dibatalkan dari rekomendasi)')).join('\n');
+  // semua topik yang tidak dipilih (dibuang/diganti reviewer, atau dibatalkan dari rekomendasi) ikut, tanpa batas jumlah
+  return S.topics.filter(t => !(kecuali && kecuali.has(t.id)) && (rvOut(t) || (t.pilih === false && !t.masukKelas)))
+    .map(t => '- ' + shortT(t.judul, 80) + (rvOut(t) ? ` (${tRv(t).keputusan === 'ganti' ? 'diganti' : 'dibuang'} reviewer: ${shortT(tRv(t).catatan || tRv(t).keputusan, 70)})` : ' (dibatalkan dari rekomendasi)')).join('\n');
 }
 function promptTopik(o) {
-  const jel = o.mode === 'jelajah', luar = jel && o.luar !== false, mem = o.memori !== false, sud = topikSudahDiriset(80), tol = mem ? topikDitolak() : '';
+  const jel = o.mode === 'jelajah', luar = jel && o.luar !== false, mem = o.memori !== false, sud = topikSudahDiriset(0), tol = mem ? topikDitolak() : '';
   const area = o.area ? ' di area: ' + o.area : luar ? ' lintas bidang di luar geospasial dan karbon (sebar ke minimal 6 bidang)' : ' lintas bidang (geospasial, lingkungan/ESG, kreatif, data, dll.)';
   return `Kamu adalah analis produk untuk Pakarify, platform kelas live 2 malam (2 x 2 jam, harga ±Rp149.000) untuk profesional, mahasiswa, dan ASN di Indonesia. Pemasaran utama lewat Meta Ads (Instagram & Facebook).
 
@@ -5767,12 +5801,17 @@ function extractJSON(txt) {
 // foto_url dari ChatGPT: harus link https; link halaman LinkedIn/Instagram (bukan file gambar) dibuang
 const fotoBersih = v => { const u = String(v || '').trim(); return /^https?:\/\//.test(u) && !/(^https?:\/\/([a-z]+\.)?linkedin\.com\/(in|pub|company)\/|instagram\.com\/[^/]+\/?$)/i.test(u) ? u : ''; };
 const pick1 = (o, ...ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; };
+function kJejakTeks(o) {
+  const b = String(pick1(o, 'bukti_berbagi') || ''), fol = numOr(pick1(o, 'follower_linkedin', 'follower', 'followers')), post = numOr(pick1(o, 'post_6_bulan', 'postingan_6_bulan', 'jumlah_post_6_bulan'));
+  const pre = [fol != null ? `Follower ±${fol}` : '', post != null ? `${post} post 6 bln` : ''].filter(Boolean).join(' · ');
+  return [pre, b].filter(Boolean).join(' · ');
+}
 function normNarsum(o, batch) {
   const sh = String(pick1(o, 'aktif_berbagi', 'berbagi', 'aktif') || '').toLowerCase();
   return {id:uid('k'), nama:pick1(o, 'nama', 'name') || '(tanpa nama)', jabatan:pick1(o, 'jabatan', 'title', 'posisi') || '', perusahaan:pick1(o, 'perusahaan', 'company', 'afiliasi') || '',
     tahun:numOr(pick1(o, 'tahun_pengalaman', 'pengalaman_tahun', 'pengalaman')), tahunPerusahaan:numOr(pick1(o, 'lama_di_perusahaan_sekarang', 'lama_di_perusahaan')),
     pendidikan:pick1(o, 'pendidikan') || '', dosen:yes(pick1(o, 'dosen')), pembicara:yes(pick1(o, 'pernah_jadi_pembicara', 'pembicara')),
-    berbagi:/rutin|sering/.test(sh) ? 'rutin' : /jarang|kadang/.test(sh) ? 'jarang' : sh ? 'tidak' : '', buktiBerbagi:pick1(o, 'bukti_berbagi') || '',
+    berbagi:/rutin|sering/.test(sh) ? 'rutin' : /jarang|kadang/.test(sh) ? 'jarang' : sh ? 'tidak' : '', buktiBerbagi:kJejakTeks(o),
     profilJelas:pick1(o, 'profil_jelas') == null ? null : yes(o.profil_jelas), magang:yes(pick1(o, 'hanya_magang', 'magang')),
     linkedin:pick1(o, 'linkedin_url', 'linkedin') || '', bidang:pick1(o, 'bidang', 'keahlian') || '', alasan:pick1(o, 'alasan_cocok', 'alasan', 'kelayakan') || '', risiko:pick1(o, 'risiko') || '',
     profil:pick1(o, 'profil_singkat', 'profil', 'bio') || '', foto:fotoBersih(pick1(o, 'foto_url', 'foto', 'photo')),
@@ -5837,7 +5876,8 @@ function openPaste(kind) {
       rows.forEach(r => { const g = guessType([r.bidang, r.jabatan].join(' ')); if (g) r.tipe = [g]; }); }
     else { const lol = rows.filter(r => scoreT(r).lolos).length; const seen = new Map();
       rows.forEach(r => { const key = normJudul(r.judul); if (!key) return; const twin = seen.get(key); const old = S.topics.find(x => normJudul(x.judul) === key);
-        if (twin) dupRows.push({r, why:'muncul 2× di hasil tempel ini'}); else if (old) dupRows.push({r, why:`sudah pernah diriset di batch "${old.batch || 'tanpa batch'}"`}); seen.set(key, r); });
+        const mirip = old ? null : topikMirip(r);
+        if (twin) dupRows.push({r, why:'muncul 2× di hasil tempel ini'}); else if (old) dupRows.push({r, why:`sudah pernah diriset di batch "${old.batch || 'tanpa batch'}"`}); else if (mirip) dupRows.push({r, why:`mirip topik lama "${shortT(mirip.judul, 70)}"${rvOut(mirip) || mirip.pilih === false ? ' (pernah tidak dipilih)' : ''}`}); seen.set(key, r); });
       extra = ` · ${lol} lolos syarat wajib${dupRows.length ? ` · ❗ ${dupRows.length} dobel` : ''}`; }
     out.className = 'parse ok'; out.textContent = `${rows.length} ${isN ? 'kandidat' : 'topik'} terbaca${extra}.`; showDup(); upd();
   });
@@ -9131,7 +9171,15 @@ function renderFinSet() {
 $$('[data-ft]').forEach(b => b.onclick = () => finTab(b.dataset.ft));
 $('#finNew').onclick = () => newFin();
 $('#finSaveTop').onclick = () => { finTab('sim'); saveFin(false); };
-$('#fKelas').onchange = e => { const v = e.target.value; if (v === '__lain') { $('#fKelasTxt').hidden = false; $('#fKelasTxt').focus(); FIN.draft.kelas = $('#fKelasTxt').value.trim(); } else { $('#fKelasTxt').hidden = true; FIN.draft.kelas = v; } renderFinCtx(); renderFinOut(finCalc(FIN.draft.rows)); };
+$('#fKelas').onchange = e => { const v = e.target.value; if (v === '__lain') { $('#fKelasTxt').hidden = false; $('#fKelasTxt').focus(); FIN.draft.kelas = $('#fKelasTxt').value.trim(); } else { $('#fKelasTxt').hidden = true; FIN.draft.kelas = v; finAutoKelas(v); } renderFinCtx(); renderFinOut(finCalc(FIN.draft.rows)); };
+// harga paket selalu dari Halaman Kelas (Pengaturan Harga Kelas); fee narasumber dari PKS kelas itu (tergantung narasumber)
+function finAutoKelas(k) {
+  if (!k || FIN.editId) return;
+  if (finHargaKelas(k)) finFill('harga');
+  const c = (S.classes || []).find(x => x.judul === k), pk = c && store.get('pkt-pks-' + c.id, null), fee = pk && pk.fee ? pkNum(pk.fee) : 0;
+  const r = FIN.draft.rows.find(x => x.jid === 'e-narsum-fee');
+  if (fee > 0 && r) { r.harga = fee; renderFinRows(); toast('Fee narasumber diisi dari PKS kelas ini (' + rupiah(fee) + ')'); }
+}
 $('#fKelasTxt').oninput = e => { FIN.draft.kelas = e.target.value.trim(); clearTimeout(timers.fk); timers.fk = setTimeout(renderFinCtx, 400); };
 $('#fNama').oninput = e => { FIN.draft.nama = e.target.value; };
 $('#fCat').oninput = e => { FIN.draft.catatan = e.target.value; };
@@ -9819,10 +9867,35 @@ function pktVars(c) {
   const sesi = Math.max(1, +c.sesi || 1), tgl = sesi > 1 && d ? `${pktTgl(d)} (${sesi} sesi, berturut-turut)` : pktTgl(d);
   const nama = (String(c.pembicara || '').split(/\s*(?:&|\/|;|\n|\bdan\b)\s*/i)[0] || '').trim() || '[Nama Narasumber]';
   const docLine = id => { const doc = PKT_DOCS.find(x => x.id === id); return doc.files.map(f => `${f.jenis}: ${pktLink(f)}`).join('\n'); };
-  return {nama, sapa:PKN.set.sapa || 'Bapak/Ibu', dari:PKN.set.dari || 'Tim Pakarify', kelas:snBersih(c.judul || '[Judul Kelas]'), tgl, jam:'19.00–21.00 WIB',
+  const topik = (snBersih(c.judul || '').replace(/^Masterclass\s*/i, '').split(/\s*:\s*/)[0] || '[topik kelas]').trim(), pk = store.get('pkt-pks-' + c.id, null), fee = pk && pk.fee ? pkNum(pk.fee) : 0;
+  return {nama, sapa:PKN.set.sapa || 'Bapak/Ibu', dari:PKN.set.dari || 'Tim Pakarify', kelas:snBersih(c.judul || '[Judul Kelas]'), tgl, jam:'19.00–21.00 WIB', topik, sesi, fee:fee ? rupiah(fee) : '[honor]',
     h7:mund(7), h2:mund(2), h1:mund(1), zoom:PKN.set.zoom || '[link Zoom]', tot:docLine('tot'), tpl:docLine('tpl'), form:(pktFormRow(c) || {}).link || '[link form feedback narasumber]'};
 }
+// catatan koneksi LinkedIn maksimal 200 karakter: topik dipendekkan otomatis kalau kepanjangan
+function pktLiPendek(v) {
+  const dari = v.dari === 'Tim Pakarify' ? 'dari Tim Pakarify' : `${v.dari} dari Pakarify`;
+  const susun = t => `Halo ${v.sapa} ${v.nama}, saya ${dari}. Kami menyiapkan kelas online ${t} dan ingin mengajak ${v.sapa} jadi narasumber. Boleh terhubung?`;
+  let t = v.topik, out = susun(t);
+  while (out.length > 200 && t.split(' ').length > 2) { t = t.split(' ').slice(0, -1).join(' '); out = susun(t); }
+  return out.length > 200 ? out.slice(0, 199) + '…' : out;
+}
 const PKT_CHAT = [
+  {id:'li1', judul:'0a · Reachout LinkedIn: catatan koneksi', kapan:'Saat mengirim permintaan koneksi', max:200, li:true, teks:v => pktLiPendek(v)},
+  {id:'li2', judul:'0b · Reachout LinkedIn: pesan lengkap', kapan:'Setelah koneksi diterima', li:true, teks:v => `Halo ${v.sapa} ${v.nama}, terima kasih sudah terhubung 🙏
+
+Saya ${v.dari === 'Tim Pakarify' ? 'dari Tim Pakarify' : v.dari + ' dari Pakarify'}, platform kelas live untuk profesional, ASN, dan mahasiswa di Indonesia. Saya melihat [sebut satu postingan atau karya ${v.sapa} tentang ${v.topik}], dan rasanya cocok sekali dengan kelas yang sedang kami siapkan.
+
+Kami ingin mengajak ${v.sapa} menjadi narasumber kelas "${v.kelas}":
+• Format: ${v.sesi} sesi online via Zoom, ${v.jam}
+• Rencana jadwal: ${v.tgl}
+• Banyak praktik, peserta pulang membawa hasil kerja nyata
+• Honor narasumber ${v.fee}, ditambah bonus per kelipatan peserta
+• TOR dan template presentasi sudah kami siapkan
+
+Kalau ${v.sapa} berkenan, boleh saya kirim TOR singkatnya dan kita atur waktu ngobrol 15 menit?
+
+Terima kasih,
+${v.dari}`},
   {id:'pks', judul:'1 · Kirim PKS', kapan:'Setelah narasumber setuju', teks:v => `Halo ${v.sapa} ${v.nama}, perkenalkan saya ${v.dari} dari Tim Pakarify 🙏
 
 Terima kasih sudah bersedia menjadi narasumber kelas *${v.kelas}* pada ${v.tgl}, pukul ${v.jam}.
@@ -9889,7 +9962,7 @@ function pktWa(c) {
 }
 function renderPaket() {
   const host = $('#pktBody'); if (!host || $('#v-sertnara').hidden) return;
-  const list = ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')), nos = noMap();
+  const list = ordered().filter(c => !/^cancelled$/i.test(c.progress || '')), nos = noMap();
   if (!list.find(c => c.id === SN.cid)) SN.cid = (list[0] || {}).id || '';
   $('#pktKls').innerHTML = list.map(c => `<option value="${esc(c.id)}" ${c.id === SN.cid ? 'selected' : ''}>${nos.get(c.id)}. ${esc(c.judul.replace(/^Masterclass\s*/i, ''))}${c.pembicara ? ' · ' + esc(c.pembicara) : ''}</option>`).join('');
   ['sapa', 'dari', 'zoom'].forEach(k => { const el = $('#pkt-' + k); if (el && document.activeElement !== el) el.value = PKN.set[k] || ''; });
@@ -9901,9 +9974,11 @@ function renderPaket() {
   $('#pktSt').innerHTML = `Narasumber: <b>${esc(v.nama)}</b> · Kelas: <b>${esc(v.tgl)}</b>` + (wa ? ` · WhatsApp ditemukan di Database Narasumber` : ' · <span class="tbad">Nomor WhatsApp belum ada di Database Narasumber</span>, salin teksnya saja');
   host.innerHTML = PKT_CHAT.map(t => { const kapan = typeof t.kapan === 'function' ? t.kapan(v) : t.kapan, teks = t.teks(v);
     return `<div class="card pktchat${done[t.id] ? ' done' : ''}"><div class="pkth"><label class="chk"><input type="checkbox" data-pktdone="${t.id}" ${done[t.id] ? 'checked' : ''}> ${esc(t.judul)}</label><span class="muted">${esc(kapan)}</span></div>
-      <textarea data-pktteks="${t.id}" rows="${Math.min(14, teks.split('\n').length + 1)}">${esc(teks)}</textarea>
-      <div class="pkta"><button class="btn pri sm" data-pktsalin="${t.id}">Salin teks</button>${wa ? `<a class="btn sec sm" target="_blank" rel="noopener" data-pktwa="${t.id}" href="https://wa.me/${wa}?text=${encodeURIComponent(teks)}">Buka WhatsApp</a>` : ''}</div></div>`; }).join('');
+      <textarea data-pktteks="${t.id}" ${t.max ? `data-pktmax="${t.max}"` : ''} rows="${Math.min(14, teks.split('\n').length + 1)}">${esc(teks)}</textarea>
+      <div class="pkta"><button class="btn pri sm" data-pktsalin="${t.id}">Salin teks</button>${t.max ? `<span class="muted" data-pktlen="${t.id}" style="font-size:12px;align-self:center">${teks.length}/${t.max} karakter</span>` : ''}${wa && !t.li ? `<a class="btn sec sm" target="_blank" rel="noopener" data-pktwa="${t.id}" href="https://wa.me/${wa}?text=${encodeURIComponent(teks)}">Buka WhatsApp</a>` : ''}</div></div>`; }).join('');
 }
+// penghitung karakter untuk template berbatas (catatan koneksi LinkedIn 200 karakter)
+document.addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-pktmax]'); if (!t) return; const el = $(`[data-pktlen="${t.dataset.pktteks}"]`), n = t.value.length, m = +t.dataset.pktmax; if (el) { el.textContent = `${n}/${m} karakter${n > m ? ' · kepanjangan' : ''}`; el.style.color = n > m ? '#D2453B' : ''; } });
 /* ----- Form feedback narasumber (Google Form otomatis, data: Ops Aset Kelas ID "narsum:<id>") ----- */
 // satu form untuk semua narasumber (Kelas ID "narsum:*"); narasumber menulis sendiri kelas yang dibawakan
 const pktFormRow = () => (S.opsAset || []).find(r => r.kelas === 'narsum:*' && r.jenis === 'narsum' && r.link);
@@ -10012,10 +10087,29 @@ async function renderTeam() {
   slot.innerHTML = `<div class="calwrap"><div class="calbar"><h3>${BULAN[today0().getMonth()]} ${today0().getFullYear()} · 13 minggu</h3><div class="r"><button class="btn soft sm" id="calDl">Unduh PNG</button></div></div><div class="legend"><span><i style="background:#BFD4FB"></i>Reachout</span><span><i style="background:#5C93F0"></i>Marketing</span><span><i style="background:#2563EB"></i>Persiapan</span><span><i style="background:var(--gold);transform:rotate(45deg);width:10px"></i>Konfirmasi H-7</span><span><i style="background:#0B1A33"></i>Pelaksanaan</span></div><div class="gscroll"><div class="gantt" id="teamGantt"></div></div></div>`;
   S.cal.show = 'aktif'; renderJadwal($('#teamGantt'));
 }
+/* ---------- cache data terakhir (IndexedDB) supaya tools langsung tampil, lalu diperbarui dari Sheet ---------- */
+const CACHE_SKIP = ['daftar'];   // data pendaftar (nama, email, WA) tidak disimpan di cache browser
+const dataCache = {
+  db() { return new Promise((ok, no) => { if (!window.indexedDB) return no(new Error('no idb')); const r = indexedDB.open('pkt-cache', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async get() { try { const db = await this.db(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get('data'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (_) { return null; } },
+  async put(d) { try { const o = {}; for (const k in d) if (!CACHE_SKIP.includes(k)) o[k] = d[k]; const db = await this.db(); db.transaction('kv', 'readwrite').objectStore('kv').put({t:Date.now(), url:settings.url, data:o}, 'data'); } catch (_) {} },
+  async clear() { try { const db = await this.db(); db.transaction('kv', 'readwrite').objectStore('kv').delete('data'); } catch (_) {} },
+};
+function bootApply(d) { Object.assign(S, d); S.cpr = S.cpr || []; S.daftar = (S.daftar || []).map(fixDaftar); S.fin = (S.fin || []).map(fixFin); S.finJenis = (S.finJenis || []).map(fixFinJenis); S.agenda = (S.agenda || []).map(fixAgenda); S.igk = S.igk || []; if (!S.types || !S.types.length) S.types = seed().types; syncFromClasses(); }
 async function boot() {
-  try { const d = await api.load(); Object.assign(S, d); S.cpr = S.cpr || []; S.daftar = (S.daftar || []).map(fixDaftar); S.fin = (S.fin || []).map(fixFin); S.finJenis = (S.finJenis || []).map(fixFinJenis); S.agenda = (S.agenda || []).map(fixAgenda); S.igk = S.igk || []; if (!S.types.length) S.types = seed().types; syncFromClasses(); }
-  catch (e) { toast('Gagal memuat dari Sheet: ' + e.message + '. Menampilkan mode contoh.', 'err'); settings.pass = ''; Object.assign(S, store.get('pkt-demo2', null) || seed()); S.daftar = (S.daftar || []).map(fixDaftar); S.fin = (S.fin || []).map(fixFin); S.finJenis = (S.finJenis || []).map(fixFinJenis); S.agenda = (S.agenda || []).map(fixAgenda); }
-  renderAll(); route();
+  let dariCache = false;
+  if (isLive() && !S._bootDone) {
+    $('#statusTxt').textContent = 'Memuat data…';
+    const c = await dataCache.get();
+    if (c && c.data && c.url === settings.url) {
+      try { S._stale = true; S._cacheT = c.t; bootApply(c.data); renderAll(); route(); dariCache = true; }
+      catch (_) { S._stale = false; }
+    }
+  }
+  try { const d = await api.load(); S._stale = false; bootApply(d); if (isLive()) dataCache.put(d); S.cpr = S.cpr || []; S.daftar = (S.daftar || []).map(fixDaftar); S.fin = (S.fin || []).map(fixFin); S.finJenis = (S.finJenis || []).map(fixFinJenis); S.agenda = (S.agenda || []).map(fixAgenda); S.igk = S.igk || []; if (!S.types.length) S.types = seed().types; syncFromClasses(); }
+  catch (e) { S._stale = false; toast('Gagal memuat dari Sheet: ' + e.message + '. Menampilkan mode contoh.', 'err'); settings.pass = ''; Object.assign(S, store.get('pkt-demo2', null) || seed()); S.daftar = (S.daftar || []).map(fixDaftar); S.fin = (S.fin || []).map(fixFin); S.finJenis = (S.finJenis || []).map(fixFinJenis); S.agenda = (S.agenda || []).map(fixAgenda); }
+  S._bootDone = true;
+  if (dariCache && isLive()) { renderAll(); if (/^#brief\//.test(location.hash)) route(); } else { renderAll(); route(); }
   if (settings.url && !settings.pass && location.hash !== '#kalender-tim' && location.hash !== '#core-tim' && !location.hash.startsWith('#brief/') && !store.get('pkt-skip-pass', false)) askPass();
 }
 function askPass() {
