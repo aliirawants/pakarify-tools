@@ -10101,6 +10101,8 @@ async function boot() {
   if (isLive() && !S._bootDone) {
     $('#statusTxt').textContent = 'Memuat data…';
     const c = await dataCache.get();
+    // tunggu semua script (assets/*.js) selesai dimuat sebelum merender dari cache
+    if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r, {once:true}));
     if (c && c.data && c.url === settings.url) {
       try { S._stale = true; S._cacheT = c.t; bootApply(c.data); renderAll(); route(); dariCache = true; }
       catch (_) { S._stale = false; }
