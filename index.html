@@ -4172,6 +4172,7 @@ const lpPaket = d => (d.paket || []).filter(p => String(p.nama || '').trim() && 
 const LP_PK = {
   starter:{nama:'Starter', untuk:'Cara paling hemat ikut kelas live: praktik bareng praktisi, lalu ulangi kapan saja lewat rekaman.', fitur:['Akses kelas live', 'Grup WhatsApp kelas', 'Materi spesial kelas', 'Recording kelas', 'Ebook Starterpack kelas'], cta:'Pilih Starter', normal:199000, eb:149000},
   professional:{nama:'Professional', untuk:'Untuk yang serius naik level: ada e-course, sertifikat terverifikasi, dan cashback untuk kelas berikutnya.', fitur:['Semua isi paket Starter', 'E-course spesial kelas', 'Sertifikat kelas terverifikasi', 'Voucher cashback senilai Rp39.000'], cta:'Pilih Professional', normal:278000, eb:199000},
+  ecourse:{nama:'E-course', untuk:'Akses rekaman seumur hidup', fitur:[], cta:'Beli e-course', normal:129000, eb:89000},
   exclusive:{nama:'Exclusive', untuk:'Paket terlengkap: belajar lanjut dengan e-course pilihan dan ebook kelas.', fitur:['Semua isi paket Starter', '1 e-course gratis pilihan', '1 ebook kelas'], cta:'Pilih Exclusive', normal:329000, eb:0}};
 const LP_PKK = ['starter', 'professional'];
 function lpPaketV2(d) {
@@ -4185,17 +4186,22 @@ function lpPaketV2(d) {
   d.lp.harga = Object.assign({eb:d.lp.earlyBird || ''}, H, d.lp.harga || {});
   d.lp.pv2 = 1;
 }
-const lpPkKey = p => p.key || (p.ex ? 'exclusive' : /starter|individual/i.test(p.nama || '') ? 'starter' : /pro/i.test(p.nama || '') ? 'professional' : '');
+const lpPkKey = p => p.key || (p.ex ? 'exclusive' : /starter|individual/i.test(p.nama || '') ? 'starter' : /pro/i.test(p.nama || '') ? 'professional' : /^e-?course$/i.test(String(p.nama || '').trim()) ? 'ecourse' : '');
 // tulis harga tampil (harga/coret) dan tanggal early bird dari Pengaturan Harga
 function lpHargaTerap(d) {
-  if (!d || !d.lp || d.lp.ec || !d.lp.harga) return;
+  if (d && d.lp && d.lp.ec && !d.lp.harga && (d.paket || [])[0]) {   // e-course lama: harga dari teks paket → Pengaturan Harga
+    const p0 = d.paket[0], a = lpRp(p0.harga), b = lpRp(p0.coret), on = b > a && !!d.lp.earlyBird;
+    // tanpa tanggal early bird: harga yang dibayar tetap sama (harga tampil jadi harga normal)
+    d.lp.harga = {eb:on ? d.lp.earlyBird : '', ecourse:{normal:on ? Math.max(a, b) : (a || b || LP_PK.ecourse.normal), eb:on ? a : 0, kuota:0}};
+  }
+  if (!d || !d.lp || !d.lp.harga) return;
   const H = d.lp.harga, tg = /^\d{4}-\d{2}-\d{2}$/.test(H.eb || '') ? H.eb : '';
   let adaEb = false;
-  const set = (p, k) => { const h = H[k] || (H[k] = {normal:LP_PK[k].normal, eb:0, kuota:0}), n = Math.round(+h.normal || 0), e = Math.round(+h.eb || 0), on = !!tg && e > 0 && e < n;
+  const set = (p, k) => { const h = H[k] || (H[k] = {normal:(LP_PK[k] || LP_PK.ecourse).normal, eb:0, kuota:0}), n = Math.round(+h.normal || 0), e = Math.round(+h.eb || 0), on = !!tg && e > 0 && e < n;
     if (on && !p.off && (k !== 'exclusive' || (d.lp.ex || {}).aktif)) adaEb = true;
     p.harga = lpFmt(on ? e : n); p.coret = on ? lpFmt(n) : ''; };
   (d.paket || []).forEach(p => { const k = lpPkKey(p); if (k) set(p, k); });
-  if (d.lp.ex) set(d.lp.ex, 'exclusive');
+  if (d.lp.ex && !d.lp.ec) set(d.lp.ex, 'exclusive');
   d.lp.earlyBird = adaEb ? tg : '';
 }
 // daftar harga untuk LMS Harga (dipakai saat Simpan harga dan saat Publish)
@@ -4205,7 +4211,7 @@ function lpHargaList(d) {
     return Object.assign({nama:String(p.nama || '').trim(), harga:on ? e : n, normal:n, kuota:on ? Math.max(0, Math.round(+h.kuota || 0)) : 0, aktif:1}, extra || {}); };
   (d.paket || []).forEach(p => { const k = lpPkKey(p); if (!String(p.nama || '').trim()) return; if (p.off) out.push({nama:p.nama.trim(), nonaktif:true}); else if (k && lpRp(p.harga)) out.push(row(p, k)); else if (lpRp(p.harga)) out.push({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga)), aktif:1}); });
   const ex = d.lp.ex || {};
-  if (String(ex.nama || '').trim()) out.push(ex.aktif ? row(ex, 'exclusive', {ex:true, bonusId:ex.bonusId || '', bonusJudul:ex.bonusJudul || ''}) : {nama:ex.nama.trim(), nonaktif:true});
+  if (!d.lp.ec && String(ex.nama || '').trim()) out.push(ex.aktif ? row(ex, 'exclusive', {ex:true, bonusId:ex.bonusId || '', bonusJudul:ex.bonusJudul || ''}) : {nama:ex.nama.trim(), nonaktif:true});
   return out.filter(x => x.nonaktif || x.harga > 0);
 }
 // benefit "pintar": e-course (popup isi dari LMS), sertifikat terverifikasi (centang biru), voucher cashback (nilai dari Operasional/LMS)
@@ -4230,7 +4236,50 @@ function ecWaris(d) {
   if (k.lp) { d.lp = d.lp || {}; ['heroImg', 'heroImgId', 'tool', 'kategori'].forEach(f => { if (kos(d.lp[f]) && !kos(k.lp[f])) d.lp[f] = k.lp[f]; });
     // alamat e-course mengikuti alamat halaman kelas: /kelas/<slug-kelas>-ecourse/ (selama belum dipublish)
     if (k.lp.slug && !d.lp.url && (!d.lp.slug || d.lp.slug === lpSlug(d.judul) + '-ecourse')) d.lp.slug = String(k.lp.slug).replace(/-ecourse$/, '') + '-ecourse'; }
+  ecIkut(d, k);
 }
+/* E-course mengikuti perubahan berarti di Halaman Kelas. Per bagian disimpan "versi kelas" yang terakhir diwarisi (d.lp.wb).
+   Bagian yang belum diubah sendiri di e-course → ikut otomatis. Yang sudah diubah sendiri → muncul notice "Ikuti / Abaikan". */
+const EC_WG = {
+  judul:{l:'Judul', g:x => String(x.judul || '').trim(), s:(d, v) => { d.judul = v; }},
+  narsum:{l:'Narasumber', g:x => { const n = x.narsum || {}; return {nama:n.nama || '', peran:n.peran || '', foto:n.foto || '', profil:n.profil || '', bullets:(n.bullets || []).filter(Boolean)}; }, s:(d, v) => { d.narsum = Object.assign(d.narsum || {}, JSON.parse(JSON.stringify(v))); }},
+  outputs:{l:'Hasil karya', g:x => (x.outputs || []).filter(o => o && (o.judul || o.img)).map(o => ({judul:o.judul || '', deskripsi:o.deskripsi || '', img:o.img || '', imgId:o.imgId || 0})), s:(d, v) => { d.outputs = JSON.parse(JSON.stringify(v)).map((o, i) => Object.assign({}, (d.outputs || [])[i] || {}, o)); }},
+  materi:{l:'Kurikulum', g:x => (x.materi || []).filter(m => m && m.judul).map(m => ({judul:m.judul, sub:(m.sub || []).map(z => typeof z === 'string' ? z : (z && (z.judul || z.t)) || ''), cek:cekBersih(m.cek || '')})), s:(d, v, k) => { d.materi = (k.materi || []).filter(m => m && m.judul).map((m, i) => Object.assign({}, (d.materi || [])[i] || {}, JSON.parse(JSON.stringify(m)))); }},
+  hero:{l:'Gambar utama', g:x => ({img:(x.lp || {}).heroImg || '', id:(x.lp || {}).heroImgId || 0}), s:(d, v) => { d.lp.heroImg = v.img; d.lp.heroImgId = v.id; }},
+  tool:{l:'Tool utama', g:x => String((x.lp || {}).tool || ''), s:(d, v) => { d.lp.tool = v; }},
+  kategori:{l:'Kategori', g:x => String((x.lp || {}).kategori || ''), s:(d, v) => { d.lp.kategori = v; }},
+  cocok:{l:'Cocok untuk', g:x => (x.cocok || []).filter(Boolean), s:(d, v) => { d.cocok = v.length ? v.slice() : ['']; }}
+};
+function ecIkut(d, k) {
+  if (!d.lp) return; const wb = d.lp.wb = d.lp.wb || {}, beda = [], ikut = [];
+  Object.entries(EC_WG).forEach(([g, w]) => {
+    const kv = JSON.stringify(w.g(k)), ev = JSON.stringify(w.g(d));
+    if (kv === '""' || kv === '[]') return;                 // halaman kelas belum mengisi bagian ini
+    if (!(g in wb)) { wb[g] = kv; if (ev !== kv) beda.push(g); return; }   // pertama kali dilacak
+    if (kv === wb[g]) return;                                // halaman kelas tidak berubah
+    if (ev === wb[g] || ev === '""' || ev === '[]') { w.s(d, w.g(k), k); wb[g] = kv; ikut.push(g); }   // e-course belum diubah sendiri → ikut
+    else if (ev === kv) wb[g] = kv;
+    else beda.push(g);
+  });
+  d.lp._beda = beda.filter(g => !(d.lp.wbAbai || {})[g] || d.lp.wbAbai[g] !== JSON.stringify(EC_WG[g].g(k)));
+  if (ikut.length) { d.lp.wbIkut = [...new Set([...(d.lp.wbIkut || []), ...ikut])]; if (d.lp.url) d.lp.wbPend = 1; if (typeof BF !== 'undefined' && BF && BF.edit) setTimeout(() => { try { bfDraft(); } catch (_) {} }, 0); }
+}
+function ecBedaHtml(d) {
+  const B = d.lp._beda || [], I = d.lp.wbIkut || [];
+  if (!B.length && !I.length) return '';
+  return `<div class="ec-ikut">${I.length ? `<div class="ec-ok"><b>Mengikuti Halaman Kelas:</b> ${I.map(g => esc(EC_WG[g].l)).join(', ')} ikut diperbarui.${d.lp.wbPend ? ' Tekan <b>Update halaman</b> supaya e-course yang tayang ikut berubah.' : ''} <button class="btn soft xs" type="button" data-ecikut="tutup">Oke</button></div>` : ''}
+    ${B.length ? `<div class="ec-wr"><b>Halaman Kelas berubah</b>, tapi bagian ini sudah kamu ubah sendiri di e-course: ${B.map(g => `<span class="ec-g">${esc(EC_WG[g].l)}<button class="btn soft xs" type="button" data-ecikut="${g}">Ikuti kelas</button><button class="btn link xs" type="button" data-ecabai="${g}">Abaikan</button></span>`).join('')}${B.length > 1 ? '<button class="btn pri xs" type="button" data-ecikut="semua">Ikuti semua</button>' : ''}</div>` : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-ecikut],[data-ecabai]'); if (!a || !BF || BF.type !== 'ecourse' || !BF.d) return;
+  const d = BF.d, k = BF.all && BF.all.kelas; if (!k) return;
+  if (a.dataset.ecikut === 'tutup') { d.lp.wbIkut = []; bfDraft(); return renderBrief(); }
+  if (a.dataset.ecabai) { const g = a.dataset.ecabai; d.lp.wbAbai = Object.assign(d.lp.wbAbai || {}, {[g]:JSON.stringify(EC_WG[g].g(k))}); d.lp.wb[g] = JSON.stringify(EC_WG[g].g(k)); bfDraft(); return renderBrief(); }
+  const G = a.dataset.ecikut === 'semua' ? (d.lp._beda || []) : [a.dataset.ecikut];
+  G.forEach(g => { const w = EC_WG[g]; if (!w) return; w.s(d, w.g(k), k); d.lp.wb[g] = JSON.stringify(w.g(k)); });
+  d.lp.wbIkut = [...new Set([...(d.lp.wbIkut || []), ...G])]; if (d.lp.url) d.lp.wbPend = 1;
+  bfDraft(); renderBrief(); toast('E-course mengikuti Halaman Kelas: ' + G.map(g => EC_WG[g].l).join(', '));
+});
 // E-course yang sudah tayang (untuk rekomendasi "e-course sejenis")
 function ecTayang() {
   return S.classes.map(c => { let a = null; try { a = JSON.parse(c.briefData || '{}'); } catch (e) {} const e = a && a.ecourse, u = e && e.lp && e.lp.url;
@@ -4274,7 +4323,7 @@ function lpNorm(d, c) {
     d.paket.forEach(p => { p.fitur = ecFitur(p.fitur, c); if (/^\s*$/.test(p.untuk || '')) p.untuk = 'Akses rekaman seumur hidup'; }); }
   d.lp.ex = Object.assign({aktif:false, nama:'Exclusive', untuk:'Kelas + e-course gratis untuk belajar lanjut', harga:'Rp229rb', coret:'', fitur:['Semua isi Professional', 'Akses e-course seumur hidup'], cta:'Pilih Exclusive', bonusId:'', bonusJudul:''}, d.lp.ex || {});
   if (!Array.isArray(d.lp.ex.fitur) || !d.lp.ex.fitur.length) d.lp.ex.fitur = [''];
-  if (!ec) { lpPaketV2(d); lpHargaTerap(d); }
+  if (!ec) lpPaketV2(d); lpHargaTerap(d);
   if (!d.lp.faqPlus) { d.faq = (d.faq || []).concat(LP_FAQ_PLUS.filter(f => !(d.faq || []).some(x => x.q === f.q)).map(x => ({...x}))); d.lp.faqPlus = 1; }
   (d.paket || []).forEach((p, i) => { p.lynk = p.lynk || ''; p.untuk = p.untuk ?? ''; p.tidak = Array.isArray(p.tidak) && p.tidak.length ? p.tidak : ['']; if (p.rek == null) p.rek = i === d.paket.length - 1 && d.paket.length > 1; });
   if ((!Array.isArray(d.materi) || !d.materi.length) && c) d.materi = materiFrom(c, ec ? 'ecourse' : 'kelas');
@@ -4796,6 +4845,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
 #bfPrev .lp-tes{margin-top:14px;border:1px dashed #C9B8FF;background:#FAF7FF;border-radius:12px;padding:12px 14px;display:grid;gap:8px}.lp-tes-h b{display:block;font-size:13.5px}.lp-tes-h small{display:block;color:var(--muted,#667);font-size:12px;line-height:1.45;margin-top:2px}
 .lp-tes-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #E7E1F7;border-radius:10px;padding:8px 10px;font-size:13px}.lp-tes-r code{font-weight:800;background:#EFE9FF;color:#4B23C8;padding:3px 8px;border-radius:6px}
 .lp-tes-q b{font-size:15px}.lp-tes-q small{display:block;font-size:11px;color:#778}.lp-tes-a{margin-left:auto;display:flex;gap:6px;align-items:center}.lp-tes-a input{width:62px;padding:5px 6px;border:1px solid #DDD5F0;border-radius:7px}
+#bfPrev .ec-ikut{display:grid;gap:8px;margin:10px 0}#bfPrev .ec-ok,#bfPrev .ec-wr{border-radius:10px;padding:9px 12px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bfPrev .ec-ok{background:#ECF8F1;color:#17663A}#bfPrev .ec-wr{background:#FFF6E5;color:#7A4D00}#bfPrev .ec-g{display:inline-flex;gap:4px;align-items:center;background:#fff;border:1px solid #F1DDB3;border-radius:8px;padding:3px 4px 3px 9px;font-weight:600}
 #bfPrev .lp-hb{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;border-top:1px dashed #E8E5F0;padding-top:12px}#bfPrev .lp-hb .sp{margin-right:auto}
 @media (max-width:860px){#bfPrev .lp-hr{grid-template-columns:1fr 1fr}#bfPrev .lp-hn,#bfPrev .lp-hs{grid-column:1/-1}#bfPrev .lp-hr label:nth-of-type(3){grid-column:1/-1}
   #bfPrev .lp-panel,#bfPrev .lp-harga{padding:14px}#bfPrev .lp-bar,#bfPrev .lp-hb{gap:8px}#bfPrev .lp-bar .btn,#bfPrev .lp-hb .btn{flex:1 1 100%;justify-content:center}
@@ -4843,7 +4893,6 @@ function lpEditor() {
     h += `<div class="lp-panel"><div class="lp-row">
       <label>Alamat halaman<div class="lp-slug"><span>pakarify.com/${esc(LPX.cfg.parent || 'kelas')}/</span><input data-lpf="lp.slug" value="${esc(d.lp.slug)}" spellcheck="false"></div></label>
       <label>Tool utama <small>tampil di fakta & persiapan</small><input data-lpf="lp.tool" value="${esc(d.lp.tool)}" placeholder="mis. Google Earth Engine"></label>
-      ${d.lp.ec ? `<label>Early bird sampai <small>kosong = tanpa early bird</small><input type="date" data-lpf="lp.earlyBird" value="${esc(d.lp.earlyBird)}"></label>` : ''}
       <label>Kategori <small>tampil di breadcrumb</small><input data-lpf="lp.kategori" value="${esc(d.lp.kategori)}"></label></div>
       ${!d.lp.ec ? lpPaketBar(d) : X.pay ? `<div class="lp-rek"><span>Paket rekomendasi</span>${(d.paket || []).map((p, i) => `<label><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''}>${esc(p.nama || 'Paket ' + (i + 1))}</label>`).join('')}<span class="lp-exs ${d.lp.ex && d.lp.ex.aktif ? 'on' : ''}">Exclusive: ${d.lp.ex && d.lp.ex.aktif ? 'aktif' + (d.lp.ex.bonusJudul ? ' · bonus ' + esc(d.lp.ex.bonusJudul) : ' · pilih e-course bonus di kartu paket') : 'tidak ditampilkan'}</span></div>`
         : `<div class="lp-row">${(d.paket || []).map((p, i) => `<label>Link Lynk · ${esc(p.nama || 'Paket ' + (i + 1))} <small><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''} style="width:auto;margin:0 4px 0 0;vertical-align:-2px">rekomendasi</small><input data-lpf="paket.${i}.lynk" value="${esc(p.lynk)}" placeholder="https://lynk.id/pakarify/…" spellcheck="false"></label>`).join('')}</div>`}
@@ -4859,7 +4908,8 @@ function lpEditor() {
         ${!(typeof LMSX !== 'undefined' && LMSX.pass) ? '<button class="btn sec" id="lpConn">Hubungkan LMS</button>' : ''}
         ${live ? '<button class="btn sec" data-metaads="" title="Buat draft iklan (Paused) di Meta Ads Manager">Draft iklan Meta</button>' : ''}<button class="btn pri" id="lpPubBtn">${live ? 'Update halaman' : 'Publish ke pakarify.com'}</button></div></div>`;
   }
-  if (ed && !d.lp.ec) h += `<div class="lp-tabs">${[['halaman', 'Halaman'], ['harga', 'Pengaturan Harga Kelas']].map(([k, l]) => `<button type="button" data-lptab="${k}" aria-pressed="${LPX.tab === k}">${l}</button>`).join('')}</div>` + (LPX.tab === 'harga' ? lpHargaPanel(d, c) : '');
+  if (ed && d.lp.ec) h += ecBedaHtml(d);
+  if (ed) h += `<div class="lp-tabs">${[['halaman', 'Halaman'], ['harga', d.lp.ec ? 'Pengaturan Harga E-course' : 'Pengaturan Harga Kelas']].map(([k, l]) => `<button type="button" data-lptab="${k}" aria-pressed="${LPX.tab === k}">${l}</button>`).join('')}</div>` + (LPX.tab === 'harga' ? lpHargaPanel(d, c) : '');
   return h + `<div class="lp-frame ${LPX.dev}" id="lpFrame"><div class="pkl" id="pklPrev">${lpHTML(d, X, ed)}</div></div>`;
 }
 // baris "Paket aktif" + rekomendasi (paket aktif diatur di sini, harga di tab Pengaturan Harga Kelas)
@@ -4877,11 +4927,11 @@ function lpHargaBeda(d, st) {
 }
 function lpHargaPanel(d, c) {
   const H = d.lp.harga || {}, st = c ? (LPX.hs || {})[c.id] : null, live = (st && st.paket) || [], ex = d.lp.ex || {};
-  const rows = (d.paket || []).map(p => [lpPkKey(p), p, !p.off]).filter(x => x[0]).concat([['exclusive', ex, !!ex.aktif]]);
+  const rows = (d.paket || []).map(p => [lpPkKey(p), p, !p.off]).filter(x => x[0]).concat(d.lp.ec ? [] : [['exclusive', ex, !!ex.aktif]]);
   const num = v => v ? Number(v).toLocaleString('id-ID') : '';
   const lmsOk = typeof LMSX !== 'undefined' && LMSX.pass, beda = st ? lpHargaBeda(d, st) : false;
   return `<div class="lp-harga">
-  <div class="lp-hh"><div><b>Pengaturan Harga Kelas</b><small>Sumber harga Midtrans. Setelah disimpan, halaman yang sudah tayang ikut memakai harga baru dalam ±1 menit tanpa publish ulang. Kuota early bird dihitung dari pesanan lunas + yang sedang menunggu bayar.</small></div>
+  <div class="lp-hh"><div><b>${d.lp.ec ? 'Pengaturan Harga E-course' : 'Pengaturan Harga Kelas'}</b><small>Sumber harga Midtrans. Setelah disimpan, halaman yang sudah tayang ikut memakai harga baru dalam ±1 menit tanpa publish ulang. Kuota early bird dihitung dari pesanan lunas + yang sedang menunggu bayar.</small></div>
     <label class="lp-ebd">Early bird berlaku sampai<input type="date" data-lph="eb" value="${esc(H.eb || '')}"><small>kosong = tanpa early bird</small></label></div>
   <div class="lp-ht">${rows.map(([k, p, on]) => { const h = H[k] || {}, s2 = live.find(x => x.paket.toLowerCase() === String(p.nama || '').trim().toLowerCase());
     return `<div class="lp-hr${on ? '' : ' off'}"><div class="lp-hn"><b>${esc(p.nama || k)}</b><span class="lp-chip ${on ? 'ok' : ''}">${on ? 'aktif' : 'tidak aktif'}</span></div>
@@ -4916,7 +4966,7 @@ document.addEventListener('click', async e => {
 });
 async function lpHargaMuat() {
   const c = bfC(); if (!c || !(typeof LMSX !== 'undefined' && LMSX.pass)) return;
-  try { const j = await lmsCall('adm_harga_get', {kelasId:c.id}); LPX.hs = LPX.hs || {}; LPX.hs[c.id] = j; if (BF && BF.type === 'kelas' && LPX.tab === 'harga') renderBrief(); } catch (_) {}
+  try { const j = await lmsCall('adm_harga_get', {kelasId:c.id}); LPX.hs = LPX.hs || {}; LPX.hs[c.id] = j; if (BF && (BF.type === 'kelas' || BF.type === 'ecourse') && LPX.tab === 'harga') renderBrief(); } catch (_) {}
 }
 async function lpHargaSimpan() {
   const c = bfC(), d = BF.d; if (!c || !d) return;
@@ -5142,7 +5192,7 @@ async function lpPublish(status) {
     const j = await lmsCall('adm_lp_publish', {kelasId:c.id, jenis:d.lp.ec ? 'ecourse' : 'kelas', slug:d.lp.slug, title:`${d.lp.label ? d.lp.label + ': ' : ''}${d.judul}`, excerpt:d.subjudul, content:lpPage(d, X), status, pageId:d.lp.pageId || 0, mediaId:d.lp.heroImgId || 0,
       earlyBird:d.lp.earlyBird || '', harga:d.lp.ec ? lpPaket(d).filter(p => lpRp(p.harga)).map(p => ({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga)), ex:!!p.ex, bonusId:p.ex ? p.bonusId || '' : '', bonusJudul:p.ex ? p.bonusJudul || '' : ''})) : lpHargaList(d)});
     if (!d.lp.ec) lpHargaMuat();
-    Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()});
+    Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()}); delete d.lp.wbPend;
     bfDraft(); await bfSave(); closeModal(); renderBrief();
     openModal(`<div class="mh"><div><h3>${j.status === 'draft' ? 'Draft tersimpan di WordPress' : j.baru ? 'Halaman sudah tayang' : 'Halaman sudah diperbarui'}</h3><p>${esc(j.url)}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
       <div class="mb"><p style="font-size:13.5px">${j.status === 'draft' ? 'Buka wp-admin → Halaman untuk melihat dan menerbitkan.' : 'Cek di HP sekali, lalu pakai link ini di iklan dan bio Instagram.'} ${X.pay ? 'Pesanan masuk ke Sheet tab <b>LMS Order</b> dan menu <b>LMS → Order</b> di Tools; harga paket sudah disalin ke tab <b>LMS Harga</b>.' : 'Nomor WhatsApp dari form masuk ke Sheet tab <b>LMS Leads</b>.'}</p></div>
