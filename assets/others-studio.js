@@ -284,7 +284,7 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2">${e2(d.p
 .oth-side input[type=text],.oth-side textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line,#ddd);border-radius:8px;background:var(--bg,#fff);color:inherit}
 .oth-side textarea{min-height:64px;resize:vertical}.oth-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.oth-chk{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500!important;margin:4px 0!important;cursor:pointer}
 .oth-stage{background:var(--soft,#f1eef8);border-radius:14px;padding:12px;position:relative}.oth-box{position:relative;margin:0 auto;overflow:hidden;border-radius:6px;box-shadow:0 4px 20px rgba(0,0,0,.12);background:#fff;touch-action:none}
-.oth-box>.ot{transform-origin:0 0;position:absolute;left:0;top:0}.oth-tabs{margin-bottom:12px;flex-wrap:wrap}.oth-warn{background:#FFF4D6;border:1px solid #F2D27A;color:#6B4E00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.oth-box>.ot{transform-origin:0 0;position:absolute;left:0;top:0}.oth-tabs{margin-bottom:12px;flex-wrap:wrap}.oth-pst{display:inline-block;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px}.oth-pst.ok{background:#E8F7EE;color:#17663A}.oth-pst.wait{background:#FFF6E5;color:#7A4D00}.oth-pst.run{background:#EEF4FF;color:#1E3A8A}.oth-pst.bad{background:#FDECEC;color:#A12828}.oth-pst a{color:inherit;text-decoration:underline}.oth-warn{background:#FFF4D6;border:1px solid #F2D27A;color:#6B4E00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
 .oth-box .fl{cursor:grab;outline:2px dashed transparent;outline-offset:4px}.oth-box .fl:hover,.oth-box .fl.sel{outline-color:#7E3FE0}.oth-box .fl .rz{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:50%;background:#7E3FE0;border:3px solid #fff;cursor:nwse-resize;display:none}.oth-box .fl:hover .rz,.oth-box .fl.sel .rz{display:block}
 .oth-box .fp{cursor:grab;outline:2px dashed transparent;outline-offset:2px}.oth-box .fp:hover,.oth-box .fp.sel{outline-color:#F2C94C}.oth-box .fp .rz{position:absolute;right:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:#F2B705;border:3px solid #fff;cursor:nesw-resize;display:none;z-index:3}.oth-box .fp:hover .rz,.oth-box .fp.sel .rz{display:block}
 .oth-ok{background:#E8F7EE;border:1px solid #A8DDBC;color:#1E6B3D;border-radius:10px;padding:10px 12px;font-size:13px}
@@ -313,13 +313,12 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2">${e2(d.p
       ${[0, 1].map(i => { const f = (o.fl || [])[i]; return `<div class="oth-fl">${f && f.src ? `<div class="oth-row"><img src="${e2(f.rmbg && f.cut ? f.cut : f.src)}" alt=""><b style="font-size:13px">Gambar ${i + 1}</b><button class="btn soft xs" data-othfldel="${i}" style="margin-left:auto">Hapus</button></div>
         <label class="oth-chk"><input type="checkbox" data-othfl="${i}|rmbg" ${f.rmbg ? 'checked' : ''}> Hapus latar</label><label class="oth-chk"><input type="checkbox" data-othfl="${i}|shadow" ${f.shadow ? 'checked' : ''}> Bayangan</label><label class="oth-chk"><input type="checkbox" data-othfl="${i}|float" ${f.float ? 'checked' : ''}> Efek 3D melayang</label>` :
         `<label class="btn sec sm" style="margin:0;cursor:pointer">+ Upload gambar ${i + 1}<input type="file" accept="image/*" data-othflup="${i}" hidden></label>`}</div>`; }).join('')}</div>`;
-    if (t === 'poster') { const md2 = modeOf(c, o), th = thumbOf(c, md2);
-      side += `<div class="card"><h4>Thumbnail katalog pakarify.com/kelas</h4><p class="muted" style="font-size:12px;margin:0">Poster ini dipakai sebagai gambar kartu ${md2 === 'ecourse' ? 'e-course' : 'kelas live'} di halaman katalog (pakarify.com/kelas). Tidak dipakai di dalam halaman kelasnya.</p>${th ? `<p style="font-size:12.5px;margin:8px 0 0">Terpasang: <a href="${e2(th)}" target="_blank" rel="noopener">lihat gambar</a>. Kalau poster diubah, tekan Perbarui.</p>` : ''}<div class="oth-row" style="margin-top:8px"><button class="btn pri sm" data-oththumb>${th ? 'Perbarui thumbnail katalog' : 'Pasang jadi thumbnail katalog'}</button></div></div>`; }
-    if (t === 'vbg') side += `<div class="card"><h4>Kirim ke LMS</h4><p class="muted" style="font-size:12px;margin:0">VBG diunggah ke pakarify.com lalu muncul di LMS sebagai item "Virtual Background Zoom" (tahap Saat Kelas), jadi peserta bisa mengunduhnya.</p>${(() => { const r = typeof asetRow === 'function' ? asetRow(c.id, 'vbg') : null; return r && r.link ? `<p style="font-size:12.5px;margin:8px 0 0">Sudah terkirim: <a href="${e2(r.link)}" target="_blank" rel="noopener">lihat gambar</a></p>` : ''; })()}<div class="oth-row" style="margin-top:8px"><button class="btn pri sm" data-othlms>Kirim VBG ke LMS</button></div></div>`;
+    side += pubCard(c, t);
     const [W, H] = SIZE[t];
     host.innerHTML = `${tabs}<div class="oth-wrap"><div class="oth-side">${side}</div><div><div class="oth-stage">${nf ? '<div class="oth-warn"><b>Foto narasumber belum ada.</b> Isi foto dulu (Database Narasumber atau Halaman Kelas) supaya desain ini bisa diunduh.</div>' : ''}<div class="oth-box oth-anim" id="othBox" style="width:100%;aspect-ratio:${W}/${H}">${TPL[t](d, o)}</div>
       <div class="oth-acts"><button class="btn sec" data-othdl="all">Unduh semua (4 PNG)</button><button class="btn pri" data-othdl="${t}" ${nf ? 'disabled' : ''}>Unduh ${LBL[t]} (PNG)</button></div></div></div></div>`;
     skala(); siapkanCut(d, o).then(ada => { if (ada && ST.cid === c.id && !$('#v-brief').hidden) render(host, c); });
+    jadwalTerbit(c);
   }
   function skala() {
     const box = document.getElementById('othBox'); if (!box) return; const el = box.firstElementChild, [W] = SIZE[ST.tab];
@@ -357,39 +356,87 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2">${e2(d.p
       try { unduh(await toImage(t, c), namaFile(c, t, 'png')); } catch (e) { toast(`${LBL[t]} gagal: ${e.message}`, 'err'); }
     }
   }
-  async function kirimLms(c) {
-    if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => kirimLms(c));
-    const btn = document.querySelector('[data-othlms]'); if (btn) { btn.disabled = true; btn.textContent = 'Membuat & mengunggah…'; }
-    try {
-      const jpg = await toImage('vbg', c, 'jpeg');
-      const j = await lmsCall('adm_lp_media', {b64:jpg.split(',')[1], mime:'image/jpeg', nama:namaFile(c, 'virtual-background', 'jpg'), alt:'Virtual background Zoom ' + c.judul});
-      if (!j || !j.url) throw new Error('Upload tidak mengembalikan link');
-      await saveAset(c.id, 'vbg', {link:j.url, status:'Ada', label:'Virtual Background Zoom'});
-      toast('VBG terkirim ke LMS: item "Virtual Background Zoom"', 'ok');
-    } catch (e) { toast('Kirim ke LMS gagal: ' + e.message, 'err'); }
-    finally { const h = $('#bfPrev'); if (h && ST.tab === 'vbg') render(h, c); }
+  /* ---------- publish otomatis: tiap desain langsung terbit ke tujuannya ---------- */
+  // poster → thumbnail kartu katalog pakarify.com/kelas · thumb → banner kelas di LMS · vbg → item Virtual Background di LMS · cover → link Cover Rekaman di Operasional
+  const PUB = {
+    poster:{l:'Thumbnail katalog pakarify.com/kelas', ket:'Gambar kartu kelas/e-course di katalog pakarify.com/kelas. Tidak dipakai di dalam halaman kelasnya.'},
+    thumb:{l:'Banner kelas di LMS', ket:'Gambar kartu kelas di LMS Pakarify (pakarify.com/course).'},
+    vbg:{l:'Virtual Background di LMS', ket:'Item "Virtual Background Zoom" di LMS (tahap Saat Kelas), peserta bisa mengunduhnya.'},
+    cover:{l:'Cover rekaman', ket:'Disimpan di Operasional › aset kelas sebagai "Cover Rekaman Zoom", siap dipasang jadi thumbnail video YouTube.'}};
+  const PKEY = cid => 'pkt-oth-pub-' + cid;
+  const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  function pubSig(c, t) { const {d, o} = dataFor(c); return hash(modeOf(c, o) + '|' + TPL[t](d, o)); }
+  function pubState(cid) { return store.get(PKEY(cid), null) || {}; }
+  function pubSet(cid, t, v) { const m = pubState(cid); m[t] = Object.assign({}, m[t] || {}, v); store.set(PKEY(cid), m); }
+  // alasan desain belum bisa terbit otomatis ('' = siap)
+  function pubBelum(c, t) {
+    const {d, o} = dataFor(c), a = auto(c, modeOf(c, o));
+    if ((t === 'poster' || t === 'cover') && !d.foto) return 'foto narasumber belum ada';
+    const L2 = KURANG.filter(x => x.t.includes(t) && !a._ok[x.k] && !(x.k === 'ilus' ? o.ilus.src : x.k === 'hasil' ? TK(o, c).hasil : TK(o, c)[x.k]));
+    if (L2.length) return 'lengkapi dulu: ' + L2.map(x => x.l.toLowerCase()).join(', ');
+    if (t === 'poster') { let bd = {}; try { bd = JSON.parse(c.briefData || '{}') || {}; } catch (_) {} const key = modeOf(c, o) === 'ecourse' ? 'ecourse' : 'kelas'; if (!bd[key]) return `simpan ${key === 'ecourse' ? 'Halaman E-course' : 'Halaman Kelas'} dulu`; }
+    if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return 'login admin LMS';
+    return '';
   }
-
-  // poster → thumbnail kartu katalog (lp.thumb di brief kelas / e-course). Halaman kelasnya sendiri tidak memakai gambar ini.
-  function thumbOf(c, md) { try { const b = (JSON.parse(c.briefData || '{}') || {})[md === 'ecourse' ? 'ecourse' : 'kelas']; return (b && b.lp && b.lp.thumb) || ''; } catch (_) { return ''; } }
-  async function pasangThumb(c) {
-    if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => pasangThumb(c));
-    const md = modeOf(c), key = md === 'ecourse' ? 'ecourse' : 'kelas';
-    let bd; try { bd = JSON.parse(c.briefData || '{}') || {}; } catch (_) { bd = {}; }
-    if (!bd[key]) return toast(`Brief ${md === 'ecourse' ? 'E-course' : 'Halaman Kelas'} kelas ini belum disimpan. Simpan halamannya dulu.`, 'err');
-    const btn = document.querySelector('[data-oththumb]'); if (btn) { btn.disabled = true; btn.textContent = 'Membuat & mengunggah…'; }
-    try {
-      const jpg = await toImage('poster', c, 'jpeg');
-      const j = await lmsCall('adm_lp_media', {b64:jpg.split(',')[1], mime:'image/jpeg', nama:namaFile(c, md === 'ecourse' ? 'thumbnail-ecourse' : 'thumbnail-kelas', 'jpg'), alt:'Poster ' + c.judul});
-      if (!j || !j.url) throw new Error('Upload tidak mengembalikan link');
-      bd[key].lp = Object.assign({}, bd[key].lp || {}, {thumb:j.url, thumbAt:new Date().toISOString()});
-      c.briefData = JSON.stringify(bd);
-      if (typeof BF !== 'undefined' && BF && BF.cid === c.id && BF.all && BF.all[key]) { BF.all[key].lp = BF.all[key].lp || {}; BF.all[key].lp.thumb = j.url; BF.all[key].lp.thumbAt = bd[key].lp.thumbAt; }
-      try { const dr = store.get('pkt-brief-' + c.id, null); if (dr && dr[key]) { dr[key].lp = Object.assign({}, dr[key].lp || {}, {thumb:j.url, thumbAt:bd[key].lp.thumbAt}); store.set('pkt-brief-' + c.id, dr); } } catch (_) {}
-      await saveRec('classes', c, 'Thumbnail katalog terpasang');
-      toast('Poster terpasang sebagai thumbnail kartu di pakarify.com/kelas', 'ok');
-    } catch (e) { toast('Pasang thumbnail gagal: ' + e.message, 'err'); }
-    finally { const h = $('#bfPrev'); if (h && ST.tab === 'poster') render(h, c); }
+  async function unggah(c, t, nama) {
+    const jpg = await toImage(t, c, 'jpeg');
+    const j = await lmsCall('adm_lp_media', {b64:jpg.split(',')[1], mime:'image/jpeg', nama:namaFile(c, nama, 'jpg'), alt:LBL[t] + ' ' + c.judul});
+    if (!j || !j.url) throw new Error('Upload tidak mengembalikan link'); return j.url;
+  }
+  const PUBRUN = {
+    async poster(c) {
+      const md = modeOf(c), key = md === 'ecourse' ? 'ecourse' : 'kelas';
+      const url = await unggah(c, 'poster', md === 'ecourse' ? 'thumbnail-ecourse' : 'thumbnail-kelas');
+      let bd = {}; try { bd = JSON.parse(c.briefData || '{}') || {}; } catch (_) {}
+      if (!bd[key]) throw new Error('Halaman belum disimpan');
+      const at = new Date().toISOString(); bd[key].lp = Object.assign({}, bd[key].lp || {}, {thumb:url, thumbAt:at}); c.briefData = JSON.stringify(bd);
+      if (typeof BF !== 'undefined' && BF && BF.cid === c.id && BF.all && BF.all[key]) { BF.all[key].lp = BF.all[key].lp || {}; BF.all[key].lp.thumb = url; BF.all[key].lp.thumbAt = at; }
+      try { const dr = store.get('pkt-brief-' + c.id, null); if (dr && dr[key]) { dr[key].lp = Object.assign({}, dr[key].lp || {}, {thumb:url, thumbAt:at}); store.set('pkt-brief-' + c.id, dr); } } catch (_) {}
+      await saveRec('classes', c, 'Thumbnail katalog diperbarui'); return url;
+    },
+    async thumb(c) {
+      const url = await unggah(c, 'thumb', 'banner-lms');
+      const j = await lmsCall('adm_ops_kelas', {id:c.id}); const k = (j && j.kelas) || {};
+      const row = {'Banner URL':url}; if (!k._r) row['Kelas ID'] = c.id;
+      await lmsCall('adm_simpan', {tab:'LMS Kelas', row, _r:k._r || undefined, _kunci:k._r ? c.id : undefined});
+      if (typeof LMSX !== 'undefined' && LMSX.info && LMSX.info[c.id] && LMSX.info[c.id].kelas) LMSX.info[c.id].kelas.banner = url;
+      return url;
+    },
+    async vbg(c) { const url = await unggah(c, 'vbg', 'virtual-background'); await saveAset(c.id, 'vbg', {link:url, status:'Ada', label:'Virtual Background Zoom'}); return url; },
+    async cover(c) { const url = await unggah(c, 'cover', 'cover-rekaman'); await saveAset(c.id, 'cover_rekaman', {link:url, status:'Ada', label:'Cover Rekaman Zoom'}); return url; }
+  };
+  const PUBQ = {jalan:false, tunda:null};
+  async function terbitkan(c, t, paksa) {
+    const why = pubBelum(c, t);
+    if (why) { if (paksa && why === 'login admin LMS') return lmsConnect(() => terbitkan(c, t, true)); if (paksa) toast('Belum bisa publish: ' + why, 'err'); return false; }
+    { const {d, o} = dataFor(c), st0 = ST.tab; ST.tab = t; try { await siapkanCut(d, o); } catch (_) {} ST.tab = st0; }   // potongan foto/ilustrasi siap dulu supaya tanda tangan desainnya stabil
+    const sig = pubSig(c, t), st = pubState(c.id)[t] || {};
+    if (!paksa && st.sig === sig) return false;
+    pubSet(c.id, t, {jalan:1}); ulangSide(c);
+    try { const url = await PUBRUN[t](c); pubSet(c.id, t, {sig, url, at:new Date().toISOString(), err:'', jalan:0}); return true; }
+    catch (e) { pubSet(c.id, t, {err:e.message, jalan:0}); if (paksa) toast('Publish ' + LBL[t] + ' gagal: ' + e.message, 'err'); return false; }
+    finally { ulangSide(c); }
+  }
+  // dipanggil setelah tiap perubahan: tunggu 6 detik tanpa perubahan, lalu terbitkan semua desain yang berubah
+  function jadwalTerbit(c) {
+    clearTimeout(PUBQ.tunda);
+    PUBQ.tunda = setTimeout(async () => {
+      if (PUBQ.jalan || ST.cid !== c.id) return; PUBQ.jalan = true;
+      let n = 0; try { for (const t of Object.keys(PUB)) if (await terbitkan(c, t)) n++; } finally { PUBQ.jalan = false; }
+      if (n) toast(`${n} desain terpublish otomatis`, 'ok');
+    }, 6000);
+  }
+  function ulangSide(c) { const h = $('#bfPrev'), el = document.querySelector('[data-othpub]'); if (h && el && ST.cid === c.id) el.outerHTML = pubCard(c, ST.tab); }
+  function pubCard(c, t) {
+    const P = PUB[t], st = pubState(c.id)[t] || {}, why = pubBelum(c, t), beda = !why && st.sig && st.sig !== pubSig(c, t);
+    const jam = st.at ? new Date(st.at).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
+    const status = st.jalan ? '<span class="oth-pst run">Sedang mempublish…</span>'
+      : why ? `<span class="oth-pst wait">Menunggu: ${e2(why)}</span>`
+      : st.err && !st.sig ? `<span class="oth-pst bad">Gagal: ${e2(st.err)}</span>`
+      : beda ? '<span class="oth-pst run">Ada perubahan · terbit otomatis sebentar lagi</span>'
+      : st.sig ? `<span class="oth-pst ok">✓ Terpublish ${e2(jam)}${st.url ? ` · <a href="${e2(st.url)}" target="_blank" rel="noopener">lihat</a>` : ''}</span>` : '<span class="oth-pst run">Akan terbit otomatis</span>';
+    return `<div class="card" data-othpub><h4>Publish otomatis: ${e2(P.l)}</h4><p class="muted" style="font-size:12px;margin:0">${e2(P.ket)} Setiap kali desainnya berubah, langsung diterbitkan ulang.</p><div style="margin-top:8px">${status}</div>
+      <div class="oth-row" style="margin-top:8px">${why === 'login admin LMS' ? '<button class="btn pri sm" data-othpubgo>Login admin LMS</button>' : `<button class="btn soft sm" data-othpubgo ${why ? 'disabled' : ''}>Publish ulang sekarang</button>`}</div></div>`;
   }
 
   /* ---------- interaksi ---------- */
@@ -400,8 +447,7 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2">${e2(d.p
     if (!ST.cid || $('#v-brief').hidden) return;
     const tb = e.target.closest('[data-othtab]'); if (tb) { ST.tab = tb.dataset.othtab; store.set('pkt-oth-tab', ST.tab); return ulang(); }
     const dl = e.target.closest('[data-othdl]'); if (dl) { const c = C(); return c && download(dl.dataset.othdl, c); }
-    if (e.target.closest('[data-othlms]')) { const c = C(); return c && kirimLms(c); }
-    if (e.target.closest('[data-oththumb]')) { const c = C(); return c && pasangThumb(c); }
+    if (e.target.closest('[data-othpubgo]')) { const c = C(); return c && terbitkan(c, ST.tab, true); }
     const mb = e.target.closest('[data-othmode]'); if (mb) { ubah(o => { o.mode = mb.dataset.othmode; }); return ulang(); }
     if (e.target.closest('[data-othreset]')) { if (!confirm('Kembalikan semua teks ke data kelas?')) return; ubah((o, c) => { if (modeOf(c, o) === 'ecourse') o.teksEc = {}; else o.teks = {}; }); return ulang(); }
     const og = e.target.closest('[data-othgo]'); if (og) { const c = C(); if (!c) return; const g = og.dataset.othgo;
