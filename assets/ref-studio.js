@@ -61,8 +61,8 @@ Aturan:
       <div class="rf-meta"><b>${e(t ? t.nama : nama(r))}</b><span class="chip">${e(t ? 'Template Pakarify' : LBL[r.kat] || '')}</span>${refs.map((x, i) => PIN(x) ? `<a class="chip" href="${e(PIN(x))}" target="_blank" rel="noopener">Pinterest${refs.length > 1 ? ' ' + (i + 1) : ''} ↗</a>` : '').join('')}</div>
       ${t ? `<p class="muted" style="font-size:12.5px;margin:4px 0 0">Cocok untuk: ${e(t.untuk)}</p>` : `<label class="oth-chk" style="margin-top:6px"><input type="checkbox" data-rfpal ${ST.pal ? 'checked' : ''}> Ubah ke warna Pakarify</label>`}
       <label for="rfP" style="margin-top:8px">Prompt (bisa diedit)</label><textarea id="rfP" style="min-height:200px;font-size:12.5px">${e(prompt(sel))}</textarea>
-      <div class="rf-acts"><button class="btn pri sm" data-rfcopy>Salin prompt</button><button class="btn sec sm" data-rfimg>Salin gambar referensi</button><button class="btn soft sm" data-rfup>Upload hasil</button></div>
-      <p class="muted" style="font-size:12px;margin:6px 0 0">Cara pakai: salin prompt, tempel di ChatGPT, lalu tempel juga ${refs.length > 1 ? 'gambar-gambar' : 'gambar'} referensinya (ChatGPT tidak bisa membuka link Pinterest). Kalau tombol salin gambar tidak jalan, klik gambarnya, simpan, lalu lampirkan. Hasilnya upload di sini.</p></div>`;
+      <div class="rf-acts"><button class="btn pri sm" data-rfcopy>Salin prompt</button><button class="btn sec sm" data-rfimg>Buka gambar referensi</button><button class="btn soft sm" data-rfup>Upload hasil</button></div>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Cara pakai: salin prompt, tempel di ChatGPT, lalu tempel juga ${refs.length > 1 ? 'gambar-gambar' : 'gambar'} referensinya (ChatGPT tidak bisa membuka link Pinterest). Klik Buka gambar referensi, lalu salin atau simpan gambarnya dan lampirkan. Hasilnya upload di sini.</p></div>`;
   }
 
   function paint() {
