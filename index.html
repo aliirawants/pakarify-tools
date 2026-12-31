@@ -4915,7 +4915,7 @@ function lpEditor() {
     const ck = lpCheck(d, X, c), live = d.lp.url;
     h += `<div class="lp-panel"><div class="lp-row">
       <label>Alamat halaman<div class="lp-slug"><span>pakarify.com/${esc(LPX.cfg.parent || 'kelas')}/</span><input data-lpf="lp.slug" value="${esc(d.lp.slug)}" spellcheck="false"></div></label>
-      <label>Tool utama <small>tampil di fakta & persiapan</small><input data-lpf="lp.tool" value="${esc(d.lp.tool)}" placeholder="mis. Google Earth Engine"></label>
+      <label>Link pendek s.id <small>${d.lp.sid ? (d.lp.sidTo && live && d.lp.sidTo.replace(/\/$/, '') !== live.replace(/\/$/, '') ? '<b style="color:#B45309">masih mengarah ke alamat lama · Update halaman untuk menyambung ulang</b>' : `✓ <a href="${esc(d.lp.sid)}" target="_blank" rel="noopener">${esc(d.lp.sid.replace(/^https?:\/\//, ''))}</a> · dipakai di poster & promosi`) : 'dibuat otomatis saat Singkat & Publish, dipakai di poster & promosi'}</small><div class="lp-slug"><span>s.id/</span><input data-lpf="lp.sidSlug" value="${esc(d.lp.sidSlug || lpSidSaran(d))}" spellcheck="false"></div></label>
       <label>Kategori <small>tampil di breadcrumb</small><input data-lpf="lp.kategori" value="${esc(d.lp.kategori)}"></label></div>
       ${!d.lp.ec ? lpPaketBar(d) : X.pay ? `<div class="lp-rek"><span>Paket rekomendasi</span>${(d.paket || []).map((p, i) => `<label><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''}>${esc(p.nama || 'Paket ' + (i + 1))}</label>`).join('')}<span class="lp-exs ${d.lp.ex && d.lp.ex.aktif ? 'on' : ''}">Exclusive: ${d.lp.ex && d.lp.ex.aktif ? 'aktif' + (d.lp.ex.bonusJudul ? ' · bonus ' + esc(d.lp.ex.bonusJudul) : ' · pilih e-course bonus di kartu paket') : 'tidak ditampilkan'}</span></div>`
         : `<div class="lp-row">${(d.paket || []).map((p, i) => `<label>Link Lynk · ${esc(p.nama || 'Paket ' + (i + 1))} <small><input type="radio" name="lprek" data-lprek="${i}" ${p.rek ? 'checked' : ''} style="width:auto;margin:0 4px 0 0;vertical-align:-2px">rekomendasi</small><input data-lpf="paket.${i}.lynk" value="${esc(p.lynk)}" placeholder="https://lynk.id/pakarify/…" spellcheck="false"></label>`).join('')}</div>`}
@@ -4929,7 +4929,7 @@ function lpEditor() {
         <span class="sp"></span>
         <div class="lp-dev">${['desktop', 'hp'].map(v => `<button data-lpdev="${v}" aria-pressed="${LPX.dev === v}">${v === 'hp' ? 'HP' : 'Desktop'}</button>`).join('')}</div>
         ${!(typeof LMSX !== 'undefined' && LMSX.pass) ? '<button class="btn sec" id="lpConn">Hubungkan LMS</button>' : ''}
-        ${live ? '<button class="btn sec" data-metaads="" title="Buat draft iklan (Paused) di Meta Ads Manager">Draft iklan Meta</button>' : ''}<button class="btn pri" id="lpPubBtn">${live ? 'Update halaman' : 'Publish ke pakarify.com'}</button></div></div>`;
+        ${live ? '<button class="btn sec" data-metaads="" title="Buat draft iklan (Paused) di Meta Ads Manager">Draft iklan Meta</button>' : ''}<button class="btn pri" id="lpPubBtn">${live ? (d.lp.sid ? 'Update halaman' : 'Singkat & Update') : 'Singkat & Publish'}</button></div></div>`;
   }
   if (ed && d.lp.ec) h += ecBedaHtml(d);
   if (ed) h += `<div class="lp-tabs">${[['halaman', 'Halaman'], ['harga', d.lp.ec ? 'Pengaturan Harga E-course' : 'Pengaturan Harga Kelas']].map(([k, l]) => `<button type="button" data-lptab="${k}" aria-pressed="${LPX.tab === k}">${l}</button>`).join('')}</div>` + (LPX.tab === 'harga' ? lpHargaPanel(d, c) : '');
@@ -5193,6 +5193,16 @@ function lpPickImg(path) {
   };
   inp.click();
 }
+// saran nama link s.id dari slug halaman (maks 30 karakter, huruf/angka/strip)
+function lpSidSaran(d) { const b = String((d.lp && d.lp.slug) || lpSlug(d.judul || '')).replace(/-ecourse$/, '').split('-').filter(Boolean).slice(0, 4).join('-'); return (b + (d.lp && d.lp.ec ? '-ecourse' : '')).slice(0, 30).replace(/-+$/, ''); }
+// sambungkan link s.id ke alamat halaman yang tayang; dipanggil otomatis setelah publish
+async function lpSidSambung(d, url) {
+  const slug = String(d.lp.sidSlug || lpSidSaran(d)).replace(/[^\w-]/g, '').slice(0, 60);
+  if (!slug || !url) return {ok:false};
+  if (d.lp.sid && d.lp.sidTo && d.lp.sidTo.replace(/\/$/, '') === url.replace(/\/$/, '') && d.lp.sid.replace(/^https?:\/\/s\.id\//, '') === slug) return {ok:true, link:d.lp.sid, sama:true};
+  try { const j = await lmsCall('adm_sid', {url, slug}); if (j && j.link) { Object.assign(d.lp, {sid:j.link, sidTo:url, sidSlug:slug}); return {ok:true, link:j.link}; } return {ok:false, error:'s.id tidak mengembalikan link'}; }
+  catch (e) { return {ok:false, error:e.message}; }
+}
 function lpPublishOpen() {
   document.activeElement?.blur?.();
   const c = bfC(), d = BF.d, X = lpCtx(c, d);
@@ -5216,8 +5226,10 @@ async function lpPublish(status) {
       earlyBird:d.lp.earlyBird || '', harga:d.lp.ec ? lpPaket(d).filter(p => lpRp(p.harga)).map(p => ({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga)), ex:!!p.ex, bonusId:p.ex ? p.bonusId || '' : '', bonusJudul:p.ex ? p.bonusJudul || '' : ''})) : lpHargaList(d)});
     if (!d.lp.ec) lpHargaMuat();
     Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()}); delete d.lp.wbPend;
+    let sid = null; if (j.status !== 'draft') { $('#lpGo').textContent = 'Menyingkat ke s.id…'; sid = await lpSidSambung(d, j.url); }
     bfDraft(); await bfSave(); closeModal(); renderBrief();
-    openModal(`<div class="mh"><div><h3>${j.status === 'draft' ? 'Draft tersimpan di WordPress' : j.baru ? 'Halaman sudah tayang' : 'Halaman sudah diperbarui'}</h3><p>${esc(j.url)}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    if (sid && !sid.ok && sid.error) toast('Halaman tayang, tapi s.id gagal: ' + sid.error + '. Ganti nama link s.id lalu Update halaman.', 'err');
+    openModal(`<div class="mh"><div><h3>${j.status === 'draft' ? 'Draft tersimpan di WordPress' : j.baru ? 'Halaman sudah tayang' : 'Halaman sudah diperbarui'}</h3><p>${esc(j.url)}${sid && sid.ok ? ` · <b>${esc(sid.link.replace(/^https?:\/\//, ''))}</b>${sid.sama ? '' : ' (link s.id baru)'}` : ''}</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
       <div class="mb"><p style="font-size:13.5px">${j.status === 'draft' ? 'Buka wp-admin → Halaman untuk melihat dan menerbitkan.' : 'Cek di HP sekali, lalu pakai link ini di iklan dan bio Instagram.'} ${X.pay ? 'Pesanan masuk ke Sheet tab <b>LMS Order</b> dan menu <b>LMS → Order</b> di Tools; harga paket sudah disalin ke tab <b>LMS Harga</b>.' : 'Nomor WhatsApp dari form masuk ke Sheet tab <b>LMS Leads</b>.'}</p></div>
       <div class="mf"><button class="btn sec" data-mclose>Tutup</button><a class="btn sec" href="${esc(j.url)}" target="_blank" rel="noopener">Buka halaman ↗</a>${j.status !== 'draft' ? `<button class="btn pri" data-metaads="${esc(c.id)}">Buat draft iklan Meta</button>` : ''}</div>`);
   } catch (err) { toast('Publish gagal: ' + err.message, 'err'); $$('#lpGo,#lpDraft').forEach(b => { b.disabled = false; }); const g = $('#lpGo'); if (g) g.textContent = 'Coba lagi'; }
@@ -10147,6 +10159,6 @@ boot();
 <script src="assets/core-daily.js?v=20261227"></script>
 <script src="assets/core-ps.js?v=20261227"></script>
 <script src="assets/meta-ads.js?v=20261227c"></script>
-<script src="assets/others-studio.js?v=20261231f"></script>
+<script src="assets/others-studio.js?v=20261231g"></script>
 </body>
 </html>

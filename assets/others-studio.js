@@ -73,7 +73,7 @@
     const label0 = /:/.test(judulPenuh) ? judulPenuh.split(':')[0].trim() : 'Masterclass', label = ec ? 'E-course ' + label0.replace(/^(masterclass|e-?course)\s*/i, '').trim() : label0;
     const judul = String(k.judul || (/:/.test(judulPenuh) ? judulPenuh.split(':').slice(1).join(':') : judulPenuh.replace(/^Masterclass\s*/i, ''))).trim();
     const ns = k.narsum || {}, h = ec ? hargaOf(ke, true) : hargaOf(k), outs0 = (k.outputs || []).filter(o => o && String(o.judul || '').trim() && !/^output\s*\d+$/i.test(o.judul)), outs = outs0.length ? outs0 : hasilTor(c);
-    const url = String((k.lp && k.lp.url) || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const lpL = ec ? ((ke && ke.lp) || {}) : (k.lp || {}), url = String(lpL.sid || lpL.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');   // link s.id dipakai kalau sudah dibuat saat Publish
     const ilus = (k.lp && k.lp.heroImg) || ((k.outputs || []).find(o => o && o.img) || {}).img || '';
     return {
       ec, tag:ec ? ('E-course ' + String(c.kategori || '')).trim().toUpperCase() : String(c.kategori || 'Kelas Live').toUpperCase(), label, judul,
