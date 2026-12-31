@@ -23,21 +23,29 @@
     const ok = v => v && !/^(output|hasil|gambar|judul|deskripsi)\s*\d*$/i.test(String(v).trim()) && !/^klik untuk/i.test(String(v).trim());
     const isi = [c.judul, c.deskripsi].filter(ok).join(' — ');
     const gaya = t ? t.gaya : sel.r.gaya;
-    const nRef = t ? t.refs.length : 1;
     const warna = t || ST.pal ? `Warna: ganti warna referensi ke palet brand Pakarify, tapi pertahankan kontras dan mood-nya. ${L.pal}.` : 'Warna: ikuti palet gambar referensi.';
     return `Buatkan SATU gambar untuk ${s.l} halaman kelas Pakarify (platform kelas online skill digital).
 
 Kelas: ${c.kelas || '-'}
-Yang harus terlihat di gambar: ${isi || c.kelas || '-'}
+Hasil yang dibawa pulang peserta: ${isi || c.kelas || '-'}
+Tampilkan hasil ini lewat SATU benda saja (misalnya layar laptop atau HP yang menampilkan hasilnya). Jangan jadikan daftar fitur atau papan berisi banyak kartu.
 
-Gaya visual: ikuti ${nRef > 1 ? nRef + ' gambar referensi' : 'gambar referensi'} yang aku lampirkan (komposisi, sudut kamera, pencahayaan, material, tingkat detail, dan mood-nya). Ringkasan gayanya: ${gaya}.
+Referensi: aku lampirkan SATU gambar referensi utama. Tiru komposisinya, sudut kamera, proporsi karakter, pencahayaan, material, dan tingkat detailnya semirip mungkin. Isinya diganti sesuai kelas di atas.
+Arah gambar: ${gaya}
 ${warna}
 
-Aturan:
+Wajib:
+- SATU ide visual yang langsung kebaca dalam 1 detik. Maksimal 3 elemen utama, sisanya ruang kosong.
 - Rasio ${s.ratio}.
-- Buat karakter, objek, dan isi layar yang orisinal dan sesuai topik kelas. Jangan menyalin karakter, logo, merek, atau teks dari referensi.
-- Jangan tulis judul atau kalimat panjang di gambar. Kalau ada layar atau UI, isi dengan label pendek bahasa Indonesia yang ejaannya benar dan diawali huruf besar.
-- Kualitas setara poster iklan profesional: detail tinggi, rapi, tajam, tidak blur, tangan dan jari wajar, tanpa watermark.`;
+- Karakter, objek, dan isi layar orisinal. Jangan menyalin karakter, logo, merek, atau teks dari referensi.
+- Tulisan di gambar paling banyak 3 label pendek bahasa Indonesia, ejaan benar dan diawali huruf besar. Tanpa judul atau kalimat panjang.
+
+Jangan:
+- Papan tulis, slide, atau infografik berisi banyak kartu dan ikon kecil.
+- Karakter 3D "default AI" (cowok kacamata dengan lanyard dan senyum template, pose pembawa acara yang mempersilakan).
+- Kamera datar dari depan dengan cahaya rata di semua sisi.
+- Dekorasi tambahan yang tidak diminta: badge, coretan, bintang, dan konfeti berlebihan.
+- Blur, tangan atau jari aneh, teks rusak, watermark.`;
   }
 
   function grid() {
@@ -57,12 +65,13 @@ Aturan:
     const id = ST.pilih; if (!id) return `<div class="rf-det rf-kosong"><b>Pilih satu gaya di kiri</b><p class="muted">Mulai dari <b>Template Pakarify</b>: sudah disesuaikan dengan warna dan kebutuhan halaman kelas. Atau pilih satu referensi, nanti prompt-nya dibuat khusus dari gambar itu.</p></div>`;
     const t = L.tpl.find(x => x.id === id), r = t ? null : byId(id); if (!t && !r) return '';
     const sel = {tpl:t, r}, refs = t ? t.refs.map(byId).filter(Boolean) : [r];
-    return `<div class="rf-det"><div class="rf-big ${refs.length > 1 ? 'multi' : ''}">${refs.map(x => x.img || x.src ? `<a href="${e(IMG(x, '736x'))}" target="_blank" rel="noopener" title="Buka gambar ukuran penuh"><img src="${e(IMG(x, '736x'))}" alt=""></a>` : '').join('')}</div>
+    const lampir = refs[0];
+    return `<div class="rf-det"><div class="rf-big ${refs.length > 1 ? 'multi' : ''}">${refs.map((x, i) => x.img || x.src ? `<a href="${e(IMG(x, '736x'))}" target="_blank" rel="noopener" title="Buka gambar ukuran penuh" class="${i ? 'mood' : 'main'}"><img src="${e(IMG(x, '736x'))}" alt="">${refs.length > 1 ? `<em>${i ? 'Mood saja' : 'Lampirkan ini'}</em>` : ''}</a>` : '').join('')}</div>
       <div class="rf-meta"><b>${e(t ? t.nama : nama(r))}</b><span class="chip">${e(t ? 'Template Pakarify' : LBL[r.kat] || '')}</span>${refs.map((x, i) => PIN(x) ? `<a class="chip" href="${e(PIN(x))}" target="_blank" rel="noopener">Pinterest${refs.length > 1 ? ' ' + (i + 1) : ''} ↗</a>` : '').join('')}</div>
       ${t ? `<p class="muted" style="font-size:12.5px;margin:4px 0 0">Cocok untuk: ${e(t.untuk)}</p>` : `<label class="oth-chk" style="margin-top:6px"><input type="checkbox" data-rfpal ${ST.pal ? 'checked' : ''}> Ubah ke warna Pakarify</label>`}
       <label for="rfP" style="margin-top:8px">Prompt (bisa diedit)</label><textarea id="rfP" style="min-height:200px;font-size:12.5px">${e(prompt(sel))}</textarea>
       <div class="rf-acts"><button class="btn pri sm" data-rfcopy>Salin prompt</button><button class="btn sec sm" data-rfimg>Buka gambar referensi</button><button class="btn soft sm" data-rfup>Upload hasil</button></div>
-      <p class="muted" style="font-size:12px;margin:6px 0 0">Cara pakai: salin prompt, tempel di ChatGPT, lalu tempel juga ${refs.length > 1 ? 'gambar-gambar' : 'gambar'} referensinya (ChatGPT tidak bisa membuka link Pinterest). Klik Buka gambar referensi, lalu salin atau simpan gambarnya dan lampirkan. Hasilnya upload di sini.</p></div>`;
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Cara pakai: salin prompt, tempel di ChatGPT, lalu lampirkan SATU gambar referensi ${refs.length > 1 ? 'yang bertanda \"Lampirkan ini\"' : 'ini'} (ChatGPT tidak bisa membuka link Pinterest). Satu referensi hasilnya lebih tajam daripada banyak. Klik Buka gambar referensi, lalu salin atau simpan gambarnya dan lampirkan. Hasilnya upload di sini.</p></div>`;
   }
 
   function paint() {
@@ -98,7 +107,7 @@ Aturan:
       x.push(r); localStorage.setItem(KX, JSON.stringify(x)); ST.tambah = false; ST.kat = kat; ST.pilih = r.id; toast('Referensi ditambahkan'); return paint();
     }
     if (b.hasAttribute('data-rfcopy')) { const t = document.getElementById('rfP').value; return navigator.clipboard.writeText(t).then(() => toast('Prompt tersalin. Tempel di ChatGPT bersama gambar referensinya.')).catch(() => { const p = document.getElementById('rfP'); p.select(); toast('Teks sudah dipilih. Tekan Ctrl/Cmd + C.', 'info'); }); }
-    if (b.hasAttribute('data-rfimg')) { const t = L.tpl.find(x => x.id === ST.pilih), refs = t ? t.refs.map(byId).filter(Boolean) : [byId(ST.pilih)]; return salinGambar(refs.filter(r => r && (r.img || r.src)).map(r => IMG(r, '736x'))); }
+    if (b.hasAttribute('data-rfimg')) { const t = L.tpl.find(x => x.id === ST.pilih), r = t ? byId(t.refs[0]) : byId(ST.pilih); return r && (r.img || r.src) ? salinGambar([IMG(r, '736x')]) : toast('Referensi ini belum punya link gambar', 'err'); }
     if (b.hasAttribute('data-rfup') || b.hasAttribute('data-rfupload')) { const f = ST.ctx.onUpload; closeModal(); f && f(); }
   }
   document.addEventListener('click', klik);
@@ -125,7 +134,7 @@ Aturan:
 .rf-col{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.rf-col img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px;background:#E8E5F0}
 .rf-noimg{aspect-ratio:3/4;display:grid;place-items:center;border-radius:9px;background:#fff;font-size:11px;color:#8E89A0;text-align:center}
 .rf-det{position:sticky;top:0;display:grid;gap:4px;background:#fff;border:1px solid var(--line,#E8E5F0);border-radius:18px;padding:14px}.rf-det label{font-size:12.5px;font-weight:600;margin-top:4px}.rf-kosong{text-align:center;padding:40px 18px;color:#55516A}
-.rf-big{display:grid;gap:6px}.rf-big.multi{grid-template-columns:repeat(3,1fr)}.rf-big img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#F6F5FA;display:block}.rf-big.multi img{aspect-ratio:3/4;object-fit:cover;max-height:none}
+.rf-big{display:grid;gap:6px}.rf-big.multi{grid-template-columns:repeat(3,1fr)}.rf-big img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#F6F5FA;display:block}.rf-big.multi img{aspect-ratio:3/4;object-fit:cover;max-height:none}.rf-big a{position:relative;display:block}.rf-big em{position:absolute;left:6px;bottom:6px;font:700 10.5px/1 inherit;font-style:normal;background:#fff;color:#26006F;padding:4px 7px;border-radius:99px}.rf-big a.main{outline:3px solid #5C39DC;border-radius:12px}.rf-big a.mood{opacity:.55}
 .rf-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.rf-meta b{font-size:14px;margin-right:2px}.rf-meta a.chip{text-decoration:none;color:#5C39DC;background:#F2EEFF}
 .rf-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 @media(max-width:760px){.rf-kat{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin:0 -4px}.rf-kat button{flex:none}.rf-wrap{grid-template-columns:1fr}.rf-left{max-height:none}.rf-det{position:static}.rf-grid{grid-template-columns:repeat(3,1fr)}.rf-grid.tpl{grid-template-columns:1fr 1fr}}`;
