@@ -17,8 +17,20 @@
   const PROXY = u => /^https?:\/\//i.test(u || '') && !String(u).startsWith(location.origin) && !/wsrv\.nl|^blob:|^data:/.test(u) ? 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=2000&we' : u;
 
   /* ---------- data otomatis dari kelas ---------- */
-  function kelasBrief(c) { try { return (JSON.parse(c.briefData || '{}') || {}).kelas || null; } catch (_) { return null; } }
-  function ecBrief(c) { try { return (JSON.parse(c.briefData || '{}') || {}).ecourse || null; } catch (_) { return null; } }
+  // Sumber data brief: yang sedang dibuka di Design (belum disimpan pun) → draf di browser → yang tersimpan di Sheet
+  function briefAll(c) {
+    try { if (typeof BF !== 'undefined' && BF && BF.cid === c.id && BF.all && (BF.all.kelas || BF.all.ecourse)) return {b:BF.all, src:BF.fromDraft ? 'draf' : 'buka'}; } catch (_) {}
+    try { const dr = store.get('pkt-brief-' + c.id, null); if (dr && (dr.kelas || dr.ecourse)) return {b:dr, src:'draf'}; } catch (_) {}
+    let b = {}; try { b = JSON.parse(c.briefData || '{}') || {}; } catch (_) {}
+    if (!b.kelas && typeof bfBase === 'function') { try { return {b:Object.assign({}, b, {kelas:bfBase(c, 'kelas')}), src:'bawaan'}; } catch (_) {} }   // Halaman Kelas belum dibuat: pakai isi bawaannya (dari TOR & Jadwal)
+    return {b, src:'sheet'};
+  }
+  // hasil kerja cadangan dari TOR (judul modul) kalau Halaman Kelas belum punya hasil kerja
+  function hasilTor(c) {
+    try { const t = typeof torOfClass === 'function' ? torOfClass(c) : null; return ((t && t.modul) || []).map(m => ({judul:String(m.judul || '').replace(/^modul\s*\d+\s*[—–:-]\s*/i, '').trim(), deskripsi:''})).filter(o => o.judul); } catch (_) { return []; }
+  }
+  function kelasBrief(c) { return briefAll(c).b.kelas || null; }
+  function ecBrief(c) { return briefAll(c).b.ecourse || null; }
   // versi desain: kelas live atau e-course. Bawaan: e-course kalau kelas sudah Done/lewat dan halaman e-course sudah ada.
   function ecBawaan(c) {
     const e = ecBrief(c); if (!e) return false;
@@ -56,7 +68,7 @@
     const n = typeof narsumOf === 'function' ? narsumOf(c) : null, judulPenuh = String(c.judul || '');
     const label0 = /:/.test(judulPenuh) ? judulPenuh.split(':')[0].trim() : 'Masterclass', label = ec ? 'E-course ' + label0.replace(/^(masterclass|e-?course)\s*/i, '').trim() : label0;
     const judul = String(k.judul || (/:/.test(judulPenuh) ? judulPenuh.split(':').slice(1).join(':') : judulPenuh.replace(/^Masterclass\s*/i, ''))).trim();
-    const ns = k.narsum || {}, h = ec ? hargaOf(ke, true) : hargaOf(k), outs = (k.outputs || []).filter(o => o && String(o.judul || '').trim() && !/^output\s*\d+$/i.test(o.judul));
+    const ns = k.narsum || {}, h = ec ? hargaOf(ke, true) : hargaOf(k), outs0 = (k.outputs || []).filter(o => o && String(o.judul || '').trim() && !/^output\s*\d+$/i.test(o.judul)), outs = outs0.length ? outs0 : hasilTor(c);
     const url = String((k.lp && k.lp.url) || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
     const ilus = (k.lp && k.lp.heroImg) || ((k.outputs || []).find(o => o && o.img) || {}).img || '';
     return {
@@ -81,6 +93,11 @@
     {k:'ilus', t:['poster', 'thumb', 'vbg'], l:'Ilustrasi/ikon kelas', di:'Halaman Kelas › gambar hero atau gambar Hasil kerja (atau upload di bawah)', go:'halaman'}];
   const GO_LBL = {jadwal:'Buka Jadwal', narsum:'Buka Narasumber', harga:'Buka Pengaturan Harga', halaman:'Buka Halaman Kelas'};
   function kurangHtml(c, t, a, o) {
+    let draf = '';
+    try { const ba = briefAll(c), saved = JSON.parse(c.briefData || '{}') || {}; if (ba.src === 'bawaan') draf = '<div class="oth-warn" style="background:#EEF4FF;border-color:#C9D8FF;color:#1E3A8A"><b>Halaman Kelas kelas ini belum dibuat.</b> Sementara desain memakai isi bawaan dari TOR & Jadwal (harga bawaan, hasil dari judul modul TOR). Buat & simpan Halaman Kelas supaya isinya sesuai.</div>'; else if (ba.src !== 'sheet' && JSON.stringify(ba.b.kelas || null) !== JSON.stringify(saved.kelas || null)) draf = '<div class="oth-warn" style="background:#EEF4FF;border-color:#C9D8FF;color:#1E3A8A"><b>Memakai isian Halaman Kelas yang belum disimpan.</b> Desain sudah ikut isianmu, tapi tekan <b>Simpan</b> di Halaman Kelas supaya tersimpan untuk tim dan bisa dipakai di perangkat lain.</div>'; } catch (_) {}
+    return draf + kurangHtml0(c, t, a, o);
+  }
+  function kurangHtml0(c, t, a, o) {
     const L2 = KURANG.filter(x => x.t.includes(t) && !a._ok[x.k] && !(x.k === 'ilus' ? o.ilus.src : x.k === 'hasil' ? TK(o, c).hasil : TK(o, c)[x.k]));
     if (!L2.length) return '<div class="oth-ok">✓ Semua data desain ini sudah terisi otomatis dari kelas.</div>';
     return `<div class="oth-warn"><b>Lengkapi dulu supaya terisi otomatis</b><ul style="margin:6px 0 0;padding-left:18px">${L2.map(x => `<li style="margin:5px 0"><b>${x.l}</b>: isi di ${x.di}. <button class="btn soft xs" data-othgo="${x.go}">${GO_LBL[x.go]}</button></li>`).join('')}</ul><p style="margin:6px 0 0;font-size:12px">Setelah diisi, buka lagi tab Others: datanya ikut otomatis. Bisa juga diketik manual di kolom di bawah.</p></div>`;
