@@ -62,7 +62,9 @@
     return (n > 1 ? `${HARI[d.getDay()]}–${HARI[e.getDay()]}` : HARI[d.getDay()]) + ', ' + t;
   }
   // keterangan hasil kerja: cukup frasa pertama yang pendek, tanpa titik-titik panjang
-  const ringkasHasil = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (!s) return ''; const f = s.split(/[,.;:()–—]| - /)[0].trim(); if (f.length <= 34) return f; const w = f.split(' '); let o = ''; for (const x of w) { if ((o + ' ' + x).trim().length > 30) break; o = (o + ' ' + x).trim(); } return o; };
+  const ringkasHasil = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (!s) return '';
+    const hk = s.match(/^(dapatkan[^.!?]*)[.!?]/i); if (hk && hk[1].length <= 60) return hk[1].trim();   // hook manfaat dari prompt brief
+    const f = s.split(/[,.;:()–—]| - /)[0].trim(); if (f.length <= 34) return f; const w = f.split(' '); let o = ''; for (const x of w) { if ((o + ' ' + x).trim().length > 30) break; o = (o + ' ' + x).trim(); } return o; };
   const pendek = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const t = s.slice(0, n); return t.slice(0, Math.max(t.lastIndexOf(' '), n - 12)).replace(/[,;:\s]+$/, '') + '…'; };
   function auto(c, mode) {
     const ec = (mode || modeOf(c)) === 'ecourse', kk = kelasBrief(c) || {}, ke = ec ? (ecBrief(c) || {}) : null;
@@ -156,6 +158,7 @@
   const fotoSrc = (d, o) => d.foto ? (o.fotoCut && ST.cut[d.foto] ? ST.cut[d.foto] : d.foto) : '';
 
   /* ---------- 1. Poster 4:5 (versi gabungan) ---------- */
+  function hematRp(d) { const k = hematK(d); if (!k) return ''; const m = k.match(/^([\d.]+)(K|JT)?$/i); const v = m ? parseFloat(m[1]) * (/jt/i.test(m[2] || '') ? 1e6 : /k/i.test(m[2] || '') ? 1000 : 1) : 0; return v ? 'Rp' + Math.round(v).toLocaleString('id-ID') : ''; }
   function hematK(d) {   // "49K" & "89K" → "40K"
     const n = v => { const m = String(v || '').toUpperCase().replace(/\s/g, '').match(/^(\d+(?:[.,]\d+)?)(K|JT)?$/); if (!m) return 0; const x = parseFloat(m[1].replace(',', '.')); return m[2] === 'JT' ? x * 1e6 : m[2] === 'K' ? x * 1000 : x; };
     const h = n(d.harga), c = n(d.coret); return h > 0 && c > h ? rpK(c - h) : '';
@@ -173,15 +176,15 @@ ${foto ? fotoEl(foto, o, 'poster', 'bottom right') : `<div class="ab ph" style="
 <div style="width:690px;overflow:hidden"><div class="nw" data-fit="w" data-max="34" data-min="20" style="font-size:34px;font-weight:700;line-height:1.2;display:inline-block">${e2(d.label)}:</div></div>
 <div style="width:690px;height:170px;margin-top:6px;overflow:hidden"><h1 class="grad" data-fit="h" data-max="50" data-min="28" style="margin:0;font-size:50px;font-weight:800;line-height:1.08;letter-spacing:-.5px">${e2(d.judul)}</h1></div>
 </div>
-<div class="ab" style="left:70px;top:330px">${ilusHtml(d, o, 460, 265)}</div>
-<div class="ab" style="left:56px;top:612px;width:520px;display:flex;flex-direction:column;gap:12px">
+<div class="ab" style="left:70px;top:322px">${ilusHtml(d, o, 460, 245)}</div>
+<div class="ab" style="left:56px;top:586px;width:520px;display:flex;flex-direction:column;gap:12px">
 <div style="background:#fff;border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:16px;box-shadow:0 6px 18px rgba(59,15,122,.10)">
 <div style="width:60px;height:60px;flex:none;border-radius:14px;background:#3B0F7A;display:flex;align-items:center;justify-content:center"><div style="width:32px;height:32px">${d.ec ? IC.play('#fff') : IC.cal('#fff')}</div></div>
 <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><div style="overflow:hidden;width:400px"><span class="nw" data-fit="w" data-max="21" data-min="14" style="display:inline-block;font-size:21px;font-weight:700;border-bottom:3px solid #FFD84D;padding-bottom:3px">${e2(d.tanggal)}</span></div>
 <div style="overflow:hidden;width:400px"><span class="nw" data-fit="w" data-max="19" data-min="13" style="font-size:19px;font-weight:600;display:inline-flex;align-items:center;gap:.74em"><span style="display:inline-flex;align-items:center;gap:.42em"><span style="width:1.16em;height:1.16em;display:inline-block">${d.ec ? IC.video('#2A0A5C') : IC.clock('#2A0A5C')}</span>${e2(d.jam)}</span>${d.ec ? `<span style="display:inline-flex;align-items:center;gap:.37em;font-weight:700;color:#7A2FC8"><span style="width:1.16em;height:1.16em;display:inline-block">${IC.inf('#7A2FC8')}</span>Akses seumur hidup</span>` : `<span style="display:inline-flex;align-items:center;gap:.37em;font-weight:700;color:#2D8CFF">${IC.zoom}Zoom Meeting</span>`}</span></div></div></div>
 <div style="position:relative;background:linear-gradient(120deg,#3B0F7A 0%,#5B1FB0 100%);border-radius:20px;padding:14px 20px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 24px rgba(59,15,122,.28);color:#fff">
 <span style="font-size:17px;font-weight:600;color:#D9CCF5">${d.ec ? (d.coret ? 'Harga promo e-course' : 'Harga e-course') : 'Pilih HTM Sendiri, mulai'}</span>
-<div style="display:flex;align-items:center;gap:18px"><span style="font-size:60px;font-weight:800;line-height:1.05;color:#FFD84D;letter-spacing:-1px">${e2(d.harga)}</span>${d.coret ? `<span style="font-size:42px;font-weight:700;line-height:1.05;color:#B9A7E0;text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#F2546B">${e2(d.coret)}</span>` : ''}${hematK(d) ? `<span style="margin-left:auto;font-size:18px;font-weight:800;background:#F2546B;color:#fff;padding:6px 14px;border-radius:999px;white-space:nowrap">Hemat ${hematK(d)}</span>` : ''}</div>
+<div style="display:flex;align-items:center;gap:18px"><span style="font-size:60px;font-weight:800;line-height:1.05;color:#FFD84D;letter-spacing:-1px">${e2(d.harga)}</span>${d.coret ? `<span style="font-size:42px;font-weight:700;line-height:1.05;color:#B9A7E0;text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#F2546B">${e2(d.coret)}</span>` : ''}${hematRp(d) ? `<span style="margin-left:auto;display:flex;flex-direction:column;align-items:center;line-height:1.1;background:#F2546B;color:#fff;padding:8px 16px;border-radius:16px;white-space:nowrap;box-shadow:0 6px 14px rgba(242,84,107,.35)"><span style="font-size:15px;font-weight:600">Hemat hingga</span><span style="font-size:24px;font-weight:800">${hematRp(d)}</span></span>` : ''}</div>
 <div style="width:480px;overflow:hidden;margin-top:4px"><div class="nw" data-fit="w" data-max="16" data-min="11" style="display:inline-block;font-size:16px;font-weight:600;line-height:1.3;color:#fff">${IC.blue}${e2(d.benefit)}</div></div></div></div>
 <div class="ab" style="left:40px;top:920px;width:1000px;background:#fff;border-radius:24px;padding:64px 36px 18px;box-shadow:0 10px 30px rgba(59,15,122,.12)">
 <div class="ab" style="left:28px;top:-22px;background:#FFD84D;font-size:21px;font-weight:700;padding:8px 24px;border-radius:22px">Hasil yang Kamu Bawa Pulang</div>
@@ -189,8 +192,8 @@ ${foto ? fotoEl(foto, o, 'poster', 'bottom right') : `<div class="ab ph" style="
 <span style="font-size:14px;font-weight:700;color:#FFD84D;letter-spacing:1px">PEMATERI</span>
 <div style="overflow:hidden;max-width:476px"><span class="nw" data-fit="w" data-max="26" data-min="16" style="display:inline-block;font-size:26px;font-weight:800;color:#fff;line-height:1.2">${e2(d.narsum)}</span></div>
 ${d.peran ? `<div style="overflow:hidden;max-width:476px"><span class="nw" data-fit="w" data-max="17" data-min="12" style="display:inline-block;font-size:17px;font-weight:500;color:#E4DAF2">${e2(d.peran)}</span></div>` : ''}</div>
-<div style="height:178px;overflow:hidden"><div data-fit="h" data-max="18" data-min="12" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;row-gap:12px;font-size:18px">
-${d.hasil.map(x => `<div style="display:flex;gap:12px;align-items:flex-start">${IC.check}<div style="font-size:1em;line-height:1.4"><b>${e2(x.t)}</b> ${e2(x.d || '')}</div></div>`).join('')}</div></div></div>
+<div style="height:190px;overflow:hidden"><div data-fit="h" data-max="18" data-min="12" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;row-gap:16px;font-size:18px">
+${d.hasil.map(x => `<div style="display:flex;gap:12px;align-items:flex-start">${IC.check}<div style="font-size:1em;line-height:1.3"><b style="display:block">${e2(x.t)}</b>${x.d ? `<span style="display:block;margin-top:3px;font-size:.86em;color:#5E4E7A;line-height:1.35">${e2(x.d)}</span>` : ''}</div></div>`).join('')}</div></div></div>
 <div class="ab" style="left:0;right:0;top:1198px;display:flex;flex-direction:column;align-items:center;gap:6px">
 <div style="width:1000px;overflow:hidden;text-align:center"><div class="nw" data-fit="w" data-max="28" data-min="15" style="display:inline-flex;align-items:center;gap:.57em;font-size:28px"><span style="font-weight:800">${d.ec ? 'AKSES SEKARANG DI' : 'DAFTAR SEKARANG DI'}</span><span style="font-weight:700;color:#fff;background:linear-gradient(90deg,#F2546B,#D9467F);padding:.2em 1em;border-radius:36px">${e2(d.link)}</span></div></div>
 <span style="font-size:16px;font-weight:500;color:#4A3A66">atau akses link di Bio dan website kami!</span></div>
