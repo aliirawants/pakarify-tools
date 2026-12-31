@@ -63,7 +63,7 @@
   }
   // keterangan hasil kerja: cukup frasa pertama yang pendek, tanpa titik-titik panjang
   const ringkasHasil = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (!s) return '';
-    const hk = s.match(/^(dapatkan[^.!?]*)[.!?]/i); if (hk && hk[1].length <= 60) return hk[1].trim();   // hook manfaat dari prompt brief
+    const hk = s.match(/^([^.!?]{8,64})[.!?](\s|$)/); if (hk && /^(dapatkan|kuasai|pelajari|bangun|bawa|otomasi|otomatiskan|hemat|raih|pamerkan|kantongi|buat|susun|miliki|punya|pahami|ciptakan|rancang|hasilkan|percepat|tingkatkan|siapkan|kuasai)/i.test(hk[1].trim())) return hk[1].trim();   // hook manfaat dari prompt brief   // hook manfaat dari prompt brief
     const f = s.split(/[,.;:()–—]| - /)[0].trim(); if (f.length <= 34) return f; const w = f.split(' '); let o = ''; for (const x of w) { if ((o + ' ' + x).trim().length > 30) break; o = (o + ' ' + x).trim(); } return o; };
   const pendek = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const t = s.slice(0, n); return t.slice(0, Math.max(t.lastIndexOf(' '), n - 12)).replace(/[,;:\s]+$/, '') + '…'; };
   function auto(c, mode) {
