@@ -4381,7 +4381,7 @@ function lpHTML(d, X, ed) {
   const C = (add, del) => ed ? `<span class="bctl">${add ? `<button data-bfadd="${add}" title="Tambah">+</button>` : ''}${del ? `<button data-bfdel="${del}" title="Hapus">×</button>` : ''}</span>` : '';
   const has = v => ed || String(v ?? '').trim() !== '';
   const L = (key, arr, li = 'li', extra = '') => (arr || []).map((x, i) => has(x) ? `<${li}${extra}>${E(key + '.' + i, x)}${C(key + '.' + i, arr.length > 1 ? key + '.' + i : '')}</${li}>` : '').join('');
-  const IMG = (path, url, alt, ph) => ed ? `<div class="lp-up" data-lpimg="${path}" title="Klik untuk upload gambar">${url ? `<img src="${lpEsc(url)}" alt="">` : ph}<span class="lp-upb">${url ? 'Ganti gambar' : 'Upload gambar'}</span></div>` : (url ? `<img src="${lpEsc(url)}" alt="${lpEsc(alt)}" loading="lazy">` : ph);
+  const IMG = (path, url, alt, ph) => ed ? `<div class="lp-up" data-lpimg="${path}" title="Klik untuk upload gambar atau buat prompt dari referensi">${url ? `<img src="${lpEsc(url)}" alt="">` : ph}<span class="lp-upb">${url ? 'Ganti gambar' : path === 'narsum.foto' ? 'Upload gambar' : 'Upload / prompting'}</span></div>` : (url ? `<img src="${lpEsc(url)}" alt="${lpEsc(alt)}" loading="lazy">` : ph);
   const lp = d.lp, ec = !!lp.ec, t = ec ? [] : X.tgl, P = (d.paket || []).filter(p => has(p.nama) && !p.off).concat(ec ? [] : lpEx(d)), rec = Math.max(0, P.findIndex(p => p.rek)), ex = lp.ex || {};
   // semua potongan masuk ke 'Hemat': selisih harga normal + cashback voucher yang tertulis di isi paket
   const cbOf = p => { const t = (p.fitur || []).find(x => /voucher|cashback/i.test(x || '')); const m = t && String(t).match(/rp\s*([\d.,]+)\s*(rb|k)?/i); return m ? lpRp(m[1]) * (m[2] ? 1000 : 1) : 0; };
@@ -5178,7 +5178,14 @@ function openLpGbPaste() {
 function lpPickImg(path) {
   // foto narasumber: pilih dari galeri Database Narasumber dulu (bisa upload sekali pakai)
   if (path === 'narsum.foto' && !lpPickImg.langsung) return pilihFoto(BF.d.narsum && BF.d.narsum.nama, url => { BF.d.narsum.foto = url; bfDraft(); renderBrief(); toast('Foto narasumber terpasang. Tekan Simpan atau Publish.'); }, () => { lpPickImg.langsung = true; try { lpPickImg(path); } finally { lpPickImg.langsung = false; } });
-  if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true); lpPickImg(path); });
+  // gambar utama & hasil kerja: pilih upload langsung atau prompting dari library referensi desain
+  const mo = path === 'lp.heroImg' ? 0 : (path.match(/^outputs\.(\d+)\.img$/) || [])[1];
+  if (window.REFS && mo != null) { const o = (BF.d.outputs || [])[+mo] || {};
+    return REFS.open({slot:path === 'lp.heroImg' || (+mo === 0 && !BF.d.lp.heroImg) ? 'hero' : 'out', judul:o.judul || '', deskripsi:o.deskripsi || '', kelas:BF.d.judul || '', onUpload:() => lpUploadImg(path)}); }
+  lpUploadImg(path);
+}
+function lpUploadImg(path) {
+  if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true); lpUploadImg(path); });
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
   inp.onchange = async () => {
     const f = inp.files[0]; if (!f) return;
@@ -10161,5 +10168,7 @@ boot();
 <script src="assets/core-ps.js?v=20261227"></script>
 <script src="assets/meta-ads.js?v=20261227c"></script>
 <script src="assets/others-studio.js?v=20261231h"></script>
+<script src="assets/ref-library.js?v=20261231a"></script>
+<script src="assets/ref-studio.js?v=20261231a"></script>
 </body>
 </html>
