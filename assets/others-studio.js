@@ -61,6 +61,8 @@
     const n = Math.max(1, +c.sesi || 1), e = new Date(d); e.setDate(e.getDate() + n - 1);
     return (n > 1 ? `${HARI[d.getDay()]}–${HARI[e.getDay()]}` : HARI[d.getDay()]) + ', ' + t;
   }
+  // keterangan hasil kerja: cukup frasa pertama yang pendek, tanpa titik-titik panjang
+  const ringkasHasil = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (!s) return ''; const f = s.split(/[,.;:()–—]| - /)[0].trim(); if (f.length <= 34) return f; const w = f.split(' '); let o = ''; for (const x of w) { if ((o + ' ' + x).trim().length > 30) break; o = (o + ' ' + x).trim(); } return o; };
   const pendek = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const t = s.slice(0, n); return t.slice(0, Math.max(t.lastIndexOf(' '), n - 12)).replace(/[,;:\s]+$/, '') + '…'; };
   function auto(c, mode) {
     const ec = (mode || modeOf(c)) === 'ecourse', kk = kelasBrief(c) || {}, ke = ec ? (ecBrief(c) || {}) : null;
@@ -74,11 +76,11 @@
     return {
       ec, tag:ec ? ('E-course ' + String(c.kategori || '')).trim().toUpperCase() : String(c.kategori || 'Kelas Live').toUpperCase(), label, judul,
       tanggal:ec ? 'Akses kapan saja' : tanggalOf(c), jam:ec ? `Video rekaman ${Math.max(1, +c.sesi || 1)} sesi` : ((typeof opsJam === 'function' && opsJam(c)) || '19.00 – 21.00 WIB'),
-      harga:h.harga, coret:h.coret, benefit:ec ? 'Dapatkan Rekaman Kelas, Materi Narasumber, Ebook hingga Sertifikat Terverifikasi!' : 'Dapatkan Recording Kelas, Ebook Modul hingga Sertifikat Terverifikasi!',
+      harga:h.harga, coret:h.coret, benefit:ec ? 'Dapatkan Rekaman, Materi, Ebook & Sertifikat Terverifikasi!' : 'Dapatkan Recording, Ebook Modul & Sertifikat Terverifikasi!',
       link:url || 'pakarify.com/kelas', narsum:ns.nama || (n && n.nama) || c.pembicara || '[Nama narasumber]',
       peran:ns.peran || ns.jabatan || (n && n.jabatan) || '', foto:ns.foto || (n && typeof fotoList === 'function' && fotoList(n)[0]) || '',
       hashtag:'#UpgradeSkillbersamaPakar', tahun:String((typeof startOf === 'function' && startOf(c) || new Date()).getFullYear()),
-      hasil:(outs.length ? outs : [{judul:'Hasil kerja 1'}, {judul:'Hasil kerja 2'}, {judul:'Hasil kerja 3'}]).slice(0, 6).map(o => ({t:String(o.judul).trim(), d:pendek(o.deskripsi, 58)})),
+      hasil:(outs.length ? outs : [{judul:'Hasil kerja 1'}, {judul:'Hasil kerja 2'}, {judul:'Hasil kerja 3'}]).slice(0, 6).map(o => ({t:String(o.judul).trim(), d:ringkasHasil(o.deskripsi)})),
       ilus, _ok:{harga:h.harga !== '[HARGA]K', hasil:outs.length > 0, link:!!url, ilus:!!ilus, foto:!!(ns.foto || (n && typeof fotoList === 'function' && fotoList(n)[0])), peran:!!(ns.peran || ns.jabatan || (n && n.jabatan)), tanggal:ec || !!(typeof startOf === 'function' && startOf(c)), narsum:!!(ns.nama || (n && n.nama) || c.pembicara)}};
   }
   // data yang belum ada di sumbernya: tampil sebagai pemberitahuan + tombol ke tempat mengisinya
@@ -154,6 +156,10 @@
   const fotoSrc = (d, o) => d.foto ? (o.fotoCut && ST.cut[d.foto] ? ST.cut[d.foto] : d.foto) : '';
 
   /* ---------- 1. Poster 4:5 (versi gabungan) ---------- */
+  function hematK(d) {   // "49K" & "89K" → "40K"
+    const n = v => { const m = String(v || '').toUpperCase().replace(/\s/g, '').match(/^(\d+(?:[.,]\d+)?)(K|JT)?$/); if (!m) return 0; const x = parseFloat(m[1].replace(',', '.')); return m[2] === 'JT' ? x * 1e6 : m[2] === 'K' ? x * 1000 : x; };
+    const h = n(d.harga), c = n(d.coret); return h > 0 && c > h ? rpK(c - h) : '';
+  }
   function tPoster(d, o) {
     const foto = fotoSrc(d, o);
     const fl = (o.fl || []).map((f, i) => f && f.src ? `<div class="fl ${f.shadow ? 'shd' : ''} ${f.float ? 'f3d' : ''}" data-fl="${i}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px"><img src="${e2(f.rmbg && f.cut ? f.cut : f.src)}" alt=""></div>` : '').join('');
@@ -173,16 +179,16 @@ ${foto ? fotoEl(foto, o, 'poster', 'bottom right') : `<div class="ab ph" style="
 <div style="width:60px;height:60px;flex:none;border-radius:14px;background:#3B0F7A;display:flex;align-items:center;justify-content:center"><div style="width:32px;height:32px">${d.ec ? IC.play('#fff') : IC.cal('#fff')}</div></div>
 <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><div style="overflow:hidden;width:400px"><span class="nw" data-fit="w" data-max="21" data-min="14" style="display:inline-block;font-size:21px;font-weight:700;border-bottom:3px solid #FFD84D;padding-bottom:3px">${e2(d.tanggal)}</span></div>
 <div style="overflow:hidden;width:400px"><span class="nw" data-fit="w" data-max="19" data-min="13" style="font-size:19px;font-weight:600;display:inline-flex;align-items:center;gap:.74em"><span style="display:inline-flex;align-items:center;gap:.42em"><span style="width:1.16em;height:1.16em;display:inline-block">${d.ec ? IC.video('#2A0A5C') : IC.clock('#2A0A5C')}</span>${e2(d.jam)}</span>${d.ec ? `<span style="display:inline-flex;align-items:center;gap:.37em;font-weight:700;color:#7A2FC8"><span style="width:1.16em;height:1.16em;display:inline-block">${IC.inf('#7A2FC8')}</span>Akses seumur hidup</span>` : `<span style="display:inline-flex;align-items:center;gap:.37em;font-weight:700;color:#2D8CFF">${IC.zoom}Zoom Meeting</span>`}</span></div></div></div>
-<div style="background:#EFE7FA;border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:4px">
-<span style="font-size:17px;font-weight:600;color:#6B5A86">${d.ec ? (d.coret ? 'Harga promo e-course' : 'Harga e-course') : 'Pilih HTM Sendiri, mulai'}</span>
-<div style="display:flex;align-items:baseline;gap:16px"><span class="grad" style="font-size:38px;font-weight:800;line-height:1.1">${e2(d.harga)}</span>${d.coret ? `<span style="font-size:38px;font-weight:700;line-height:1.1;color:#9A8FB0;text-decoration:line-through;text-decoration-thickness:3px">${e2(d.coret)}</span>` : ''}</div>
-<div style="width:488px;height:48px;overflow:hidden"><div data-fit="h" data-max="17" data-min="12" style="font-size:17px;font-weight:600;line-height:1.38">${IC.blue}${e2(d.benefit)}</div></div></div></div>
+<div style="position:relative;background:linear-gradient(120deg,#3B0F7A 0%,#5B1FB0 100%);border-radius:20px;padding:14px 20px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 10px 24px rgba(59,15,122,.28);color:#fff">
+<span style="font-size:17px;font-weight:600;color:#D9CCF5">${d.ec ? (d.coret ? 'Harga promo e-course' : 'Harga e-course') : 'Pilih HTM Sendiri, mulai'}</span>
+<div style="display:flex;align-items:center;gap:18px"><span style="font-size:60px;font-weight:800;line-height:1.05;color:#FFD84D;letter-spacing:-1px">${e2(d.harga)}</span>${d.coret ? `<span style="font-size:42px;font-weight:700;line-height:1.05;color:#B9A7E0;text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#F2546B">${e2(d.coret)}</span>` : ''}${hematK(d) ? `<span style="margin-left:auto;font-size:18px;font-weight:800;background:#F2546B;color:#fff;padding:6px 14px;border-radius:999px;white-space:nowrap">Hemat ${hematK(d)}</span>` : ''}</div>
+<div style="width:480px;overflow:hidden;margin-top:4px"><div class="nw" data-fit="w" data-max="16" data-min="11" style="display:inline-block;font-size:16px;font-weight:600;line-height:1.3;color:#fff">${IC.blue}${e2(d.benefit)}</div></div></div></div>
 <div class="ab" style="left:40px;top:920px;width:1000px;background:#fff;border-radius:24px;padding:64px 36px 18px;box-shadow:0 10px 30px rgba(59,15,122,.12)">
 <div class="ab" style="left:28px;top:-22px;background:#FFD84D;font-size:21px;font-weight:700;padding:8px 24px;border-radius:22px">Hasil yang Kamu Bawa Pulang</div>
 <div class="ab" style="right:28px;top:-46px;background:#3B0F7A;border-radius:18px;padding:10px 22px 12px;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1px;box-shadow:0 8px 20px rgba(59,15,122,.22);max-width:520px">
 <span style="font-size:14px;font-weight:700;color:#FFD84D;letter-spacing:1px">PEMATERI</span>
 <div style="overflow:hidden;max-width:476px"><span class="nw" data-fit="w" data-max="26" data-min="16" style="display:inline-block;font-size:26px;font-weight:800;color:#fff;line-height:1.2">${e2(d.narsum)}</span></div>
-${d.peran ? `<span style="font-size:17px;font-weight:500;color:#E4DAF2">${e2(d.peran)}</span>` : ''}</div>
+${d.peran ? `<div style="overflow:hidden;max-width:476px"><span class="nw" data-fit="w" data-max="17" data-min="12" style="display:inline-block;font-size:17px;font-weight:500;color:#E4DAF2">${e2(d.peran)}</span></div>` : ''}</div>
 <div style="height:178px;overflow:hidden"><div data-fit="h" data-max="18" data-min="12" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;row-gap:12px;font-size:18px">
 ${d.hasil.map(x => `<div style="display:flex;gap:12px;align-items:flex-start">${IC.check}<div style="font-size:1em;line-height:1.4"><b>${e2(x.t)}</b> ${e2(x.d || '')}</div></div>`).join('')}</div></div></div>
 <div class="ab" style="left:0;right:0;top:1198px;display:flex;flex-direction:column;align-items:center;gap:6px">
