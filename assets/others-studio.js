@@ -29,6 +29,15 @@
   function hasilTor(c) {
     try { const t = typeof torOfClass === 'function' ? torOfClass(c) : null; return ((t && t.modul) || []).map(m => ({judul:String(m.judul || '').replace(/^modul\s*\d+\s*[—–:-]\s*/i, '').trim(), deskripsi:''})).filter(o => o.judul); } catch (_) { return []; }
   }
+  // link s.id halaman (kelas / e-course): ambil dari sumber mana pun yang sudah punya (yang dibuka, draf, atau Sheet)
+  function sidOf(c, ec) {
+    const k = ec ? 'ecourse' : 'kelas', src = [];
+    try { if (typeof BF !== 'undefined' && BF && BF.cid === c.id && BF.all) src.push(BF.all); } catch (_) {}
+    try { src.push(store.get('pkt-brief-' + c.id, null)); } catch (_) {}
+    try { src.push(JSON.parse(c.briefData || '{}')); } catch (_) {}
+    for (const b of src) { const l = b && b[k] && b[k].lp; if (l && l.sid) return String(l.sid); }
+    return '';
+  }
   function kelasBrief(c) { return briefAll(c).b.kelas || null; }
   function ecBrief(c) { return briefAll(c).b.ecourse || null; }
   // versi desain: kelas live atau e-course. Bawaan: e-course kalau kelas sudah Done/lewat dan halaman e-course sudah ada.
@@ -73,7 +82,7 @@
     const label0 = /:/.test(judulPenuh) ? judulPenuh.split(':')[0].trim() : 'Masterclass', label = ec ? 'E-course ' + label0.replace(/^(masterclass|e-?course)\s*/i, '').trim() : label0;
     const judul = String(k.judul || (/:/.test(judulPenuh) ? judulPenuh.split(':').slice(1).join(':') : judulPenuh.replace(/^Masterclass\s*/i, ''))).trim();
     const ns = k.narsum || {}, h = ec ? hargaOf(ke, true) : hargaOf(k), outs0 = (k.outputs || []).filter(o => o && String(o.judul || '').trim() && !/^output\s*\d+$/i.test(o.judul)), outs = outs0.length ? outs0 : hasilTor(c);
-    const lpL = ec ? ((ke && ke.lp) || {}) : (k.lp || {}), url = String(lpL.sid || lpL.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');   // link s.id dipakai kalau sudah dibuat saat Publish
+    const lpL = ec ? ((ke && ke.lp) || {}) : (k.lp || {}), url = String(sidOf(c, ec) || lpL.sid || lpL.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');   // link s.id dipakai kalau sudah dibuat saat Publish
     const ilus = (k.lp && k.lp.heroImg) || ((k.outputs || []).find(o => o && o.img) || {}).img || '';
     return {
       ec, tag:ec ? ('E-course ' + String(c.kategori || '')).trim().toUpperCase() : String(c.kategori || 'Kelas Live').toUpperCase(), label, judul,
@@ -110,7 +119,8 @@
   const KEY = cid => 'pkt-oth-' + cid;
   function cfg(cid) { const s = store.get(KEY(cid), null) || {}; return Object.assign({teks:{}, fl:[null, null], ilus:{src:'', rmbg:false, shadow:true, float:true}, fotoCut:true}, s); }
   function simpan(cid, o) { try { store.set(KEY(cid), o); } catch (e) { toast('Penyimpanan browser penuh: gambar terlalu besar. Pakai gambar yang lebih kecil.', 'err'); } }
-  function dataFor(c) { const o = cfg(c.id), a = auto(c, modeOf(c, o)), T = TK(o, c); const d = Object.assign({}, a, T, {ec:a.ec}); d.hasil = Array.isArray(T.hasil) ? T.hasil : a.hasil; d.ilusSrc = o.ilus.src || a.ilus; return {d, o, a}; }
+  function dataFor(c) { const o = cfg(c.id), a = auto(c, modeOf(c, o)), T = TK(o, c); const d = Object.assign({}, a, T, {ec:a.ec});
+    if (/^s\.id\//i.test(a.link) && T.link && !/s\.id\//i.test(T.link)) d.link = a.link; /* link s.id selalu menang atas link panjang lama */ d.hasil = Array.isArray(T.hasil) ? T.hasil : a.hasil; d.ilusSrc = o.ilus.src || a.ilus; return {d, o, a}; }
 
   /* ---------- CSS bersama (pratinjau & render) ---------- */
   const F = 'assets/fonts/poppins/poppins-latin-';
