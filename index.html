@@ -4127,6 +4127,15 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-opt small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pkl .pk-mbar{transition:transform .25s,opacity .25s}
 .pkl .pk-mbar.pk-mbh{transform:translateY(110%);opacity:0;pointer-events:none}
+.pkl .pk-hbuy{display:none}.pkl .pk-hd.pk-hbon .pk-hbuy{display:inline-flex}.pkl .pk-hd.pk-hbon .pk-lgn{display:none}.pkl .pk-hd.pk-hbon .pk-hlms{background:#fff;color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--pri)}
+@container pkl (max-width:760px){.pkl .pk-hd .pk-hbuy,.pkl .pk-hd.pk-hbon .pk-hbuy{display:none}.pkl .pk-hd.pk-hbon .pk-hlms{background:var(--pri);color:#fff;box-shadow:none}}
+.ct-back-to-top{display:none!important}
+.pkl .pk-faq details{padding:0}.pkl .pk-faq summary{padding:16px 0;min-height:48px;align-items:center}.pkl .pk-faq p{margin:0 0 16px}
+.pkl .pk-ft ul{gap:0}.pkl .pk-ft li a{display:inline-block;padding:7px 0}
+.pkl .pk-kode>button,.pkl .pk-kode>a,.pkl [data-pkkode]{min-height:40px}
+.pkl .pk-pays span{font-size:12px;padding:4px 9px}.pkl .pk-fine{font-size:12.5px;color:var(--ink2)}.pkl .pk-crumb{font-size:12.5px;color:var(--ink2)}
+.pkl .pk-ou .pk-od{font-size:12.5px;color:var(--ink2)}.pkl .pk-seg button small{font-size:11.5px}.pkl .pk-mod li>span:first-child{font-size:12px}
+.pkl .pk-lbl small,.pkl .pk-opt .pk-pr s{font-size:12.5px}
 /* HP: geser horizontal untuk fakta, hasil kerja, paket, testimoni */
 @container pkl (max-width:560px){
 .pkl .pk-h1{font-size:27px;line-height:1.12}
@@ -4453,7 +4462,7 @@ function lpHTML(d, X, ed) {
   const C = (add, del) => ed ? `<span class="bctl">${add ? `<button data-bfadd="${add}" title="Tambah">+</button>` : ''}${del ? `<button data-bfdel="${del}" title="Hapus">×</button>` : ''}</span>` : '';
   const has = v => ed || String(v ?? '').trim() !== '';
   const L = (key, arr, li = 'li', extra = '') => (arr || []).map((x, i) => has(x) ? `<${li}${extra}>${E(key + '.' + i, String(x).trim().charAt(0).toUpperCase() + String(x).trim().slice(1))}${C(key + '.' + i, arr.length > 1 ? key + '.' + i : '')}</${li}>` : '').join('');
-  const IMG = (path, url, alt, ph) => ed ? `<div class="lp-up" data-lpimg="${path}" title="Klik untuk upload gambar atau buat prompt dari referensi">${url ? `<img src="${lpEsc(url)}" alt="">` : ph}<span class="lp-upb">${url ? 'Ganti gambar' : path === 'narsum.foto' ? 'Upload gambar' : 'Upload / prompting'}</span></div>` : (url ? `<img src="${lpEsc(url)}" alt="${lpEsc(alt)}" loading="lazy">` : ph);
+  const IMG = (path, url, alt, ph) => ed ? `<div class="lp-up" data-lpimg="${path}" title="Klik untuk upload gambar atau buat prompt dari referensi">${url ? `<img src="${lpEsc(url)}" alt="">` : ph}<span class="lp-upb">${url ? 'Ganti gambar' : path === 'narsum.foto' ? 'Upload gambar' : 'Upload / prompting'}</span></div>` : (url ? `<img src="${lpEsc(url)}" alt="${lpEsc(alt)}" ${path === 'lp.heroImg' ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">` : ph);
   const lp = d.lp, ec = !!lp.ec, t = ec ? [] : X.tgl, P = (d.paket || []).filter(p => has(p.nama) && !p.off).concat(ec ? [] : lpEx(d)), rec = Math.max(0, P.findIndex(p => p.rek)), ex = lp.ex || {};
   // semua potongan masuk ke 'Hemat': selisih harga normal + cashback voucher yang tertulis di isi paket
   const cbOf = p => { const t = (p.fitur || []).find(x => /voucher|cashback/i.test(x || '')); const m = t && String(t).match(/rp\s*([\d.,]+)\s*(rb|k)?/i); return m ? lpRp(m[1]) * (m[2] ? 1000 : 1) : 0; };
@@ -4471,7 +4480,7 @@ function lpHTML(d, X, ed) {
   let h = `<div class="pk-c">
 <header class="pk-hd"><div class="pk-ct"><a class="pk-logo" href="https://pakarify.com/" aria-label="Pakarify"><img src="${LP_LOGO}" alt="Pakarify"></a>
 <nav class="pk-nav"><a href="#hasil">Hasil</a><a href="#kurikulum">Kurikulum</a><a href="#narasumber">Narasumber</a><a href="#paket">Paket</a><a href="#faq">FAQ</a></nav>
-<div class="pk-hr"><span class="pk-lgn">Sudah bergabung?</span><a class="pk-btn p sm" href="https://pakarify.com/course/">Login LMS</a></div></div></header>
+<div class="pk-hr"><span class="pk-lgn">Sudah bergabung?</span><a class="pk-btn p sm pk-hlms" href="https://pakarify.com/course/">Login LMS</a><a class="pk-btn y sm pk-hbuy" href="#daftar">${ec ? 'Beli e-course' : 'Daftar'} · ${lpEsc(p0.harga || '')}</a></div></div></header>
 <section class="pk-hero"><div class="pk-ct"><div>
 <div class="pk-crumb">${ec ? 'E-course' : 'Kelas'} / ${lpEsc(lp.kategori || 'Pakarify')}</div>
 <div class="pk-tags"><span class="pk-pill y">${E('badge', d.badge)}</span>${has(d.chip) ? `<span class="pk-pill r">${E('chip', d.chip)}</span>` : ''}</div>
@@ -4491,7 +4500,7 @@ ${eb ? `<div class="pk-eb${ebQ ? ' pk-eb-l' : ''}" data-pkebbar><i class="pk-pro
 ${P.length > 1 ? `<div class="pk-seg" data-pkseg>${P.map((p, i) => `<button type="button" aria-pressed="${i === rec}" data-pki="${i}">${lpEsc(p.nama)}<small>${lpEsc(p.harga)}</small></button>`).join('')}</div>` : ''}
 <div><div class="pk-big" data-pkbprice>${priceHTML(p0)}</div>${eb && c0 > n0 ? `<div class="pk-fine" style="margin-top:6px" data-pkebnote>Harga normal ${lpEsc(p0.coret)} setelah ${ebTxt}.</div>` : ''}</div>
 <ul class="pk-inc" data-pkbinc>${lpFitList(p0.fitur)}</ul>
-<a class="pk-btn p lg full" href="#daftar" data-pkbcta>Daftar ${lpEsc(p0.nama || '')} · ${lpEsc(p0.harga || '')}</a>
+<a class="pk-btn p lg full" href="#daftar" data-pkbcta>${ec ? 'Beli e-course' : 'Daftar ' + lpEsc(p0.nama || '')} · ${lpEsc(p0.harga || '')}</a>
 <div class="pk-pays">${(X.pay ? ['QRIS', 'GoPay', 'VA BNI · BRI · Mandiri'] : ['QRIS', 'VA Bank', 'GoPay', 'OVO', 'DANA']).map(x => `<span>${x}</span>`).join('')}</div>
 <p class="pk-fine" style="text-align:center;margin-top:-6px">Pembayaran aman diproses oleh <b style="color:var(--deep)">${X.pay ? 'Midtrans' : 'Lynk.id'}</b></p>
 <div class="pk-trust"><div><i>${lpI('bolt')}</i><span>Akses ruang kelas di <b>pakarify.com/course</b> terbuka setelah pembayaran terkonfirmasi.</span></div><div><i>${lpI('refresh')}</i><span>${ec ? 'Tonton ulang kapan saja, tanpa batas waktu.' : 'Jadwal berubah? Pindah batch atau refund penuh.'}</span></div></div>
@@ -4659,7 +4668,7 @@ function lpRuntime(root, CFG, preview) {
     const p = P[sel]; if (!p) return; const a = rp(harga(p)), b = rp(p.coret), showS = !ebOver() && b > a, hm = hemat(p);
     const bp = $('[data-pkbprice]'); if (bp) bp.innerHTML = `<b>${harga(p)}</b>${showS ? `<s>${p.coret}</s>` : ''}${hm > 0 ? `<span class="pk-off">Hemat ${fmt(hm)}</span>` : ''}`;
     const inc = $('[data-pkbinc]'); if (inc) inc.innerHTML = fitL(p.fitur);
-    const cta = $('[data-pkbcta]'); if (cta) cta.textContent = `Daftar ${p.nama} · ${harga(p)}`;
+    const cta = $('[data-pkbcta]'); if (cta) cta.textContent = `${CFG.ec ? 'Beli e-course' : 'Daftar ' + p.nama} · ${harga(p)}`;
     $$('[data-pkseg] button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.pki === sel));
     const r = root.querySelector(`input[name=pk][value="${sel}"]`); if (r) r.checked = true;
     const mp = $('[data-pkmprice]'); if (mp) mp.textContent = harga(P[Math.max(0, P.findIndex(q => q.rek))] || p);
@@ -4673,7 +4682,7 @@ function lpRuntime(root, CFG, preview) {
   });
   // bar harga bawah (HP) disembunyikan saat kotak daftar / pilihan paket sedang terlihat
   try { const mb = $('.pk-mbar'), tg = ['.pk-buy', '#paket', '#daftar'].map(x => $(x)).filter(Boolean);
-    if (mb && tg.length && 'IntersectionObserver' in window) { const vis = new Set(), io = new IntersectionObserver(es => { es.forEach(x => x.isIntersecting ? vis.add(x.target) : vis.delete(x.target)); mb.classList.toggle('pk-mbh', vis.size > 0); }, {root:preview ? root.closest('.lp-frame') : null, threshold:0.15}); tg.forEach(x => io.observe(x)); } } catch (_) {}
+    if (mb && tg.length && 'IntersectionObserver' in window) { const vis = new Set(), io = new IntersectionObserver(es => { es.forEach(x => x.isIntersecting ? vis.add(x.target) : vis.delete(x.target)); mb.classList.toggle('pk-mbh', vis.size > 0); const hd = $('.pk-hd'); if (hd) hd.classList.toggle('pk-hbon', vis.size === 0 && (preview ? true : scrollY > 200)); }, {root:preview ? root.closest('.lp-frame') : null, threshold:0.15}); tg.forEach(x => io.observe(x)); } } catch (_) {}
   root.addEventListener('change', e => { if (e.target.name === 'pk') { sel = +e.target.value; paint(); } });
   const tick = () => { const el = $$('[data-pkcd]'); if (!eb || !el.length) return; const ms = eb - Date.now(); if (ms <= 0) { if (!preview) location.reload(); return; }
     const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60, z = n => String(n).padStart(2, '0');
