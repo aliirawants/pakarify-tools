@@ -3480,7 +3480,7 @@ function bfBase(c, type) {
     deskripsi:(t && t.pendahuluan && t.pendahuluan[t.pendahuluan.length - 1]) || '',
     priceTag:ec ? 'Langsung tonton setelah bayar' : 'Early bird sampai H-7', harga:ec ? 'Rp89rb' : 'Rp149rb', coret:ec ? 'Rp129rb' : 'Rp199rb',
     catatanHarga:ec ? `Jadi potongan Rp89rb kalau ikut kelas live Track ${kat} dalam 60 hari` : `${torTanggal(c)} · 19.00–21.00 WIB · kuota terbatas`,
-    benefit:ec ? [`${nSub || 5} topik video + video QnA`, 'Dataset latihan & template', 'Slide & notulensi narasumber', 'Grup diskusi WhatsApp', 'E-certificate setelah tugas akhir'] : [`Live ${Math.max(1, +c.sesi || 1)} malam via Zoom`, 'Rekaman kelas', 'Dataset latihan & slide', 'Grup diskusi WhatsApp', 'E-certificate'],
+    benefit:ec ? EC_FITUR.slice() : [`Live ${Math.max(1, +c.sesi || 1)} malam via Zoom`, 'Rekaman kelas', 'Dataset latihan & slide', 'Grup diskusi WhatsApp', 'E-certificate'],
     cta:ec ? 'Beli e-course' : 'Daftar sekarang', videoLink:'',
     outputs:Array.from({length:5}, (_, k) => ({judul:'Output ' + (k + 1), deskripsi:'', visual:'', img:''})), cocok:['', '', '', ''], kurang:['', '', ''], materi:mat,
     narsum:{nama:n ? n.nama : (c.pembicara || ''), jabatan:n ? [n.jabatan, n.perusahaan && !/lengkapi/.test(n.perusahaan) ? n.perusahaan : ''].filter(Boolean).join(', ') : '', bullets:n && n.bidang ? ['Praktisi ' + n.bidang] : [''], profil:(n && n.profil) || '', foto:(n && fotoList(n)[0]) || ''},
@@ -4432,6 +4432,7 @@ function cekDariTor(c, m, i) {
 // label "Di akhir modul ini:" ditulis tebal oleh template; teks cek disimpan tanpa awalan itu (atau "Titik cek hasil:")
 const cekBersih = s => String(s || '').replace(/^\s*(titik\s*cek\s*hasil\s*:\s*)?(di\s+akhir\s+modul\s+ini\s*[:,]\s*)?/i, '').trim();
 // fitur paket e-course: rekaman kelas live, tanpa "video QnA" / "N topik video"
+const EC_FITUR = ['Rekaman lengkap kelas live, ditonton kapan saja', 'Dataset latihan & Template', 'Slide Materi & Notulensi Kelas', 'Modul & Ebook sesuai topik kelas', 'E-certificate setelah penyelesaian kelas'], EC_TPL = 2;
 function ecFitur(list, c) {
   const n = Math.max(1, +(c && c.sesi) || 2);
   const L = (list || []).map(x => String(x || '').trim()).filter(Boolean).map(x => /topik video|video\s*q\s*&?\s*n?\s*a|video qna/i.test(x) ? `Rekaman lengkap kelas live (${n} sesi), tonton kapan saja` : x);
@@ -4448,7 +4449,8 @@ function lpNorm(d, c) {
     testimoni:LP_TESTI.map(x => ({...x})), pageId:0, url:'', publishedAt:'', heroImgId:0}, ec ? {slug:lpSlug(d.judul || (c && c.judul)) + '-ecourse', label:'E-course', format:'Video rekaman', jam:'Kapan saja',
       persiapan:[{t:'Laptop & internet stabil', s:'Spesifikasi menyesuaikan tool di e-course.'}, {t:'Tool sudah terpasang', s:'Panduan instalasi ada di ruang kelas, tahap Sebelum Kelas.'}, {t:'Waktu belajar fleksibel', s:'Tonton per modul, ulangi bagian yang belum paham.'}]} : {}, d.lp || {});
   if (ec) { d.lp.ec = true; d.lp.ex = Object.assign({}, d.lp.ex || {}, {aktif:false}); ecWaris(d);
-    if (!Array.isArray(d.paket) || !d.paket.length) d.paket = [{nama:'E-course', untuk:'Akses rekaman seumur hidup', harga:d.harga || 'Rp89rb', coret:d.coret || '', fitur:(d.benefit || []).filter(Boolean).length ? d.benefit.slice() : ['Rekaman lengkap semua sesi', 'Dataset & slide', 'E-certificate'], cta:d.cta || 'Beli e-course', rek:true}];
+    if (!Array.isArray(d.paket) || !d.paket.length) d.paket = [{nama:'E-course', untuk:'Akses rekaman seumur hidup', harga:d.harga || 'Rp89rb', coret:d.coret || '', fitur:EC_FITUR.slice(), cta:d.cta || 'Beli e-course', rek:true}];
+    if ((d.lp.ecTpl || 0) < EC_TPL) { d.paket.forEach(p => { p.fitur = EC_FITUR.slice(); p.untuk = 'Akses rekaman seumur hidup'; }); d.lp.ecTpl = EC_TPL; }
     d.paket.forEach(p => { p.fitur = ecFitur(p.fitur, c); if (/^\s*$/.test(p.untuk || '')) p.untuk = 'Akses rekaman seumur hidup'; }); }
   d.lp.ex = Object.assign({aktif:false, nama:'Exclusive', untuk:'Kelas + e-course gratis untuk belajar lanjut', harga:'Rp229rb', coret:'', fitur:['Semua isi Professional', 'Akses e-course seumur hidup'], cta:'Pilih Exclusive', bonusId:'', bonusJudul:''}, d.lp.ex || {});
   if (!Array.isArray(d.lp.ex.fitur) || !d.lp.ex.fitur.length) d.lp.ex.fitur = [''];
