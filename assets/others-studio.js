@@ -174,7 +174,7 @@ ${foto ? fotoEl(foto, o, 'poster', 'bottom right') : `<div class="ab ph" style="
 <div class="ab" style="left:56px;top:40px"><span style="font-size:20px;font-weight:700;background:#FFD84D;padding:5px 16px;border-radius:8px"><span data-ok="tag">${e2(d.tag)}</span></span></div>
 <div class="ab" style="left:56px;top:100px;width:690px">
 <div style="width:690px;overflow:hidden"><div class="nw" data-fit="w" data-max="34" data-min="20" style="font-size:34px;font-weight:700;line-height:1.2;display:inline-block"><span data-ok="label">${e2(d.label)}</span>:</div></div>
-<div style="width:690px;height:170px;margin-top:6px;overflow:hidden"><h1 class="grad" data-fit="h" data-max="50" data-min="28" style="margin:0;font-size:50px;font-weight:800;line-height:1.08;letter-spacing:-.5px"><span data-ok="judul">${e2(d.judul)}</span></h1></div>
+<div data-okw="poster" style="position:relative;z-index:3;width:${+d.wJudul_poster || 690}px;height:170px;margin-top:6px;overflow:hidden"><h1 class="grad" data-fit="h" data-max="50" data-min="28" style="margin:0;font-size:50px;font-weight:800;line-height:1.08;letter-spacing:-.5px"><span data-ok="judul" style="white-space:pre-line">${e2(d.judul)}</span></h1></div>
 </div>
 <div class="ab" style="left:70px;top:322px">${ilusHtml(d, o, 460, 245)}</div>
 <div class="ab" style="left:56px;top:586px;width:520px;display:flex;flex-direction:column;gap:12px">
@@ -209,7 +209,7 @@ ${contour(1280, 720, '#E4DAF2', 1)}
 <div class="ab" style="left:0;right:0;top:110px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
 <span style="font-size:16px;font-weight:700;background:#FFD84D;padding:4px 14px;border-radius:8px"><span data-ok="tag">${e2(d.tag)}</span></span>
 <div style="max-width:1160px;overflow:hidden"><div class="nw" data-fit="w" data-max="30" data-min="18" style="display:inline-block;font-size:30px;font-weight:700;line-height:1.2"><span data-ok="label">${e2(d.label)}</span>:</div></div>
-<div style="width:1100px;height:108px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center"><h1 class="grad" data-fit="h" data-max="44" data-min="26" style="margin:0;font-size:44px;font-weight:800;line-height:1.12;text-wrap:balance"><span data-ok="judul">${e2(d.judul)}</span></h1></div></div>
+<div data-okw="thumb" style="position:relative;width:${+d.wJudul_thumb || 1100}px;max-width:100%;margin:0 auto;height:108px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center"><h1 class="grad" data-fit="h" data-max="44" data-min="26" style="margin:0;font-size:44px;font-weight:800;line-height:1.12;text-wrap:balance"><span data-ok="judul" style="white-space:pre-line">${e2(d.judul)}</span></h1></div></div>
 <div class="ab" style="left:360px;top:318px">${ilusHtml(d, o, 560, 280)}</div>
 <div class="ab" style="left:0;right:0;top:618px;display:flex;flex-direction:column;align-items:center;text-align:center">
 <span style="font-size:16px;font-weight:500;color:#6B5A86">Bersama</span>
@@ -227,7 +227,7 @@ ${contour(1920, 1080, '#E4DAF2', 1)}
 <div class="ab" style="left:140px;right:140px;top:40px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
 ${ilusHtml(d, o, 320, 185, 'Ikon kelas')}
 <div style="display:flex;align-items:center;gap:16px"><span style="font-size:22px;font-weight:700;background:#FFD84D;padding:5px 16px;border-radius:10px"><span data-ok="tag">${e2(d.tag)}</span></span><span style="font-size:26px;font-weight:700"><span data-ok="label">${e2(d.label)}</span></span></div>
-<div style="width:100%;overflow:hidden;text-align:center"><h1 class="grad nw" data-fit="w" data-max="72" data-min="28" style="display:inline-block;margin:0;font-size:72px;font-weight:800;line-height:1.12;letter-spacing:-1px"><span data-ok="judul">${e2(d.judul)}</span></h1></div></div>
+<div style="width:100%;overflow:hidden;text-align:center"><h1 class="grad nw" data-fit="w" data-max="72" data-min="28" style="display:inline-block;margin:0;font-size:72px;font-weight:800;line-height:1.12;letter-spacing:-1px"><span data-ok="judul" style="white-space:pre-line">${e2(d.judul)}</span></h1></div></div>
 <div class="ab" style="right:96px;bottom:64px;font-size:22px;font-weight:600;color:#3B0F7A">pakarify.com</div></div>`;
   }
   /* ---------- 4. Cover Rekaman Zoom ---------- */
@@ -242,7 +242,7 @@ ${foto ? fotoEl(foto, o, 'cover', 'bottom center') : `<div class="ab ph" style="
 <img class="ab" src="${L('logo-white')}" alt="" style="left:110px;top:70px;width:170px;height:107px">
 <div class="ab" style="left:110px;top:240px;width:880px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">
 <div style="max-width:880px;overflow:hidden"><span class="nw" data-fit="w" data-max="26" data-min="16" style="display:inline-block;font-size:26px;font-weight:700;letter-spacing:.5px;border:3px solid #fff;padding:8px 26px;border-radius:40px"><span data-ok="label">${e2(String(d.label).toUpperCase())}</span></span></div>
-<div style="width:880px;height:236px;display:flex;align-items:center;overflow:hidden"><h1 data-fit="h" data-max="70" data-min="34" style="margin:0;font-size:70px;font-weight:800;line-height:1.12;letter-spacing:-.5px;color:#fff"><span data-ok="judul">${e2(d.judul)}</span></h1></div></div>
+<div data-okw="cover" style="position:relative;width:${+d.wJudul_cover || 880}px;height:236px;display:flex;align-items:center;overflow:hidden"><h1 data-fit="h" data-max="70" data-min="34" style="margin:0;font-size:70px;font-weight:800;line-height:1.12;letter-spacing:-.5px;color:#fff"><span data-ok="judul" style="white-space:pre-line">${e2(d.judul)}</span></h1></div></div>
 <div class="ab" style="left:110px;top:630px;display:flex;flex-direction:column;gap:20px">
 ${[['cal', 'Tanggal Pelaksanaan', d.tanggal], ['clock', 'Waktu Pelaksanaan', d.jam]].map(([ic, l, v]) => `<div style="display:flex;align-items:center;gap:18px"><div style="width:72px;height:72px;flex:none;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center"><div style="width:38px;height:38px">${IC[ic]('#3B0F7A')}</div></div><div style="display:flex;flex-direction:column"><span style="font-size:19px;font-weight:500;color:#C9BEF0">${l}</span><span style="font-size:28px;font-weight:700">${e2(v)}</span></div></div>`).join('')}</div>
 <div class="ab" style="right:100px;top:720px;width:860px;background:linear-gradient(110deg,#5B21C9 0%,#7E3FE0 100%);border-radius:26px;padding:28px 44px 32px;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:4px;box-shadow:0 20px 50px rgba(10,5,40,.45)">
@@ -287,7 +287,7 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
 .oth-side input[type=text],.oth-side textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line,#ddd);border-radius:8px;background:var(--bg,#fff);color:inherit}
 .oth-side textarea{min-height:64px;resize:vertical}.oth-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.oth-chk{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500!important;margin:4px 0!important;cursor:pointer}
 .oth-stage{background:var(--soft,#f1eef8);border-radius:14px;padding:12px;position:relative}.oth-box{position:relative;margin:0 auto;overflow:hidden;border-radius:6px;box-shadow:0 4px 20px rgba(0,0,0,.12);background:#fff;touch-action:none}
-.oth-box>.ot{transform-origin:0 0;position:absolute;left:0;top:0}.oth-tabs{margin-bottom:12px;flex-wrap:wrap}.oth-edit [data-ok],.oth-edit [data-okh]{outline:3px dashed rgba(92,57,220,.6);outline-offset:4px;border-radius:4px;cursor:text}.oth-edit [data-ok]:focus,.oth-edit [data-okh]:focus{outline:4px solid #5C39DC;background:rgba(255,255,255,.35)}.oth-pst{display:inline-block;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px}.oth-pst.ok{background:#E8F7EE;color:#17663A}.oth-pst.wait{background:#FFF6E5;color:#7A4D00}.oth-pst.run{background:#EEF4FF;color:#1E3A8A}.oth-pst.bad{background:#FDECEC;color:#A12828}.oth-pst a{color:inherit;text-decoration:underline}.oth-warn{background:#FFF4D6;border:1px solid #F2D27A;color:#6B4E00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.oth-box>.ot{transform-origin:0 0;position:absolute;left:0;top:0}.oth-tabs{margin-bottom:12px;flex-wrap:wrap}.oth-edit [data-okw]{outline:3px dashed rgba(252,204,67,.95);outline-offset:6px;overflow:visible!important}.oth-wh{position:absolute;right:-22px;top:50%;width:26px;height:96px;margin-top:-48px;border-radius:13px;background:#FCCC43;border:4px solid #fff;box-shadow:0 4px 14px rgba(38,0,111,.35);cursor:ew-resize;touch-action:none;z-index:5}.oth-wdrag{outline-color:#5C39DC!important}.oth-edit [data-ok],.oth-edit [data-okh]{outline:3px dashed rgba(92,57,220,.6);outline-offset:4px;border-radius:4px;cursor:text}.oth-edit [data-ok]:focus,.oth-edit [data-okh]:focus{outline:4px solid #5C39DC;background:rgba(255,255,255,.35)}.oth-pst{display:inline-block;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px}.oth-pst.ok{background:#E8F7EE;color:#17663A}.oth-pst.wait{background:#FFF6E5;color:#7A4D00}.oth-pst.run{background:#EEF4FF;color:#1E3A8A}.oth-pst.bad{background:#FDECEC;color:#A12828}.oth-pst a{color:inherit;text-decoration:underline}.oth-warn{background:#FFF4D6;border:1px solid #F2D27A;color:#6B4E00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
 .oth-box .fl{cursor:grab;outline:2px dashed transparent;outline-offset:4px}.oth-box .fl:hover,.oth-box .fl.sel{outline-color:#7E3FE0}.oth-box .fl .rz{position:absolute;right:-14px;bottom:-14px;width:28px;height:28px;border-radius:50%;background:#7E3FE0;border:3px solid #fff;cursor:nwse-resize;display:none}.oth-box .fl:hover .rz,.oth-box .fl.sel .rz{display:block}
 .oth-box .fp{cursor:grab;outline:2px dashed transparent;outline-offset:2px}.oth-box .fp:hover,.oth-box .fp.sel{outline-color:#F2C94C}.oth-box .fp .rz{position:absolute;right:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:#F2B705;border:3px solid #fff;cursor:nesw-resize;display:none;z-index:3}.oth-box .fp:hover .rz,.oth-box .fp.sel .rz{display:block}
 .oth-ok{background:#E8F7EE;border:1px solid #A8DDBC;color:#1E6B3D;border-radius:10px;padding:10px 12px;font-size:13px}
@@ -303,7 +303,7 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
     const NAMA = {tag:'Label kecil (kuning)', label:'Nama program (mis. Masterclass Google Earth Engine)', judul:'Judul kelas', tanggal:'Tanggal', jam:'Jam', harga:'Harga termurah (pakai K)', coret:'Harga coret (pakai K)', benefit:'Benefit (satu baris)', narsum:'Nama narasumber', peran:'Peran narasumber', link:'Link daftar', hashtag:'Hashtag', tahun:'Tahun'};
     const md = modeOf(c, o), adaEc = !!ecBrief(c);
     let side = `<div class="card"><h4>Versi desain</h4><div class="seg" style="margin-top:6px"><button data-othmode="live" aria-pressed="${md === 'live'}">Kelas live</button><button data-othmode="ecourse" aria-pressed="${md === 'ecourse'}" ${adaEc ? '' : 'disabled title="Halaman E-course kelas ini belum dibuat"'}>E-course</button></div><p class="muted" style="font-size:12px;margin:6px 0 0">${md === 'ecourse' ? 'Data dari Halaman E-course: harga promo, link e-course, akses kapan saja.' : 'Data dari Halaman Kelas: tanggal, jam, Zoom, harga kelas.'}${o.mode ? '' : ' Dipilih otomatis' + (md === 'ecourse' ? ' karena kelasnya sudah selesai.' : '.')}</p></div>` + kurangHtml(c, t, auto(c, md), o) + (() => { const T = TK(o, c), nU = Object.keys(T).filter(x => x !== 'hasil' || t === 'poster').length;
-      return `<div class="card"><h4>Teks desain</h4><p class="muted" style="font-size:12px;margin:0">Semua teks ikut data kelas otomatis.${nU ? ` <b>${nU} teks diubah manual.</b>` : ''}</p><div class="oth-row" style="margin-top:8px"><button class="btn ${ST.edit ? 'pri' : 'sec'} sm" data-othedit>${ST.edit ? 'Selesai edit' : 'Edit manual di gambar'}</button>${nU ? '<button class="btn soft sm" data-othreset>Kembalikan ke data kelas</button>' : ''}</div>${ST.edit ? '<p class="muted" style="font-size:12px;margin:6px 0 0">Klik teks di gambar, ketik, lalu klik di luar atau tekan Enter. Hemat dan hasil kerja ikut diperbarui.</p>' : ''}</div>`; })();
+      return `<div class="card"><h4>Teks desain</h4><p class="muted" style="font-size:12px;margin:0">Semua teks ikut data kelas otomatis.${nU ? ` <b>${nU} teks diubah manual.</b>` : ''}</p><div class="oth-row" style="margin-top:8px"><button class="btn ${ST.edit ? 'pri' : 'sec'} sm" data-othedit>${ST.edit ? 'Selesai edit' : 'Edit manual di gambar'}</button>${nU ? '<button class="btn soft sm" data-othreset>Kembalikan ke data kelas</button>' : ''}</div>${ST.edit ? '<p class="muted" style="font-size:12px;margin:6px 0 0">Klik teks di gambar, ketik, lalu klik di luar atau tekan Enter. Judul: geser tombol kuning di kanan kotaknya untuk atur jadi 2 atau 3 baris, atau pakai Shift+Enter untuk pindah baris sendiri.</p>' : ''}</div>`; })();
     if (t === 'poster' || t === 'cover') side += `<div class="card"><h4>Foto narasumber</h4><p class="muted" style="font-size:12px;margin:0">Otomatis dari Halaman Kelas / Database Narasumber.</p><label class="oth-chk"><input type="checkbox" data-othopt="fotoCut" ${o.fotoCut ? 'checked' : ''}> Hapus latar foto otomatis</label>
       <label for="oth-fsize">Ukuran foto: <b id="othFsizeV">${Math.round(fotoPos(o, t).w / FP[t].w * 100)}%</b></label><input type="range" id="oth-fsize" data-othfsize min="50" max="200" step="5" value="${Math.round(fotoPos(o, t).w / FP[t].w * 100)}" style="width:100%">
       <p class="muted" style="font-size:12px;margin:4px 0 0">Atau langsung di desain: geser fotonya, tarik bulatan kuning di pojok kanan atas foto untuk ubah ukuran.</p>
@@ -326,9 +326,21 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
   function editMode() {
     const box = document.getElementById('othBox'); if (!box) return; box.classList.toggle('oth-edit', !!ST.edit); if (!ST.edit) return;
     box.querySelectorAll('[data-ok],[data-okh]').forEach(el => { el.setAttribute('contenteditable', 'plaintext-only'); el.spellcheck = false; });
+    box.querySelectorAll('[data-okw]').forEach(w => { if (!w.querySelector('[data-wh]')) w.insertAdjacentHTML('beforeend', '<span class="oth-wh" data-wh title="Geser kiri-kanan untuk mengatur lebar judul (jumlah baris)"></span>'); });
   }
+  // lebar kotak judul bisa digeser manual → judul jadi 2 atau 3 baris (ukuran huruf menyesuaikan otomatis)
+  const WMAX = {poster:940, thumb:1180, cover:1100};
+  document.addEventListener('pointerdown', e => {
+    const h = e.target.closest && e.target.closest('#othBox [data-wh]'); if (!h || !ST.edit) return;
+    e.preventDefault(); const w = h.parentElement, t = w.dataset.okw, box = document.getElementById('othBox'), s = +box.dataset.s || 1, x0 = e.clientX, w0 = w.offsetWidth; let nw = w0;
+    h.setPointerCapture(e.pointerId); w.classList.add('oth-wdrag');
+    const mv = ev => { nw = Math.max(260, Math.min(WMAX[t] || 1100, Math.round(w0 + (ev.clientX - x0) / s))); w.style.width = nw + 'px'; fit(box.firstElementChild); };
+    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); w.classList.remove('oth-wdrag');
+      if (nw !== w0) { ubah((o, c) => { TK(o, c)['wJudul_' + t] = nw; }); ulang(); } };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up);
+  });
   function simpanTeks(el) {
-    const v = el.innerText.replace(/\s+/g, ' ').trim();
+    const v = el.dataset.ok === 'judul' ? el.innerText.split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n') : el.innerText.replace(/\s+/g, ' ').trim();
     if (el.dataset.ok) { const key = el.dataset.ok, v2 = key === 'label' && /:$/.test(v) ? v.slice(0, -1).trim() : v;
       ubah((o, c) => { const a = auto(c, modeOf(c, o)), T = TK(o, c); if (v2 === String(a[key] || '') || (!v2 && key !== 'coret')) delete T[key]; else T[key] = v2; }); }
     else { const [i, f] = el.dataset.okh.split('|');
@@ -336,7 +348,9 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
     ulang();
   }
   document.addEventListener('focusout', e => { const el = e.target.closest && e.target.closest('#othBox [data-ok],#othBox [data-okh]'); if (el && ST.edit) simpanTeks(el); });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('#othBox [data-ok],#othBox [data-okh]')) { e.preventDefault(); e.target.blur(); } });
+  document.addEventListener('keydown', e => { const el = e.key === 'Enter' && e.target.closest && e.target.closest('#othBox [data-ok],#othBox [data-okh]'); if (!el) return;
+    if (e.shiftKey && el.dataset.ok === 'judul') return;   // Shift+Enter = baris baru di judul
+    e.preventDefault(); e.target.blur(); });
   function skala() {
     const box = document.getElementById('othBox'); if (!box) return; const el = box.firstElementChild, [W] = SIZE[ST.tab];
     const s = box.clientWidth / W; el.style.transform = `scale(${s})`; box.dataset.s = s;
