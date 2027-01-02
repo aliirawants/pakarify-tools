@@ -1062,6 +1062,7 @@ body.sheetmax{overflow:hidden}
 .bks{display:flex;gap:6px;flex-wrap:wrap;flex:1}.bk{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px}.bk b{color:#1F9D6B}.baru-a{display:flex;gap:6px}
 .baru-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto}.baru-l li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px}
 .baru-l .av{width:28px;height:28px;border-radius:50%;background:#1F9D6B;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}.baru-l .bn{flex:1;min-width:0;display:grid}.baru-l .bn small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upg{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}.upg .btn{min-width:34px;justify-content:center}.usel{max-width:220px;height:36px;font-size:12.5px}
 .baru-l .bp{font-size:11px;font-weight:700;background:#FFF4D1;color:#8A5A00;border-radius:6px;padding:2px 7px}.baru-l .bp.kol{background:#EEE8FF;color:#4B2BC7}.baru-l .bp.tes{background:#FDE2E2;color:#9B1C1C}.baru-l .bs{font-size:11.5px;color:var(--muted)}.baru-l .bt{font-size:11.5px;color:var(--muted);white-space:nowrap}
 tr.ubaru td{background:#F4FBF7}
 .uu{display:flex;gap:10px;align-items:center}.uu .av{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
@@ -7563,7 +7564,7 @@ const LMS_HAPUS = ['LMS Kelas', 'LMS Sumber', 'LMS Paket', 'LMS Ebook', 'LMS Kat
 const LMS_MENTAH = [['LMS Akses', 'Akses (semua kelas)'], ['LMS Peserta', 'Akun peserta'], ['LMS Progres', 'Progres & sertifikat'], ['LMS Sesi', 'Sesi / perangkat'], ['LMS Log', 'Log aktivitas'], ['LMS Kelas', 'Tampilan kelas'], ['LMS Pengaturan', 'Pengaturan mentah'], ['LMS Form Template', 'Template form']];
 const kelasOpts = (sel, kosong) => (kosong ? `<option value="">${kosong}</option>` : '') + ordered().filter(c => !/^(ide kelas|cancelled)$/i.test(c.progress || '')).map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.judul.replace(/^Masterclass\s*/i, ''))}</option>`).join('');
 const kelasJudul = id => { const c = S.classes.find(x => x.id === id); return c ? c.judul.replace(/^Masterclass\s*/i, '') : id || '(belum dipetakan)'; };
-LMSX.tab = 'user'; LMSX.users = null; LMSX.uq = ''; LMSX.ulim = 80; LMSX.ktab = 'LMS Katalog'; LMSX.mtab = 'LMS Akses';
+LMSX.tab = 'user'; LMSX.users = null; LMSX.uq = ''; LMSX.ulim = 80; LMSX.upage = 1; LMSX.usort = store.get('pkt-u-sort', 'baru'); LMSX.ukelas = ''; LMSX.ktab = 'LMS Katalog'; LMSX.mtab = 'LMS Akses';
 
 /* ===== Notice pendaftar baru: akses LMS baru sejak terakhir ditandai dilihat (badge di menu + daftar di halaman LMS) ===== */
 const BARU = {list:[], total:0, seen:+store.get('pkt-lms-seen', 0) || 0, now:0, busy:false, siap:false};
@@ -7754,17 +7755,27 @@ function lmsUsers(host) {
   if (!LMSX.users) { host.innerHTML = '<div class="card opsc"><p class="muted">Memuat pengguna…</p></div>'; lmsMuatUsers(); return; }
   if (LMSX.users.err) { host.innerHTML = `<div class="card opsc"><p class="tbad">${esc(LMSX.users.err)}</p></div>`; return; }
   const q = LMSX.uq.toLowerCase().trim();
-  const all = LMSX.users, list = !q ? all : all.filter(u => [u.nama, u.email, u.hp, u.instansi, ...u.kelas.map(k => k.judul)].join(' ').toLowerCase().includes(q));
+  const all = LMSX.users, PER = 20, kf = LMSX.ukelas;
+  const tU = u => u.t || Date.parse(u.daftar || '') || 0, nm = u => String(u.nama || u.email || u.hp || '').trim().toLowerCase();
+  let list = all.filter(u => (!q || [u.nama, u.email, u.hp, u.instansi, ...u.kelas.map(k => k.judul)].join(' ').toLowerCase().includes(q)) && (!kf || (kf === '_tanpa' ? !u.kelas.length : u.kelas.some(k => k.id === kf))));
+  const urut = {baru:(a, b) => tU(b) - tU(a) || all.indexOf(b) - all.indexOf(a), lama:(a, b) => tU(a) - tU(b) || all.indexOf(a) - all.indexOf(b), az:(a, b) => nm(a).localeCompare(nm(b), 'id'), za:(a, b) => nm(b).localeCompare(nm(a), 'id'),
+    kelas:(a, b) => b.kelas.length - a.kelas.length || nm(a).localeCompare(nm(b), 'id'), login:(a, b) => String(b.login || '').localeCompare(String(a.login || ''))}[LMSX.usort] || ((a, b) => tU(b) - tU(a));
+  list = list.slice().sort(urut);
+  const hal = Math.max(1, Math.ceil(list.length / PER)), pg = LMSX.upage = Math.min(Math.max(1, LMSX.upage || 1), hal), view = list.slice((pg - 1) * PER, pg * PER);
+  const kOpts = (() => { const m = new Map(); all.forEach(u => u.kelas.forEach(k => { if (!m.has(k.id)) m.set(k.id, {judul:kelasJudul(k.id) || k.judul || k.id, n:0}); m.get(k.id).n++; })); return [...m.entries()].sort((a, b) => a[1].judul.localeCompare(b[1].judul, 'id')); })();
+  const nomor = (() => { const n = []; for (let i = 1; i <= hal; i++) if (i === 1 || i === hal || Math.abs(i - pg) <= 1) n.push(i); else if (n[n.length - 1] !== '…') n.push('…'); return n; })();
   const chip = (k, i, j) => `<span class="uk ${/dicabut/i.test(k.status) ? 'off' : ''}" title="${esc(k.judul)}${k.paket ? ' · ' + esc(k.paket) : ''} · ${esc(k.sumber)}">${esc(kelasJudul(k.id).slice(0, 34))}${k.paket ? `<em>${esc(k.paket)}</em>` : ''}<button data-ukx="${i}|${j}" title="${/dicabut/i.test(k.status) ? 'Aktifkan lagi' : 'Cabut akses'}">${/dicabut/i.test(k.status) ? '↺' : '×'}</button></span>`;
-  host.innerHTML = `<div class="card opsc"><div class="uhead"><div><h3>Manajemen User</h3><p class="sub">Total ${all.length} user${q ? ` · ${list.length} cocok` : ''}</p></div>
-    <div class="uact"><input class="lmsq" id="lmsUq" type="search" placeholder="Cari nama, email, WA, kelas…" value="${esc(LMSX.uq)}"><button class="btn sec sm" data-lmsx="urefresh">↻ Refresh</button><button class="btn pri sm" data-uassign="">+ User / akses baru</button></div></div>
+  host.innerHTML = `<div class="card opsc"><div class="uhead"><div><h3>Manajemen User</h3><p class="sub">Total ${all.length} user${q || kf ? ` · ${list.length} cocok` : ''}${list.length ? ` · menampilkan ${(pg - 1) * PER + 1}–${Math.min(pg * PER, list.length)}` : ''}</p></div>
+    <div class="uact"><input class="lmsq" id="lmsUq" type="search" placeholder="Cari nama, email, WA, kelas…" value="${esc(LMSX.uq)}">
+      <select class="sel usel" id="lmsUk" title="Filter kelas"><option value="">Semua kelas</option>${kOpts.map(([id, k]) => `<option value="${esc(id)}" ${kf === id ? 'selected' : ''}>${esc(k.judul.slice(0, 48))} (${k.n})</option>`).join('')}<option value="_tanpa" ${kf === '_tanpa' ? 'selected' : ''}>Belum punya kelas</option></select>
+      <select class="sel usel" id="lmsUs" title="Urutkan">${[['baru', 'Terbaru'], ['lama', 'Terlama'], ['az', 'Nama A–Z'], ['za', 'Nama Z–A'], ['login', 'Login terakhir'], ['kelas', 'Kelas terbanyak']].map(([v, l]) => `<option value="${v}" ${LMSX.usort === v ? 'selected' : ''}>${l}</option>`).join('')}</select><button class="btn sec sm" data-lmsx="urefresh">↻ Refresh</button><button class="btn pri sm" data-uassign="">+ User / akses baru</button></div></div>
     <div class="utw"><table class="jt ut"><thead><tr><th>User</th><th>Email</th><th>WhatsApp</th><th>Kelas</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
-    ${list.slice(0, LMSX.ulim).map(u => { const i = all.indexOf(u); return `<tr${baruKenal(u) ? ' class="ubaru"' : ''}><td><div class="uu"><span class="av">${esc((u.nama || u.email || '?').trim()[0] || '?').toUpperCase()}</span><div><b>${esc(u.nama || '—')}${baruKenal(u) ? ' <span class="nbadge" style="background:#1F9D6B">Baru</span>' : ''}</b><small>${u.akun ? (u.login ? 'Login ' + esc(u.login) : 'Akun dibuat') : 'Belum pernah login'}${u.instansi ? ' · ' + esc(u.instansi) : ''}</small></div></div></td>
+    ${view.map(u => { const i = all.indexOf(u); return `<tr${baruKenal(u) ? ' class="ubaru"' : ''}><td><div class="uu"><span class="av">${esc((u.nama || u.email || '?').trim()[0] || '?').toUpperCase()}</span><div><b>${esc(u.nama || '—')}${baruKenal(u) ? ' <span class="nbadge" style="background:#1F9D6B">Baru</span>' : ''}</b><small>${u.akun ? (u.login ? 'Login ' + esc(u.login) : 'Akun dibuat') : 'Belum pernah login'}${u.instansi ? ' · ' + esc(u.instansi) : ''}</small></div></div></td>
       <td>${u.email ? `<a class="ulink" href="mailto:${esc(u.email)}">${bi('mail', 'sm')}${esc(u.email)}</a>` : '<span class="muted">–</span>'}</td>
       <td>${u.hp ? `<a class="ulink wa" href="${waUrl(u.hp)}" target="_blank" rel="noopener">${bi('wa', 'sm')}${esc(u.hp.replace(/^62/, '0'))}</a>` : '<span class="muted">–</span>'}</td>
       <td><div class="uks">${u.kelas.length ? u.kelas.map((k, j) => chip(k, i, j)).join('') : '<i class="muted" style="font-size:12px">Belum ada kelas</i>'}</div></td>
       <td style="text-align:right;white-space:nowrap"><button class="btn pri xs" data-uassign="${i}">+ Assign</button> <button class="btn sec xs uedit" data-uedit="${esc(u.email || u.hp)}" data-unama="${esc(u.nama || '')}" title="Edit profil">${PENSIL} Edit</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">Tidak ada user yang cocok.</td></tr>'}
-    </tbody></table></div>${list.length > LMSX.ulim ? `<div style="text-align:center;margin-top:12px"><button class="btn sec sm" data-lmsx="umore">Tampilkan lebih banyak (${list.length - LMSX.ulim} lagi)</button></div>` : ''}</div>`;
+    </tbody></table></div>${hal > 1 ? `<div class="upg"><button class="btn sec xs" data-upg="${pg - 1}" ${pg <= 1 ? 'disabled' : ''}>‹ Sebelumnya</button>${nomor.map(n => n === '…' ? '<span class="muted">…</span>' : `<button class="btn ${n === pg ? 'pri' : 'sec'} xs" data-upg="${n}" ${n === pg ? 'aria-current="page"' : ''}>${n}</button>`).join('')}<button class="btn sec xs" data-upg="${pg + 1}" ${pg >= hal ? 'disabled' : ''}>Berikutnya ›</button></div>` : ''}</div>`;
 }
 const PAKET_INFO = {
   Reguler:['Reguler', 'Akses dasar: kelas live, materi, grup WA, sertifikat. Benefit paket lain terkunci.'],
@@ -8050,9 +8061,14 @@ document.addEventListener('change', async e => {
     } catch (er) { toast(er.message, 'err'); }
   }
 });
+document.addEventListener('change', e => {
+  if (e.target.id === 'lmsUk') { LMSX.ukelas = e.target.value; LMSX.upage = 1; return renderLms(); }
+  if (e.target.id === 'lmsUs') { LMSX.usort = e.target.value; store.set('pkt-u-sort', LMSX.usort); LMSX.upage = 1; return renderLms(); }
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-upg]'); if (!b || b.disabled) return; LMSX.upage = +b.dataset.upg; renderLms(); const h = $('.uhead'); h && h.scrollIntoView({block:'start', behavior:'smooth'}); });
 document.addEventListener('input', e => {
   const id = e.target.id; if (id !== 'lmsUq' && id !== 'lmsPq') return;
-  const v = e.target.value; if (id === 'lmsUq') { LMSX.uq = v; LMSX.ulim = 80; } else LMSX.pq = v;
+  const v = e.target.value; if (id === 'lmsUq') { LMSX.uq = v; LMSX.ulim = 80; LMSX.upage = 1; } else LMSX.pq = v;
   clearTimeout(timers.lmsq); timers.lmsq = setTimeout(() => { renderLms(); const x = $('#' + id); if (x) { x.focus(); x.setSelectionRange(v.length, v.length); } }, 220);
 });
 
