@@ -3436,7 +3436,6 @@ const FAQ_EC = [
   {q:'Setelah bayar, kapan bisa mulai nonton?', a:'Akses materi langsung dikirim setelah pembayaran terkonfirmasi, jadi kamu bisa mulai belajar hari itu juga.'},
   {q:'Berapa lama aksesnya?', a:'Video, slide, dan dataset latihan bisa kamu buka ulang kapan saja selama masa akses berlaku.'},
   {q:'Perlu laptop seperti apa?', a:'Cukup laptop atau PC yang bisa menjalankan software di materi. Panduan instalasi ada di video pertama.'},
-  {q:'Kalau bingung saat praktik, tanya ke mana?', a:'Kamu bisa tanya di grup diskusi WhatsApp peserta dan menonton video QnA bersama narasumber.'},
   {q:'Apakah dapat sertifikat?', a:'Ya, e-certificate dikirim setelah kamu mengumpulkan tugas akhir.'},
 ];
 const FAQ_KL = [
@@ -4455,6 +4454,7 @@ function lpNorm(d, c) {
   d.lp.ex = Object.assign({aktif:false, nama:'Exclusive', untuk:'Kelas + e-course gratis untuk belajar lanjut', harga:'Rp229rb', coret:'', fitur:['Semua isi Professional', 'Akses e-course seumur hidup'], cta:'Pilih Exclusive', bonusId:'', bonusJudul:''}, d.lp.ex || {});
   if (!Array.isArray(d.lp.ex.fitur) || !d.lp.ex.fitur.length) d.lp.ex.fitur = [''];
   if (!ec) lpPaketV2(d); lpHargaTerap(d);
+  if (ec && Array.isArray(d.faq)) d.faq = d.faq.filter(f => !/bingung saat praktik|tanya ke mana/i.test((f && f.q) || ''));
   if (!d.lp.faqPlus) { d.faq = (d.faq || []).concat(LP_FAQ_PLUS.filter(f => !(d.faq || []).some(x => x.q === f.q)).map(x => ({...x}))); d.lp.faqPlus = 1; }
   (d.paket || []).forEach((p, i) => { p.lynk = p.lynk || ''; p.untuk = p.untuk ?? ''; p.tidak = Array.isArray(p.tidak) && p.tidak.length ? p.tidak : ['']; if (p.rek == null) p.rek = i === d.paket.length - 1 && d.paket.length > 1; });
   if ((!Array.isArray(d.materi) || !d.materi.length) && c) d.materi = materiFrom(c, ec ? 'ecourse' : 'kelas');
