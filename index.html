@@ -1056,6 +1056,14 @@ body.sheetmax{overflow:hidden}
 .uhead{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.uact{display:flex;gap:8px;flex-wrap:wrap}
 .utw{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:14px}
 .ut td{vertical-align:middle}.ut thead th{position:sticky;top:0;z-index:1}
+.nbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 6px;border-radius:99px;background:#E5484D;color:#fff;font-size:10.5px;font-weight:700;margin-left:6px;line-height:1;vertical-align:middle}
+.card.baru{border:1px solid #BFE8D2;background:linear-gradient(180deg,#F1FBF5,#fff);margin-bottom:14px;padding:14px 16px}.baru-h{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}.baru-h>div:nth-child(2){display:grid}.baru-h b{font-size:15px;color:#17663A}.baru-h small{color:var(--muted);font-size:12px}
+.baru-dot{width:10px;height:10px;border-radius:50%;background:#1F9D6B;box-shadow:0 0 0 4px rgba(31,157,107,.18);animation:bdot 1.6s infinite}@keyframes bdot{50%{box-shadow:0 0 0 8px rgba(31,157,107,0)}}
+.bks{display:flex;gap:6px;flex-wrap:wrap;flex:1}.bk{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px}.bk b{color:#1F9D6B}.baru-a{display:flex;gap:6px}
+.baru-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;max-height:260px;overflow:auto}.baru-l li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px}
+.baru-l .av{width:28px;height:28px;border-radius:50%;background:#1F9D6B;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}.baru-l .bn{flex:1;min-width:0;display:grid}.baru-l .bn small{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.baru-l .bp{font-size:11px;font-weight:700;background:#FFF4D1;color:#8A5A00;border-radius:6px;padding:2px 7px}.baru-l .bp.kol{background:#EEE8FF;color:#4B2BC7}.baru-l .bs{font-size:11.5px;color:var(--muted)}.baru-l .bt{font-size:11.5px;color:var(--muted);white-space:nowrap}
+tr.ubaru td{background:#F4FBF7}
 .uu{display:flex;gap:10px;align-items:center}.uu .av{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
 .uu b{display:block;font-size:13px}.uu small{display:block;font-size:11px;color:var(--ink3)}
 .ulink{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:12.5px;padding:3px 8px 3px 4px;border-radius:999px;transition:background .15s}
@@ -1780,6 +1788,7 @@ tr.kd-use td{padding-top:0;border-top:0}
       <div><h1>LMS <em>Pakarify</em></h1><p>Manajemen user, peserta per kelas, katalog &amp; ebook, dan otomasi <a href="https://pakarify.com/course/" target="_blank" rel="noopener">LMS Pakarify</a>.</p></div>
       <div class="acts"><div class="seg" id="lmsTab"><button data-lmst="user" aria-pressed="true">Manajemen User</button><button data-lmst="peserta" aria-pressed="false">Per Kelas</button><button data-lmst="katalog" aria-pressed="false">Katalog &amp; Ebook</button><button data-lmst="order" aria-pressed="false">Order</button><button data-lmst="kode" aria-pressed="false">Kode Diskon</button><button data-lmst="atur" aria-pressed="false">Pengaturan</button></div></div>
     </div>
+    <div id="lmsBaru"></div>
     <div id="lmsBody"></div>
   </div>
 </section>
@@ -5250,8 +5259,10 @@ ATURAN (wajib)
 - "src" = URL FILE GAMBAR LANGSUNG (berakhiran .jpg/.jpeg/.png/.webp atau URL gambar yang terbuka sebagai gambar, bukan halaman web). Buka dan pastikan gambarnya ada dan isinya sesuai.
 - "halaman" = URL halaman asal gambar, "sumber" = nama sumber singkat (mis. "NASA Earth Observatory"), "lisensi" = lisensinya (atau "cek lisensi" kalau tidak tertulis).
 - Resolusi minimal sekitar 1000 px di sisi terpanjang.
-- Satu gambar untuk satu item, jangan dipakai ulang di item lain.
-- Kalau tidak menemukan gambar asli yang cocok, isi "src":"" dan tulis alasannya di "catatan". JANGAN mengarang URL dan JANGAN menggambar pengganti.
+- SETIAP ITEM WAJIB BERBEDA: ${outs.length + 1} gambar dengan ${outs.length + 1} URL dan isi yang berbeda. Dilarang memakai gambar, figur, atau potongan figur yang sama untuk lebih dari satu item (termasuk hero).
+- Kalau tidak ada gambar yang spesifik untuk suatu item, JANGAN dikosongkan dan JANGAN memakai ulang gambar lain: pakai gambar asli yang lebih umum tapi masih satu tema kelas (mis. foto satelit asap atau area terbakar, tampilan umum ${tool}, peta tutupan lahan, citra Sentinel/Landsat wilayah Indonesia). Tulis "catatan":"gambar umum" untuk item itu.
+- Utamakan src yang pasti bisa dibuka langsung: upload.wikimedia.org, eoimages.gsfc.nasa.gov / earthobservatory.nasa.gov, USGS, ESA. Hindari gambar dari halaman jurnal atau situs yang memblokir akses langsung. Buka tiap src untuk memastikan gambarnya tampil.
+- Sebelum menjawab, cek ulang: tidak ada dua item dengan src yang sama. JANGAN mengarang URL dan JANGAN menggambar pengganti.
 
 FORMAT (balas HANYA blok ini + 1–2 baris catatan; kalau bisa membuat file, kirim juga sebagai gambar-lp.json)
 \`\`\`pakarify-lp-gambar
@@ -5265,8 +5276,7 @@ FORMAT (balas HANYA blok ini + 1–2 baris catatan; kalau bisa membuat file, kir
 function lpGbDariSrc(g, hero) {
   const u = String(g.src || '').trim().replace(/"/g, '%22').replace(/'/g, '%27'), sb = esc(String(g.sumber || '').trim());
   const lbl = sb ? `<span style='position:absolute;right:14px;bottom:12px;background:rgba(20,15,58,.62);color:#fff;font:600 ${hero ? 15 : 17}px/1.2 Inter,sans-serif;padding:6px 11px;border-radius:99px'>Sumber: ${sb}</span>` : '';
-  return hero ? `<div class='g' style='position:relative;width:100%;height:100%;background:#140F3A'><img class='gsrc' src='${u}' alt='' style='width:100%;height:100%;object-fit:cover;display:block'>${lbl}</div>`
-    : `<div class='g' style='position:relative;width:100%;height:100%;background:#140F3A;overflow:hidden'><img src='${u}' alt='' style='position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.55)'><img class='gsrc' src='${u}' alt='' style='position:relative;width:100%;height:100%;object-fit:contain;display:block'>${lbl}</div>`;
+  return `<div class='g' style='position:relative;width:100%;height:100%;background:#140F3A;overflow:hidden'><img src='${u}' alt='' style='position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.55)'><img class='gsrc' src='${u}' alt='' style='position:relative;width:100%;height:100%;object-fit:contain;display:block'>${lbl}</div>`;
 }
 function openLpGbPrompt() {
   const c = bfC(), d = lpNorm(BF.d, c);
@@ -5319,19 +5329,21 @@ function openLpGbPaste() {
       <div class="gb-grid" id="gbGrid"></div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="gbGo" disabled>Pasang ke halaman</button></div>`);
   $('#mbox').classList.add('wide');
-  let P = null, img = [], seq = 0;
+  let P = null, img = [], seq = 0, off = new Set();   // off = gambar yang sengaja tidak dicentang
+  const hitung = () => { const n = $$('[data-gbi]:checked').length; $('#gbGo').disabled = !n; $('#gbGo').textContent = n ? `Pasang ${n} gambar ke halaman` : 'Pasang ke halaman'; };
   const paint = () => { const g = $('#gbGrid'); if (!g || !P) return;
     g.innerHTML = P.list.map((x, i) => `<div class="gb-it ${x.key === 'hero' ? 'hero' : ''}">${img[i] ? `<img src="${img[i]}" alt="">` : `<div style="aspect-ratio:${x.key === 'hero' ? '16/8.5' : '1'};display:grid;place-items:center;font-size:12px;color:#8E89A0">${img[i] === null ? 'Gagal dimuat' : 'Merender…'}</div>`}
-      <label><input type="checkbox" data-gbi="${i}" ${img[i] ? 'checked' : 'disabled'}><span><b>${esc(x.label)}</b>${x.judul ? ' · ' + esc(x.judul) : ''}</span></label><div class="gb-st" data-gbst="${i}"></div></div>`).join('');
-    const n = $$('[data-gbi]:checked').length; $('#gbGo').disabled = !n; $('#gbGo').textContent = n ? `Pasang ${n} gambar ke halaman` : 'Pasang ke halaman'; };
+      <label><input type="checkbox" data-gbi="${i}" ${!img[i] ? 'disabled' : off.has(i) ? '' : 'checked'}><span><b>${esc(x.label)}</b>${x.judul ? ' · ' + esc(x.judul) : ''}</span></label>${x.dup ? `<div class="gb-st" style="color:#B45309">Sama dengan ${esc(x.dup)}, tidak dicentang</div>` : ''}<div class="gb-st" data-gbst="${i}"></div></div>`).join('');
+    hitung(); };
   const baca = async txt => { const out = $('#gbOut'), my = ++seq;
     try { P = lpGbParse(txt); } catch (e) { P = null; out.className = 'parse bad'; out.textContent = e.message; $('#gbGrid').innerHTML = ''; $('#gbGo').disabled = true; return; }
+    off = new Set(); const src = {}; P.list.forEach((x, i) => { const m = String(x.html).match(/class='gsrc' src='([^']+)'/); if (!m) return; if (src[m[1]] != null) { x.dup = P.list[src[m[1]]].label; off.add(i); } else src[m[1]] = i; });
     out.className = 'parse ok'; out.textContent = `Terbaca: ${P.list.length} gambar. Merender…`; img = P.list.map(() => undefined); paint();
     const r = await lpGbRender(P.list, P.css); if (my !== seq) return; img = r; paint();
-    const bad = r.filter(x => !x).length; out.textContent = `${r.length - bad} gambar siap${bad ? ', ' + bad + ' gagal dimuat (link gambarnya tidak bisa dibuka, minta Claude ganti)' : ''}.${P.kosong && P.kosong.length ? ' Belum ketemu: ' + P.kosong.join('; ') + '.' : ''} Hilangkan centang yang tidak mau dipasang.`; };
+    const bad = r.filter(x => !x).length, dup = P.list.filter(x => x.dup).length; out.textContent = `${r.length - bad} gambar siap${dup ? ', ' + dup + ' memakai gambar yang sama (tidak dicentang, minta Claude carikan gambar lain)' : ''}${bad ? ', ' + bad + ' gagal dimuat (link gambarnya tidak bisa dibuka, minta Claude ganti)' : ''}.${P.kosong && P.kosong.length ? ' Belum ketemu: ' + P.kosong.join('; ') + '.' : ''} Hilangkan centang yang tidak mau dipasang.`; };
   let tm = 0; $('#gbIn').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => baca(e.target.value), 500); });
   $('#gbFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const t = await f.text(); $('#gbIn').value = t; baca(t); };
-  $('#gbGrid').addEventListener('change', paint);
+  $('#gbGrid').addEventListener('change', e => { const c = e.target.closest('[data-gbi]'); if (!c) return; const i = +c.dataset.gbi; if (c.checked) off.delete(i); else off.add(i); hitung(); });
   $('#gbGo').onclick = async () => {
     if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true); toast('LMS terhubung. Klik Pasang lagi.'); });
     const pilih = $$('[data-gbi]:checked').map(x => +x.dataset.gbi), base = lpSlug(BF.d.judul || c.judul || 'kelas'); if (!pilih.length) return;
@@ -7520,8 +7532,47 @@ const kelasOpts = (sel, kosong) => (kosong ? `<option value="">${kosong}</option
 const kelasJudul = id => { const c = S.classes.find(x => x.id === id); return c ? c.judul.replace(/^Masterclass\s*/i, '') : id || '(belum dipetakan)'; };
 LMSX.tab = 'user'; LMSX.users = null; LMSX.uq = ''; LMSX.ulim = 80; LMSX.ktab = 'LMS Katalog'; LMSX.mtab = 'LMS Akses';
 
+/* ===== Notice pendaftar baru: akses LMS baru sejak terakhir ditandai dilihat (badge di menu + daftar di halaman LMS) ===== */
+const BARU = {list:[], total:0, seen:+store.get('pkt-lms-seen', 0) || 0, now:0, busy:false, siap:false};
+async function lmsCekBaru(diam) {
+  if (!LMSX.pass || BARU.busy) return; BARU.busy = true;
+  try {
+    if (!BARU.seen) { BARU.seen = Date.now() - 3 * 864e5; store.set('pkt-lms-seen', BARU.seen); }
+    const j = await lmsCall('adm_baru', {since:BARU.seen}), kunci = x => x.t + '|' + x.email + '|' + x.kelasId, lama = new Set(BARU.list.map(kunci));
+    const nb = (j.baru || []).filter(x => !lama.has(kunci(x)));
+    BARU.list = j.baru || []; BARU.total = j.total || BARU.list.length; BARU.now = j.now || Date.now();
+    if (!diam && BARU.siap && nb.length) toast(`${nb.length} pendaftar baru: ${nb.slice(0, 2).map(x => x.nama || x.email).join(', ')}${nb.length > 2 ? ' dan lainnya' : ''}`);
+    BARU.siap = true; baruBadge(); if ($('#v-lms') && !$('#v-lms').hidden) baruPaint();
+  } catch (_) {} finally { BARU.busy = false; }
+}
+function baruBadge() {
+  const n = BARU.total || 0;
+  ['#opsBtn', 'a[data-v="lms"]', 'button[data-lmst="user"]'].forEach(sel => { const el = $(sel); if (!el) return; let b = el.querySelector('.nbadge');
+    if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'nbadge'; el.appendChild(b); } b.textContent = n > 99 ? '99+' : n; b.title = n + ' pendaftar baru'; });
+  document.title = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\+?\)\s*/, '');
+}
+const baruKenal = u => BARU.list.some(x => (x.email && x.email === String(u.email || '').toLowerCase()) || (x.hp && x.hp === u.hp));
+function baruPaint() {
+  const box = $('#lmsBaru'); if (!box) return;
+  if (!LMSX.pass || !BARU.list.length) { box.innerHTML = ''; return; }
+  const tg = ms => new Date(ms).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}), per = {};
+  BARU.list.forEach(x => { (per[x.kelasId] = per[x.kelasId] || {judul:x.judul, n:0}).n++; });
+  const kls = Object.entries(per).map(([id, k]) => `<span class="bk">${esc(kelasJudul(id).slice(0, 40) || k.judul)} <b>+${k.n}</b></span>`).join('');
+  box.innerHTML = `<div class="card baru"><div class="baru-h"><span class="baru-dot"></span><div><b>${BARU.total} pendaftar baru</b><small>sejak ${tg(BARU.seen)} · dicek ${tg(BARU.now)}</small></div><div class="bks">${kls}</div>
+      <div class="baru-a"><button class="btn sec xs" type="button" data-baru="cek">↻ Cek</button><button class="btn pri xs" type="button" data-baru="oke">Tandai sudah dilihat</button></div></div>
+    <ul class="baru-l">${BARU.list.slice(0, 30).map(x => `<li><span class="av">${esc((x.nama || x.email || '?').trim()[0] || '?').toUpperCase()}</span><div class="bn"><b>${esc(x.nama || x.email || '—')}</b><small>${esc(kelasJudul(x.kelasId).slice(0, 48) || x.judul)}</small></div>
+      <span class="bp">${esc(x.paket || '-')}</span>${x.kolektif ? '<span class="bp kol">Kolektif</span>' : ''}<span class="bs">${esc(x.sumber || '')}</span><span class="bt">${tg(x.t)}</span>${x.hp ? `<a class="ulink wa" href="${waUrl(x.hp)}" target="_blank" rel="noopener">${bi('wa', 'sm')}</a>` : ''}</li>`).join('')}${BARU.total > 30 ? `<li class="muted" style="justify-content:center">dan ${BARU.total - 30} lainnya</li>` : ''}</ul></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-baru]'); if (!b) return;
+  if (b.dataset.baru === 'cek') return lmsCekBaru();
+  BARU.seen = BARU.now || Date.now(); store.set('pkt-lms-seen', BARU.seen); BARU.list = []; BARU.total = 0; baruBadge(); baruPaint(); if (LMSX.tab === 'user') renderLms(); toast('Pendaftar baru ditandai sudah dilihat');
+});
+setTimeout(() => lmsCekBaru(true), 2500);
+setInterval(() => { if (document.visibilityState === 'visible') lmsCekBaru(); }, 180000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (BARU.now || 0) > 60000) lmsCekBaru(); });
 function renderLms() {
   const host = $('#lmsBody'); if (!host || $('#v-lms').hidden) return;
+  baruPaint(); baruBadge();
   $$('#lmsTab button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lmst === LMSX.tab));
   if (!LMSX.pass) { host.innerHTML = `<div class="card empty"><h4>Hubungkan ke LMS dulu</h4><p>Butuh passcode admin LMS (sekali saja di browser ini).</p><button class="btn pri" data-lmsconn>Hubungkan LMS</button></div>`; return; }
   if (LMSX.tab === 'user') return lmsUsers(host);
@@ -7675,7 +7726,7 @@ function lmsUsers(host) {
   host.innerHTML = `<div class="card opsc"><div class="uhead"><div><h3>Manajemen User</h3><p class="sub">Total ${all.length} user${q ? ` · ${list.length} cocok` : ''}</p></div>
     <div class="uact"><input class="lmsq" id="lmsUq" type="search" placeholder="Cari nama, email, WA, kelas…" value="${esc(LMSX.uq)}"><button class="btn sec sm" data-lmsx="urefresh">↻ Refresh</button><button class="btn pri sm" data-uassign="">+ User / akses baru</button></div></div>
     <div class="utw"><table class="jt ut"><thead><tr><th>User</th><th>Email</th><th>WhatsApp</th><th>Kelas</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
-    ${list.slice(0, LMSX.ulim).map(u => { const i = all.indexOf(u); return `<tr><td><div class="uu"><span class="av">${esc((u.nama || u.email || '?').trim()[0] || '?').toUpperCase()}</span><div><b>${esc(u.nama || '—')}</b><small>${u.akun ? (u.login ? 'Login ' + esc(u.login) : 'Akun dibuat') : 'Belum pernah login'}${u.instansi ? ' · ' + esc(u.instansi) : ''}</small></div></div></td>
+    ${list.slice(0, LMSX.ulim).map(u => { const i = all.indexOf(u); return `<tr${baruKenal(u) ? ' class="ubaru"' : ''}><td><div class="uu"><span class="av">${esc((u.nama || u.email || '?').trim()[0] || '?').toUpperCase()}</span><div><b>${esc(u.nama || '—')}${baruKenal(u) ? ' <span class="nbadge" style="background:#1F9D6B">Baru</span>' : ''}</b><small>${u.akun ? (u.login ? 'Login ' + esc(u.login) : 'Akun dibuat') : 'Belum pernah login'}${u.instansi ? ' · ' + esc(u.instansi) : ''}</small></div></div></td>
       <td>${u.email ? `<a class="ulink" href="mailto:${esc(u.email)}">${bi('mail', 'sm')}${esc(u.email)}</a>` : '<span class="muted">–</span>'}</td>
       <td>${u.hp ? `<a class="ulink wa" href="${waUrl(u.hp)}" target="_blank" rel="noopener">${bi('wa', 'sm')}${esc(u.hp.replace(/^62/, '0'))}</a>` : '<span class="muted">–</span>'}</td>
       <td><div class="uks">${u.kelas.length ? u.kelas.map((k, j) => chip(k, i, j)).join('') : '<i class="muted" style="font-size:12px">Belum ada kelas</i>'}</div></td>
