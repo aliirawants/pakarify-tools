@@ -3773,7 +3773,7 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-nav{display:flex;gap:22px;font-size:13px;font-weight:500;color:var(--deep)}
 .pkl .pk-nav a{opacity:.8}.pkl .pk-nav a:hover{opacity:1;color:var(--pri)}
 .pkl .pk-hr{margin-left:auto;display:flex;gap:12px;align-items:center}
-.pkl .pk-lgn{font-size:13px;font-weight:600;color:var(--pri)}
+.pkl .pk-lgn{font-size:13px;font-weight:600;color:var(--ink2)}
 /* hero */
 .pkl .pk-hero{background:radial-gradient(900px 420px at 85% -10%,rgba(123,92,255,.12),transparent 60%),radial-gradient(700px 380px at -10% 10%,rgba(252,204,67,.14),transparent 60%)}
 .pkl .pk-hero>.pk-ct{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:clamp(24px,4vw,52px);align-items:start;padding-block:22px 64px}
@@ -4444,7 +4444,7 @@ function lpHTML(d, X, ed) {
   let h = `<div class="pk-c">
 <header class="pk-hd"><div class="pk-ct"><a class="pk-logo" href="https://pakarify.com/" aria-label="Pakarify"><img src="${LP_LOGO}" alt="Pakarify"></a>
 <nav class="pk-nav"><a href="#hasil">Hasil</a><a href="#kurikulum">Kurikulum</a><a href="#narasumber">Narasumber</a><a href="#paket">Paket</a><a href="#faq">FAQ</a></nav>
-<div class="pk-hr"><a class="pk-lgn" href="https://pakarify.com/course/">Sudah Bergabung? Masuk Kelasnya!</a><a class="pk-btn p sm" href="#daftar">${ec ? 'Beli e-course' : 'Daftar'}</a></div></div></header>
+<div class="pk-hr"><span class="pk-lgn">Sudah bergabung?</span><a class="pk-btn p sm" href="https://pakarify.com/course/">Login LMS</a></div></div></header>
 <section class="pk-hero"><div class="pk-ct"><div>
 <div class="pk-crumb">${ec ? 'E-course' : 'Kelas'} / ${lpEsc(lp.kategori || 'Pakarify')}</div>
 <div class="pk-tags"><span class="pk-pill y">${E('badge', d.badge)}</span>${has(d.chip) ? `<span class="pk-pill r">${E('chip', d.chip)}</span>` : ''}</div>
