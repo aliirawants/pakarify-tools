@@ -4303,26 +4303,48 @@ function ecIkut(d, k) {
     if (kv === '""' || kv === '[]') return;                 // halaman kelas belum mengisi bagian ini
     if (ecIkutOn(d, g)) {                                    // dikunci ikut Halaman Kelas → selalu sama
       if (ev !== kv) { const L = d.lp.ikutLama = d.lp.ikutLama || {}; if (!(g in L) && ev !== '""' && ev !== '[]' && ev !== wb[g]) L[g] = w.g(d);
-        w.s(d, ecK(w, k), k); if (g in wb && wb[g] !== kv) ikut.push(g); }
+        const lama = w.g(d); w.s(d, ecK(w, k), k); if (g in wb && wb[g] !== kv) { ikut.push(g); d.lp.wbPrev = Object.assign(d.lp.wbPrev || {}, {[g]:{a:lama, b:w.g(d)}}); } }
       wb[g] = kv; return; }
     if (!(g in wb)) { wb[g] = kv; if (ev !== kv) beda.push(g); return; }   // pertama kali dilacak
     if (kv === wb[g]) return;                                // halaman kelas tidak berubah
-    if (ev === wb[g] || ev === '""' || ev === '[]') { w.s(d, w.g(k), k); wb[g] = kv; ikut.push(g); }   // e-course belum diubah sendiri → ikut
+    if (ev === wb[g] || ev === '""' || ev === '[]') { const lama = w.g(d); w.s(d, ecK(w, k), k); wb[g] = kv; ikut.push(g); d.lp.wbPrev = Object.assign(d.lp.wbPrev || {}, {[g]:{a:lama, b:w.g(d)}}); }   // e-course belum diubah sendiri → ikut
     else if (ev === kv) wb[g] = kv;
     else beda.push(g);
   });
   d.lp._beda = beda.filter(g => !(d.lp.wbAbai || {})[g] || d.lp.wbAbai[g] !== JSON.stringify(ecK(EC_WG[g], k)));
   if (ikut.length) { d.lp.wbIkut = [...new Set([...(d.lp.wbIkut || []), ...ikut])]; if (d.lp.url) d.lp.wbPend = 1; if (typeof BF !== 'undefined' && BF && BF.edit) setTimeout(() => { try { bfDraft(); } catch (_) {} }, 0); }
 }
+// ringkasan beda dua nilai, supaya kelihatan apa yang berubah
+function ecDif(a, b) {
+  const pot = v => { v = String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); return v.length > 120 ? v.slice(0, 117) + '…' : v; };
+  const gam = v => /^https?:|^data:/.test(String(v || ''));
+  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {
+    if (gam(a) || gam(b)) return '<span class="ec-dx">gambar diganti</span>';
+    return `${pot(a) ? `<del>${esc(pot(a))}</del> → ` : ''}<ins>${esc(pot(b)) || '(kosong)'}</ins>`; }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    const A = (a || []).map(x => typeof x === 'string' ? x : x && (x.judul || x.q || x.t) || JSON.stringify(x)), Bv = (b || []).map(x => typeof x === 'string' ? x : x && (x.judul || x.q || x.t) || JSON.stringify(x));
+    const tambah = Bv.filter(x => !A.includes(x)), hapus = A.filter(x => !Bv.includes(x)), ubah = (b || []).filter((x, i) => typeof x === 'object' && A.includes(Bv[i]) && JSON.stringify(x) !== JSON.stringify((a || [])[A.indexOf(Bv[i])])).length;
+    const r = [];
+    if (tambah.length) r.push(`<ins>+ ${tambah.map(x => esc(pot(x))).join(' · ')}</ins>`);
+    if (hapus.length) r.push(`<del>− ${hapus.map(x => esc(pot(x))).join(' · ')}</del>`);
+    if (ubah) r.push(`<span class="ec-dx">${ubah} isi diperbarui</span>`);
+    if (!r.length && A.join() !== Bv.join()) r.push('<span class="ec-dx">urutan diubah</span>');
+    return r.join(' ') || '<span class="ec-dx">detail kecil diperbarui</span>'; }
+  const F = {nama:'nama', peran:'peran', foto:'foto', profil:'profil', bullets:'poin profil', img:'gambar', id:''};
+  return Object.keys(Object.assign({}, a, b)).filter(f => JSON.stringify(a[f]) !== JSON.stringify(b[f]) && F[f] !== '').map(f => `<span class="ec-df"><b>${esc(F[f] || f)}:</b> ${f === 'foto' || f === 'img' ? '<span class="ec-dx">diganti</span>' : Array.isArray(a[f]) || Array.isArray(b[f]) ? ecDif(a[f], b[f]) : ecDif(a[f], b[f])}</span>`).join('') || '<span class="ec-dx">detail kecil diperbarui</span>';
+}
 function ecBedaHtml(d) {
-  const B = d.lp._beda || [], I = d.lp.wbIkut || [], G = Object.keys(EC_WG), on = G.filter(g => ecIkutOn(d, g)), L = d.lp.ikutLama || {};
-  const panel = `<div class="ec-pil"><div class="ec-pt"><b>Ikuti Halaman Kelas</b><span>${on.length === G.length ? 'Semua bagian ikut Halaman Kelas.' : on.length + ' dari ' + G.length + ' bagian ikut Halaman Kelas.'} Bagian yang dicentang selalu sama dengan Halaman Kelas (kata seperti "2 malam" otomatis jadi "2 sesi video"). Harga dan paket tetap diatur sendiri.</span>
+  const B = d.lp._beda || [], I = d.lp.wbIkut || [], G = Object.keys(EC_WG), on = G.filter(g => ecIkutOn(d, g)), L = d.lp.ikutLama || {}, P = d.lp.wbPrev || {}, k = BF && BF.all && BF.all.kelas;
+  const ada = I.length || B.length;
+  const rows = I.map(g => `<li><b>${esc(EC_WG[g].l)}</b><div>${P[g] ? ecDif(P[g].a, P[g].b) : '<span class="ec-dx">diperbarui</span>'}</div></li>`).join('');
+  const rowsB = k ? B.map(g => `<li><b>${esc(EC_WG[g].l)}</b><div>${ecDif(EC_WG[g].g(d), ecK(EC_WG[g], k))}</div><span class="ec-ga"><button class="btn soft xs" type="button" data-ecikut="${g}">Ikuti kelas</button><button class="btn link xs" type="button" data-ecabai="${g}">Abaikan</button></span></li>`).join('') : '';
+  return `<div class="ec-ikut"><details class="ec-pil"${ada ? ' open' : ''}><summary><b>Ikuti Halaman Kelas</b><span class="ec-ps">${on.length === G.length ? 'Semua bagian ikut' : on.length + ' dari ' + G.length + ' bagian ikut'}${ada ? ` · <em>${I.length + B.length} perubahan</em>` : ' · tidak ada perubahan'}</span><button class="btn soft xs" type="button" data-ecsync>Sinkronkan sekarang</button></summary>
+    ${I.length ? `<div class="ec-ok"><div class="ec-oh"><b>Ikut diperbarui dari Halaman Kelas</b>${d.lp.wbPend ? '<span>Tekan <b>Update halaman</b> supaya e-course yang tayang ikut berubah.</span>' : ''}<button class="btn soft xs" type="button" data-ecikut="tutup">Oke, sudah dicek</button></div><ul class="ec-dl">${rows}</ul></div>` : ''}
+    ${B.length ? `<div class="ec-wr"><div class="ec-oh"><b>Halaman Kelas berubah, tapi bagian ini kamu lepas dari Halaman Kelas</b>${B.length > 1 ? '<button class="btn pri xs" type="button" data-ecikut="semua">Ikuti semua</button>' : ''}</div><ul class="ec-dl">${rowsB}</ul></div>` : ''}
+    <div class="ec-pt"><span>Bagian yang dicentang selalu sama dengan Halaman Kelas. Beberapa kata otomatis disesuaikan untuk e-course ("Dalam 2 malam" jadi "Lewat 2 sesi video", label jadi "E-course - …"). Badge, harga, paket, dan FAQ tetap khusus e-course.</span>
     <span class="ec-pb"><button class="btn soft xs" type="button" data-ecpil="semua">Ikuti semua</button><button class="btn link xs" type="button" data-ecpil="lepas">Lepas semua</button></span></div>
     <div class="ec-pg">${G.map(g => `<label class="ec-pc${ecIkutOn(d, g) ? ' on' : ''}"><input type="checkbox" data-ecpil="${g}" ${ecIkutOn(d, g) ? 'checked' : ''}>${esc(EC_WG[g].l)}</label>`).join('')}</div>
-    ${Object.keys(L).length ? `<p class="ec-pn">Isi lama e-course untuk ${Object.keys(L).map(g => esc((EC_WG[g] || {}).l || g)).join(', ')} masih disimpan. Hapus centangnya untuk mengembalikan.</p>` : ''}</div>`;
-  if (!B.length && !I.length) return `<div class="ec-ikut">${panel}</div>`;
-  return `<div class="ec-ikut">${panel}${I.length ? `<div class="ec-ok"><b>Mengikuti Halaman Kelas:</b> ${I.map(g => esc(EC_WG[g].l)).join(', ')} ikut diperbarui.${d.lp.wbPend ? ' Tekan <b>Update halaman</b> supaya e-course yang tayang ikut berubah.' : ''} <button class="btn soft xs" type="button" data-ecikut="tutup">Oke</button></div>` : ''}
-    ${B.length ? `<div class="ec-wr"><b>Halaman Kelas berubah</b>, tapi bagian ini sudah kamu ubah sendiri di e-course: ${B.map(g => `<span class="ec-g">${esc(EC_WG[g].l)}<button class="btn soft xs" type="button" data-ecikut="${g}">Ikuti kelas</button><button class="btn link xs" type="button" data-ecabai="${g}">Abaikan</button></span>`).join('')}${B.length > 1 ? '<button class="btn pri xs" type="button" data-ecikut="semua">Ikuti semua</button>' : ''}</div>` : ''}</div>`;
+    ${Object.keys(L).length ? `<p class="ec-pn">Isi lama e-course untuk ${Object.keys(L).map(g => esc((EC_WG[g] || {}).l || g)).join(', ')} masih disimpan. Hapus centangnya untuk mengembalikan.</p>` : ''}</details></div>`;
 }
 document.addEventListener('change', e => {
   const a = e.target.closest('input[data-ecpil]'); if (!a || !BF || BF.type !== 'ecourse' || !BF.d) return;
@@ -4339,12 +4361,17 @@ function ecSetIkut(d, G, on) {
 }
 document.addEventListener('click', e => {
   const p = e.target.closest('button[data-ecpil]'); if (p && BF && BF.type === 'ecourse' && BF.d) return ecSetIkut(BF.d, Object.keys(EC_WG), p.dataset.ecpil === 'semua');
+  const sy = e.target.closest('[data-ecsync]'); if (sy && BF && BF.type === 'ecourse' && BF.d) { e.preventDefault(); const d = BF.d, k = BF.all && BF.all.kelas; if (!k) return toast('Halaman Kelas belum ada isinya', 'err');
+    const G = Object.keys(EC_WG).filter(g => ecIkutOn(d, g)), ch = [];
+    G.forEach(g => { const w = EC_WG[g], kv = ecK(w, k); if (JSON.stringify(w.g(d)) !== JSON.stringify(kv) && JSON.stringify(kv) !== '""' && JSON.stringify(kv) !== '[]') { const lama = w.g(d); w.s(d, kv, k); d.lp.wbPrev = Object.assign(d.lp.wbPrev || {}, {[g]:{a:lama, b:w.g(d)}}); ch.push(g); } d.lp.wb[g] = JSON.stringify(kv); });
+    if (ch.length) { d.lp.wbIkut = [...new Set([...(d.lp.wbIkut || []), ...ch])]; if (d.lp.url) d.lp.wbPend = 1; }
+    bfDraft(); renderBrief(); return toast(ch.length ? 'Disinkronkan: ' + ch.map(g => EC_WG[g].l).join(', ') : 'Sudah sama dengan Halaman Kelas.'); }
   const a = e.target.closest('[data-ecikut],[data-ecabai]'); if (!a || !BF || BF.type !== 'ecourse' || !BF.d) return;
   const d = BF.d, k = BF.all && BF.all.kelas; if (!k) return;
-  if (a.dataset.ecikut === 'tutup') { d.lp.wbIkut = []; bfDraft(); return renderBrief(); }
+  if (a.dataset.ecikut === 'tutup') { d.lp.wbIkut = []; d.lp.wbPrev = {}; bfDraft(); return renderBrief(); }
   if (a.dataset.ecabai) { const g = a.dataset.ecabai; d.lp.wbAbai = Object.assign(d.lp.wbAbai || {}, {[g]:JSON.stringify(ecK(EC_WG[g], k))}); d.lp.wb[g] = JSON.stringify(ecK(EC_WG[g], k)); bfDraft(); return renderBrief(); }
   const G = a.dataset.ecikut === 'semua' ? (d.lp._beda || []) : [a.dataset.ecikut];
-  G.forEach(g => { const w = EC_WG[g]; if (!w) return; w.s(d, ecK(w, k), k); d.lp.wb[g] = JSON.stringify(ecK(w, k)); d.lp.ikut = Object.assign(d.lp.ikut || {}, {[g]:true}); });
+  G.forEach(g => { const w = EC_WG[g]; if (!w) return; const lama = w.g(d); w.s(d, ecK(w, k), k); d.lp.wbPrev = Object.assign(d.lp.wbPrev || {}, {[g]:{a:lama, b:w.g(d)}}); d.lp.wb[g] = JSON.stringify(ecK(w, k)); d.lp.ikut = Object.assign(d.lp.ikut || {}, {[g]:true}); });
   d.lp.wbIkut = [...new Set([...(d.lp.wbIkut || []), ...G])]; if (d.lp.url) d.lp.wbPend = 1;
   bfDraft(); renderBrief(); toast('E-course mengikuti Halaman Kelas: ' + G.map(g => EC_WG[g].l).join(', '));
 });
@@ -4914,7 +4941,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
 #bfPrev .lp-tes{margin-top:14px;border:1px dashed #C9B8FF;background:#FAF7FF;border-radius:12px;padding:12px 14px;display:grid;gap:8px}.lp-tes-h b{display:block;font-size:13.5px}.lp-tes-h small{display:block;color:var(--muted,#667);font-size:12px;line-height:1.45;margin-top:2px}
 .lp-tes-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #E7E1F7;border-radius:10px;padding:8px 10px;font-size:13px}.lp-tes-r code{font-weight:800;background:#EFE9FF;color:#4B23C8;padding:3px 8px;border-radius:6px}
 .lp-tes-q b{font-size:15px}.lp-tes-q small{display:block;font-size:11px;color:#778}.lp-tes-a{margin-left:auto;display:flex;gap:6px;align-items:center}.lp-tes-a input{width:62px;padding:5px 6px;border:1px solid #DDD5F0;border-radius:7px}
-#bfPrev .ec-ikut{display:grid;gap:8px;margin:10px 0}#bfPrev .ec-pil{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;display:grid;gap:8px}#bfPrev .ec-pt{display:flex;gap:6px 10px;align-items:baseline;flex-wrap:wrap;font-size:13px}#bfPrev .ec-pt span{color:var(--muted);flex:1 1 320px}#bfPrev .ec-pb{flex:0 0 auto!important;display:flex;gap:4px}#bfPrev .ec-pg{display:flex;gap:6px;flex-wrap:wrap}#bfPrev .ec-pc{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;margin:0}#bfPrev .ec-pc.on{background:#F2EEFF;border-color:#CFC4FF;color:#3B1FB0}#bfPrev .ec-pc input{margin:0;accent-color:#5C39DC}#bfPrev .ec-pn{font-size:12px;color:var(--muted);margin:0}#bfPrev .ec-ok,#bfPrev .ec-wr{border-radius:10px;padding:9px 12px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bfPrev .ec-ok{background:#ECF8F1;color:#17663A}#bfPrev .ec-wr{background:#FFF6E5;color:#7A4D00}#bfPrev .ec-g{display:inline-flex;gap:4px;align-items:center;background:#fff;border:1px solid #F1DDB3;border-radius:8px;padding:3px 4px 3px 9px;font-weight:600}
+#bfPrev .ec-ikut{display:grid;gap:8px;margin:10px 0}#bfPrev .ec-pil{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}#bfPrev .ec-pil>*+*{margin-top:8px}#bfPrev .ec-pil summary{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px;list-style:none;flex-wrap:wrap}#bfPrev .ec-pil summary::-webkit-details-marker{display:none}#bfPrev .ec-pil summary::before{content:'▸';color:var(--muted);transition:transform .15s}#bfPrev .ec-pil[open] summary::before{transform:rotate(90deg)}#bfPrev .ec-ps{color:var(--muted);flex:1}#bfPrev .ec-ps em{font-style:normal;color:#B45309;font-weight:700}#bfPrev .ec-oh{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;width:100%}#bfPrev .ec-oh span{flex:1}#bfPrev .ec-dl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;width:100%}#bfPrev .ec-dl li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:start;background:rgba(255,255,255,.7);border-radius:8px;padding:7px 10px}#bfPrev .ec-dl del{color:#B42318;text-decoration:line-through;opacity:.8}#bfPrev .ec-dl ins{color:#17663A;text-decoration:none;font-weight:600}#bfPrev .ec-dx{color:var(--muted);font-style:italic}#bfPrev .ec-df{display:block}#bfPrev .ec-ga{display:flex;gap:4px}@media(max-width:700px){#bfPrev .ec-dl li{grid-template-columns:1fr}}#bfPrev .ec-pt{display:flex;gap:6px 10px;align-items:baseline;flex-wrap:wrap;font-size:13px}#bfPrev .ec-pt span{color:var(--muted);flex:1 1 320px}#bfPrev .ec-pb{flex:0 0 auto!important;display:flex;gap:4px}#bfPrev .ec-pg{display:flex;gap:6px;flex-wrap:wrap}#bfPrev .ec-pc{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;margin:0}#bfPrev .ec-pc.on{background:#F2EEFF;border-color:#CFC4FF;color:#3B1FB0}#bfPrev .ec-pc input{margin:0;accent-color:#5C39DC}#bfPrev .ec-pn{font-size:12px;color:var(--muted);margin:0}#bfPrev .ec-ok,#bfPrev .ec-wr{border-radius:10px;padding:9px 12px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bfPrev .ec-ok{background:#ECF8F1;color:#17663A}#bfPrev .ec-wr{background:#FFF6E5;color:#7A4D00}#bfPrev .ec-g{display:inline-flex;gap:4px;align-items:center;background:#fff;border:1px solid #F1DDB3;border-radius:8px;padding:3px 4px 3px 9px;font-weight:600}
 #bfPrev .lp-hb{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;border-top:1px dashed #E8E5F0;padding-top:12px}#bfPrev .lp-hb .sp{margin-right:auto}
 @media (max-width:860px){#bfPrev .lp-hr{grid-template-columns:1fr 1fr}#bfPrev .lp-hn,#bfPrev .lp-hs{grid-column:1/-1}#bfPrev .lp-hr label:nth-of-type(3){grid-column:1/-1}
   #bfPrev .lp-panel,#bfPrev .lp-harga{padding:14px}#bfPrev .lp-bar,#bfPrev .lp-hb{gap:8px}#bfPrev .lp-bar .btn,#bfPrev .lp-hb .btn{flex:1 1 100%;justify-content:center}
