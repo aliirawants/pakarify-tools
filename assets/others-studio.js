@@ -8,8 +8,8 @@
    VBG bisa dikirim ke LMS (item "Virtual Background Zoom" di tahap Saat Kelas).
    ===================================================================== */
 (function () {
-  const SIZE = {poster:[1080, 1350], thumb:[1280, 720], vbg:[1920, 1080], cover:[1920, 1080]};
-  const LBL = {poster:'Poster 4:5', thumb:'Thumbnail LMS', vbg:'Virtual Background Zoom', cover:'Cover Rekaman Zoom'};
+  const SIZE = {poster:[1080, 1350], thumb:[1280, 720], ecthumb:[1080, 1350], vbg:[1920, 1080], cover:[1920, 1080]};
+  const LBL = {poster:'Poster 4:5', thumb:'Thumbnail LMS', ecthumb:'Thumbnail E-course', vbg:'Virtual Background Zoom', cover:'Cover Rekaman Zoom'};
   const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const ST = {cid:'', tab:store.get('pkt-oth-tab', 'poster'), cut:{}, busy:{}, drag:null};
   const BASE = () => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
@@ -46,7 +46,9 @@
     const st = typeof startOf === 'function' ? startOf(c) : null, n = Math.max(1, +c.sesi || 1), lewat = st && (new Date(st.getTime() + n * 864e5) < new Date());
     return /done|selesai/i.test(String(c.progress || '')) || !!lewat;
   }
-  function modeOf(c, o) { o = o || cfg(c.id); return o.mode === 'ecourse' || o.mode === 'live' ? o.mode : (ecBawaan(c) ? 'ecourse' : 'live'); }
+  // Thumbnail E-course selalu memakai data e-course, apa pun versi desain yang dipilih
+  function withT(t, fn) { const p = ST.forT; ST.forT = t; try { return fn(); } finally { ST.forT = p; } }
+  function modeOf(c, o) { if ((ST.forT || ST.tab) === 'ecthumb') return 'ecourse'; o = o || cfg(c.id); return o.mode === 'ecourse' || o.mode === 'live' ? o.mode : (ecBawaan(c) ? 'ecourse' : 'live'); }
   function TK(o, c) {   // teks ubahan untuk versi yang aktif
     if (modeOf(c, o) !== 'ecourse') return (o.teks = o.teks || {});
     if (!o.teksEc) o.teksEc = /e-?course/i.test(String((o.teks || {}).tag || '') + (o.teks || {}).label) ? Object.assign({}, o.teks) : {};
@@ -97,13 +99,13 @@
   // data yang belum ada di sumbernya: tampil sebagai pemberitahuan + tombol ke tempat mengisinya
   const KURANG = [
     {k:'tanggal', t:['poster', 'cover'], l:'Tanggal kelas', di:'Jadwal › edit kelas › Tanggal Mulai', go:'jadwal'},
-    {k:'narsum', t:['poster', 'thumb', 'cover'], l:'Nama narasumber', di:'Jadwal › edit kelas › Pembicara, atau Halaman Kelas', go:'jadwal'},
+    {k:'narsum', t:['poster', 'thumb', 'ecthumb', 'cover'], l:'Nama narasumber', di:'Jadwal › edit kelas › Pembicara, atau Halaman Kelas', go:'jadwal'},
     {k:'foto', t:['poster', 'cover'], l:'Foto narasumber', di:'Narasumber › Database Narasumber (foto), atau Halaman Kelas', go:'narsum'},
-    {k:'peran', t:['poster', 'thumb', 'cover'], l:'Peran/jabatan narasumber', di:'Narasumber › Database Narasumber (jabatan)', go:'narsum'},
+    {k:'peran', t:['poster', 'thumb', 'ecthumb', 'cover'], l:'Peran/jabatan narasumber', di:'Narasumber › Database Narasumber (jabatan)', go:'narsum'},
     {k:'harga', t:['poster'], l:'Harga & harga coret', di:'Halaman Kelas › Pengaturan Harga Kelas', go:'harga'},
     {k:'hasil', t:['poster'], l:'Hasil yang dibawa pulang', di:'Halaman Kelas › bagian Hasil kerja', go:'halaman'},
     {k:'link', t:['poster'], l:'Link daftar', di:'Halaman Kelas › Publish halaman kelas', go:'halaman'},
-    {k:'ilus', t:['poster', 'thumb', 'vbg'], l:'Ilustrasi/ikon kelas', di:'Halaman Kelas › gambar hero atau gambar Hasil kerja (atau upload di bawah)', go:'halaman'}];
+    {k:'ilus', t:['poster', 'thumb', 'ecthumb', 'vbg'], l:'Ilustrasi/ikon kelas', di:'Halaman Kelas › gambar hero atau gambar Hasil kerja (atau upload di bawah)', go:'halaman'}];
   const GO_LBL = {jadwal:'Buka Jadwal', narsum:'Buka Narasumber', harga:'Buka Pengaturan Harga', halaman:'Buka Halaman Kelas'};
   function kurangHtml(c, t, a, o) {
     let draf = '';
@@ -226,6 +228,25 @@ ${contour(1280, 720, '#E4DAF2', 1)}
 <div style="max-width:1100px;overflow:hidden"><span class="nw" data-fit="w" data-max="26" data-min="16" style="display:inline-block;font-size:26px;font-weight:800;line-height:1.2"><span data-ok="narsum">${e2(d.narsum)}</span></span></div>
 ${d.peran ? `<span style="font-size:16px;font-weight:500;color:#4A3A66"><span data-ok="peran">${e2(d.peran)}</span></span>` : ''}</div></div>`;
   }
+  /* ---------- 2b. Thumbnail E-course (portrait 4:5, kartu katalog e-course) ---------- */
+  function tEcThumb(d, o) {
+    return `<div class="ot" style="width:1080px;height:1350px;background:#F7F5FB">
+<div class="ab" style="left:-280px;top:520px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(242,84,107,.10) 0%,rgba(242,84,107,0) 70%)"></div>
+<div class="ab" style="right:-300px;top:220px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(155,63,214,.13) 0%,rgba(155,63,214,0) 70%)"></div>
+${contour(1080, 1350, '#E4DAF2', 1)}
+<img class="ab" src="${L('logo-black')}" alt="" style="left:455px;top:56px;width:170px;height:107px">
+<div class="ab" style="left:0;right:0;top:206px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+<span style="font-size:24px;font-weight:700;background:#FFD84D;padding:6px 20px;border-radius:10px"><span data-ok="tag">${e2(d.tag)}</span></span>
+<div style="max-width:960px;overflow:hidden"><div class="nw" data-fit="w" data-max="38" data-min="22" style="display:inline-block;font-size:38px;font-weight:700;line-height:1.2"><span data-ok="label">${e2(d.label)}</span>:</div></div>
+<div data-okw="ecthumb" style="position:relative;width:${+d.wJudul_ecthumb || 960}px;max-width:100%;margin:0 auto;height:228px;overflow:hidden;display:flex;align-items:flex-start;justify-content:center"><h1 class="grad" data-fit="h" data-max="66" data-min="34" style="margin:0;font-size:66px;font-weight:800;line-height:1.1;text-wrap:balance"><span data-ok="judul" style="white-space:pre-line">${e2(d.judul)}</span></h1></div></div>
+<div class="ab" style="left:140px;top:540px">${ilusHtml(d, o, 800, 470)}</div>
+<div class="ab" style="left:0;right:0;top:1062px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px">
+<span style="font-size:22px;font-weight:500;color:#6B5A86">Bersama</span>
+<div style="max-width:960px;overflow:hidden"><span class="nw" data-fit="w" data-max="40" data-min="22" style="display:inline-block;font-size:40px;font-weight:800;line-height:1.2"><span data-ok="narsum">${e2(d.narsum)}</span></span></div>
+${d.peran ? `<div style="max-width:960px;overflow:hidden"><span class="nw" data-fit="w" data-max="22" data-min="14" style="display:inline-block;font-size:22px;font-weight:500;color:#4A3A66"><span data-ok="peran">${e2(d.peran)}</span></span></div>` : ''}</div>
+<div class="ab" style="left:0;right:0;bottom:0;height:92px;background:#3B0F7A;display:flex;align-items:center;justify-content:center;gap:16px;color:#fff;font-size:26px;font-weight:600">
+<span style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:#FFD84D;align-items:center;justify-content:center"><span style="width:0;height:0;border-left:13px solid #3B0F7A;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px"></span></span>E-course · Akses kapan saja</div></div>`;
+  }
   /* ---------- 3. Virtual Background Zoom ---------- */
   function tVbg(d, o) {
     return `<div class="ot" style="width:1920px;height:1080px;background:#F7F5FB">
@@ -263,7 +284,7 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
 <div style="display:flex;align-items:center;gap:12px;font-size:21px;font-weight:500;color:#E4DAF2">${IC.ig('#E4DAF2')}<span>Pakarify</span><span style="opacity:.5">|</span>${IC.web('#E4DAF2')}<span>Pakarify.com</span></div>
 <div style="display:flex;gap:16px"><span style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;border:2px solid rgba(255,255,255,.7);padding:6px 18px;border-radius:30px"><span style="width:12px;height:12px;border-radius:50%;background:#F2546B;display:inline-block"></span>This Zoom meeting is recorded · All rights reserved</span><span style="font-size:17px;font-weight:600;border:2px solid rgba(255,255,255,.7);padding:6px 18px;border-radius:30px">MASTERCLASS OF <b><span data-ok="tahun">${e2(d.tahun)}</span></b></span></div></div></div>`;
   }
-  const TPL = {poster:tPoster, thumb:tThumb, vbg:tVbg, cover:tCover};
+  const TPL = {poster:tPoster, thumb:tThumb, ecthumb:tEcThumb, vbg:tVbg, cover:tCover};
 
   /* ---------- hapus latar (AI di browser) ---------- */
   async function potong(src) {
@@ -309,10 +330,12 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
     ST.cid = c.id; const {d, o} = dataFor(c), t = ST.tab, nf = !d.foto && (t === 'poster' || t === 'cover');
     const tabs = `<div class="seg oth-tabs">${Object.keys(LBL).map(k => `<button data-othtab="${k}" aria-pressed="${k === t}">${LBL[k]}</button>`).join('')}</div>`;
     const fld = (k, l, ta) => `<label for="oth-${k}">${l}</label>${ta ? `<textarea id="oth-${k}" data-oth="${k}">${e2(d[k])}</textarea>` : `<input type="text" id="oth-${k}" data-oth="${k}" value="${e2(d[k])}">`}`;
-    const pakai = {poster:['tag', 'label', 'judul', 'tanggal', 'jam', 'harga', 'coret', 'benefit', 'narsum', 'peran', 'link'], thumb:['tag', 'label', 'judul', 'narsum', 'peran'], vbg:['tag', 'label', 'judul', 'hashtag'], cover:['label', 'judul', 'tanggal', 'jam', 'narsum', 'peran', 'tahun']}[t];
+    const pakai = {poster:['tag', 'label', 'judul', 'tanggal', 'jam', 'harga', 'coret', 'benefit', 'narsum', 'peran', 'link'], thumb:['tag', 'label', 'judul', 'narsum', 'peran'], ecthumb:['tag', 'label', 'judul', 'narsum', 'peran'], vbg:['tag', 'label', 'judul', 'hashtag'], cover:['label', 'judul', 'tanggal', 'jam', 'narsum', 'peran', 'tahun']}[t];
     const NAMA = {tag:'Label kecil (kuning)', label:'Nama program (mis. Masterclass Google Earth Engine)', judul:'Judul kelas', tanggal:'Tanggal', jam:'Jam', harga:'Harga termurah (pakai K)', coret:'Harga coret (pakai K)', benefit:'Benefit (satu baris)', narsum:'Nama narasumber', peran:'Peran narasumber', link:'Link daftar', hashtag:'Hashtag', tahun:'Tahun'};
     const md = modeOf(c, o), adaEc = !!ecBrief(c);
-    let side = `<div class="card"><h4>Versi desain</h4><div class="seg" style="margin-top:6px"><button data-othmode="live" aria-pressed="${md === 'live'}">Kelas live</button><button data-othmode="ecourse" aria-pressed="${md === 'ecourse'}" ${adaEc ? '' : 'disabled title="Halaman E-course kelas ini belum dibuat"'}>E-course</button></div><p class="muted" style="font-size:12px;margin:6px 0 0">${md === 'ecourse' ? 'Data dari Halaman E-course: harga promo, link e-course, akses kapan saja.' : 'Data dari Halaman Kelas: tanggal, jam, Zoom, harga kelas.'}${o.mode ? '' : ' Dipilih otomatis' + (md === 'ecourse' ? ' karena kelasnya sudah selesai.' : '.')}</p></div>` + kurangHtml(c, t, auto(c, md), o) + (() => { const T = TK(o, c), nU = Object.keys(T).filter(x => x !== 'hasil' || t === 'poster').length;
+    let side = `<div class="card"><h4>Versi desain</h4><div class="seg" style="margin-top:6px"><button data-othmode="live" aria-pressed="${md === 'live'}">Kelas live</button><button data-othmode="ecourse" aria-pressed="${md === 'ecourse'}" ${adaEc ? '' : 'disabled title="Halaman E-course kelas ini belum dibuat"'}>E-course</button></div><p class="muted" style="font-size:12px;margin:6px 0 0">${md === 'ecourse' ? 'Data dari Halaman E-course: harga promo, link e-course, akses kapan saja.' : 'Data dari Halaman Kelas: tanggal, jam, Zoom, harga kelas.'}${o.mode ? '' : ' Dipilih otomatis' + (md === 'ecourse' ? ' karena kelasnya sudah selesai.' : '.')}</p></div>`;
+    if (t === 'ecthumb') side = `<div class="card"><h4>Thumbnail E-course</h4><p class="muted" style="font-size:12px;margin:0">Versi portrait dari Thumbnail LMS untuk kartu e-course di katalog pakarify.com/kelas. Selalu memakai data Halaman E-course${adaEc ? '' : ' (Halaman E-course kelas ini belum dibuat)'}.</p></div>`;
+    side += kurangHtml(c, t, auto(c, md), o) + (() => { const T = TK(o, c), nU = Object.keys(T).filter(x => x !== 'hasil' || t === 'poster').length;
       return `<div class="card"><h4>Teks desain</h4><p class="muted" style="font-size:12px;margin:0">Semua teks ikut data kelas otomatis.${nU ? ` <b>${nU} teks diubah manual.</b>` : ''}</p><div class="oth-row" style="margin-top:8px"><button class="btn ${ST.edit ? 'pri' : 'sec'} sm" data-othedit>${ST.edit ? 'Selesai edit' : 'Edit manual di gambar'}</button>${nU ? '<button class="btn soft sm" data-othreset>Kembalikan ke data kelas</button>' : ''}</div>${ST.edit ? '<p class="muted" style="font-size:12px;margin:6px 0 0">Klik teks di gambar, ketik, lalu klik di luar atau tekan Enter. Judul: geser tombol kuning di kanan kotaknya untuk atur jadi 2 atau 3 baris, atau pakai Shift+Enter untuk pindah baris sendiri.</p>' : ''}</div>`; })();
     if (t === 'poster' || t === 'cover') side += `<div class="card"><h4>Foto narasumber</h4><p class="muted" style="font-size:12px;margin:0">Otomatis dari Halaman Kelas / Database Narasumber.</p><label class="oth-chk"><input type="checkbox" data-othopt="fotoCut" ${o.fotoCut ? 'checked' : ''}> Hapus latar foto otomatis</label>
       <label for="oth-fsize">Ukuran foto: <b id="othFsizeV">${Math.round(fotoPos(o, t).w / FP[t].w * 100)}%</b></label><input type="range" id="oth-fsize" data-othfsize min="50" max="200" step="5" value="${Math.round(fotoPos(o, t).w / FP[t].w * 100)}" style="width:100%">
@@ -339,7 +362,7 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
     box.querySelectorAll('[data-okw]').forEach(w => { if (!w.querySelector('[data-wh]')) w.insertAdjacentHTML('beforeend', '<span class="oth-wh" data-wh title="Geser kiri-kanan untuk mengatur lebar judul (jumlah baris)"></span>'); });
   }
   // lebar kotak judul bisa digeser manual → judul jadi 2 atau 3 baris (ukuran huruf menyesuaikan otomatis)
-  const WMAX = {poster:940, thumb:1180, cover:1100};
+  const WMAX = {poster:940, thumb:1180, ecthumb:1040, cover:1100};
   document.addEventListener('pointerdown', e => {
     const h = e.target.closest && e.target.closest('#othBox [data-wh]'); if (!h || !ST.edit) return;
     e.preventDefault(); const w = h.parentElement, t = w.dataset.okw, box = document.getElementById('othBox'), s = +box.dataset.s || 1, x0 = e.clientX, w0 = w.offsetWidth; let nw = w0;
@@ -372,9 +395,9 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
 
   /* ---------- render PNG ---------- */
   async function toImage(t, c, type = 'png') {
-    const {d, o} = dataFor(c); const [W, H] = SIZE[t];
+    const {d, o} = withT(t, () => dataFor(c)); const [W, H] = SIZE[t];
     const st0 = ST.tab; ST.tab = t; await siapkanCut(d, o); ST.tab = st0;
-    let html = TPL[t](d, o).replace(/(src=")(https?:\/\/[^"]+)/g, (m, a, u) => a + PROXY(u.replace(/&amp;/g, '&')).replace(/&/g, '&amp;'));
+    let html = withT(t, () => TPL[t](dataFor(c).d, o)).replace(/(src=")(https?:\/\/[^"]+)/g, (m, a, u) => a + PROXY(u.replace(/&amp;/g, '&')).replace(/&/g, '&amp;'));
     const doc = `<!doctype html><html><head><meta charset="utf-8"><base href="${BASE()}"><style>html,body{margin:0}${CSS}</style></head><body>${html}<script src="assets/vendor/html-to-image.js"><\/script></body></html>`;
     const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;left:-30000px;top:0;width:${W}px;height:${H}px;border:0;opacity:0;pointer-events:none`; fr.srcdoc = doc; document.body.appendChild(fr);
     try {
@@ -400,22 +423,26 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
   /* ---------- publish otomatis: tiap desain langsung terbit ke tujuannya ---------- */
   // poster → thumbnail kartu katalog pakarify.com/kelas · thumb → banner kelas di LMS · vbg → item Virtual Background di LMS · cover → link Cover Rekaman di Operasional
   const PUB = {
-    poster:{l:'Thumbnail katalog pakarify.com/kelas', ket:'Gambar kartu kelas/e-course di katalog pakarify.com/kelas. Tidak dipakai di dalam halaman kelasnya.'},
+    poster:{l:'Thumbnail katalog kelas live', ket:'Gambar kartu kelas live di katalog pakarify.com/kelas. Tidak dipakai di dalam halaman kelasnya.'},
+    ecthumb:{l:'Thumbnail katalog e-course', ket:'Gambar kartu e-course di katalog pakarify.com/kelas (bagian E-course).'},
     thumb:{l:'Banner kelas di LMS', ket:'Gambar kartu kelas di LMS Pakarify (pakarify.com/course).'},
     vbg:{l:'Virtual Background di LMS', ket:'Item "Virtual Background Zoom" di LMS (tahap Saat Kelas), peserta bisa mengunduhnya.'},
     cover:{l:'Cover rekaman', ket:'Disimpan di Operasional › aset kelas sebagai "Cover Rekaman Zoom", siap dipasang jadi thumbnail video YouTube.'}};
   const PKEY = cid => 'pkt-oth-pub-' + cid;
   const hash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  function pubSig(c, t) { const {d, o} = dataFor(c); return hash(modeOf(c, o) + '|' + TPL[t](d, o)); }
+  function pubSig(c, t) { return withT(t, () => { const {d, o} = dataFor(c); return hash(modeOf(c, o) + '|' + TPL[t](d, o)); }); }
   function pubState(cid) { return store.get(PKEY(cid), null) || {}; }
   function pubSet(cid, t, v) { const m = pubState(cid); m[t] = Object.assign({}, m[t] || {}, v); store.set(PKEY(cid), m); }
   // alasan desain belum bisa terbit otomatis ('' = siap)
-  function pubBelum(c, t) {
+  function pubBelum(c, t) { return withT(t, () => pubBelum0(c, t)); }
+  function pubBelum0(c, t) {
     const {d, o} = dataFor(c), a = auto(c, modeOf(c, o));
+    if (t === 'ecthumb' && !ecBrief(c)) return 'Halaman E-course belum dibuat';
+    if (t === 'poster' && modeOf(c, o) === 'ecourse') return 'KATALOG_EC';
     if ((t === 'poster' || t === 'cover') && !d.foto) return 'foto narasumber belum ada';
     const L2 = KURANG.filter(x => x.t.includes(t) && !a._ok[x.k] && !(x.k === 'ilus' ? o.ilus.src : x.k === 'hasil' ? TK(o, c).hasil : TK(o, c)[x.k]));
     if (L2.length) return 'lengkapi dulu: ' + L2.map(x => x.l.toLowerCase()).join(', ');
-    if (t === 'poster') { let bd = {}; try { bd = JSON.parse(c.briefData || '{}') || {}; } catch (_) {} const key = modeOf(c, o) === 'ecourse' ? 'ecourse' : 'kelas'; if (!bd[key]) return `simpan ${key === 'ecourse' ? 'Halaman E-course' : 'Halaman Kelas'} dulu`; }
+    if (t === 'poster' || t === 'ecthumb') { let bd = {}; try { bd = JSON.parse(c.briefData || '{}') || {}; } catch (_) {} const key = t === 'ecthumb' ? 'ecourse' : 'kelas'; if (!bd[key]) return `simpan ${key === 'ecourse' ? 'Halaman E-course' : 'Halaman Kelas'} dulu`; }
     if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return 'login admin LMS';
     return '';
   }
@@ -424,17 +451,18 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
     const j = await lmsCall('adm_lp_media', {b64:jpg.split(',')[1], mime:'image/jpeg', nama:namaFile(c, nama, 'jpg'), alt:LBL[t] + ' ' + c.judul});
     if (!j || !j.url) throw new Error('Upload tidak mengembalikan link'); return j.url;
   }
-  const PUBRUN = {
-    async poster(c) {
-      const md = modeOf(c), key = md === 'ecourse' ? 'ecourse' : 'kelas';
-      const url = await unggah(c, 'poster', md === 'ecourse' ? 'thumbnail-ecourse' : 'thumbnail-kelas');
+  async function katalogThumb(c, t, key, nama) {
+      const url = await unggah(c, t, nama);
       let bd = {}; try { bd = JSON.parse(c.briefData || '{}') || {}; } catch (_) {}
       if (!bd[key]) throw new Error('Halaman belum disimpan');
       const at = new Date().toISOString(); bd[key].lp = Object.assign({}, bd[key].lp || {}, {thumb:url, thumbAt:at}); c.briefData = JSON.stringify(bd);
       if (typeof BF !== 'undefined' && BF && BF.cid === c.id && BF.all && BF.all[key]) { BF.all[key].lp = BF.all[key].lp || {}; BF.all[key].lp.thumb = url; BF.all[key].lp.thumbAt = at; }
       try { const dr = store.get('pkt-brief-' + c.id, null); if (dr && dr[key]) { dr[key].lp = Object.assign({}, dr[key].lp || {}, {thumb:url, thumbAt:at}); store.set('pkt-brief-' + c.id, dr); } } catch (_) {}
       await saveRec('classes', c, 'Thumbnail katalog diperbarui'); return url;
-    },
+  }
+  const PUBRUN = {
+    async poster(c) { return katalogThumb(c, 'poster', 'kelas', 'thumbnail-kelas'); },
+    async ecthumb(c) { return katalogThumb(c, 'ecthumb', 'ecourse', 'thumbnail-ecourse'); },
     async thumb(c) {
       const url = await unggah(c, 'thumb', 'banner-lms');
       const j = await lmsCall('adm_ops_kelas', {id:c.id}); const k = (j && j.kelas) || {};
@@ -450,7 +478,7 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
   async function terbitkan(c, t, paksa) {
     const why = pubBelum(c, t);
     if (why) { if (paksa && why === 'login admin LMS') return lmsConnect(() => terbitkan(c, t, true)); if (paksa) toast('Belum bisa publish: ' + why, 'err'); return false; }
-    { const {d, o} = dataFor(c), st0 = ST.tab; ST.tab = t; try { await siapkanCut(d, o); } catch (_) {} ST.tab = st0; }   // potongan foto/ilustrasi siap dulu supaya tanda tangan desainnya stabil
+    { const {d, o} = withT(t, () => dataFor(c)), st0 = ST.tab; ST.tab = t; try { await siapkanCut(d, o); } catch (_) {} ST.tab = st0; }   // potongan foto/ilustrasi siap dulu supaya tanda tangan desainnya stabil
     const sig = pubSig(c, t), st = pubState(c.id)[t] || {};
     if (!paksa && st.sig === sig) return false;
     pubSet(c.id, t, {jalan:1}); ulangSide(c);
@@ -465,11 +493,23 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
       if (PUBQ.jalan || ST.cid !== c.id) return; PUBQ.jalan = true;
       let n = 0; try { for (const t of Object.keys(PUB)) if (await terbitkan(c, t)) n++; } finally { PUBQ.jalan = false; }
       if (n) toast(`${n} desain terpublish otomatis`, 'ok');
+      sapuEcThumb();
     }, 6000);
+  }
+  // Thumbnail E-course semua e-course lain ikut dibuat & dipasang otomatis di belakang layar (sekali per perubahan)
+  async function sapuEcThumb() {
+    if (PUBQ.sapu || PUBQ.jalan || !(typeof LMSX !== 'undefined' && LMSX.pass)) return; PUBQ.sapu = true; let n = 0;
+    try { for (const c2 of (S.classes || [])) { if (PUBQ.jalan) break; let bd = {}; try { bd = JSON.parse(c2.briefData || '{}') || {}; } catch (_) {} if (!bd.ecourse || !(bd.ecourse.lp && bd.ecourse.lp.url)) continue;
+        if (pubBelum(c2, 'ecthumb')) continue; const st = pubState(c2.id).ecthumb || {}; if (st.sig && st.sig === pubSig(c2, 'ecthumb')) continue;
+        if (await terbitkan(c2, 'ecthumb')) n++; } }
+    finally { PUBQ.sapu = false; }
+    if (n) toast(`Thumbnail E-course ${n} e-course lain ikut dipasang ke katalog`, 'ok');
   }
   function ulangSide(c) { const h = $('#bfPrev'), el = document.querySelector('[data-othpub]'); if (h && el && ST.cid === c.id) el.outerHTML = pubCard(c, ST.tab); }
   function pubCard(c, t) {
-    const P = PUB[t], st = pubState(c.id)[t] || {}, why = pubBelum(c, t), beda = !why && st.sig && st.sig !== pubSig(c, t);
+    const P = PUB[t], st = pubState(c.id)[t] || {}, why = pubBelum(c, t);
+    if (why === 'KATALOG_EC') return `<div class="card" data-othpub><h4>Katalog e-course</h4><p class="muted" style="font-size:12px;margin:0">Versi e-course tidak dipasang ke katalog dari poster. Kartu e-course di pakarify.com/kelas memakai <b>Thumbnail E-course</b> (portrait), yang terbit otomatis.</p><div class="oth-row" style="margin-top:8px"><button class="btn soft sm" data-othtab="ecthumb">Buka Thumbnail E-course</button></div></div>`;
+    const beda = !why && st.sig && st.sig !== pubSig(c, t);
     const jam = st.at ? new Date(st.at).toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
     const status = st.jalan ? '<span class="oth-pst run">Sedang mempublish…</span>'
       : why ? `<span class="oth-pst wait">Menunggu: ${e2(why)}</span>`
