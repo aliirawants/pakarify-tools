@@ -4610,6 +4610,7 @@ function lpRuntime(root, CFG, preview) {
   if (!CFG.ec && CFG.api && CFG.kelasId) fetch(CFG.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({action: 'lms_lp_status', kelasId: CFG.kelasId})}).then(r => r.json()).then(j => {
     try { info(j); } catch (_) {}
     if (preview || !j || !j.selesai) return;
+    if (j.ecUrl && /^https:\/\/pakarify\.com\//.test(j.ecUrl) && j.ecUrl.replace(/\/$/, '') !== location.href.split(/[?#]/)[0].replace(/\/$/, '')) { location.replace(j.ecUrl + location.search); return; }   // link kelas diganti e-course
     const box = $('#daftar .pk-ct');
     if (box) box.innerHTML = `<div class="pk-kick">Pendaftaran ditutup</div><h2 class="pk-h2">Kelas ini sudah berjalan</h2><p style="max-width:60ch;margin:10px 0 18px">Kelas live ${j.tanggal ? 'pada ' + j.tanggal + ' ' : ''}sudah terlaksana, jadi pendaftaran ditutup. Lihat jadwal kelas Pakarify berikutnya atau tanya admin untuk akses rekamannya.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pk-btn y lg" href="https://pakarify.com/kelas/">Lihat kelas lainnya</a><a class="pk-btn o lg" href="https://wa.me/6285190654750?text=${encodeURIComponent('Halo admin Pakarify, saya tertarik dengan kelas ' + (CFG.judul || '') + '. Apakah ada rekaman/e-course-nya?')}" target="_blank" rel="noopener">Hubungi Kami</a></div>`;
     $$('a[href="#daftar"]').forEach(x => { x.textContent = 'Kelas sudah berjalan'; });
@@ -4941,7 +4942,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>' + LP_CSS + `
 #bfPrev .lp-tes{margin-top:14px;border:1px dashed #C9B8FF;background:#FAF7FF;border-radius:12px;padding:12px 14px;display:grid;gap:8px}.lp-tes-h b{display:block;font-size:13.5px}.lp-tes-h small{display:block;color:var(--muted,#667);font-size:12px;line-height:1.45;margin-top:2px}
 .lp-tes-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #E7E1F7;border-radius:10px;padding:8px 10px;font-size:13px}.lp-tes-r code{font-weight:800;background:#EFE9FF;color:#4B23C8;padding:3px 8px;border-radius:6px}
 .lp-tes-q b{font-size:15px}.lp-tes-q small{display:block;font-size:11px;color:#778}.lp-tes-a{margin-left:auto;display:flex;gap:6px;align-items:center}.lp-tes-a input{width:62px;padding:5px 6px;border:1px solid #DDD5F0;border-radius:7px}
-#bfPrev .ec-ikut{display:grid;gap:8px;margin:10px 0}#bfPrev .ec-pil{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}#bfPrev .ec-pil>*+*{margin-top:8px}#bfPrev .ec-pil summary{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px;list-style:none;flex-wrap:wrap}#bfPrev .ec-pil summary::-webkit-details-marker{display:none}#bfPrev .ec-pil summary::before{content:'▸';color:var(--muted);transition:transform .15s}#bfPrev .ec-pil[open] summary::before{transform:rotate(90deg)}#bfPrev .ec-ps{color:var(--muted);flex:1}#bfPrev .ec-ps em{font-style:normal;color:#B45309;font-weight:700}#bfPrev .ec-oh{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;width:100%}#bfPrev .ec-oh span{flex:1}#bfPrev .ec-dl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;width:100%}#bfPrev .ec-dl li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:start;background:rgba(255,255,255,.7);border-radius:8px;padding:7px 10px}#bfPrev .ec-dl del{color:#B42318;text-decoration:line-through;opacity:.8}#bfPrev .ec-dl ins{color:#17663A;text-decoration:none;font-weight:600}#bfPrev .ec-dx{color:var(--muted);font-style:italic}#bfPrev .ec-df{display:block}#bfPrev .ec-ga{display:flex;gap:4px}@media(max-width:700px){#bfPrev .ec-dl li{grid-template-columns:1fr}}#bfPrev .ec-pt{display:flex;gap:6px 10px;align-items:baseline;flex-wrap:wrap;font-size:13px}#bfPrev .ec-pt span{color:var(--muted);flex:1 1 320px}#bfPrev .ec-pb{flex:0 0 auto!important;display:flex;gap:4px}#bfPrev .ec-pg{display:flex;gap:6px;flex-wrap:wrap}#bfPrev .ec-pc{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;margin:0}#bfPrev .ec-pc.on{background:#F2EEFF;border-color:#CFC4FF;color:#3B1FB0}#bfPrev .ec-pc input{margin:0;accent-color:#5C39DC}#bfPrev .ec-pn{font-size:12px;color:var(--muted);margin:0}#bfPrev .ec-ok,#bfPrev .ec-wr{border-radius:10px;padding:9px 12px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bfPrev .ec-ok{background:#ECF8F1;color:#17663A}#bfPrev .ec-wr{background:#FFF6E5;color:#7A4D00}#bfPrev .ec-g{display:inline-flex;gap:4px;align-items:center;background:#fff;border:1px solid #F1DDB3;border-radius:8px;padding:3px 4px 3px 9px;font-weight:600}
+#bfPrev .ec-ikut{display:grid;gap:8px;margin:10px 0}#bfPrev .lp-lewat{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;background:#FFF6E5;border:1px solid #F5D9A8;border-radius:14px;padding:12px 16px;margin:0 0 12px;color:#7A4D00;font-size:13px}#bfPrev .lp-lewat>div:first-child{flex:1 1 420px}#bfPrev .lp-lewat b{color:#5C3A00;font-size:14px}#bfPrev .lp-lewat p{margin:4px 0 0}#bfPrev .lp-lewat a{color:#5C39DC;font-weight:600}#bfPrev .lp-lewat-b{display:flex;gap:6px;flex-wrap:wrap}#bfPrev .ec-pil{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}#bfPrev .ec-pil>*+*{margin-top:8px}#bfPrev .ec-pil summary{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px;list-style:none;flex-wrap:wrap}#bfPrev .ec-pil summary::-webkit-details-marker{display:none}#bfPrev .ec-pil summary::before{content:'▸';color:var(--muted);transition:transform .15s}#bfPrev .ec-pil[open] summary::before{transform:rotate(90deg)}#bfPrev .ec-ps{color:var(--muted);flex:1}#bfPrev .ec-ps em{font-style:normal;color:#B45309;font-weight:700}#bfPrev .ec-oh{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;width:100%}#bfPrev .ec-oh span{flex:1}#bfPrev .ec-dl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;width:100%}#bfPrev .ec-dl li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:start;background:rgba(255,255,255,.7);border-radius:8px;padding:7px 10px}#bfPrev .ec-dl del{color:#B42318;text-decoration:line-through;opacity:.8}#bfPrev .ec-dl ins{color:#17663A;text-decoration:none;font-weight:600}#bfPrev .ec-dx{color:var(--muted);font-style:italic}#bfPrev .ec-df{display:block}#bfPrev .ec-ga{display:flex;gap:4px}@media(max-width:700px){#bfPrev .ec-dl li{grid-template-columns:1fr}}#bfPrev .ec-pt{display:flex;gap:6px 10px;align-items:baseline;flex-wrap:wrap;font-size:13px}#bfPrev .ec-pt span{color:var(--muted);flex:1 1 320px}#bfPrev .ec-pb{flex:0 0 auto!important;display:flex;gap:4px}#bfPrev .ec-pg{display:flex;gap:6px;flex-wrap:wrap}#bfPrev .ec-pc{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;margin:0}#bfPrev .ec-pc.on{background:#F2EEFF;border-color:#CFC4FF;color:#3B1FB0}#bfPrev .ec-pc input{margin:0;accent-color:#5C39DC}#bfPrev .ec-pn{font-size:12px;color:var(--muted);margin:0}#bfPrev .ec-ok,#bfPrev .ec-wr{border-radius:10px;padding:9px 12px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bfPrev .ec-ok{background:#ECF8F1;color:#17663A}#bfPrev .ec-wr{background:#FFF6E5;color:#7A4D00}#bfPrev .ec-g{display:inline-flex;gap:4px;align-items:center;background:#fff;border:1px solid #F1DDB3;border-radius:8px;padding:3px 4px 3px 9px;font-weight:600}
 #bfPrev .lp-hb{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;border-top:1px dashed #E8E5F0;padding-top:12px}#bfPrev .lp-hb .sp{margin-right:auto}
 @media (max-width:860px){#bfPrev .lp-hr{grid-template-columns:1fr 1fr}#bfPrev .lp-hn,#bfPrev .lp-hs{grid-column:1/-1}#bfPrev .lp-hr label:nth-of-type(3){grid-column:1/-1}
   #bfPrev .lp-panel,#bfPrev .lp-harga{padding:14px}#bfPrev .lp-bar,#bfPrev .lp-hb{gap:8px}#bfPrev .lp-bar .btn,#bfPrev .lp-hb .btn{flex:1 1 100%;justify-content:center}
@@ -4981,9 +4982,55 @@ function lpCheck(d, X, c) {
   else w.push('Bayar langsung (Midtrans) belum aktif: tombol daftar masih ke Lynk.id. Aktifkan PAY_AKTIF = Ya di LMS Pengaturan.');
   return {e, w, ok};
 }
+// Kelas live yang tanggalnya sudah lewat: halaman kelas nonaktif (pengunjung diarahkan ke e-course), edit di sini hanya untuk e-course
+function lpKelasLewat(c, d, X) {
+  if (!c || d.lp.ec || !X.tgl.length) return null;
+  const akhir = new Date(X.tgl[X.tgl.length - 1]); akhir.setHours(23, 59, 59, 0); if (Date.now() <= +akhir) return null;
+  const buka = typeof LMSX !== 'undefined' && (((LMSX.info[c.id] || {}).kelas || {}).atur || {}).lp_buka; if (buka) return null;
+  let e = BF.all && BF.all.ecourse; if (!e) { try { e = JSON.parse(c.briefData || '{}').ecourse; } catch (_) {} }
+  const u = e && e.lp && e.lp.url && e.lp.status !== 'draft' ? e.lp.url : '';
+  return {tgl:lpTglRange(X.tgl), ecUrl:u};
+}
+function lpLewatHtml(L, d) {
+  const perlu = L.ecUrl && d.lp.url && !d.lp.redir;
+  return `<div class="lp-lewat"><div><b>Kelas live sudah lewat (${esc(L.tgl)}). Halaman kelas ini sudah nonaktif.</b>
+    <p>${L.ecUrl ? `Pengunjung link kelas otomatis diarahkan ke <a href="${esc(L.ecUrl)}" target="_blank" rel="noopener">halaman E-course ↗</a>.` : 'E-course belum dipublish, jadi pengunjung masih melihat "Kelas ini sudah berjalan". Publish E-course supaya pengunjung diarahkan ke sana.'} Perubahan yang kamu buat di sini sekarang hanya mengubah E-course (bagian yang ikut Halaman Kelas).</p>${perlu ? '<p><b>Sekali saja:</b> halaman kelas ini dipublish sebelum fitur pengalihan ada. Klik <b>Pasang pengalihan</b> supaya link kelas lama ikut mengarah ke E-course.</p>' : ''}</div>
+    <div class="lp-lewat-b"><button class="btn pri sm" type="button" data-lpkeec="1">${L.ecUrl ? 'Simpan & update E-course' : 'Simpan & buka E-course'}</button>${perlu ? '<button class="btn sec sm" type="button" data-lpredir="1">Pasang pengalihan</button>' : ''}<button class="btn sec sm" type="button" data-lpaktif="1">Aktifkan kembali kelas live</button></div></div>`;
+}
+async function lpKeEcourse() {
+  const cid = BF.cid, tunggu = ms => new Promise(r => setTimeout(r, ms));
+  await bfSave(); bfOpen(cid, 'ecourse');
+  for (let i = 0; i < 30 && !(BF && BF.cid === cid && BF.type === 'ecourse' && BF.d); i++) await tunggu(100);
+  if (!BF || BF.type !== 'ecourse' || !BF.d) return toast('E-course belum terbuka. Buka Design › E-course.', 'err');
+  if (!BF.edit) { BF.edit = true; } renderBrief(); await bfSave(); window.scrollTo({top:0, behavior:'smooth'});
+  if (BF.d.lp.url) { toast('E-course sudah disamakan dengan Halaman Kelas. Cek lalu Update.'); lpPublishOpen(); }
+  else toast('E-course siap. Cek pratinjaunya, lalu klik Singkat & Publish.', 'info');
+}
+function lpAktifkanLagi() {
+  const c = bfC(); if (!c) return; const st = startOf(c), bsk = new Date(); bsk.setDate(bsk.getDate() + 1);
+  openModal(`<div class="mh"><div><h3>Aktifkan kembali kelas live</h3><p>Ubah jadwal kelasnya dulu. Setelah tanggal baru disimpan, halaman kelas aktif lagi dan pendaftaran dibuka sesuai jadwal baru.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
+    <div class="mb"><div class="grid2"><div class="fld"><label for="laD">Tanggal sesi 1 yang baru</label><input id="laD" type="date" min="${iso(bsk)}" value=""></div>
+      <div class="fld"><label for="laS">Jumlah sesi</label><select id="laS"><option value="1" ${+c.sesi === 1 ? 'selected' : ''}>1 hari</option><option value="2" ${+c.sesi !== 1 ? 'selected' : ''}>2 hari</option></select></div></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">Jadwal lama: ${esc(st ? lpTglRange([st]) : '-')}. Progress ${/done/i.test(c.progress || '') ? '"Done" otomatis diubah jadi "Fix"' : 'tetap ' + esc(c.progress || '-')}. Setelah disimpan, tekan <b>Update halaman</b> supaya tanggal baru tampil di pakarify.com. Status di halaman bisa butuh beberapa menit untuk ikut berubah.</p></div>
+    <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="laGo">Simpan jadwal & aktifkan</button></div>`);
+  $('#laGo').onclick = async () => {
+    const d = parseIso($('#laD').value); if (!d || d < new Date(new Date().toDateString())) { toast('Pilih tanggal mulai yang akan datang', 'err'); return $('#laD').focus(); }
+    const n = +$('#laS').value; Object.assign(c, {mulai:iso(d), sesi:n, tanggalTeks:jadwalTeks(d, n)}); if (/done/i.test(c.progress || '')) c.progress = 'Fix';
+    closeModal(); await saveRec('classes', c, 'Jadwal baru disimpan. Halaman kelas aktif lagi');
+    if (typeof LMSX !== 'undefined' && LMSX.pass) { try { await lmsCall('adm_kelas_atur', {id:c.id, data:{lp_buka:null}}); } catch (_) {} }
+    renderAll(); renderBrief();
+  };
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-lpkeec]')) { e.preventDefault(); return lpKeEcourse(); }
+  if (e.target.closest('[data-lpaktif]')) { e.preventDefault(); return lpAktifkanLagi(); }
+  if (e.target.closest('[data-lpredir]')) { e.preventDefault(); return lpPublishOpen(); }
+});
 function lpEditor() {
   const c = bfC(), d = lpNorm(BF.d, c || {judul:BF.judul}), X = lpCtx(c, d), ed = BF.edit;
   let h = '';
+  const LW = ed ? lpKelasLewat(c, d, X) : null;
+  if (LW) h += lpLewatHtml(LW, d);
   if (ed) {
     const ck = lpCheck(d, X, c), live = d.lp.url;
     h += `<div class="lp-panel"><div class="lp-row">
@@ -5002,7 +5049,7 @@ function lpEditor() {
         <span class="sp"></span>
         <div class="lp-dev">${['desktop', 'hp'].map(v => `<button data-lpdev="${v}" aria-pressed="${LPX.dev === v}">${v === 'hp' ? 'HP' : 'Desktop'}</button>`).join('')}</div>
         ${!(typeof LMSX !== 'undefined' && LMSX.pass) ? '<button class="btn sec" id="lpConn">Hubungkan LMS</button>' : ''}
-        ${live ? '<button class="btn sec" data-metaads="" title="Buat draft iklan (Paused) di Meta Ads Manager">Draft iklan Meta</button>' : ''}<button class="btn pri" id="lpPubBtn">${live ? (d.lp.sid ? 'Update halaman' : 'Singkat & Update') : 'Singkat & Publish'}</button></div></div>`;
+        ${LW ? `<button class="btn pri" type="button" data-lpkeec="1">${LW.ecUrl ? 'Simpan & update E-course' : 'Simpan & buka E-course'}</button>` : `${live ? '<button class="btn sec" data-metaads="" title="Buat draft iklan (Paused) di Meta Ads Manager">Draft iklan Meta</button>' : ''}<button class="btn pri" id="lpPubBtn">${live ? (d.lp.sid ? 'Update halaman' : 'Singkat & Update') : 'Singkat & Publish'}</button>`}</div></div>`;
   }
   if (ed && d.lp.ec) h += ecBedaHtml(d);
   if (ed) h += `<div class="lp-tabs">${[['halaman', 'Halaman'], ['harga', d.lp.ec ? 'Pengaturan Harga E-course' : 'Pengaturan Harga Kelas']].map(([k, l]) => `<button type="button" data-lptab="${k}" aria-pressed="${LPX.tab === k}">${l}</button>`).join('')}</div>` + (LPX.tab === 'harga' ? lpHargaPanel(d, c) : '');
@@ -5305,7 +5352,7 @@ async function lpPublish(status) {
     const j = await lmsCall('adm_lp_publish', {kelasId:c.id, jenis:d.lp.ec ? 'ecourse' : 'kelas', slug:d.lp.slug, title:`${d.lp.label ? d.lp.label + ': ' : ''}${d.judul}`, excerpt:d.subjudul, content:lpPage(d, X), status, pageId:d.lp.pageId || 0, mediaId:d.lp.heroImgId || 0,
       earlyBird:d.lp.earlyBird || '', harga:d.lp.ec ? lpPaket(d).filter(p => lpRp(p.harga)).map(p => ({nama:p.nama.trim(), harga:lpRp(p.harga), normal:Math.max(lpRp(p.coret), lpRp(p.harga)), ex:!!p.ex, bonusId:p.ex ? p.bonusId || '' : '', bonusJudul:p.ex ? p.bonusJudul || '' : ''})) : lpHargaList(d)});
     if (!d.lp.ec) lpHargaMuat();
-    Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()}); delete d.lp.wbPend;
+    Object.assign(d.lp, {pageId:j.id, url:j.url, slug:j.slug || d.lp.slug, status:j.status, publishedAt:new Date().toISOString()}); delete d.lp.wbPend; if (!d.lp.ec) d.lp.redir = 1;
     let sid = null; if (j.status !== 'draft') { $('#lpGo').textContent = 'Menyingkat ke s.id…'; sid = await lpSidSambung(d, j.url); }
     bfDraft(); await bfSave(); closeModal(); renderBrief();
     if (sid && !sid.ok && sid.error) toast('Halaman tayang, tapi s.id gagal: ' + sid.error + '. Ganti nama link s.id lalu Update halaman.', 'err');
