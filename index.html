@@ -5254,20 +5254,19 @@ GAMBAR YANG DIBUTUHKAN
 0. hero · gambar utama (landscape, akan dipotong ${LPGB.hero.w}×${LPGB.hero.h}) · hasil kerja paling menarik dari topik kelas ini.
 ${outs.map((o, i) => `${i + 1}. ${o.judul} (tampil persegi)${o.deskripsi ? ' · ' + o.deskripsi : ''}`).join('\n')}
 
-CARI DI SINI (urut prioritas)
-- Tangkapan layar nyata dari ${tool}: dokumentasi resmi, galeri/showcase resmi, tutorial atau blog teknis.
-- Peta, citra satelit, grafik, atau dashboard nyata dari sumber terbuka: NASA (Earth Observatory, Earthdata, Worldview), USGS, ESA/Copernicus, Wikimedia Commons, situs pemerintah/riset yang membolehkan dipakai ulang.
-- Utamakan lisensi bebas pakai (domain publik, CC0, CC BY, CC BY-SA) dan catat lisensinya. Hindari foto stok berbayar, watermark, gambar dengan wajah orang, dan logo instansi yang mendominasi.
-- Topik harus benar-benar sesuai item (mis. peta dNBR asli untuk "Peta perubahan NBR"), idealnya wilayah Indonesia; kalau tidak ada, wilayah lain yang jenis hasilnya sama.
+CARI DARI MANA SAJA
+- Sumber bebas: blog, tutorial, dokumentasi, berita, situs riset, galeri, media sosial publik, Wikimedia, NASA, dll. Tidak harus sumber tertentu.
+- Yang penting gambarnya asli (bukan AI), jelas, tanpa watermark besar, dan tidak didominasi wajah orang atau logo.
+- Idealnya sesuai item (mis. peta dNBR untuk "Peta perubahan NBR"). Kalau tidak ada yang spesifik, langsung pakai gambar umum yang masih satu tema, jangan habiskan waktu mencari yang sempurna (maksimal 2–3 pencarian per item).
 
 ATURAN (wajib)
 - "src" = URL FILE GAMBAR LANGSUNG (berakhiran .jpg/.jpeg/.png/.webp atau URL gambar yang terbuka sebagai gambar, bukan halaman web). Buka dan pastikan gambarnya ada dan isinya sesuai.
-- "halaman" = URL halaman asal gambar, "sumber" = nama sumber singkat (mis. "NASA Earth Observatory"), "lisensi" = lisensinya (atau "cek lisensi" kalau tidak tertulis).
+- "halaman" = URL halaman asal gambar, "sumber" = nama sumber singkat (mis. "NASA Earth Observatory"), "lisensi" = lisensinya kalau tertulis (boleh "cek lisensi").
 - Resolusi minimal sekitar 1000 px di sisi terpanjang.
-- SETIAP ITEM WAJIB BERBEDA: ${outs.length + 1} gambar dengan ${outs.length + 1} URL dan isi yang berbeda. Dilarang memakai gambar, figur, atau potongan figur yang sama untuk lebih dari satu item (termasuk hero).
-- Kalau tidak ada gambar yang spesifik untuk suatu item, JANGAN dikosongkan dan JANGAN memakai ulang gambar lain: pakai gambar asli yang lebih umum tapi masih satu tema kelas (mis. foto satelit asap atau area terbakar, tampilan umum ${tool}, peta tutupan lahan, citra Sentinel/Landsat wilayah Indonesia). Tulis "catatan":"gambar umum" untuk item itu.
-- Utamakan src yang pasti bisa dibuka langsung: upload.wikimedia.org, eoimages.gsfc.nasa.gov / earthobservatory.nasa.gov, USGS, ESA. Hindari gambar dari halaman jurnal atau situs yang memblokir akses langsung. Buka tiap src untuk memastikan gambarnya tampil.
-- Sebelum menjawab, cek ulang: tidak ada dua item dengan src yang sama. JANGAN mengarang URL dan JANGAN menggambar pengganti.
+- SETIAP ITEM WAJIB BERBEDA SECARA VISUAL: ${outs.length + 1} gambar yang kalau dijejerkan jelas beda isinya. Figur yang sama yang dimuat ulang di situs lain tetap dihitung SAMA (jangan ambil satu figur jurnal dari beberapa situs). Variasikan jenisnya: peta, citra satelit, grafik, tangkapan layar aplikasi, foto lapangan, dashboard.
+- Kalau tidak ada gambar yang spesifik untuk suatu item, JANGAN dikosongkan dan JANGAN memakai ulang gambar lain: pakai gambar asli yang lebih umum tapi masih satu tema kelas (mis. foto asap atau area terbakar, tampilan umum ${tool}, peta tutupan lahan, foto lapangan, citra satelit). Tulis "catatan":"gambar umum" untuk item itu.
+- Pilih src yang bisa dibuka langsung sebagai gambar (bukan halaman web, bukan situs yang memblokir akses). Buka tiap src untuk memastikan gambarnya tampil.
+- Sebelum menjawab, cek ulang: tidak ada dua item dengan src yang sama atau isi gambar yang mirip. JANGAN mengarang URL dan JANGAN menggambar pengganti.
 
 FORMAT (balas HANYA blok ini + 1–2 baris catatan; kalau bisa membuat file, kirim juga sebagai gambar-lp.json)
 \`\`\`pakarify-lp-gambar
@@ -5326,11 +5325,33 @@ async function lpGbRender(list, css) {
     return out;
   } finally { fr.remove(); }
 }
+// sidik visual kecil (dHash 64 bit) lewat wsrv.nl supaya figur sama dari situs berbeda tetap ketahuan
+function lpGbHash(u) {
+  return new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous'; const t = setTimeout(() => ok(null), 12000);
+    im.onload = () => { clearTimeout(t); try { const cv = document.createElement('canvas'); cv.width = 9; cv.height = 8; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, 9, 8); const d = x.getImageData(0, 0, 9, 8).data, g = []; for (let i = 0; i < 72; i++) g.push(d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11); const b = []; for (let y = 0; y < 8; y++) for (let k = 0; k < 8; k++) b.push(g[y * 9 + k] > g[y * 9 + k + 1] ? 1 : 0); ok(b); } catch (e) { ok(null); } };
+    im.onerror = () => { clearTimeout(t); ok(null); }; im.src = 'https://wsrv.nl/?url=' + encodeURIComponent(u) + '&w=9&h=8&fit=fill&output=png'; });
+}
+const lpGbJarak = (a, b) => a.reduce((n, v, i) => n + (v !== b[i] ? 1 : 0), 0);
+function promptLpGambarGanti(items, pakai) {
+  return `Beberapa gambar tadi belum bisa dipakai. Carikan PENGGANTI untuk item di bawah ini saja, dari sumber mana pun (tidak harus Wikimedia/NASA), gambar asli (bukan AI).
+
+${items.map(x => `- ${x.label}${x.judul ? ' · ' + x.judul : ''}: ${x.alasan}`).join('\n')}
+
+Aturan:
+- Tiap pengganti harus beda secara visual dari semua gambar yang sudah dipakai di bawah ini dan beda satu sama lain. Figur yang sama dari situs lain tetap dihitung sama.
+- Kalau tidak ada yang spesifik, langsung pakai gambar umum yang masih satu tema kelas; tulis "catatan":"gambar umum". Jangan lama mencari.
+- "src" harus URL file gambar yang bisa dibuka langsung.
+
+Gambar yang sudah dipakai (jangan dipakai lagi):
+${pakai.map(u => '- ' + u).join('\n') || '-'}
+
+Balas dengan blok pakarify-lp-gambar yang sama formatnya, berisi hanya item pengganti (hero kalau perlu, dan "gambar" dengan "no" sesuai nomor Hasil).`;
+}
 function openLpGbPaste() {
   const c = bfC(); if (!c) return toast('Pilih kelas dulu', 'err');
   openModal(`<div class="mh"><div><h3>Tempel JSON gambar · Claude</h3><p>Tempel seluruh jawaban Claude (blok pakarify-lp-gambar) atau unggah file .json. Gambar dirender di browser, lalu diunggah ke media WordPress dan dipasang di halaman.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${ICON.x}</button></div>
     <div class="mb">${lpGbSeg('gambar', 'paste')}<div class="fld"><label for="gbIn">Jawaban Claude</label><textarea id="gbIn" style="min-height:150px" placeholder="Tempel di sini…"></textarea></div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="btn sec sm" style="cursor:pointer">Unggah file .json<input type="file" id="gbFile" accept=".json,application/json,.txt" hidden></label><span class="parse wait" id="gbOut" style="flex:1">Menunggu JSON…</span></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="btn sec sm" style="cursor:pointer">Unggah file .json<input type="file" id="gbFile" accept=".json,application/json,.txt" hidden></label><span class="parse wait" id="gbOut" style="flex:1">Menunggu JSON…</span><button class="btn sec sm" id="gbGanti" hidden>Salin prompt pengganti</button></div>
       <div class="gb-grid" id="gbGrid"></div></div>
     <div class="mf"><button class="btn sec" data-mclose>Batal</button><button class="btn pri" id="gbGo" disabled>Pasang ke halaman</button></div>`);
   $('#mbox').classList.add('wide');
@@ -5344,8 +5365,15 @@ function openLpGbPaste() {
     try { P = lpGbParse(txt); } catch (e) { P = null; out.className = 'parse bad'; out.textContent = e.message; $('#gbGrid').innerHTML = ''; $('#gbGo').disabled = true; return; }
     off = new Set(); const src = {}; P.list.forEach((x, i) => { const m = String(x.html).match(/class='gsrc' src='([^']+)'/); if (!m) return; if (src[m[1]] != null) { x.dup = P.list[src[m[1]]].label; off.add(i); } else src[m[1]] = i; });
     out.className = 'parse ok'; out.textContent = `Terbaca: ${P.list.length} gambar. Merender…`; img = P.list.map(() => undefined); paint();
-    const r = await lpGbRender(P.list, P.css); if (my !== seq) return; img = r; paint();
-    const bad = r.filter(x => !x).length, dup = P.list.filter(x => x.dup).length; out.textContent = `${r.length - bad} gambar siap${dup ? ', ' + dup + ' memakai gambar yang sama (tidak dicentang, minta Claude carikan gambar lain)' : ''}${bad ? ', ' + bad + ' gagal dimuat (link gambarnya tidak bisa dibuka, minta Claude ganti)' : ''}.${P.kosong && P.kosong.length ? ' Belum ketemu: ' + P.kosong.join('; ') + '.' : ''} Hilangkan centang yang tidak mau dipasang.`; };
+    const r = await lpGbRender(P.list, P.css); if (my !== seq) return; img = r;
+    out.textContent = 'Mengecek gambar yang mirip…';
+    const srcOf = x => (String(x.html).match(/class='gsrc' src='([^']+)'/) || [])[1];
+    const H = await Promise.all(P.list.map((x, i) => !x.dup && r[i] && srcOf(x) ? lpGbHash(srcOf(x)) : null)); if (my !== seq) return;
+    H.forEach((h, i) => { if (!h) return; for (let k = 0; k < i; k++) if (H[k] && !P.list[k].dup && lpGbJarak(h, H[k]) <= 9) { P.list[i].dup = P.list[k].label; off.add(i); break; } });
+    paint();
+    const bad = r.filter(x => !x).length, dup = P.list.filter(x => x.dup).length;
+    const ganti = [...P.list.map((x, i) => x.dup ? {label:x.label, judul:x.judul, alasan:'gambarnya sama dengan ' + x.dup} : !r[i] ? {label:x.label, judul:x.judul, alasan:'link gambarnya tidak bisa dibuka'} : null).filter(Boolean), ...(P.kosong || []).map(k => ({label:k.split(':')[0], judul:'', alasan:'belum ada gambarnya'}))];
+    const gb = $('#gbGanti'); if (gb) { gb.hidden = !ganti.length; gb.onclick = async () => { const t = promptLpGambarGanti(ganti, P.list.map((x, i) => !x.dup && r[i] ? srcOf(x) : null).filter(Boolean)); try { await navigator.clipboard.writeText(t); toast('Prompt pengganti disalin. Pasang dulu gambar yang tercentang, lalu tempel jawaban Claude yang baru di sini.'); } catch (_) { toast('Gagal menyalin', 'err'); } }; } out.textContent = `${r.length - bad} gambar siap${dup ? ', ' + dup + ' memakai gambar yang sama/mirip (tidak dicentang, klik Salin prompt pengganti)' : ''}${bad ? ', ' + bad + ' gagal dimuat (link gambarnya tidak bisa dibuka, minta Claude ganti)' : ''}.${P.kosong && P.kosong.length ? ' Belum ketemu: ' + P.kosong.join('; ') + '.' : ''} Hilangkan centang yang tidak mau dipasang.`; };
   let tm = 0; $('#gbIn').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => baca(e.target.value), 500); });
   $('#gbFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const t = await f.text(); $('#gbIn').value = t; baca(t); };
   $('#gbGrid').addEventListener('change', e => { const c = e.target.closest('[data-gbi]'); if (!c) return; const i = +c.dataset.gbi; if (c.checked) off.delete(i); else off.add(i); hitung(); });
@@ -5370,14 +5398,14 @@ function lpPickImg(path) {
   // gambar utama & hasil kerja: pilih upload langsung atau prompting dari library referensi desain
   const mo = path === 'lp.heroImg' ? 0 : (path.match(/^outputs\.(\d+)\.img$/) || [])[1];
   if (window.REFS && mo != null) { const o = (BF.d.outputs || [])[+mo] || {};
-    return REFS.open({slot:path === 'lp.heroImg' || (+mo === 0 && !BF.d.lp.heroImg) ? 'hero' : 'out', judul:o.judul || '', deskripsi:o.deskripsi || '', kelas:BF.d.judul || '', onUpload:() => lpUploadImg(path)}); }
+    return REFS.open({slot:path === 'lp.heroImg' || (+mo === 0 && !BF.d.lp.heroImg) ? 'hero' : 'out', judul:o.judul || '', deskripsi:o.deskripsi || '', kelas:BF.d.judul || '', onUpload:() => lpUploadImg(path), onFile:f => lpUploadImg(path, f)}); }
   lpUploadImg(path);
 }
-function lpUploadImg(path) {
-  if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true); lpUploadImg(path); });
+function lpUploadImg(path, file) {
+  if (!(typeof LMSX !== 'undefined' && LMSX.pass)) return lmsConnect(() => { lpLoadCfg(true); lpUploadImg(path, file); });
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
   inp.onchange = async () => {
-    const f = inp.files[0]; if (!f) return;
+    const f = file || inp.files[0]; if (!f) return;
     toast('Mengunggah gambar…', 'info');
     try {
       const b64 = await lpResize(f), c = bfC(), base = lpSlug(BF.d.judul || (c && c.judul) || 'kelas');
@@ -5388,7 +5416,7 @@ function lpUploadImg(path) {
       bfDraft(); renderBrief(); toast('Gambar terpasang. Tekan Simpan atau Publish.');
     } catch (err) { toast('Upload gagal: ' + err.message, 'err'); }
   };
-  inp.click();
+  if (file) inp.onchange(); else inp.click();
 }
 // saran nama link s.id dari slug halaman (maks 30 karakter, huruf/angka/strip)
 function lpSidSaran(d) { const b = String((d.lp && d.lp.slug) || lpSlug(d.judul || '')).replace(/-ecourse$/, '').split('-').filter(Boolean).slice(0, 4).join('-'); return (b + (d.lp && d.lp.ec ? '-ecourse' : '')).slice(0, 30).replace(/-+$/, ''); }
@@ -10397,6 +10425,6 @@ boot();
 <script src="assets/meta-ads.js?v=20261227c"></script>
 <script src="assets/others-studio.js?v=20270102a"></script>
 <script src="assets/ref-library.js?v=20261231b"></script>
-<script src="assets/ref-studio.js?v=20261231c"></script>
+<script src="assets/ref-studio.js?v=20270102a"></script>
 </body>
 </html>

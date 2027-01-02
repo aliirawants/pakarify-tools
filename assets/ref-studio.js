@@ -112,11 +112,20 @@ Jangan:
   }
   document.addEventListener('click', klik);
 
+  // tempel gambar (Ctrl+V) atau seret file ke jendela library: langsung diunggah
+  const buka = () => { const m = document.getElementById('modal'); return !!(document.getElementById('rfBody') && m && m.classList.contains('on')); };
+  const ambil = (f, dari) => { if (!f || !/^image\//.test(f.type) || !buka() || !(ST.ctx && ST.ctx.onFile)) return false; const cb = ST.ctx.onFile; closeModal(); toast(dari + ', mengunggah…', 'info'); cb(f); return true; };
+  document.addEventListener('paste', ev => { if (!buka()) return; const it = [...((ev.clipboardData && ev.clipboardData.items) || [])].find(x => x.kind === 'file' && /^image\//.test(x.type));
+    if (it) { ev.preventDefault(); ambil(it.getAsFile(), 'Gambar ditempel'); } else if (!/INPUT|TEXTAREA/.test((ev.target && ev.target.tagName) || '')) toast('Clipboard belum berisi gambar. Salin gambarnya dulu (klik kanan › Salin gambar), lalu Ctrl+V lagi.', 'info'); });
+  document.addEventListener('dragover', ev => { if (buka() && [...(ev.dataTransfer.types || [])].includes('Files')) { ev.preventDefault(); document.getElementById('mbox').classList.add('rf-drop'); } });
+  document.addEventListener('dragleave', ev => { const m = document.getElementById('mbox'); if (m && !ev.relatedTarget) m.classList.remove('rf-drop'); });
+  document.addEventListener('drop', ev => { if (!buka()) return; const f = [...(ev.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (f) { ev.preventDefault(); ambil(f, 'Gambar diterima'); } });
+
   window.REFS = {
     open(ctx) {
       ST.ctx = ctx; ST.tambah = false; if (!SLOT[ctx.slot].kat.includes(ST.kat) && ST.kat !== 'template') ST.kat = 'template';
       openModal(`<div class="mh"><div><h3>${e(SLOT[ctx.slot].t)}: upload atau prompting</h3><p>${ctx.judul && !/^output\s*\d+$/i.test(ctx.judul) ? 'Untuk: <b>' + e(ctx.judul) + '</b>. ' : ''}Pilih gaya dari library referensi, salin prompt-nya ke ChatGPT, lalu upload hasilnya. Sudah punya gambar? Langsung upload.</p></div><button class="icon-btn" data-mclose aria-label="Tutup">${(window.ICON && ICON.x) || '×'}</button></div>
-        <div class="mb" id="rfBody"></div><div class="mf"><button class="btn sec" data-mclose>Tutup</button><button class="btn pri" data-rfupload>Upload gambar</button></div>`);
+        <div class="mb" id="rfBody"></div><div class="mf">${ctx.onFile ? '<span class="rf-paste">Punya gambar di clipboard? Tekan <kbd>Ctrl</kbd>+<kbd>V</kbd> di sini, atau seret file ke jendela ini</span>' : ''}<button class="btn sec" data-mclose>Tutup</button><button class="btn pri" data-rfupload>Upload gambar</button></div>`);
       document.getElementById('mbox').classList.add('wide');
       document.querySelector('#mbox [data-rfupload]').onclick = () => { const f = ST.ctx.onUpload; closeModal(); f && f(); };
       paint();
@@ -125,6 +134,8 @@ Jangan:
 
   const css = document.createElement('style');
   css.textContent = `#rfBody{gap:12px}
+.rf-paste{margin-right:auto;font-size:12.5px;color:#6B6680;align-self:center}.rf-paste kbd{font:600 11px/1 inherit;border:1px solid #D9D4E8;border-bottom-width:2px;border-radius:5px;padding:2px 5px;background:#fff;color:#2A2540}
+#mbox.rf-drop{outline:3px dashed #5C39DC;outline-offset:-10px}
 .rf-kat{display:flex;gap:6px;flex-wrap:wrap}.rf-kat button{border:1px solid var(--line,#E8E5F0);background:#fff;border-radius:999px;padding:6px 12px;font:600 12.5px/1.2 inherit;color:inherit;cursor:pointer}.rf-kat button i{font-style:normal;opacity:.55;margin-left:3px}.rf-kat button[aria-pressed=true]{background:#5C39DC;border-color:#5C39DC;color:#fff}.rf-kat .rf-add{border-style:dashed;color:#5C39DC}
 .rf-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px;align-items:start}
 .rf-left{max-height:min(62vh,640px);overflow:auto;padding-right:4px}
