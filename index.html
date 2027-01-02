@@ -3916,7 +3916,7 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 .pkl .pk-chk>i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--yel);display:grid;place-items:center;color:var(--deep)}
 .pkl .pk-chk>i .pk-ico{width:13px;height:13px}
 .pkl .pk-prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
-.pkl .pk-torbox{display:flex;align-items:center;gap:16px;margin-top:20px;background:#fff;border:1px solid #E8E5F0;border-radius:16px;padding:18px 20px}.pkl .pk-torbox>i{flex:none;width:44px;height:44px;border-radius:12px;background:#F0EBFF;color:#5C39DC;display:grid;place-items:center}.pkl .pk-torbox>div{flex:1;min-width:0}.pkl .pk-torbox b{display:block;font-size:16px;color:#26006F;margin-bottom:3px}.pkl .pk-torbox span{font-size:13.5px;color:#6B6680;line-height:1.45}.pkl .pk-torbox .pk-btn{flex:none;white-space:nowrap;padding:12px 20px;font-size:14px}
+.pkl .pk-torbox{display:flex;align-items:center;gap:16px;margin-top:20px;background:#fff;border:1px solid #E8E5F0;border-radius:16px;padding:18px 20px}.pkl .pk-torbox>i{flex:none;width:44px;height:44px;border-radius:12px;background:#F0EBFF;color:#5C39DC;display:grid;place-items:center}.pkl .pk-torbox>div{flex:1;min-width:0}.pkl .pk-torbox b{display:block;font-size:16px;color:#26006F;margin-bottom:3px}.pkl .pk-torbox span{font-size:13.5px;color:#6B6680;line-height:1.45}.pkl .pk-torbox .pk-btn{flex:none;white-space:nowrap;padding:12px 20px;font-size:14px}.pkl .pk-torbox .pk-btn .pk-ico{width:18px;height:18px}.pkl .pk-torbox>i .pk-ico{width:24px;height:24px}
 .pkl .pk-prep>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;color:var(--ink2);display:flex;gap:10px;line-height:1.45}
 .pkl .pk-prep b{display:block;color:var(--deep);font-size:13.5px}
 .pkl .pk-prep>div>i{font-style:normal;flex:none;color:var(--pri);width:36px;height:36px;border-radius:10px;background:var(--lav);display:grid;place-items:center}
@@ -4215,7 +4215,7 @@ const LP_CSS = `.pkl{--deep:#26006F;--pri:#5C39DC;--yel:#FCCC43;--yelt:#FFF4D1;-
 }
 `;
 
-const LP_ICO = {dl:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+const LP_ICO = {book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/>',dl:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/>',
@@ -4578,7 +4578,7 @@ ${P.length > 1 ? `<div class="pk-seg" data-pkseg>${P.map((p, i) => `<button type
 <p class="pk-lead">Setiap modul ditutup dengan hasil yang jelas, supaya tidak ada yang tertinggal sebelum lanjut.</p>
 <div class="pk-nights">${nights.map((ix, k) => { if (!ix) return ''; const dt = t[k]; return `<div class="pk-night"><div class="pk-nh"><div><small>${ec ? 'Rekaman' : dt ? LP_HARI[dt.getDay()] + ', ' + dt.getDate() + ' ' + LP_BLN[dt.getMonth()] : 'Jadwal menyusul'}</small><b>${ec ? 'Sesi' : 'Malam'} ${k + 1}</b></div><span class="pk-t">${ec ? 'Video' : lpEsc(lp.jam)}</span></div>` +
     ix.map(i => { const m = d.materi[i]; mn++; return `<div class="pk-mod"><h4><em>MODUL ${mn}</em>${E(`materi.${i}.judul`, m.judul)}${C('materi.' + i, d.materi.length > 1 ? 'materi.' + i : '')}</h4><ol>${(m.sub || []).map((s, j) => `<li><span>${String(++no).padStart(2, '0')}</span>${E(`materi.${i}.sub.${j}.judul`, s.judul)}${C(`materi.${i}.sub.${j}`, m.sub.length > 1 ? `materi.${i}.sub.${j}` : '')}</li>`).join('')}</ol>${has(m.cek) ? `<div class="pk-chk"><i>${lpI('check')}</i><span><b>Di akhir modul ini:</b> ${E(`materi.${i}.cek`, cekBersih(m.cek))}</span></div>` : ''}</div>`; }).join('') + '</div>'; }).join('')}</div>
-${ec && (lp.torPdf || ed) ? `<div class="pk-torbox"><i>${lpI('dl')}</i><div><b>Unduh Kurikulum Kelas ini (Term of Reference)</b><span>Detail tujuan, modul, sub-topik, dan output tiap materi dalam satu dokumen PDF.</span></div>${lp.torPdf ? `<a class="pk-btn p" href="${lpEsc(lp.torPdf)}" target="_blank" rel="noopener" download>Unduh PDF</a>` : ed ? '<span class="pk-btn p" style="opacity:.55">PDF dibuat otomatis saat Update halaman</span>' : ''}</div>` : `<div class="pk-prep">${(lp.persiapan || []).map((p, i) => `<div><i>${lpI(['laptop', 'key', 'chat'][i % 3])}</i><span>${E(`lp.persiapan.${i}.t`, p.t, 'b')}${E(`lp.persiapan.${i}.s`, p.s)}</span></div>`).join('')}</div>`}</div></section>`;
+${ec && (lp.torPdf || ed) ? `<div class="pk-torbox"><i>${lpI('book')}</i><div><b>Unduh Kurikulum Kelas ini (Term of Reference)</b><span>Detail tujuan, modul, sub-topik, dan output tiap materi dalam satu dokumen PDF.</span></div>${lp.torPdf ? `<a class="pk-btn p" href="${lpEsc(lp.torPdf)}" target="_blank" rel="noopener" download>${lpI('dl')}Unduh Kurikulum Materi (TOR)</a>` : ed ? '<span class="pk-btn p" style="opacity:.55" title="PDF dibuat otomatis saat Update halaman">Unduh Kurikulum Materi (TOR)</span>' : ''}</div>` : `<div class="pk-prep">${(lp.persiapan || []).map((p, i) => `<div><i>${lpI(['laptop', 'key', 'chat'][i % 3])}</i><span>${E(`lp.persiapan.${i}.t`, p.t, 'b')}${E(`lp.persiapan.${i}.s`, p.s)}</span></div>`).join('')}</div>`}</div></section>`;
   if (has(nm.nama)) h += `<section class="pk-sec" id="narasumber"><div class="pk-ct"><div class="pk-kick">Narasumber</div><h2 class="pk-h2">Belajar dari praktisi yang memakainya setiap hari</h2>
 <div class="pk-spk"><div class="pk-ph4">${IMG('narsum.foto', nm.foto, nm.nama, `<span class="pk-ini">${lpEsc(ini)}</span>`)}</div><div>${E('narsum.nama', nm.nama, 'h3')}${E('narsum.jabatan', nm.jabatan, 'span', 'pk-rl')}
 <ul>${(nm.bullets || []).map((x, i) => has(x) ? `<li><i>${lpI(LP_PTS[i % 4])}</i>${E('narsum.bullets.' + i, x)}${C('narsum.bullets.' + i, nm.bullets.length > 1 ? 'narsum.bullets.' + i : '')}</li>` : '').join('')}</ul>${has(nm.profil) ? E('narsum.profil', nm.profil, 'p', 'pk-prof') : ''}</div></div></div></section>`;
@@ -10474,7 +10474,7 @@ boot();
 <script src="assets/core-daily.js?v=20261227"></script>
 <script src="assets/core-ps.js?v=20261227"></script>
 <script src="assets/meta-ads.js?v=20261227c"></script>
-<script src="assets/others-studio.js?v=20270102c"></script>
+<script src="assets/others-studio.js?v=20270102d"></script>
 <script src="assets/ref-library.js?v=20261231b"></script>
 <script src="assets/ref-studio.js?v=20270102a"></script>
 </body>

@@ -458,7 +458,9 @@ ${d.peran ? `<span style="font-size:28px;font-weight:500;color:#E4DAF2"><span da
       const at = new Date().toISOString(); bd[key].lp = Object.assign({}, bd[key].lp || {}, {thumb:url, thumbAt:at}); c.briefData = JSON.stringify(bd);
       if (typeof BF !== 'undefined' && BF && BF.cid === c.id && BF.all && BF.all[key]) { BF.all[key].lp = BF.all[key].lp || {}; BF.all[key].lp.thumb = url; BF.all[key].lp.thumbAt = at; }
       try { const dr = store.get('pkt-brief-' + c.id, null); if (dr && dr[key]) { dr[key].lp = Object.assign({}, dr[key].lp || {}, {thumb:url, thumbAt:at}); store.set('pkt-brief-' + c.id, dr); } } catch (_) {}
-      await saveRec('classes', c, 'Thumbnail katalog diperbarui'); return url;
+      await saveRec('classes', c, 'Thumbnail katalog diperbarui');
+      try { await lmsCall('adm_bersih_cache'); } catch (_) {}   // katalog pakarify.com/kelas langsung pakai gambar baru
+      return url;
   }
   const PUBRUN = {
     async poster(c) { return katalogThumb(c, 'poster', 'kelas', 'thumbnail-kelas'); },
